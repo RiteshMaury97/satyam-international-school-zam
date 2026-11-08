@@ -4,22 +4,21 @@ const config: Config = {
   darkMode: "class",
   content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
-    spacing: {
-      "0": "0px",
-      "25": "2px",
-      "50": "4px",
-      "75": "8px",
-      "100": "12px",
-      "200": "16px",
-      "300": "24px",
-      "400": "32px",
-      "500": "40px",
-      "600": "48px",
-      "700": "64px",
-      "800": "80px",
-      "900": "96px"
-    },
     extend: {
+      spacing: {
+        "25": "2px",
+        "50": "4px",
+        "75": "8px",
+        "100": "12px",
+        "200": "16px",
+        "300": "24px",
+        "400": "32px",
+        "500": "40px",
+        "600": "48px",
+        "700": "64px",
+        "800": "80px",
+        "900": "96px"
+      },
       colors: {
         brand: {
           primary: "var(--brand-primary)",

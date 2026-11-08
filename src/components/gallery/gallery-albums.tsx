@@ -13,7 +13,7 @@ export function GalleryAlbums({ albums }: { albums: GalleryAlbum[] }) {
             <path d="m21 15-5-5L5 20" />
           </svg>
         </div>
-        <p className="body-3 text-slate-600">Photos will appear here soon.</p>
+        <p className="text-base font-normal leading-6 text-slate-600">Photos will appear here soon.</p>
       </div>
     );
   }
@@ -38,10 +38,10 @@ export function GalleryAlbums({ albums }: { albums: GalleryAlbum[] }) {
             )}
           </div>
           <div className="p-5">
-            <h2 className="title-2 text-slate-900">{album.title}</h2>
+            <h2 className="text-lg font-medium leading-7 text-slate-900">{album.title}</h2>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="caption-2 text-slate-500">{formatGalleryDate(album.date)}</p>
-              <p className="caption-2 text-slate-500">{album.photos.length} {album.photos.length === 1 ? "photo" : "photos"}</p>
+              <p className="text-sm font-normal leading-5 text-slate-500">{formatGalleryDate(album.date)}</p>
+              <p className="text-sm font-normal leading-5 text-slate-500">{album.photos.length} {album.photos.length === 1 ? "photo" : "photos"}</p>
             </div>
           </div>
         </Link>

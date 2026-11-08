@@ -301,7 +301,7 @@ function PagesManager({ onSaved }: { onSaved: (type: string, slug?: string) => P
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
           <button type="button" onClick={() => void save()} disabled={saving}
-            className="school-button bg-[#172B4D] text-white disabled:opacity-50">{saving ? "Saving…" : "Save page"}</button>
+            className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white disabled:opacity-50">{saving ? "Saving…" : "Save page"}</button>
         </>
       )}
     </section>
@@ -385,7 +385,7 @@ function SettingsManager({ onSaved }: { onSaved: (type: string) => Promise<void>
       {error && <p role="alert" className="text-sm text-red-700 lg:col-span-2">{error}</p>}
       {notice && <p role="status" className="text-sm text-emerald-700 lg:col-span-2">{notice}</p>}
       <div className="lg:col-span-2"><button type="button" onClick={() => void save()} disabled={saving}
-        className="school-button bg-[#172B4D] text-white disabled:opacity-50">{saving ? "Saving…" : "Save settings"}</button></div>
+        className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white disabled:opacity-50">{saving ? "Saving…" : "Save settings"}</button></div>
     </div>
   );
 }
@@ -444,7 +444,7 @@ function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<void> }) 
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} /> Publish this news item</label>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
-        <button type="button" disabled={saving} onClick={() => void save()} className="school-button bg-[#172B4D] text-white">{saving ? "Saving…" : id ? "Update news" : "Create news"}</button>
+        <button type="button" disabled={saving} onClick={() => void save()} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white">{saving ? "Saving…" : id ? "Update news" : "Create news"}</button>
         {id && <button type="button" onClick={() => { setId(""); setTitle(""); setSummary(""); setBody(""); setPublished(false); }} className="ml-2 text-sm text-slate-600 underline">Cancel edit</button>}
       </div>
       <div>
@@ -551,8 +551,8 @@ function JsonRecordManager({ resource, title, fields, onSaved }: {
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
         <div className="flex gap-2">
-          <button type="button" onClick={() => void save()} disabled={saving} className="school-button bg-[#172B4D] text-white">{saving ? "Saving…" : id ? "Update record" : "Create record"}</button>
-          {id && <button type="button" onClick={() => void remove()} disabled={saving} className="school-button bg-red-50 text-red-700">Delete</button>}
+          <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white">{saving ? "Saving…" : id ? "Update record" : "Create record"}</button>
+          {id && <button type="button" onClick={() => void remove()} disabled={saving} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-red-50 text-red-700">Delete</button>}
         </div>
       </div>
       <div>
@@ -656,7 +656,7 @@ export function AdminConsole() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div>
-            <p className="caption-2 text-[#172B4D]">Satyam International School</p>
+            <p className="text-sm font-normal leading-5 text-[#172B4D]">Satyam International School</p>
             <p className="text-lg font-semibold text-slate-900">School administration</p>
           </div>
           <div className="flex items-center gap-3">
@@ -678,8 +678,8 @@ export function AdminConsole() {
 
         <main id="main-content">
           <div className="mb-6">
-            <h1 className="heading-4">{tabs.find((item) => item.id === tab)?.label}</h1>
-            <p className="body-6 mt-2 text-slate-500">Manage school enquiries, website content and published information.</p>
+            <h1 className="text-3xl font-semibold leading-9">{tabs.find((item) => item.id === tab)?.label}</h1>
+            <p className="text-sm font-normal leading-5 mt-2 text-slate-500">Manage school enquiries, website content and published information.</p>
           </div>
 
           {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
@@ -721,8 +721,8 @@ export function AdminConsole() {
                 <select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
                   <option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option>
                 </select>
-                <button type="button" onClick={() => void loadSubmissions()} className="school-button bg-white text-slate-700 ring-1 ring-slate-200">Search</button>
-                <button type="button" onClick={exportCsv} disabled={!submissions.length} className="school-button bg-[#172B4D] text-white disabled:opacity-50">Export CSV</button>
+                <button type="button" onClick={() => void loadSubmissions()} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-white text-slate-700 ring-1 ring-slate-200">Search</button>
+                <button type="button" onClick={exportCsv} disabled={!submissions.length} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white disabled:opacity-50">Export CSV</button>
               </div>
               {loading ? <LoadingRows /> : <SubmissionTable rows={submissions} onStatusChange={updateStatus} />}
             </section>
@@ -735,7 +735,7 @@ export function AdminConsole() {
             <div className="grid gap-4 lg:grid-cols-2">
               <CloudinaryUpload folder="sis-school/images" />
               <CloudinaryUpload folder="sis-school/documents" />
-              <p className="body-6 text-slate-500 lg:col-span-2">Uploads are signed on the server. The resulting secure URL and public ID are saved to the mediaAssets collection.</p>
+              <p className="text-sm font-normal leading-5 text-slate-500 lg:col-span-2">Uploads are signed on the server. The resulting secure URL and public ID are saved to the mediaAssets collection.</p>
             </div>
           )}
           {tab === "gallery" && (

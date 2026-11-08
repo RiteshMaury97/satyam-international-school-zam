@@ -20,5 +20,5 @@ export function ThemeToggle() {
     setIsDark(nextDark);
   }
 
-  return <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} aria-pressed={isDark}>{isDark ? "☀" : "☾"}</button>;
+  return <button type="button" className="grid size-10 place-items-center rounded-full border border-[#13253C]/30 bg-transparent text-inherit" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} aria-pressed={isDark}>{isDark ? "â˜€" : "â˜¾"}</button>;
 }

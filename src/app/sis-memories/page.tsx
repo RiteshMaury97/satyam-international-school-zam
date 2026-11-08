@@ -16,9 +16,9 @@ export default async function SisMemoriesPage() {
   return (
     <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
       <header className="mb-9 max-w-3xl">
-        <p className="caption-1 text-[#172B4D]">Satyam International School</p>
-        <h1 className="heading-2 mt-3 text-slate-900">SIS Memories</h1>
-        <p className="body-3 mt-4 text-slate-600">
+        <p className="text-sm font-medium leading-5 text-[#172B4D]">Satyam International School</p>
+        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3 text-slate-900">SIS Memories</h1>
+        <p className="text-base font-normal leading-6 mt-4 text-slate-600">
           Browse school albums and revisit moments from our school community.
         </p>
       </header>

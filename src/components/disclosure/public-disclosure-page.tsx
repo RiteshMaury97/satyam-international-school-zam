@@ -22,18 +22,18 @@ export function PublicDisclosurePage({ data }: Props) {
       </nav>
       <header className="mb-9 flex flex-col gap-5 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between print:mb-5 print:pb-4">
         <div className="max-w-3xl">
-          <p className="caption-1 text-[#172B4D]">Satyam International School</p>
-          <h1 className="heading-2 mt-3 text-slate-900">Mandatory Public Disclosure</h1>
-          <p className="body-3 mt-4 text-slate-600">School information and supporting documents published for public reference.</p>
+          <p className="text-sm font-medium leading-5 text-[#172B4D]">Satyam International School</p>
+          <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3 text-slate-900">Mandatory Public Disclosure</h1>
+          <p className="text-base font-normal leading-6 mt-4 text-slate-600">School information and supporting documents published for public reference.</p>
           <p className="mt-3 text-sm text-slate-600"><span className="font-semibold text-slate-800">Last updated:</span> {updatedLabel(data.lastUpdated)}</p>
         </div>
-        <button type="button" onClick={() => window.print()} className="school-button w-fit bg-[#172B4D] text-white print:hidden">Print this page</button>
+        <button type="button" onClick={() => window.print()} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] w-fit bg-[#172B4D] text-white print:hidden">Print this page</button>
       </header>
 
       <div className="space-y-9">
         {data.sections.map((section) => (
           <section key={section.id} aria-labelledby={`disclosure-${section.id}`} className="break-inside-avoid">
-            <h2 id={`disclosure-${section.id}`} className="heading-4 mb-4 border-b border-slate-200 pb-3 text-slate-900">{section.title}</h2>
+            <h2 id={`disclosure-${section.id}`} className="text-3xl font-semibold leading-9 mb-4 border-b border-slate-200 pb-3 text-slate-900">{section.title}</h2>
             {section.id === "staff-teaching" && data.teachingStaff.length > 0 ? (
               <div className="mb-4 overflow-x-auto rounded-xl border border-slate-200">
                 <table className="w-full min-w-[640px] border-collapse text-left text-sm">

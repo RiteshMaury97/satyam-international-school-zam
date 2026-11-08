@@ -67,15 +67,15 @@ export function StaffDirectory({ members }: { members: StaffMember[] }) {
 
       {grouped.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-          <p className="body-3 text-slate-600">Staff details will be added soon.</p>
+          <p className="text-base font-normal leading-6 text-slate-600">Staff details will be added soon.</p>
         </div>
       ) : (
         <div className="space-y-12">
           {grouped.map(([groupName, groupMembers]) => (
             <section key={groupName} aria-labelledby={`department-${groupName.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`}>
               <div className="mb-5 flex items-center justify-between gap-4">
-                <h2 id={`department-${groupName.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`} className="heading-4 text-slate-900">{groupName}</h2>
-                <span className="caption-2 text-slate-500">{groupMembers.length} {groupMembers.length === 1 ? "staff member" : "staff members"}</span>
+                <h2 id={`department-${groupName.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`} className="text-3xl font-semibold leading-9 text-slate-900">{groupName}</h2>
+                <span className="text-sm font-normal leading-5 text-slate-500">{groupMembers.length} {groupMembers.length === 1 ? "staff member" : "staff members"}</span>
               </div>
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {groupMembers.map((member) => (
@@ -84,8 +84,8 @@ export function StaffDirectory({ members }: { members: StaffMember[] }) {
                       <StaffPhoto member={member} />
                     </div>
                     <div className="p-5">
-                      <h3 className="title-2 text-slate-900">{member.name}</h3>
-                      <p className="body-4 mt-1 text-slate-600">{member.role}</p>
+                      <h3 className="text-lg font-medium leading-7 text-slate-900">{member.name}</h3>
+                      <p className="text-sm font-semibold leading-5 mt-1 text-slate-600">{member.role}</p>
                     </div>
                   </article>
                 ))}

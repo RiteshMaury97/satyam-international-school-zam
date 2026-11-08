@@ -49,13 +49,13 @@ export function AdminLoginForm() {
   return (
     <form onSubmit={submit} className="space-y-5">
       <div>
-        <label htmlFor="admin-email" className="body-5 mb-2 block">Email address</label>
+        <label htmlFor="admin-email" className="text-sm font-medium leading-5 mb-2 block">Email address</label>
         <input id="admin-email" type="email" autoComplete="username" required value={email}
           onChange={(event) => setEmail(event.target.value)}
           className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15" />
       </div>
       <div>
-        <label htmlFor="admin-password" className="body-5 mb-2 block">Password</label>
+        <label htmlFor="admin-password" className="text-sm font-medium leading-5 mb-2 block">Password</label>
         <input id="admin-password" type="password" autoComplete="current-password" required value={password}
           onChange={(event) => setPassword(event.target.value)}
           className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15" />
@@ -66,7 +66,7 @@ export function AdminLoginForm() {
       </div>
       {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
       <button type="submit" disabled={loading || !token}
-        className="school-button w-full bg-[#172B4D] text-white disabled:cursor-not-allowed disabled:opacity-50">
+        className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] w-full bg-[#172B4D] text-white disabled:cursor-not-allowed disabled:opacity-50">
         {loading ? "Signing in…" : "Sign in"}
       </button>
     </form>

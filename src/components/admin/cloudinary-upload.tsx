@@ -98,7 +98,7 @@ export function CloudinaryUpload({ folder, accept = "image/*,application/pdf", o
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <label className="body-5 mb-3 block" htmlFor={`upload-${folder}`}>Upload file</label>
+      <label className="text-sm font-medium leading-5 mb-3 block" htmlFor={`upload-${folder}`}>Upload file</label>
       <input id={`upload-${folder}`} type="file" accept={accept}
         disabled={loading} onChange={(event) => {
           const file = event.target.files?.[0];
