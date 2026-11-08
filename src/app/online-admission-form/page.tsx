@@ -1,0 +1,86 @@
+import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
+import Link from "next/link";
+import { AdmissionForm } from "@/components/admission/admission-form";
+
+export function generateMetadata(): Metadata {
+  return pageMetadata("Online admission enquiry", "Send an admission enquiry to Satyam International School in Lodipur, Zamania.", "/online-admission-form");
+}
+
+;
+
+const steps = [
+  {
+    number: "01",
+    title: "Send your enquiry",
+    description: "Share your contact details and the class you are interested in."
+  },
+  {
+    number: "02",
+    title: "Speak with our team",
+    description: "Our admission team will contact you using the phone number you provide."
+  },
+  {
+    number: "03",
+    title: "Visit the campus",
+    description: "Discuss your questions with the school team and arrange a campus visit."
+  }
+];
+
+export default function OnlineAdmissionFormPage() {
+  return (
+    <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
+      <nav aria-label="Breadcrumb" className="caption-2 mb-6 text-[#667085]">
+        <Link href="/" className="hover:text-[#172B4D]">Home</Link>
+        <span className="mx-2">/</span>
+        <span className="text-[#344054]">Online Admission Form</span>
+      </nav>
+
+      <div className="max-w-3xl">
+        <p className="caption-1 mb-3 text-[#172B4D]">Satyam International School</p>
+        <h1 className="heading-2">Enquire about admission</h1>
+        <p className="body-3 mt-4 text-[#667085]">
+          Share a few details with us. Our admission team will contact you to discuss your enquiry.
+        </p>
+      </div>
+
+      <div className="mt-10 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <AdmissionForm />
+
+        <aside className="space-y-6 lg:sticky lg:top-8">
+          <section className="rounded-2xl bg-[#172B4D] p-6 text-white">
+            <h2 className="heading-5">What happens next</h2>
+            <ol className="mt-6 space-y-6">
+              {steps.map((step) => (
+                <li key={step.number} className="flex gap-4">
+                  <span className="title-4 flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15">
+                    {step.number}
+                  </span>
+                  <div>
+                    <h3 className="title-3">{step.title}</h3>
+                    <p className="body-6 mt-1 text-white/75">{step.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
+            <h2 className="heading-6">No obligation</h2>
+            <p className="body-6 mt-2 text-[#667085]">
+              Sending an enquiry does not commit you to admission. Speak with the school team before you decide.
+            </p>
+          </section>
+
+          <section className="rounded-2xl bg-[#E9EDF3] p-6">
+            <h2 className="title-2 text-[#101828]">Need help?</h2>
+            <p className="body-6 mt-2 text-[#475467]">Call the school between 9:00 AM and 4:00 PM, Monday to Saturday.</p>
+            <a href="tel:+919336950476" className="title-3 mt-3 inline-block text-[#172B4D] underline underline-offset-4">
+              +91 9336950476
+            </a>
+          </section>
+        </aside>
+      </div>
+    </main>
+  );
+}

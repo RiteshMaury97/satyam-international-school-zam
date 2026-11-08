@@ -1,0 +1,90 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    function isPublished() {
+      return resource.data.status == "published" || resource.data.published == true;
+    }
+
+    match /pages/{pageId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /news/{newsId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /gallery/{albumId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /galleryAlbums/{albumId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /galleryPhotos/{photoId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /documents/{documentId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /staff/{staffId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /disclosure/{disclosureId} {
+      allow read: if isPublished();
+      allow write: if false;
+    }
+
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /admissionEnquiries/{enquiryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /generalEnquiries/{enquiryId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /parentComplaints/{complaintId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /studentComplaints/{complaintId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /admissionRateLimits/{id} {
+      allow read, write: if false;
+    }
+    match /contactFormRateLimits/{id} {
+      allow read, write: if false;
+    }
+    match /mediaAssets/{id} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

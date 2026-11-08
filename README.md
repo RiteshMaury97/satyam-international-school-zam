@@ -1,0 +1,228 @@
+# Satyam International School website
+
+A mobile first school website built with Next.js 15 App Router, strict TypeScript, Tailwind CSS, Firebase Authentication and Firestore, Firebase Admin SDK, Cloudinary, Cloudflare Turnstile, Zod and React Hook Form.
+
+## Requirements
+
+- Node.js 20.9 or later
+- npm 10 or later
+- A Firebase project with Authentication and Firestore enabled
+- A Cloudinary account
+- A Cloudflare Turnstile widget
+
+## Local setup
+
+```bash
+npm install
+cp .env.example .env.local
+# Fill in the environment values below
+npm run dev
+```
+
+Open `http://localhost:3000`. Restart the development server after changing environment variables.
+
+## Environment variables
+
+| Variable | Where it is used | Required |
+|---|---|---|
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase browser SDK | Yes |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase browser SDK | Yes |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase browser SDK | Yes |
+| `FIREBASE_ADMIN_PROJECT_ID` | Firebase Admin SDK | Yes |
+| `FIREBASE_ADMIN_CLIENT_EMAIL` | Firebase Admin service account | Yes |
+| `FIREBASE_ADMIN_PRIVATE_KEY` | Firebase Admin service account private key; preserve newlines or use `\n` | Yes |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Cloudinary client configuration | Yes for Cloudinary images/uploads |
+| `CLOUDINARY_API_KEY` | Server side signed uploads | Yes for uploads |
+| `CLOUDINARY_API_SECRET` | Server side signed uploads | Yes for uploads |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile browser widget | Yes for forms and admin login |
+| `TURNSTILE_SECRET_KEY` | Server side Turnstile Siteverify | Yes for forms and admin login |
+| `NOTIFY_EMAIL` | Form notification recipient | Yes if email notifications are required |
+| `SMTP_HOST` | SMTP server hostname | Optional, required for email notifications |
+| `SMTP_PORT` | SMTP server port, usually `587` | Optional, required for email notifications |
+| `SMTP_SECURE` | `true` for implicit TLS, otherwise `false` | Optional |
+| `SMTP_USER` | SMTP username | Optional, required for email notifications |
+| `SMTP_PASSWORD` | SMTP password or app password | Optional, required for email notifications |
+| `SMTP_FROM` | Verified sender address | Optional, required for email notifications |
+| `REVALIDATE_SECRET` | Bearer secret for on demand cache revalidation | Recommended |
+| `ADMIN_SEED_EMAIL` | One time first administrator bootstrap | Only while seeding |
+| `ADMIN_SEED_PASSWORD` | One time first administrator password | Only while seeding |
+
+Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`, service account JSON, Cloudinary secrets or Turnstile secrets.
+
+## Firebase setup
+
+1. Create a Firebase project and register a Web app.
+2. Copy the Web app API key, Auth domain and Project ID into the three `NEXT_PUBLIC_FIREBASE_*` variables.
+3. In Firebase Authentication, enable **Email/Password** sign in.
+4. Create a Firestore database in production mode.
+5. In Project settings, create a service account key. Put its project ID, client email and private key into `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` and `FIREBASE_ADMIN_PRIVATE_KEY`. For `.env.local`, a multiline private key is accepted; escaped `\n` is also normalized by the server helper.
+6. Deploy the checked in rules:
+
+   ```bash
+   firebase login
+   firebase use YOUR_FIREBASE_PROJECT_ID
+   firebase deploy --only firestore:rules
+   ```
+
+7. Verify the rules in the Firebase console or Emulator Suite before production. Public reads are limited to published public content. Browser writes are denied. Form submissions, admin reads and content mutations use server routes with Firebase Admin SDK; Admin SDK operations bypass Firestore Security Rules and must remain protected by server authentication and validation.
+
+### Firestore collections
+
+- Public published content: `pages`, `news`, `gallery`, `documents`, `staff`, `disclosure`.
+- Public site configuration: `settings` (currently readable by the public; store only non sensitive display settings here).
+- Restricted submissions: `admissionEnquiries`, `generalEnquiries`, `parentComplaints`, `studentComplaints`.
+- Restricted operational data: `admissionRateLimits`, `contactFormRateLimits`, `mediaAssets`.
+
+The rules deny client writes to all collections. Do not put passwords, private keys, student records or other confidential information in public content collections.
+
+### Create the first administrator
+
+1. Add Firebase Admin credentials to the local environment.
+2. Set `ADMIN_SEED_EMAIL` and `ADMIN_SEED_PASSWORD` to the intended administrator email and a strong, unique temporary password.
+3. Run:
+
+   ```bash
+   npm run seed:admin
+   ```
+
+4. The script creates the Firebase Authentication user if it does not exist, updates the password if it already exists, and assigns the custom claim `admin: true`.
+5. Remove `ADMIN_SEED_PASSWORD` from `.env.local` and from the hosting environment immediately after seeding. Do not leave the seed password configured in production.
+6. Open `/admin/login`, sign in with that account, and confirm the admin dashboard loads. Additional administrators should be provisioned deliberately and assigned the `admin: true` custom claim through a trusted administrative process.
+
+The admin session is an HTTP only, Secure, SameSite Strict cookie. The server verifies the Firebase session and the `admin` custom claim for protected admin pages and API routes. The middleware cookie presence check is only an early redirect; it is not the authorization boundary.
+
+## Cloudinary setup
+
+1. Create a Cloudinary account and open the Dashboard.
+2. Copy the Cloud name into `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, the API Key into `CLOUDINARY_API_KEY`, and the API Secret into `CLOUDINARY_API_SECRET`.
+3. Keep the API Secret server side only. The application signs upload parameters in `/api/cloudinary/sign`; the browser uploads directly to Cloudinary using the returned signature.
+4. Configure upload restrictions in Cloudinary for allowed file types and maximum file sizes. Only allow image formats and PDFs that the school intends to publish.
+5. Use the Cloudinary secure URL and public ID when editing gallery albums, staff profiles, school page image slots and disclosure documents. Public images are delivered from `res.cloudinary.com`.
+
+## Cloudflare Turnstile setup
+
+1. In the Cloudflare dashboard, open Turnstile and create a widget for the production hostname `sischool.in` and any additional hostname used for preview deployments.
+2. Choose the managed challenge mode unless the school's security requirements specify otherwise.
+3. Copy the Site Key to `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and Secret Key to `TURNSTILE_SECRET_KEY`.
+4. Add both values to the hosting environment. The site key is public; the secret key must remain server side.
+5. The admission form, general enquiry form, parent complaint form, student complaint form and admin login all require a Turnstile token. Their API routes validate the token with Cloudflare Siteverify before continuing.
+6. For local testing only, Cloudflare's always pass test keys are:
+   - Site key: `1x00000000000000000000AA`
+   - Secret key: `1x0000000000000000000000000000000AA`
+
+Replace test keys with production keys before launch. A missing or invalid token must be rejected by the server even if a browser form is manipulated.
+
+## Content and admin workflows
+
+- `/admin` is the protected content console.
+- **Pages** manages Firestore `pages` records used by About Us and School Info content pages.
+- **Documents** manages Cloudinary PDFs and metadata for timetables, model papers, syllabus and CBSE curriculum pages.
+- **Staff** manages staff name, role, department, Cloudinary photo, alt text and display order.
+- **Disclosure** manages structured mandatory public disclosure records. Supporting PDFs are managed under Documents.
+- **Gallery** manages published SIS Memories albums and photo metadata.
+- Public content is filtered to published records and cached for up to one hour. The admin save flow calls the revalidation endpoint for the relevant content type.
+
+To seed initial editable page templates after Firebase Admin is configured:
+
+```bash
+npm run seed:pages
+```
+
+The seed script is intended for initial page records. Review its output in Firestore before publishing the pages.
+
+## Forms and email notifications
+
+Admission enquiries are stored in `admissionEnquiries`. General enquiries are stored in `generalEnquiries`, parent complaints in `parentComplaints`, and student complaints in `studentComplaints`. Server routes validate payloads with Zod, verify Turnstile, apply a Firestore based rate limit and store the submission. SMTP notification failures do not roll back a successfully stored enquiry.
+
+Configure `NOTIFY_EMAIL` and the `SMTP_*` values if email notifications are required. Use an SMTP provider and sender address authorized for the school's domain. Test delivery and spam handling before launch.
+
+## SEO, accessibility and security
+
+- `src/app/sitemap.ts` generates the XML sitemap, including the configured public pages and published gallery album routes.
+- `src/app/robots.ts` allows public pages and disallows `/admin` and `/api/`.
+- Public routes provide canonical URLs, unique titles and descriptions, Open Graph and Twitter metadata. The homepage emits School and FAQ JSON LD structured data. The generated Open Graph image is served from `/opengraph-image`.
+- `next.config.ts` sets Content Security Policy, HSTS, frame and content type protections, Referrer Policy and Permissions Policy. CSP explicitly permits `challenges.cloudflare.com`, `api.cloudinary.com` and `res.cloudinary.com`, along with the Firebase endpoints used by the client SDK.
+- Admin session cookies are `HttpOnly`, `Secure`, `SameSite=Strict` and path scoped to `/`.
+- `firestore.rules` denies browser writes and restricts submission reads to admin authenticated clients. Server routes use Firebase Admin and must keep their own authorization checks.
+- The site includes a skip link, visible keyboard focus, semantic landmarks, responsive navigation, a theme toggle and reduced motion CSS.
+
+Before production, run the manual test matrix in the release checklist below using the actual production domain and credentials. Do not treat static source checks as a substitute for browser testing.
+
+## Deploy to Vercel (recommended)
+
+1. Push the project to a private or public Git repository.
+2. Create a Vercel project and import the repository. Select the Next.js framework preset.
+3. Set the production domain to `sischool.in` and configure the DNS records Vercel provides.
+4. Add every required environment variable from the table above in Vercel Project Settings → Environment Variables. Use production Firebase, Cloudinary and Turnstile credentials. Add the production domain to the Turnstile widget's allowed hostnames.
+5. Deploy Firestore rules with the Firebase CLI before enabling public forms.
+6. Run the production build in Vercel. Resolve all build, lint and type errors before promoting the deployment.
+7. After the first deployment, verify the canonical host, HTTPS redirect, security headers, `/robots.txt`, `/sitemap.xml`, Open Graph image, admin login and each public form.
+8. Seed the first administrator using the one time seed variables in a trusted local environment or protected deployment job, then remove the seed password.
+
+For a Firebase App Hosting deployment instead, connect the repository to Firebase App Hosting, configure the same environment values as App Hosting backend secrets or environment variables, set the production domain and Turnstile hostname, and run the same Firestore rules deployment and post deployment checks. Never put Firebase Admin or Cloudinary secrets in client build variables.
+
+## Release checklist
+
+Run these checks against a production preview with valid Firebase, Cloudinary, SMTP and Turnstile credentials:
+
+- [ ] Every desktop and mobile navigation link resolves to the intended page.
+- [ ] Admission form accepts valid data with a valid Turnstile token.
+- [ ] Admission form rejects missing, expired and invalid Turnstile tokens.
+- [ ] General enquiry, parent complaint and student complaint forms accept valid submissions and reject invalid Turnstile tokens.
+- [ ] Admin login rejects invalid Turnstile tokens and non admin accounts.
+- [ ] No horizontal overflow at 390 CSS pixels and at 320 CSS pixels.
+- [ ] Keyboard only navigation reaches every link, menu, form field, button and dialog control in a logical order; focus is visible.
+- [ ] Reduced motion is respected with the operating system preference enabled.
+- [ ] Light and dark themes are checked on the homepage, forms, document lists, staff directory, disclosure page and admin login.
+- [ ] Print preview for Mandatory Public Disclosure is readable and omits site navigation and footer.
+- [ ] Firestore rules are deployed and verified with unauthenticated, authenticated non admin and admin test identities.
+- [ ] Check mobile Lighthouse Performance, Accessibility and SEO. Target 90 or higher in each category; record the tested URL, date, device profile and report before release.
+
+## Available commands
+
+```bash
+npm run dev
+npm run build
+npm run lint
+npm run typecheck
+npm run seed:pages
+npm run seed:admin
+```
+
+## School supplied content still required
+
+Replace every marked `{{...}}` value and every empty content slot with school approved information before final publication. The current placeholders are:
+
+### Homepage and brand assets
+- `{{School building photograph}}` and the official school logo or brand asset.
+
+### About Us pages
+- About School: `{{School introduction}}`, `{{School vision}}`, `{{School mission}}`, `{{School approach to learning}}`.
+- Director’s desk: `{{Director’s message}}`, `{{Director’s vision and priorities}}`, plus the approved director portrait.
+- General Instruction: `{{General instructions introduction}}`, `{{Attendance and punctuality instructions}}`, `{{Student conduct instructions}}`, `{{Parent communication instructions}}`.
+- Principal Desk: `{{Principal’s message}}`, `{{Principal’s academic vision}}`, `{{Principal’s message to students and parents}}`, plus the approved principal portrait.
+- Special Features: `{{Learning environment details}}`, `{{Academic features}}`, `{{Co curricular activities details}}`, `{{Student support features}}`.
+
+### Admission and School Info pages
+- Admission Procedure: `{{Dates to be confirmed by the school}}`, `{{Class wise eligibility to be confirmed by the school}}`, `{{Class wise eligibility to be confirmed}}`, `{{Admission step to be confirmed}}`, `{{Admission step to be confirmed by the school}}`, `{{Details and dates to be confirmed by the school}}`, `{{Details to be confirmed by the school}}`, `{{Documents required for admission to be confirmed by the school}}`, and `{{Required documents to be confirmed by the school}}`.
+- Mode of Admission: `{{Eligibility to be confirmed}}`, `{{Class wise criteria to be confirmed by the school}}`, `{{Admission process to be confirmed}}`, and `{{Process details to be confirmed by the school}}`.
+- Academic System: `{{School to confirm}}` for any missing school approved details.
+- Co – Curricular Activities: `{{Activity to be confirmed}}`, `{{Activity details to be confirmed by the school}}`, and each `{{Cloudinary image to be added}}` slot.
+- School Uniform: `{{Boys uniform details to be confirmed by the school}}`, `{{Girls uniform details to be confirmed by the school}}`, and approved boys’ and girls’ uniform photographs. The page renderer also marks missing uniform copy as `{{Uniform details to be confirmed by the school}}`.
+- Fill any other page specific `{{Details to be confirmed by the school}}` values with approved copy.
+
+### Documents and staff
+- Upload the confirmed Class Time Table, Model Papers, Annual Exam Time Table, Half Yearly Time Table, SiS syllabus PDFs for 2025-26, 2024-25, 2023-24 and 2022-23, and CBSE Class 9 and Class 10 curriculum PDFs.
+- Add each staff member’s confirmed name, role, department, Cloudinary photograph and accurate image alt text. Do not publish sample or invented staff identities.
+
+### Mandatory Public Disclosure
+- Fill every `{{Information to be provided by the school}}` and `{{Disclosure item title to be provided}}` field with verified information.
+- Supply the official `{{Last updated date to be provided by the school}}` and each `{{Document not provided}}` PDF link.
+- Supply confirmed teaching staff `{{Designation to be provided}}`, `{{Qualification to be provided}}` and `{{Experience to be provided}}` values.
+- Provide all official general information, certificates, affiliation details, results and academic data, teaching staff details, and school infrastructure figures. Do not estimate or infer statutory disclosure values.
+
+### Legal, contact and operational details
+- `{{Full privacy policy}}`, including the data controller contact, purposes, lawful basis or consent process, retention periods, data rights, grievance contact and child data handling details approved by the school.
+- Confirm that the primary phone number supports WhatsApp before using the WhatsApp contact link.
+- Confirm the production deployment provider and domain DNS ownership before launch. Vercel is the documented primary deployment path; Firebase App Hosting is included as an alternative.
+
