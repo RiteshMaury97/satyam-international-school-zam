@@ -108,7 +108,7 @@ export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: Gall
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-3 sm:p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-deep/95 p-3 sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -136,7 +136,7 @@ export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: Gall
 
         <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
           <button type="button" onClick={previous} aria-label="Previous photo"
-            className="absolute left-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-3xl text-white hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+            className="absolute left-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-deep/50 text-3xl text-white hover:bg-brand-deep/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
             ‹
           </button>
           {imageError ? (
@@ -153,7 +153,7 @@ export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: Gall
             />
           )}
           <button type="button" onClick={next} aria-label="Next photo"
-            className="absolute right-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-black/50 text-3xl text-white hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+            className="absolute right-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-deep/50 text-3xl text-white hover:bg-brand-deep/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
             ›
           </button>
         </div>

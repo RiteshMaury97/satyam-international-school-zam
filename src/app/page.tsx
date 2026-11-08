@@ -40,7 +40,7 @@ export default async function HomePage() {
   try { albums = await getGalleryAlbums(); } catch { /* The public homepage remains available if gallery storage is offline. */ }
 
   return (
-    <main id="main-content" className="overflow-hidden bg-[#FAF6ED] text-[#1C262F]">
+    <main id="main-content" className="overflow-hidden bg-background-primary text-text-primary">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schoolJsonLd).replace(/</g, "\\u003c") }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }} />
       <HomePageContent albums={albums} faqs={faqs} />

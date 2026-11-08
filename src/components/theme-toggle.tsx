@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Moon, Sun } from "@phosphor-icons/react/dist/ssr";
 
 export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
@@ -20,5 +21,5 @@ export function ThemeToggle() {
     setIsDark(nextDark);
   }
 
-  return <button type="button" className="grid size-10 place-items-center rounded-full border border-[#13253C]/30 bg-transparent text-inherit" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} aria-pressed={isDark}>{isDark ? "â˜€" : "â˜¾"}</button>;
+  return <button type="button" className="grid size-10 place-items-center rounded-full border border-brand-deep/30 bg-transparent text-inherit" onClick={toggleTheme} aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"} aria-pressed={isDark}>{isDark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}</button>;
 }

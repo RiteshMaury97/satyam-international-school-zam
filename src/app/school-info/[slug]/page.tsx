@@ -62,9 +62,9 @@ export default async function SchoolInfoPage({ params }: { params: Promise<{ slu
     return (
       <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
         <header className="mb-9 max-w-3xl">
-          <p className="text-sm font-medium leading-5 text-[#172B4D]">Satyam International School</p>
-          <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3 text-slate-900">Staff Detail</h1>
-          <p className="text-base font-normal leading-6 mt-4 text-slate-600">Meet the people who support teaching and learning at our school.</p>
+          <p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p>
+          <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3 text-text-primary">Staff Detail</h1>
+          <p className="text-base font-normal leading-6 mt-4 text-text-secondary">Meet the people who support teaching and learning at our school.</p>
         </header>
         <StaffDirectory members={members} />
       </main>

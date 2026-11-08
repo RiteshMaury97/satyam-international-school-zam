@@ -52,21 +52,21 @@ export function AdminLoginForm() {
         <label htmlFor="admin-email" className="text-sm font-medium leading-5 mb-2 block">Email address</label>
         <input id="admin-email" type="email" autoComplete="username" required value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15" />
+          className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40" />
       </div>
       <div>
         <label htmlFor="admin-password" className="text-sm font-medium leading-5 mb-2 block">Password</label>
         <input id="admin-password" type="password" autoComplete="current-password" required value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-[#172B4D] focus:ring-2 focus:ring-[#172B4D]/15" />
+          className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40" />
       </div>
       <div className="overflow-hidden">
         <Turnstile siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} onSuccess={setToken}
           onExpire={() => setToken("")} onError={() => setToken("")} />
       </div>
-      {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-status-danger-bg px-4 py-3 text-sm text-status-danger">{error}</p>}
       <button type="submit" disabled={loading || !token}
-        className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] w-full bg-[#172B4D] text-white disabled:cursor-not-allowed disabled:opacity-50">
+        className="btn btn-primary w-full disabled:cursor-not-allowed disabled:opacity-70">
         {loading ? "Signing in…" : "Sign in"}
       </button>
     </form>

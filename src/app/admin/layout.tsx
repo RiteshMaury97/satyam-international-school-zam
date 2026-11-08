@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function AdminLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className="relative min-h-screen bg-[#F3F5F8] text-slate-900">
+    <div className="relative min-h-screen bg-background-secondary text-text-primary">
       <div className="absolute right-4 top-4 z-20"><ThemeToggle /></div>
       {children}
     </div>

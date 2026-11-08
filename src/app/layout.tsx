@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Montserrat, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -8,6 +8,13 @@ import { SiteChrome } from "@/components/site-chrome";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap"
+});
+
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap"
 });
 
@@ -34,8 +41,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${noto.variable}`}><a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-[180%] rounded-lg bg-white px-4 py-3 text-[#111] focus:translate-y-0">Skip to content</a><SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>{children}</SiteChrome></body>
+    <html lang="en" className={`${inter.variable} ${montserrat.variable} ${noto.variable}`}>
+      <body><a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-[180%] rounded-lg bg-white px-4 py-3 text-text-primary focus:translate-y-0">Skip to content</a><SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>{children}</SiteChrome></body>
     </html>
   );
 }

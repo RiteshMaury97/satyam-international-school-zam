@@ -91,17 +91,17 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 function StatusPill({ status }: { status: string }) {
-  const style = status === "new" ? "bg-blue-50 text-blue-700" :
-    status === "contacted" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700";
+  const style = status === "new" ? "bg-status-info-bg text-brand-french" :
+    status === "contacted" ? "bg-status-warning-bg text-status-warning" : "bg-status-success-bg text-status-success";
   return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${style}`}>{status}</span>;
 }
 
 function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-slate-100 text-lg text-slate-500">○</div>
-      <h3 className="font-semibold text-slate-900">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{description}</p>
+    <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-12 text-center">
+      <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-background-secondary text-lg text-text-muted">○</div>
+      <h3 className="font-semibold text-text-primary">{title}</h3>
+      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-muted">{description}</p>
     </div>
   );
 }
@@ -109,7 +109,7 @@ function EmptyState({ title, description }: { title: string; description: string
 function LoadingRows() {
   return (
     <div className="space-y-3" aria-label="Loading content">
-      {[1, 2, 3, 4].map((item) => <div key={item} className="h-14 animate-pulse rounded-xl bg-slate-200" />)}
+      {[1, 2, 3, 4].map((item) => <div key={item} className="h-14 animate-pulse rounded-xl bg-background-tertiary" />)}
     </div>
   );
 }
@@ -119,9 +119,9 @@ function SubmissionTable({ rows, onStatusChange }: {
   onStatusChange: (row: Submission, status: Submission["status"]) => Promise<void>;
 }) {
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-2xl border border-border bg-white">
       <table className="w-full min-w-[850px] border-collapse text-left text-sm">
-        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <thead className="bg-background-secondary text-xs uppercase tracking-wide text-text-muted">
           <tr>
             <th className="px-4 py-3">Submission</th>
             <th className="px-4 py-3">Contact</th>
@@ -135,17 +135,17 @@ function SubmissionTable({ rows, onStatusChange }: {
           {rows.map((row) => (
             <tr key={`${row.submissionType}-${row.id}`} className="align-top">
               <td className="px-4 py-4">
-                <p className="font-semibold text-slate-900">{displayName(row)}</p>
-                <p className="mt-1 max-w-[240px] truncate text-xs text-slate-500">{String(row.subject ?? row.message ?? "")}</p>
+                <p className="font-semibold text-text-primary">{displayName(row)}</p>
+                <p className="mt-1 max-w-[240px] truncate text-xs text-text-muted">{String(row.subject ?? row.message ?? "")}</p>
               </td>
-              <td className="px-4 py-4 text-slate-600">{displayContact(row)}</td>
-              <td className="px-4 py-4 text-slate-600">{row.submissionType.replace(/([A-Z])/g, " $1").replace(/Enquiries|Complaints/g, "").trim()}</td>
-              <td className="px-4 py-4 text-slate-500">{formatDate(row.createdAt)}</td>
+              <td className="px-4 py-4 text-text-secondary">{displayContact(row)}</td>
+              <td className="px-4 py-4 text-text-secondary">{row.submissionType.replace(/([A-Z])/g, " $1").replace(/Enquiries|Complaints/g, "").trim()}</td>
+              <td className="px-4 py-4 text-text-muted">{formatDate(row.createdAt)}</td>
               <td className="px-4 py-4"><StatusPill status={row.status || "new"} /></td>
               <td className="px-4 py-4">
                 <select aria-label={`Update status for ${displayName(row)}`} value={row.status || "new"}
                   onChange={(event) => void onStatusChange(row, event.target.value as Submission["status"])}
-                  className="rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs text-slate-700">
+                  className="rounded-lg border border-border bg-white px-2 py-2 text-xs text-text-secondary">
                   <option value="new">New</option>
                   <option value="contacted">Contacted</option>
                   <option value="closed">Closed</option>
@@ -171,30 +171,30 @@ function BlockEditor({ value, onChange }: { value: RecordData[]; onChange: (valu
   return (
     <div className="space-y-4">
       {value.map((block, index) => (
-        <div key={`${String(block.type)}-${index}`} className="rounded-xl border border-slate-200 p-4">
+        <div key={`${String(block.type)}-${index}`} className="rounded-xl border border-border p-4">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">{String(block.type)} block</span>
+            <span className="text-xs font-semibold uppercase tracking-wide text-text-muted">{String(block.type)} block</span>
             <button type="button" onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
-              className="text-xs font-semibold text-red-600 hover:underline">Remove</button>
+              className="text-xs font-semibold text-status-danger hover:underline">Remove</button>
           </div>
           {block.type === "list" ? (
             <textarea rows={4} value={Array.isArray(block.items) ? block.items.map(String).join("\n") : ""}
               onChange={(event) => update(index, { items: event.target.value.split("\n") })}
               placeholder="One list item per line"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#172B4D]" />
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-brand-action" />
           ) : (
             <textarea rows={block.type === "heading" ? 2 : 5} value={String(block.text ?? "")}
               onChange={(event) => update(index, { text: event.target.value })}
               placeholder={block.type === "heading" ? "Section heading" : block.type === "richText" ? "Write rich text. Use **bold** or [link text](https://example.com)." : "Write paragraph content."}
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#172B4D]" />
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-brand-action" />
           )}
         </div>
       ))}
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => add("heading")} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Add heading</button>
-        <button type="button" onClick={() => add("paragraph")} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Add paragraph</button>
-        <button type="button" onClick={() => add("richText")} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Add rich text</button>
-        <button type="button" onClick={() => add("list")} className="rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold">Add list</button>
+        <button type="button" onClick={() => add("heading")} className="rounded-lg bg-background-secondary px-3 py-2 text-xs font-semibold">Add heading</button>
+        <button type="button" onClick={() => add("paragraph")} className="rounded-lg bg-background-secondary px-3 py-2 text-xs font-semibold">Add paragraph</button>
+        <button type="button" onClick={() => add("richText")} className="rounded-lg bg-background-secondary px-3 py-2 text-xs font-semibold">Add rich text</button>
+        <button type="button" onClick={() => add("list")} className="rounded-lg bg-background-secondary px-3 py-2 text-xs font-semibold">Add list</button>
       </div>
     </div>
   );
@@ -267,41 +267,41 @@ function PagesManager({ onSaved }: { onSaved: (type: string, slug?: string) => P
   return (
     <section className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-        <label className="text-sm font-semibold text-slate-700">Choose page
+        <label className="text-sm font-semibold text-text-secondary">Choose page
           <select value={slug} onChange={(event) => setSlug(event.target.value)}
-            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm">
+            className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm">
             {Object.entries(pageLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
-        <label className="text-sm font-semibold text-slate-700">Page title
+        <label className="text-sm font-semibold text-text-secondary">Page title
           <input value={title} onChange={(event) => setTitle(event.target.value)}
-            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+            className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm" />
         </label>
       </div>
       {loading ? <LoadingRows /> : (
         <>
           <div>
-            <h3 className="mb-3 font-semibold text-slate-900">Page content blocks</h3>
+            <h3 className="mb-3 font-semibold text-text-primary">Page content blocks</h3>
             <BlockEditor value={blocks} onChange={setBlocks} />
           </div>
           {slug !== "about-school" && slug !== "directors-desk" && slug !== "general-instruction" && slug !== "principal-desk" && slug !== "special-features" && (
-            <label className="block text-sm font-semibold text-slate-700">Structured page data (JSON)
+            <label className="block text-sm font-semibold text-text-secondary">Structured page data (JSON)
               <textarea value={contentJson} onChange={(event) => setContentJson(event.target.value)} rows={18} spellCheck={false}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-950 px-4 py-3 font-mono text-xs leading-6 text-slate-100"
+                className="mt-2 w-full rounded-xl border border-border bg-brand-deep px-4 py-3 font-mono text-xs leading-6 text-white"
                 aria-describedby="page-json-help" />
-              <span id="page-json-help" className="mt-2 block text-xs font-normal text-slate-500">Edit the page specific sections here. Uniform and activity image fields accept Cloudinary public IDs. Keep unconfirmed details marked with double braces.</span>
+              <span id="page-json-help" className="mt-2 block text-xs font-normal text-text-muted">Edit the page specific sections here. Uniform and activity image fields accept Cloudinary public IDs. Keep unconfirmed details marked with double braces.</span>
             </label>
           )}
           {(slug === "directors-desk" || slug === "principal-desk") && (
-            <label className="block text-sm font-semibold text-slate-700">Portrait Cloudinary public ID
+            <label className="block text-sm font-semibold text-text-secondary">Portrait Cloudinary public ID
               <input value={portrait} onChange={(event) => setPortrait(event.target.value)} placeholder="sis-school/portrait"
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm" />
+                className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm" />
             </label>
           )}
-          {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-          {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
+          {error && <p role="alert" className="text-sm text-status-danger">{error}</p>}
+          {notice && <p role="status" className="text-sm text-status-success">{notice}</p>}
           <button type="button" onClick={() => void save()} disabled={saving}
-            className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white disabled:opacity-50">{saving ? "Saving…" : "Save page"}</button>
+            className="btn btn-primary disabled:opacity-70">{saving ? "Saving…" : "Save page"}</button>
         </>
       )}
     </section>
@@ -356,19 +356,19 @@ function SettingsManager({ onSaved }: { onSaved: (type: string) => Promise<void>
       <label className="text-sm font-semibold">Fee structure
         <textarea rows={4} value={fields.feeStructure} onChange={(event) => update("feeStructure", event.target.value)}
           placeholder="Enter approved fee information or leave blank until confirmed."
-          className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+          className="mt-2 w-full rounded-xl border border-border p-3 font-normal" />
       </label>
-      <label className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold">
+      <label className="flex items-center gap-3 rounded-xl border border-border bg-white p-4 text-sm font-semibold">
         <input type="checkbox" checked={fields.admissionOpen} onChange={(event) => update("admissionOpen", event.target.checked)} />
         Admissions are currently open
       </label>
       <label className="text-sm font-semibold">Hero heading
         <input value={fields.heroTitle} onChange={(event) => update("heroTitle", event.target.value)}
-          className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+          className="mt-2 w-full rounded-xl border border-border p-3 font-normal" />
       </label>
       <label className="text-sm font-semibold">Hero description
         <textarea rows={3} value={fields.heroDescription} onChange={(event) => update("heroDescription", event.target.value)}
-          className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+          className="mt-2 w-full rounded-xl border border-border p-3 font-normal" />
       </label>
       {([
         ["contactPhonePrimary", "Primary phone"],
@@ -379,13 +379,13 @@ function SettingsManager({ onSaved }: { onSaved: (type: string) => Promise<void>
       ] as const).map(([key, label]) => (
         <label key={key} className="text-sm font-semibold">{label}
           <input value={fields[key]} onChange={(event) => update(key, event.target.value)}
-            className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+            className="mt-2 w-full rounded-xl border border-border p-3 font-normal" />
         </label>
       ))}
-      {error && <p role="alert" className="text-sm text-red-700 lg:col-span-2">{error}</p>}
-      {notice && <p role="status" className="text-sm text-emerald-700 lg:col-span-2">{notice}</p>}
+      {error && <p role="alert" className="text-sm text-status-danger lg:col-span-2">{error}</p>}
+      {notice && <p role="status" className="text-sm text-status-success lg:col-span-2">{notice}</p>}
       <div className="lg:col-span-2"><button type="button" onClick={() => void save()} disabled={saving}
-        className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white disabled:opacity-50">{saving ? "Saving…" : "Save settings"}</button></div>
+        className="btn btn-primary disabled:opacity-70">{saving ? "Saving…" : "Save settings"}</button></div>
     </div>
   );
 }
@@ -438,23 +438,23 @@ function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<void> }) 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
       <div className="space-y-4">
-        <label className="block text-sm font-semibold">Title<input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" /></label>
-        <label className="block text-sm font-semibold">Summary<textarea rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" /></label>
-        <label className="block text-sm font-semibold">Article content<textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" /></label>
+        <label className="block text-sm font-semibold">Title<input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full rounded-xl border border-border p-3 font-normal" /></label>
+        <label className="block text-sm font-semibold">Summary<textarea rows={2} value={summary} onChange={(e) => setSummary(e.target.value)} className="mt-2 w-full rounded-xl border border-border p-3 font-normal" /></label>
+        <label className="block text-sm font-semibold">Article content<textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} className="mt-2 w-full rounded-xl border border-border p-3 font-normal" /></label>
         <label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} /> Publish this news item</label>
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
-        <button type="button" disabled={saving} onClick={() => void save()} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white">{saving ? "Saving…" : id ? "Update news" : "Create news"}</button>
-        {id && <button type="button" onClick={() => { setId(""); setTitle(""); setSummary(""); setBody(""); setPublished(false); }} className="ml-2 text-sm text-slate-600 underline">Cancel edit</button>}
+        {error && <p role="alert" className="text-sm text-status-danger">{error}</p>}
+        {notice && <p role="status" className="text-sm text-status-success">{notice}</p>}
+        <button type="button" disabled={saving} onClick={() => void save()} className="btn btn-primary">{saving ? "Saving…" : id ? "Update news" : "Create news"}</button>
+        {id && <button type="button" onClick={() => { setId(""); setTitle(""); setSummary(""); setBody(""); setPublished(false); }} className="ml-2 text-sm text-text-secondary underline">Cancel edit</button>}
       </div>
       <div>
         <h3 className="mb-3 font-semibold">Existing news</h3>
         {loading ? <LoadingRows /> : items.length === 0 ? <EmptyState title="No news items yet" description="Create a news item using the form." /> : (
           <div className="space-y-2">{items.map((item) => (
             <button key={String(item.id)} type="button" onClick={() => edit(item)}
-              className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left hover:border-slate-400">
+              className="block w-full rounded-xl border border-border bg-white p-4 text-left hover:border-border-strong">
               <span className="block font-semibold">{String(item.title ?? "Untitled")}</span>
-              <span className="mt-1 block text-xs text-slate-500">{item.published === true ? "Published" : "Draft"} · Edit</span>
+              <span className="mt-1 block text-xs text-text-muted">{item.published === true ? "Published" : "Draft"} · Edit</span>
             </button>
           ))}</div>
         )}
@@ -540,19 +540,19 @@ function JsonRecordManager({ resource, title, fields, onSaved }: {
           <label key={field} className="block text-sm font-semibold capitalize">{field.replace(/([A-Z])/g, " $1")}
             {["description", "body", "photosJson", "value"].includes(field) ? (
               <textarea rows={4} value={String(record[field] ?? "")} onChange={(e) => setRecord((current) => ({ ...current, [field]: e.target.value }))}
-                className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+                className="mt-2 w-full rounded-xl border border-border p-3 font-normal" />
             ) : (
               <input type={field === "order" || field === "bytes" ? "number" : "text"} value={String(record[field] ?? "")}
                 onChange={(e) => setRecord((current) => ({ ...current, [field]: field === "order" || field === "bytes" ? Number(e.target.value) : e.target.value }))}
-                className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-normal" />
+                className="mt-2 w-full rounded-xl border border-border p-3 font-normal" />
             )}
           </label>
         ))}
-        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        {notice && <p role="status" className="text-sm text-emerald-700">{notice}</p>}
+        {error && <p role="alert" className="text-sm text-status-danger">{error}</p>}
+        {notice && <p role="status" className="text-sm text-status-success">{notice}</p>}
         <div className="flex gap-2">
-          <button type="button" onClick={() => void save()} disabled={saving} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white">{saving ? "Saving…" : id ? "Update record" : "Create record"}</button>
-          {id && <button type="button" onClick={() => void remove()} disabled={saving} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-red-50 text-red-700">Delete</button>}
+          <button type="button" onClick={() => void save()} disabled={saving} className="btn btn-primary">{saving ? "Saving…" : id ? "Update record" : "Create record"}</button>
+          {id && <button type="button" onClick={() => void remove()} disabled={saving} className="btn btn-outline border-status-danger text-status-danger">Delete</button>}
         </div>
       </div>
       <div>
@@ -560,9 +560,9 @@ function JsonRecordManager({ resource, title, fields, onSaved }: {
         {loading ? <LoadingRows /> : items.length === 0 ? <EmptyState title={`No ${title.toLowerCase()} yet`} description="Create your first record using the form." /> : (
           <div className="space-y-2">{items.map((item) => (
             <button key={String(item.id)} type="button" onClick={() => choose(item)}
-              className="block w-full rounded-xl border border-slate-200 bg-white p-4 text-left hover:border-slate-400">
+              className="block w-full rounded-xl border border-border bg-white p-4 text-left hover:border-border-strong">
               <span className="block font-semibold">{String(item.title ?? item.name ?? item.category ?? item.id)}</span>
-              <span className="mt-1 block text-xs text-slate-500">Edit record</span>
+              <span className="mt-1 block text-xs text-text-muted">Edit record</span>
             </button>
           ))}</div>
         )}
@@ -653,15 +653,15 @@ export function AdminConsole() {
 
   return (
     <div className="min-h-screen">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-border bg-white">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
           <div>
-            <p className="text-sm font-normal leading-5 text-[#172B4D]">Satyam International School</p>
-            <p className="text-lg font-semibold text-slate-900">School administration</p>
+            <p className="text-sm font-normal leading-5 text-brand-deep">Satyam International School</p>
+            <p className="text-lg font-semibold text-text-primary">School administration</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-slate-500 sm:block">{adminEmail}</span>
-            <button type="button" onClick={() => void logout()} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-50">Sign out</button>
+            <span className="hidden text-sm text-text-muted sm:block">{adminEmail}</span>
+            <button type="button" onClick={() => void logout()} className="rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-background-secondary">Sign out</button>
           </div>
         </div>
       </header>
@@ -670,7 +670,7 @@ export function AdminConsole() {
         <nav aria-label="Admin sections" className="mb-6 flex gap-2 overflow-x-auto pb-2">
           {tabs.map((item) => (
             <button key={item.id} type="button" onClick={() => { setTab(item.id); setError(""); }}
-              className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${tab === item.id ? "bg-[#172B4D] text-white" : "bg-white text-slate-600 hover:bg-slate-100"}`}>
+              className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${tab === item.id ? "bg-brand-deep text-white" : "bg-white text-text-secondary hover:bg-background-secondary"}`}>
               {item.label}
             </button>
           ))}
@@ -679,32 +679,32 @@ export function AdminConsole() {
         <main id="main-content">
           <div className="mb-6">
             <h1 className="text-3xl font-semibold leading-9">{tabs.find((item) => item.id === tab)?.label}</h1>
-            <p className="text-sm font-normal leading-5 mt-2 text-slate-500">Manage school enquiries, website content and published information.</p>
+            <p className="text-sm font-normal leading-5 mt-2 text-text-muted">Manage school enquiries, website content and published information.</p>
           </div>
 
-          {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+          {error && <div role="alert" className="mb-5 rounded-xl border border-status-danger bg-status-danger-bg px-4 py-3 text-sm text-status-danger">{error}</div>}
 
           {tab === "overview" && (
             <section className="space-y-6">
               <div className="grid gap-4 md:grid-cols-3">
-                {loading && !dashboard ? [1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-slate-200" />) :
+                {loading && !dashboard ? [1, 2, 3].map((item) => <div key={item} className="h-28 animate-pulse rounded-2xl bg-background-tertiary" />) :
                   countCards.map(([label, count]) => (
-                    <div key={label} className="rounded-2xl border border-slate-200 bg-white p-6">
-                      <p className="text-sm text-slate-500">{label}</p>
+                    <div key={label} className="rounded-2xl border border-border bg-white p-6">
+                      <p className="text-sm text-text-muted">{label}</p>
                       <p className="mt-3 text-4xl font-semibold tracking-tight">{count}</p>
                     </div>
                   ))}
               </div>
               <div>
                 <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Latest 10 submissions</h2>
-                  <button type="button" onClick={() => setTab("submissions")} className="text-sm font-semibold text-[#172B4D] underline">View all submissions</button>
+                  <button type="button" onClick={() => setTab("submissions")} className="text-sm font-semibold text-brand-deep underline">View all submissions</button>
                 </div>
                 {loading && !dashboard ? <LoadingRows /> : dashboard?.latest.length ? (
-                  <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                  <div className="overflow-x-auto rounded-2xl border border-border bg-white">
                     <table className="w-full min-w-[650px] text-left text-sm">
-                      <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Received</th><th className="px-4 py-3">Status</th></tr></thead>
+                      <thead className="bg-background-secondary text-xs uppercase text-text-muted"><tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Contact</th><th className="px-4 py-3">Type</th><th className="px-4 py-3">Received</th><th className="px-4 py-3">Status</th></tr></thead>
                       <tbody className="divide-y divide-slate-100">{dashboard.latest.map((row) => (
-                        <tr key={`${row.submissionType}-${row.id}`}><td className="px-4 py-4 font-semibold">{displayName(row)}</td><td className="px-4 py-4">{displayContact(row)}</td><td className="px-4 py-4 text-slate-500">{row.submissionType}</td><td className="px-4 py-4 text-slate-500">{formatDate(row.createdAt)}</td><td className="px-4 py-4"><StatusPill status={row.status || "new"} /></td></tr>
+                        <tr key={`${row.submissionType}-${row.id}`}><td className="px-4 py-4 font-semibold">{displayName(row)}</td><td className="px-4 py-4">{displayContact(row)}</td><td className="px-4 py-4 text-text-muted">{row.submissionType}</td><td className="px-4 py-4 text-text-muted">{formatDate(row.createdAt)}</td><td className="px-4 py-4"><StatusPill status={row.status || "new"} /></td></tr>
                       ))}</tbody>
                     </table>
                   </div>
@@ -717,12 +717,12 @@ export function AdminConsole() {
             <section className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row">
                 <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search name, phone, email or message"
-                  className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm" />
-                <select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm">
+                  className="min-w-0 flex-1 rounded-xl border border-border bg-white px-4 py-3 text-sm" />
+                <select value={status} onChange={(event) => setStatus(event.target.value)} className="rounded-xl border border-border bg-white px-4 py-3 text-sm">
                   <option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option>
                 </select>
-                <button type="button" onClick={() => void loadSubmissions()} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-white text-slate-700 ring-1 ring-slate-200">Search</button>
-                <button type="button" onClick={exportCsv} disabled={!submissions.length} className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] bg-[#172B4D] text-white disabled:opacity-50">Export CSV</button>
+                <button type="button" onClick={() => void loadSubmissions()} className="btn btn-outline">Search</button>
+                <button type="button" onClick={exportCsv} disabled={!submissions.length} className="btn btn-primary disabled:opacity-70">Export CSV</button>
               </div>
               {loading ? <LoadingRows /> : <SubmissionTable rows={submissions} onStatusChange={updateStatus} />}
             </section>
@@ -735,23 +735,23 @@ export function AdminConsole() {
             <div className="grid gap-4 lg:grid-cols-2">
               <CloudinaryUpload folder="sis-school/images" />
               <CloudinaryUpload folder="sis-school/documents" />
-              <p className="text-sm font-normal leading-5 text-slate-500 lg:col-span-2">Uploads are signed on the server. The resulting secure URL and public ID are saved to the mediaAssets collection.</p>
+              <p className="text-sm font-normal leading-5 text-text-muted lg:col-span-2">Uploads are signed on the server. The resulting secure URL and public ID are saved to the mediaAssets collection.</p>
             </div>
           )}
           {tab === "gallery" && (
             <div className="space-y-8">
               <section>
                 <h2 className="mb-2 font-semibold">Gallery albums and photos</h2>
-                <p className="mb-4 text-sm text-slate-500">Each document in the gallery collection represents one album. Add photos as a JSON array. Every photo needs a title and a Cloudinary public_id or secure_url.</p>
+                <p className="mb-4 text-sm text-text-muted">Each document in the gallery collection represents one album. Add photos as a JSON array. Every photo needs a title and a Cloudinary public_id or secure_url.</p>
                 <JsonRecordManager resource="gallery" title="Gallery album" fields={["title", "date", "coverTitle", "coverPublicId", "coverUrl", "photosJson"]} onSaved={revalidate} />
-                <p className="mt-3 text-xs text-slate-500">{"Example photos JSON: [{\"title\":\"Annual day\",\"public_id\":\"sis-school/gallery/annual-day\"}]"}</p>
+                <p className="mt-3 text-xs text-text-muted">{"Example photos JSON: [{\"title\":\"Annual day\",\"public_id\":\"sis-school/gallery/annual-day\"}]"}</p>
               </section>
             </div>
           )}
           {tab === "documents" && (
             <div className="space-y-6">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600">
-                  <h2 className="mb-2 font-semibold text-slate-900">Document categories</h2>
+              <div className="rounded-2xl border border-border bg-white p-5 text-sm text-text-secondary">
+                  <h2 className="mb-2 font-semibold text-text-primary">Document categories</h2>
                   <p className="mb-2">Use one of these exact category values so the PDF appears on the correct page:</p>
                   <ul className="list-inside list-disc space-y-1">
                     <li><code>class-time-table</code></li><li><code>model-paper</code></li>
@@ -766,8 +766,8 @@ export function AdminConsole() {
           {tab === "staff" && <JsonRecordManager resource="staff" title="Staff member" fields={["name", "role", "department", "qualification", "experience", "photoAlt", "photoUrl", "photoPublicId", "order"]} onSaved={revalidate} />}
           {tab === "disclosure" && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-600">
-                <h2 className="mb-2 font-semibold text-slate-900">Disclosure section keys</h2>
+              <div className="rounded-xl border border-border bg-white p-4 text-sm text-text-secondary">
+                <h2 className="mb-2 font-semibold text-text-primary">Disclosure section keys</h2>
                 <p>Use one of these exact section values: <code>general-information</code>, <code>documents-and-information</code>, <code>results-and-academics</code>, <code>staff-teaching</code>, <code>school-infrastructure</code>.</p>
                 <p className="mt-2">Enter a stable field key such as <code>principal</code>, <code>affiliation-number</code>, <code>board-results</code>, or <code>campus-area</code>. Set a numeric order to control the row position. Records are published when saved.</p>
               </div>

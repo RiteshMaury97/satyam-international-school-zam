@@ -19,7 +19,7 @@ function RichText({ value }: { value: string }) {
         }
         const linkMatch = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
         if (linkMatch) {
-          return <a key={index} href={linkMatch[2]} target="_blank" rel="noreferrer" className="font-semibold text-[#172B4D] underline">{linkMatch[1]}</a>;
+          return <a key={index} href={linkMatch[2]} target="_blank" rel="noreferrer" className="font-semibold text-brand-deep underline">{linkMatch[1]}</a>;
         }
         return <span key={index}>{part}</span>;
       })}
@@ -34,14 +34,14 @@ function ContentBlock({ block }: { block: PageBlock }) {
 
   if (block.type === "list") {
     return (
-      <ul className="text-base font-normal leading-6 mt-4 list-disc space-y-2 pl-6 text-[#475467]">
+      <ul className="text-base font-normal leading-6 mt-4 list-disc space-y-2 pl-6 text-text-secondary">
         {block.items.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
       </ul>
     );
   }
 
   return (
-    <p className="text-base font-normal leading-6 mt-4 whitespace-pre-line text-[#475467]">
+    <p className="text-base font-normal leading-6 mt-4 whitespace-pre-line text-text-secondary">
       {block.type === "richText" ? <RichText value={block.text} /> : block.text}
     </p>
   );
@@ -50,8 +50,8 @@ function ContentBlock({ block }: { block: PageBlock }) {
 export function SchoolContentPage({ page, breadcrumb, showPortrait }: SchoolContentPageProps) {
   return (
     <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" className="text-sm font-normal leading-5 mb-6 text-[#667085]">
-        <Link href="/" className="hover:text-[#172B4D]">Home</Link>
+      <nav aria-label="Breadcrumb" className="text-sm font-normal leading-5 mb-6 text-text-muted">
+        <Link href="/" className="hover:text-brand-deep">Home</Link>
         {breadcrumb.map((item) => (
           <span key={item}><span className="mx-2">/</span>{item}</span>
         ))}
@@ -60,7 +60,7 @@ export function SchoolContentPage({ page, breadcrumb, showPortrait }: SchoolCont
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <article className="min-w-0">
           <header className="max-w-3xl">
-            <p className="text-sm font-medium leading-5 text-[#172B4D]">Satyam International School</p>
+            <p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p>
             <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">{page.title}</h1>
           </header>
 
@@ -83,20 +83,20 @@ export function SchoolContentPage({ page, breadcrumb, showPortrait }: SchoolCont
               <ContentBlock key={`${block.type}-${index}`} block={block} />
             ))}
             {page.blocks.length === 0 && (
-              <p className="text-base font-normal leading-6 text-[#667085]">
+              <p className="text-base font-normal leading-6 text-text-muted">
                 This page is coming soon. We are preparing it and will publish it shortly.
               </p>
             )}
           </div>
         </article>
 
-        <aside className="rounded-2xl bg-[#172B4D] p-6 text-white lg:sticky lg:top-8">
+        <aside className="rounded-2xl bg-brand-deep p-6 text-white lg:sticky lg:top-8">
           <p className="text-sm font-medium leading-5 text-white/75">Admissions</p>
           <h2 className="text-2xl font-semibold leading-8 mt-2">Have questions about admission?</h2>
           <p className="text-sm font-normal leading-5 mt-3 text-white/75">
             Speak with the school team and get answers before you decide.
           </p>
-          <Link href="/online-admission-form" className="inline-flex items-center justify-center rounded-lg px-3 py-2 text-base font-semibold leading-6 transition duration-300 ease-school active:scale-[.98] mt-6 w-full bg-white text-[#172B4D] hover:bg-white/90">
+          <Link href="/online-admission-form" className="btn btn-secondary mt-6 w-full">
             Enquire about admission
           </Link>
           <p className="text-sm font-normal leading-5 mt-4 text-white/75">Monday to Saturday, 9:00 AM to 4:00 PM</p>

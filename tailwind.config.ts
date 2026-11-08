@@ -21,12 +21,33 @@ const config: Config = {
       },
       colors: {
         brand: {
-          primary: "var(--brand-primary)",
-          secondary: "var(--brand-secondary)"
+          deep: "var(--deep-twilight)", french: "var(--french-blue)", action: "var(--bright-teal-blue)",
+          "action-alt": "var(--blue-green)", accent: "var(--turquoise-surf)", sky: "var(--sky-aqua)",
+          frosted: "var(--frosted-blue)", "frosted-2": "var(--frosted-blue-2)", cyan: "var(--light-cyan)"
         },
-        surface: "var(--surface)",
-        foreground: "var(--foreground)",
-        muted: "var(--muted)"
+        text: {
+          heading: "var(--text-heading)", primary: "var(--text-primary)", secondary: "var(--text-secondary)",
+          muted: "var(--text-muted)", disabled: "var(--text-disabled)", inverse: "var(--text-inverse)",
+          link: "var(--text-link)", "link-hover": "var(--text-link-hover)", accent: "var(--text-accent)",
+          "on-primary": "var(--text-on-primary)", "on-aqua": "var(--text-on-aqua)"
+        },
+        background: { primary: "var(--background-primary)", secondary: "var(--background-secondary)", tertiary: "var(--background-tertiary)" },
+        surface: { primary: "var(--surface-primary)", secondary: "var(--surface-secondary)", accent: "var(--surface-accent)", hover: "var(--surface-hover)" },
+        border: { DEFAULT: "var(--border-default)", strong: "var(--border-strong)" },
+        status: {
+          success: "var(--status-success)", "success-bg": "var(--status-success-bg)",
+          warning: "var(--status-warning)", "warning-bg": "var(--status-warning-bg)",
+          danger: "var(--status-danger)", "danger-bg": "var(--status-danger-bg)",
+          info: "var(--status-info)", "info-bg": "var(--status-info-bg)", "disabled-bg": "var(--status-disabled-bg)"
+        }
+      },
+      fontFamily: { heading: ["var(--font-heading)", "sans-serif"], body: ["var(--font-body)", "sans-serif"], hindi: ["var(--font-hindi)", "sans-serif"] },
+      borderRadius: { card: "14px", control: "8px" },
+      boxShadow: {
+        sm: "0 1px 3px rgb(3 4 94 / 6%)",
+        DEFAULT: "0 2px 8px rgb(3 4 94 / 4%)",
+        md: "0 4px 12px rgb(3 4 94 / 8%)",
+        lg: "0 10px 30px rgb(3 4 94 / 12%)"
       },
       transitionTimingFunction: {
         "school": "cubic-bezier(0.22, 1, 0.36, 1)"

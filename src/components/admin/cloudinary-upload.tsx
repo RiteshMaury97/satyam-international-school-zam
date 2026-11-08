@@ -97,31 +97,31 @@ export function CloudinaryUpload({ folder, accept = "image/*,application/pdf", o
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+    <section className="rounded-2xl border border-border bg-white p-5">
       <label className="text-sm font-medium leading-5 mb-3 block" htmlFor={`upload-${folder}`}>Upload file</label>
       <input id={`upload-${folder}`} type="file" accept={accept}
         disabled={loading} onChange={(event) => {
           const file = event.target.files?.[0];
           if (file) void upload(file);
         }}
-        className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-slate-100 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-slate-700" />
+        className="block w-full text-sm text-text-secondary file:mr-4 file:rounded-lg file:border-0 file:bg-background-secondary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-text-secondary" />
       {loading && (
         <div className="mt-4" aria-live="polite">
-          <div className="mb-2 flex justify-between text-xs text-slate-500"><span>Uploading</span><span>{progress}%</span></div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full bg-[#172B4D] transition-all" style={{ width: `${progress}%` }} /></div>
+          <div className="mb-2 flex justify-between text-xs text-text-muted"><span>Uploading</span><span>{progress}%</span></div>
+          <div className="h-2 overflow-hidden rounded-full bg-background-secondary"><div className="h-full bg-brand-deep transition-all" style={{ width: `${progress}%` }} /></div>
         </div>
       )}
-      {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-status-danger">{error}</p>}
       {asset && (
         <div className="mt-4 flex items-start gap-3">
           {asset.format && ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(asset.format.toLowerCase()) && (
             <Image src={asset.secure_url} alt="Uploaded image preview" width={80} height={80} unoptimized className="h-20 w-20 rounded-lg object-cover" />
           )}
           <div className="min-w-0 text-sm">
-            <p className="font-semibold text-emerald-700">Upload complete</p>
-            <p className="mt-1 break-all text-slate-500">{asset.public_id}</p>
+            <p className="font-semibold text-status-success">Upload complete</p>
+            <p className="mt-1 break-all text-text-muted">{asset.public_id}</p>
             <button type="button" onClick={() => void navigator.clipboard.writeText(asset.secure_url)}
-              className="mt-2 text-[#172B4D] underline">Copy secure URL</button>
+              className="mt-2 text-brand-deep underline">Copy secure URL</button>
           </div>
         </div>
       )}
