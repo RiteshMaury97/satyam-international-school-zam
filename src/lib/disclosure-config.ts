@@ -54,8 +54,8 @@ export const SECTION_DEFINITIONS = [
     title: "A: General Information",
     fields: [
       ["school-name", "Name of the school"],
-      ["affiliation-number", "Affiliation No. (if applicable)"],
-      ["school-code", "School code (if applicable)"],
+      ["affiliation-number", "Affiliation No. "],
+      ["school-code", "School code "],
       ["school-address", "Complete address with pincode"],
       ["principal", "Principal name"],
       ["principal-qualification", "Principal qualification"],
