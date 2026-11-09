@@ -232,7 +232,8 @@ export async function POST(
       );
     }
 
-    const { website: _website, ...fields } = parsed.data;
+    const { website, ...fields } = parsed.data;
+    void website;
     const db = getFirebaseAdminFirestore();
     const saved = await db.collection(config.collection).add({
       ...fields,

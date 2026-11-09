@@ -276,7 +276,8 @@ export async function POST(
         typeof data.id === "string" && data.id.trim()
           ? data.id.trim()
           : db.collection(contentCollections[resource]).doc().id;
-      const { id: _id, photosJson, ...fields } = data;
+      const { id: recordId, photosJson, ...fields } = data;
+      void recordId;
       if (resource === "gallery" && typeof photosJson === "string") {
         let photos: unknown;
         try {

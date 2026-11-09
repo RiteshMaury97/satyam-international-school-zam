@@ -204,7 +204,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { website: _website, ...enquiry } = parsed.data;
+    const { website, ...enquiry } = parsed.data;
+    void website;
     const db = getFirebaseAdminFirestore();
     const document = {
       ...enquiry,

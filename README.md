@@ -4,7 +4,7 @@ A mobile first school website built with Next.js 15 App Router, strict TypeScrip
 
 ## Requirements
 
-- Node.js 20.9 or later
+- Node.js 24.x (also configured in `package.json` for Vercel builds)
 - npm 10 or later
 - A Firebase project with Authentication and Firestore enabled
 - A Cloudinary account
@@ -36,6 +36,9 @@ Open `http://localhost:3000`. Restart the development server after changing envi
 | `CLOUDINARY_API_SECRET` | Server side signed uploads | Yes for uploads |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile browser widget | Yes for forms and admin login |
 | `TURNSTILE_SECRET_KEY` | Server side Turnstile Siteverify | Yes for forms and admin login |
+| `NEXT_PUBLIC_TC_LOGIN_URL` | Optional transfer certificate portal link on `/login` | Optional |
+| `NEXT_PUBLIC_CRM_LOGIN_URL` | Optional school CRM link on `/login` | Optional |
+| `ANALYTICS_HASH_SECRET` | Secret used to hash visitor identifiers | Recommended; keep stable |
 | `NOTIFY_EMAIL` | Form notification recipient | Yes if email notifications are required |
 | `SMTP_HOST` | SMTP server hostname | Optional, required for email notifications |
 | `SMTP_PORT` | SMTP server port, usually `587` | Optional, required for email notifications |
@@ -150,15 +153,14 @@ Before production, run the manual test matrix in the release checklist below usi
 
 ## Deploy to Vercel (recommended)
 
-1. Push the project to a private or public Git repository.
-2. Create a Vercel project and import the repository. Select the Next.js framework preset.
-3. Set the production domain to `sischool.in` and configure the DNS records Vercel provides.
-4. Add every required environment variable from the table above in Vercel Project Settings → Environment Variables. Use production Firebase, Cloudinary and Turnstile credentials. Add the production domain to the Turnstile widget's allowed hostnames.
+1. Push the project to a Git repository and import it in Vercel. The checked in `vercel.json` selects the Next.js framework; keep the project root at the repository root and use the detected Next.js build settings.
+2. Add the production values from `.env.example` under Vercel Project Settings > Environment Variables. Set public Firebase and Turnstile site keys as well as server-only Firebase Admin, Cloudinary, Turnstile, and revalidation secrets. Add `NEXT_PUBLIC_TC_LOGIN_URL` and `NEXT_PUBLIC_CRM_LOGIN_URL` only if those destinations are ready. Add variables to Preview and Production as appropriate; `NEXT_PUBLIC_*` values are embedded during the build, so redeploy after changing them.
+3. Use the Firebase production project and Cloudinary account. Include the Vercel production and preview hostnames in the Turnstile widget while testing those deployments.
+4. Add the school domain in Vercel's Domains settings and apply the DNS records Vercel provides. Confirm that the canonical URL and metadata use the intended production domain before launch.
 5. Deploy Firestore rules with the Firebase CLI before enabling public forms.
-6. Run the production build in Vercel. Resolve all build, lint and type errors before promoting the deployment.
-7. After the first deployment, verify the canonical host, HTTPS redirect, security headers, `/robots.txt`, `/sitemap.xml`, Open Graph image, admin login and each public form.
-8. Seed the first administrator using the one time seed variables in a trusted local environment or protected deployment job, then remove the seed password.
-
+6. Let Vercel run the production build using Node.js 24.x. Fix any build or type errors shown in the deployment log.
+7. After deployment, check the homepage, `/robots.txt`, `/sitemap.xml`, Open Graph image, forms, admin login, Cloudinary uploads and visitor analytics on the deployed URL.
+8. Seed the first administrator from a trusted local environment or protected deployment job. Remove `ADMIN_SEED_PASSWORD` from Vercel immediately after seeding, then redeploy.
 For a Firebase App Hosting deployment instead, connect the repository to Firebase App Hosting, configure the same environment values as App Hosting backend secrets or environment variables, set the production domain and Turnstile hostname, and run the same Firestore rules deployment and post deployment checks. Never put Firebase Admin or Cloudinary secrets in client build variables.
 
 ## Release checklist

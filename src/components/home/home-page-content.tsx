@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeroCarousel } from "@/components/home/hero-carousel";
+import { SchoolGalleryCarousel } from "@/components/home/school-gallery-carousel";
 import { schoolPartners } from "@/lib/school-partners";
 import {
   ArrowRight,
@@ -12,36 +14,7 @@ import {
   GraduationCap,
   Handshake,
   Trophy,
-  UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
-
-const gallery = [
-  {
-    src: "/img/independence-day-school-performance.jpg",
-    alt: "Students taking part in a school performance for Independence Day",
-    title: "Celebrating our nation",
-  },
-  {
-    src: "/img/student-cultural-program-wide.jpg",
-    alt: "Students performing together in a colourful cultural programme",
-    title: "A celebration of culture",
-  },
-  {
-    src: "/img/student-leadership-investiture.jpg",
-    alt: "Student leaders wearing their sashes at the school investiture ceremony",
-    title: "Student leadership",
-  },
-  {
-    src: "/img/school-community-ceremony.jpg",
-    alt: "School staff and community members gathered for a school ceremony",
-    title: "Our school community",
-  },
-  {
-    src: "/img/school-festival-celebration.jpg",
-    alt: "Families and staff celebrating together at a school festival",
-    title: "Shared celebrations",
-  },
-];
 
 const academicLinks = [
   { icon: BookOpenText, title: "Academic Curriculum", action: "Explore learning", href: "/school-info/academic-system" },
@@ -51,44 +24,6 @@ const academicLinks = [
   { icon: FileText, title: "Public Disclosure", action: "View details", href: "/mandatory-public-disclosure" },
   { icon: GraduationCap, title: "Admissions", action: "Apply now", href: "/online-admission-form" },
 ];
-
-function Hero() {
-  return (
-    <section className="relative isolate flex min-h-[500px] items-center overflow-hidden bg-brand-deep text-white sm:min-h-[570px] lg:min-h-[610px]">
-      <Image
-        src="/img/school-community-ceremony-wide.jpg"
-        alt="Students, staff and families gathered at Satyam International School"
-        fill
-        priority
-        sizes="100vw"
-        className="-z-20 object-cover object-center"
-      />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,20,53,.96)_0%,rgba(3,35,77,.86)_35%,rgba(3,45,85,.30)_72%,rgba(3,20,53,.12)_100%)]" />
-      <div className="mx-auto w-full max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12">
-        <div className="max-w-[670px]">
-          <p className="mb-4 text-xs font-bold uppercase tracking-[.2em] text-brand-frosted-2 sm:text-sm">Satyam International School · Lodipur, Zamania</p>
-          <h1 className="m-0 text-[clamp(2.8rem,6vw,5rem)] font-bold leading-[1.02] tracking-[-.045em]">
-            Inspiring Minds,<br />Building <span className="text-brand-accent">Futures.</span>
-          </h1>
-          <p className="mt-6 max-w-[580px] text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
-            At Satyam International School, we nurture talent, instill values and prepare our students for a brighter tomorrow.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/about/about-school" className="btn btn-primary min-h-12 rounded-full px-6">
-              Explore Our School <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <Link href="/online-admission-form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/80 px-6 text-sm font-semibold text-white transition hover:bg-white hover:text-brand-deep">
-              Online Admission
-            </Link>
-          </div>
-        </div>
-      </div>
-      <div aria-hidden="true" className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-2">
-        <span className="size-2.5 rounded-full bg-white" /><span className="size-2.5 rounded-full border border-white/80" /><span className="size-2.5 rounded-full border border-white/80" />
-      </div>
-    </section>
-  );
-}
 
 function AboutAndNotices() {
   return (
@@ -173,28 +108,6 @@ function SchoolPartners() {
   );
 }
 
-function SchoolGallery() {
-  return (
-    <section className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-10" aria-labelledby="school-gallery-heading">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 id="school-gallery-heading" className="m-0 text-3xl font-bold tracking-tight text-brand-deep sm:text-4xl">School Gallery</h2>
-          <p className="mb-0 mt-2 text-sm text-text-secondary">Capturing moments, celebrating achievements</p>
-        </div>
-        <Link href="/sis-memories" className="btn btn-primary min-h-10 rounded-full px-5">View All Gallery <ArrowRight size={16} aria-hidden="true" /></Link>
-      </div>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-        {gallery.map((item) => (
-          <Link href="/sis-memories" key={item.src} className="group relative aspect-[1.15/1] overflow-hidden rounded-xl bg-slate-100 shadow-sm">
-            <Image src={item.src} alt={item.alt} fill sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, 20vw" className="object-cover transition duration-500 group-hover:scale-105" />
-            <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 to-transparent px-3 pb-3 pt-10 text-xs font-semibold text-white sm:text-sm">{item.title}</span>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function AcademicInformation() {
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(135deg,#e4f4ff_0%,#d4edff_55%,#cce8fb_100%)] px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="academic-info-heading">
@@ -222,10 +135,10 @@ function AcademicInformation() {
 export function HomePageContent() {
   return (
     <main id="main-content" className="overflow-hidden bg-white text-text-primary">
-      <Hero />
+      <HeroCarousel />
       <AboutAndNotices />
       <SchoolPartners />
-      <SchoolGallery />
+      <SchoolGalleryCarousel />
       <AcademicInformation />
     </main>
   );
