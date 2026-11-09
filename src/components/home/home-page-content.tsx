@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeroCarousel } from "@/components/home/hero-carousel";
 import { SchoolGalleryCarousel } from "@/components/home/school-gallery-carousel";
+import { ExecutiveLeadership } from "@/components/home/executive-leadership";
 import { schoolPartners } from "@/lib/school-partners";
 import {
   ArrowRight,
@@ -137,6 +138,7 @@ export function HomePageContent() {
     <main id="main-content" className="overflow-hidden bg-white text-text-primary">
       <HeroCarousel />
       <AboutAndNotices />
+      <ExecutiveLeadership />
       <SchoolPartners />
       <SchoolGalleryCarousel />
       <AcademicInformation />

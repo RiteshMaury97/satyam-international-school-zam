@@ -9,6 +9,7 @@ const aboutSlugs = [
   "directors-desk",
   "general-instruction",
   "principal-desk",
+  "student-leadership",
   "special-features",
 ];
 const schoolInfoSlugs = [
@@ -31,6 +32,9 @@ const staticRoutes = [
   "/contact/parent-complaint-box",
   "/contact/students-complaint-box",
   ...aboutSlugs.map((slug) => `/about/${slug}`),
+  "/leadership/founder",
+  "/leadership/vice-principal",
+  "/leadership/co-ordinator",
   ...schoolPartners
     .filter((partner) => partner.slug !== "satyam-international-school")
     .map((partner) => partner.href),

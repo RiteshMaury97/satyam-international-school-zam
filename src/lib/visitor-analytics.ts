@@ -12,7 +12,10 @@ const VISITABLE_PATHS = new Set([
   "/mandatory-public-disclosure", "/notices", "/online-admission-form", "/privacy-policy"
 ]);
 const ABOUT_SLUGS = new Set([
-  "about-school", "directors-desk", "general-instruction", "principal-desk", "special-features"
+  "about-school", "directors-desk", "general-instruction", "principal-desk", "student-leadership", "special-features"
+]);
+const LEADERSHIP_SLUGS = new Set([
+  "founder", "vice-principal", "co-ordinator"
 ]);
 const SCHOOL_INFO_SLUGS = new Set([
   "admission-procedure", "academic-system", "co-curricular-activities", "mode-of-admission", "school-uniform",
@@ -64,6 +67,8 @@ export function normalizeTrackedPath(value: unknown): string | null {
   if (/^\/sis-memories\/[A-Za-z0-9_-]{1,80}$/.test(path)) return "/sis-memories/[album]";
   const aboutMatch = path.match(/^\/about\/([a-z0-9-]+)$/);
   if (aboutMatch && ABOUT_SLUGS.has(aboutMatch[1])) return path;
+  const leadershipMatch = path.match(/^\/leadership\/([a-z0-9-]+)$/);
+  if (leadershipMatch && LEADERSHIP_SLUGS.has(leadershipMatch[1])) return path;
   const infoMatch = path.match(/^\/school-info\/([a-z0-9-]+)$/);
   if (infoMatch && SCHOOL_INFO_SLUGS.has(infoMatch[1])) return path;
   return null;

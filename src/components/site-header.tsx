@@ -19,6 +19,7 @@ const aboutGroups: MenuGroup[] = [
       ["Director's Desk", "/about/directors-desk"],
       ["General Instruction", "/about/general-instruction"],
       ["Principal's Desk", "/about/principal-desk"],
+      ["Student Leadership", "/about/student-leadership"],
       ["Special Features", "/about/special-features"],
     ],
   },

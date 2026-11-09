@@ -376,6 +376,11 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
                   or <code>campus-area</code>. Set a numeric order to control
                   the row position. Records are published when saved.
                 </p>
+                <p className="mt-2">
+                  Board result rows use keys such as <code>class-x-year</code>,{" "}
+                  <code>class-x-registered</code>, <code>class-x-passed</code>,{" "}
+                  <code>class-x-pass-percentage</code>, and <code>class-x-remarks</code>. Use the same keys with <code>class-xii</code> for Class XII.
+                </p>
               </div>
               <JsonRecordManager
                 resource="disclosure"

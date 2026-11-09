@@ -1,67 +1,292 @@
-import type { PublicDisclosureData } from "@/lib/disclosure-data";
+import type {
+  BoardResult,
+  DisclosureRow,
+  DisclosureSection,
+  PublicDisclosureData,
+} from "@/lib/disclosure-data";
 import Link from "next/link";
 import { PrintButton } from "@/components/ui/print-button";
 
 type Props = { data: PublicDisclosureData };
 
-function updatedLabel(value: string): string {
-  if (!value) return "{{Last updated date to be provided by the school}}";
+function updatedLabel(value: string): string | null {
+  if (!value) return null;
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "{{Last updated date to be provided by the school}}" :
-    date.toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
 }
 
-function disclosureDownloadUrl(url: string): string {
-  return url.replace(/\/(raw|image|video)\/upload\//, "/$1/upload/fl_attachment/");
+function DocumentLink({ row }: { row: DisclosureRow }) {
+  if (!row.fileUrl) {
+    return (
+      <span className="inline-flex flex-col gap-1 text-left text-xs text-text-muted">
+        {row.fileName ? (
+          <strong className="font-semibold text-text-secondary">
+            {row.fileName}
+          </strong>
+        ) : (
+          <strong className="font-semibold">Document link pending</strong>
+        )}
+        <span>Not uploaded</span>
+      </span>
+    );
+  }
+
+  return (
+    <a
+      href={row.fileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Click to view ${row.label}`}
+      className="inline-flex min-h-9 items-center justify-center rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 print:bg-transparent print:p-0 print:text-black"
+    >
+      Click to view
+    </a>
+  );
+}
+
+function DisclosureTable({
+  rows,
+  type,
+}: {
+  rows: DisclosureRow[];
+  type: "information" | "documents";
+}) {
+  const isDocumentTable = type === "documents";
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border">
+      <table className="w-full min-w-[660px] border-collapse text-left text-sm">
+        <thead className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
+          <tr>
+            <th scope="col" className="w-20 px-4 py-3">
+              SL No.
+            </th>
+            <th scope="col" className="px-4 py-3">
+              {isDocumentTable ? "Document / Information" : "Information"}
+            </th>
+            <th scope="col" className="px-4 py-3">
+              {isDocumentTable ? "Upload Documents" : "Details"}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr
+              key={row.id}
+              className="border-t border-border align-middle even:bg-background-secondary/70"
+            >
+              <td className="whitespace-nowrap px-4 py-3 text-text-muted">
+                {index + 1}.
+              </td>
+              <th
+                scope="row"
+                className="min-w-[18rem] px-4 py-3 font-medium text-text-primary"
+              >
+                {row.label}
+              </th>
+              <td className="px-4 py-3 text-text-secondary">
+                {isDocumentTable || row.fileUrl ? (
+                  <DocumentLink row={row} />
+                ) : (
+                  <span className="whitespace-pre-wrap">
+                    {row.value || "Not provided by the school"}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function BoardResultsTable({ result }: { result: BoardResult }) {
+  const cells = [
+    ["Year", result.year],
+    ["No. of registered students", result.registered],
+    ["No. of students passed", result.passed],
+    ["Pass percentage", result.passPercentage],
+    ["Remarks", result.remarks],
+  ];
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border">
+      <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <thead className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
+          <tr>
+            <th scope="col" className="w-20 px-4 py-3">
+              S. No.
+            </th>
+            {cells.map(([label]) => (
+              <th scope="col" key={label} className="px-4 py-3">
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-t border-border">
+            <td className="px-4 py-3 text-text-muted">1.</td>
+            {cells.map(([label, value]) => (
+              <td key={label} className="px-4 py-3 text-text-secondary">
+                {value}
+              </td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function SectionContent({
+  section,
+  data,
+}: {
+  section: DisclosureSection;
+  data: PublicDisclosureData;
+}) {
+  const isDocuments =
+    section.id === "documents-and-information" ||
+    section.id === "results-and-academics";
+
+  return (
+    <section
+      key={section.id}
+      aria-labelledby={`disclosure-${section.id}`}
+      className="break-inside-avoid"
+    >
+      <h2
+        id={`disclosure-${section.id}`}
+        className="mb-4 text-xl font-bold leading-7 text-brand-deep sm:text-2xl"
+      >
+        {section.title}
+      </h2>
+      <DisclosureTable
+        rows={section.rows}
+        type={isDocuments ? "documents" : "information"}
+      />
+
+      {section.id === "results-and-academics" && (
+        <div className="mt-7 space-y-6">
+          {data.boardResults.map((result) => (
+            <section
+              key={result.className}
+              aria-labelledby={`result-${result.className.replaceAll(" ", "-")}`}
+            >
+              <h3
+                id={`result-${result.className.replaceAll(" ", "-")}`}
+                className="mb-3 text-center text-lg font-bold text-brand-deep"
+              >
+                Result {result.className}
+              </h3>
+              <BoardResultsTable result={result} />
+            </section>
+          ))}
+        </div>
+      )}
+
+      {section.id === "staff-teaching" && data.teachingStaff.length > 0 && (
+        <div className="mt-7">
+          <h3 className="mb-3 text-lg font-bold text-brand-deep">
+            Teaching staff details
+          </h3>
+          <div className="overflow-x-auto rounded-xl border border-border">
+            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <thead className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
+                <tr>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Designation</th>
+                  <th className="px-4 py-3">Qualification</th>
+                  <th className="px-4 py-3">Experience</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.teachingStaff.map((member) => (
+                  <tr
+                    key={member.id}
+                    className="border-t border-border even:bg-background-secondary/70"
+                  >
+                    <td className="px-4 py-3 font-semibold text-text-primary">
+                      {member.name}
+                    </td>
+                    <td className="px-4 py-3 text-text-secondary">
+                      {member.role}
+                    </td>
+                    <td className="px-4 py-3 text-text-secondary">
+                      {member.qualification}
+                    </td>
+                    <td className="px-4 py-3 text-text-secondary">
+                      {member.experience}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </section>
+  );
 }
 
 export function PublicDisclosurePage({ data }: Props) {
+  const lastUpdated = updatedLabel(data.lastUpdated);
+
   return (
-    <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8 print:max-w-none print:px-0 print:py-0">
-      <nav aria-label="Breadcrumb" className="mb-5 text-sm text-text-muted print:hidden">
-        <Link href="/" className="hover:text-brand-deep">Home</Link><span className="mx-2">/</span>
+    <main
+      id="main-content"
+      className="mx-auto max-w-7xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:px-8 print:max-w-none print:px-0 print:py-0"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        className="mb-5 text-sm text-text-muted print:hidden"
+      >
+        <Link href="/" className="hover:text-brand-deep">
+          Home
+        </Link>
+        <span className="mx-2">/</span>
         <span className="text-text-primary">Mandatory Public Disclosure</span>
       </nav>
+
       <header className="mb-9 flex flex-col gap-5 border-b border-border pb-7 sm:flex-row sm:items-end sm:justify-between print:mb-5 print:pb-4">
         <div className="max-w-3xl">
-          <p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p>
-          <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3 text-text-primary">Mandatory Public Disclosure</h1>
-          <p className="text-base font-normal leading-6 mt-4 text-text-secondary">School information and supporting documents published for public reference.</p>
-          <p className="mt-3 text-sm text-text-secondary"><span className="font-semibold text-text-primary">Last updated:</span> {updatedLabel(data.lastUpdated)}</p>
+          <p className="text-sm font-medium leading-5 text-brand-deep">
+            Satyam International School
+          </p>
+          <h1 className="mt-3 text-4xl font-bold leading-tight tracking-tight text-text-primary sm:text-5xl">
+            Mandatory Public Disclosure
+          </h1>
+          <p className="mt-4 text-base leading-6 text-text-secondary">
+            School information and supporting documents published for public
+            reference.
+          </p>
+          {lastUpdated && (
+            <p className="mt-3 text-sm text-text-secondary">
+              <span className="font-semibold text-text-primary">
+                Last updated:
+              </span>{" "}
+              {lastUpdated}
+            </p>
+          )}
         </div>
         <PrintButton />
       </header>
 
-      <div className="space-y-9">
+      <div className="space-y-9 print:space-y-6">
         {data.sections.map((section) => (
-          <section key={section.id} aria-labelledby={`disclosure-${section.id}`} className="break-inside-avoid">
-            <h2 id={`disclosure-${section.id}`} className="text-3xl font-semibold leading-9 mb-4 border-b border-border pb-3 text-text-primary">{section.title}</h2>
-            {section.id === "staff-teaching" && data.teachingStaff.length > 0 ? (
-              <div className="mb-4 overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-                  <thead className="bg-background-secondary text-xs uppercase tracking-wide text-text-secondary"><tr><th className="px-4 py-3">Name</th><th className="px-4 py-3">Designation</th><th className="px-4 py-3">Qualification</th><th className="px-4 py-3">Experience</th></tr></thead>
-                  <tbody>{data.teachingStaff.map((member) => <tr key={member.id} className="border-t border-border"><td className="px-4 py-3 font-semibold text-text-primary">{member.name}</td><td className="px-4 py-3 text-text-secondary">{member.role}</td><td className="px-4 py-3 text-text-secondary">{member.qualification}</td><td className="px-4 py-3 text-text-secondary">{member.experience}</td></tr>)}</tbody>
-                </table>
-              </div>
-            ) : null}
-            <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-                <thead className="bg-background-secondary text-xs uppercase tracking-wide text-text-secondary"><tr><th className="w-[34%] px-4 py-3">Particulars</th><th className="px-4 py-3">Details</th><th className="w-36 px-4 py-3">Document</th></tr></thead>
-                <tbody>
-                  {section.rows.map((row) => (
-                    <tr key={row.id} className="border-t border-border align-top">
-                      <th scope="row" className="px-4 py-3 font-semibold text-text-primary">{row.label}</th>
-                      <td className="whitespace-pre-wrap px-4 py-3 text-text-secondary">{row.value || "{{Information to be provided by the school}}"}</td>
-                      <td className="px-4 py-3">{row.fileUrl ? <a href={row.fileUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-deep underline underline-offset-2 print:text-black">View PDF</a> : <span className="text-text-muted">{"{{Document not provided}}"}</span>}{row.fileUrl && <a href={disclosureDownloadUrl(row.fileUrl)} target="_blank" rel="noopener noreferrer" className="ml-3 font-semibold text-brand-deep underline underline-offset-2 print:hidden">Download</a>}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <SectionContent key={section.id} section={section} data={data} />
         ))}
       </div>
-      <footer className="mt-10 border-t border-border pt-5 text-xs text-text-muted print:mt-5">Satyam International School · Mandatory Public Disclosure</footer>
+      <footer className="mt-10 border-t border-border pt-5 text-xs text-text-muted print:mt-5">
+        Satyam International School · Mandatory Public Disclosure
+      </footer>
     </main>
   );
 }

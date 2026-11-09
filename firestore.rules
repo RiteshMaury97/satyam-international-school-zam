@@ -83,6 +83,18 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Visitor analytics are written only by trusted Firebase Admin server code.
+    // Admin SDK writes bypass these client rules; browsers cannot access aggregates.
+    match /siteAnalyticsDaily/{id} {
+      allow read, write: if false;
+    }
+    match /siteAnalyticsPageDaily/{id} {
+      allow read, write: if false;
+    }
+    match /siteAnalyticsPages/{id} {
+      allow read, write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

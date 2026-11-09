@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { CldImage } from "next-cloudinary";
 import type { PageBlock, SchoolPageDocument } from "@/lib/page-content";
+import type { LeadershipProfile } from "@/lib/leadership-profiles";
 
 type SchoolContentPageProps = {
   page: SchoolPageDocument;
   breadcrumb: string[];
   showPortrait: boolean;
+  leadershipProfile?: LeadershipProfile;
 };
 
 function RichText({ value }: { value: string }) {
@@ -47,7 +49,7 @@ function ContentBlock({ block }: { block: PageBlock }) {
   );
 }
 
-export function SchoolContentPage({ page, breadcrumb, showPortrait }: SchoolContentPageProps) {
+export function SchoolContentPage({ page, breadcrumb, showPortrait, leadershipProfile }: SchoolContentPageProps) {
   return (
     <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" className="text-sm font-normal leading-5 mb-6 text-text-muted">
@@ -86,6 +88,12 @@ export function SchoolContentPage({ page, breadcrumb, showPortrait }: SchoolCont
               <p className="text-base font-normal leading-6 text-text-muted">
                 This page is coming soon. We are preparing it and will publish it shortly.
               </p>
+            )}
+            {leadershipProfile && (
+              <section className="mt-8 rounded-2xl border-l-4 border-orange-500 bg-orange-50/80 p-5" aria-labelledby="leadership-message">
+                <h2 id="leadership-message" className="text-lg font-bold text-brand-deep">A message from our school</h2>
+                <p className="mb-0 mt-2 text-sm leading-6 text-slate-700">{leadershipProfile.message}</p>
+              </section>
             )}
           </div>
         </article>

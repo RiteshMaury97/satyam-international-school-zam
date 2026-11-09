@@ -13,8 +13,8 @@ import {
 
 const slides = [
   {
-    src: "/img/school-community-ceremony-wide.jpg",
-    alt: "Students and school community members at a Satyam International School ceremony",
+    src: "/img/school-festival-celebration.jpg",
+    alt: "Students and school community celebrating a festival at Satyam International School",
     eyebrow: "Satyam International School · Lodipur, Zamania",
     title: "Inspiring Minds,",
     accent: "Building Futures.",
@@ -22,22 +22,31 @@ const slides = [
       "We nurture talent, instill values and prepare students for a brighter tomorrow.",
   },
   {
-    src: "/img/school-annual-day-cultural-performance.jpg",
-    alt: "Students performing a cultural dance at the school annual day",
-    eyebrow: "Learning goes beyond the classroom",
+    src: "/img/school-cultural-performance-stage.jpg",
+    alt: "Students performing on stage at a Satyam International School cultural event",
+    eyebrow: "Celebrating creativity and expression",
     title: "Every Talent,",
     accent: "A Brighter Future.",
     description:
       "From the classroom to the stage, students have space to discover what they can do.",
   },
   {
-    src: "/img/school-community-celebration.jpg",
-    alt: "Families and students gathered in the school courtyard for a celebration",
-    eyebrow: "A school community that grows together",
+    src: "/img/school-annual-day-group-photo.jpg",
+    alt: "Satyam International School students and staff together at the annual day",
+    eyebrow: "A community growing together",
     title: "Learn Together,",
-    accent: "Grow With Confidence.",
+    accent: "Achieve Together.",
     description:
       "A welcoming school community helps every child build confidence, discipline and curiosity.",
+  },
+  {
+    src: "/img/student-cultural-program-wide.jpg",
+    alt: "Students participating in a cultural programme at Satyam International School",
+    eyebrow: "Learning goes beyond the classroom",
+    title: "Discover, Create,",
+    accent: "And Shine.",
+    description:
+      "School activities give students meaningful opportunities to learn, collaborate and grow.",
   },
 ];
 
@@ -61,7 +70,7 @@ export function HeroCarousel() {
     if (!autoPlay || pausedForHover || pausedForFocus) return;
     const timer = window.setInterval(() => {
       setActiveIndex((current) => (current + 1) % slides.length);
-    }, 6500);
+    }, 5000);
     return () => window.clearInterval(timer);
   }, [activeIndex, autoPlay, pausedForFocus, pausedForHover]);
 
