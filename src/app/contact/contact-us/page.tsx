@@ -20,7 +20,7 @@ export default function ContactUsPage() {
       </nav>
       <div className="max-w-3xl">
         <p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p>
-        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">Contact the school</h1>
+        <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Contact the school</h1>
         <p className="text-base font-normal leading-6 mt-4 text-text-muted">Reach the school office by phone, WhatsApp or email during office hours.</p>
       </div>
 

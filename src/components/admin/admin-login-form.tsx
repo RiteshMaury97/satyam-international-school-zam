@@ -61,7 +61,7 @@ export function AdminLoginForm() {
           className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40" />
       </div>
       <div className="overflow-hidden">
-        <Turnstile siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} onSuccess={setToken}
+        <Turnstile siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""} options={{ size: "compact" }} onSuccess={setToken}
           onExpire={() => setToken("")} onError={() => setToken("")} />
       </div>
       {error && <p role="alert" className="rounded-xl bg-status-danger-bg px-4 py-3 text-sm text-status-danger">{error}</p>}

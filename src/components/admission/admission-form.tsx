@@ -198,6 +198,7 @@ export function AdmissionForm() {
         <Turnstile
           key={widgetKey}
           siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+          options={{ size: "compact" }}
           onSuccess={(token) => {
             setTurnstileToken(token);
             setFormError(null);

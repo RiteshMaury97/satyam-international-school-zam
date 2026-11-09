@@ -272,7 +272,7 @@ export function SiteHeader() {
         <Link
           href="/"
           onClick={closeMenus}
-          className="flex min-w-0 items-center gap-3 rounded-xl text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-sky"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-inherit no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-sky"
           aria-label="Satyam International School home"
         >
           <Image
@@ -284,7 +284,7 @@ export function SiteHeader() {
             priority
           />
           <span className="min-w-0">
-            <strong className="block whitespace-nowrap text-[13px] font-bold leading-tight tracking-tight text-brand-deep min-[400px]:text-sm sm:text-xl">
+            <strong className="block max-w-full truncate whitespace-nowrap text-[12px] font-bold leading-tight tracking-tight text-brand-deep min-[400px]:text-sm sm:text-xl">
               Satyam International School
             </strong>
             <small className="mt-1 block text-[11px] font-medium tracking-wide text-text-muted sm:text-sm">

@@ -16,7 +16,7 @@ export function ComingSoonPage({ title, breadcrumb }: ComingSoonPageProps) {
       </nav>
       <section className="max-w-2xl rounded-2xl bg-white p-8 shadow-sm ring-1 ring-black/5 sm:p-10">
         <p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p>
-        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">{title}</h1>
+        <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{title}</h1>
         <p className="text-base font-normal leading-6 mt-5 text-text-muted">
           This page is coming soon. We are preparing it and will publish it shortly.
         </p>

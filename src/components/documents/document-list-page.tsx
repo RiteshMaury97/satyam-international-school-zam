@@ -27,7 +27,7 @@ export function DocumentListPage({ config, documents }: Props) {
       </nav>
       <header className="mb-8 max-w-3xl">
         <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-brand-french">School resources</p>
-        <h1 className="text-5xl font-semibold leading-none tracking-tight text-text-primary">{config.title}</h1>
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight text-text-primary sm:text-5xl">{config.title}</h1>
         {config.academicYear && <p className="mt-2 text-base text-text-secondary">Academic year {config.academicYear}</p>}
         <p className="mt-3 text-base text-text-secondary">View or download the documents published by the school.</p>
       </header>

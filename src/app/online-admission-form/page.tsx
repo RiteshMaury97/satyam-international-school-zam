@@ -53,7 +53,7 @@ export default function OnlineAdmissionFormPage() {
         <p className="text-sm font-medium leading-5 mb-3 text-brand-deep">
           Satyam International School
         </p>
-        <h1 className="text-5xl font-semibold leading-none tracking-tight">
+        <h1 className="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
           Enquire about admission
         </h1>
         <p className="text-base font-normal leading-6 mt-4 text-text-muted">

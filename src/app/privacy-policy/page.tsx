@@ -16,7 +16,7 @@ export default function PrivacyPolicyPage() {
       <p className="text-sm font-medium leading-5 text-text-muted">
         Satyam International School
       </p>
-      <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">
+      <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
         Privacy policy
       </h1>
       <p className="text-base font-normal leading-6 mt-6 text-text-secondary">

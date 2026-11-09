@@ -21,7 +21,7 @@ function ContentBlocks({ blocks }: { blocks: PageBlock[] }) {
 function PageShell({ page, breadcrumb, children }: { page: SchoolPageDocument; breadcrumb: string[]; children: ReactNode }) {
   return <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
     <nav aria-label="Breadcrumb" className="text-sm font-normal leading-5 mb-6 text-text-muted"><Link href="/" className="hover:text-brand-deep">Home</Link>{breadcrumb.map((item) => <span key={item}><span className="mx-2">/</span>{item}</span>)}</nav>
-    <header className="max-w-3xl"><p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p><h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">{page.title}</h1></header>
+    <header className="max-w-3xl"><p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p><h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{page.title}</h1></header>
     {children}
     <section className="mt-12 rounded-2xl bg-brand-deep p-6 text-white sm:p-8"><h2 className="text-2xl font-semibold leading-8">Have questions about admission?</h2><p className="text-base font-normal leading-6 mt-3 max-w-2xl text-white/80">Contact the school to discuss your enquiry.</p><Link href="/online-admission-form" className="btn btn-secondary mt-5">Enquire about admission</Link></section>
   </main>;

@@ -293,6 +293,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         <Turnstile
           key={widgetKey}
           siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+          options={{ size: "compact" }}
           onSuccess={(nextToken) => {
             setToken(nextToken);
             setFormError(null);

@@ -63,7 +63,7 @@ export function SchoolContentPage({ page, breadcrumb, showPortrait, leadershipPr
         <article className="min-w-0">
           <header className="max-w-3xl">
             <p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p>
-            <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">{page.title}</h1>
+            <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">{page.title}</h1>
           </header>
 
           {showPortrait && page.portraitImagePublicId && (

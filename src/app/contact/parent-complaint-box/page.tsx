@@ -29,7 +29,7 @@ export default function ParentComplaintPage() {
         <p className="text-sm font-medium leading-5 text-brand-deep">
           Contact and feedback
         </p>
-        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">
+        <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
           Parent complaint box
         </h1>
         <p className="text-base font-normal leading-6 mt-4 text-text-muted">

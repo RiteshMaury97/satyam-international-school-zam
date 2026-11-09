@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat, Noto_Sans_Devanagari } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
@@ -37,6 +37,11 @@ export const metadata: Metadata = {
     description: "Satyam International School, Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh."
   },
   twitter: { card: "summary_large_image" }
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
