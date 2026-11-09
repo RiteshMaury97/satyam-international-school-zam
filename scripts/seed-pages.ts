@@ -3,15 +3,22 @@ import { getFirestore, Timestamp } from "firebase-admin/firestore";
 
 const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID;
 const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
-const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
+const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(
+  /\\n/g,
+  "\n",
+);
 
 if (!projectId || !clientEmail || !privateKey) {
-  throw new Error("Set FIREBASE_ADMIN_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL and FIREBASE_ADMIN_PRIVATE_KEY before seeding.");
+  throw new Error(
+    "Set FIREBASE_ADMIN_PROJECT_ID, FIREBASE_ADMIN_CLIENT_EMAIL and FIREBASE_ADMIN_PRIVATE_KEY before seeding.",
+  );
 }
 
-const app = getApps()[0] ?? initializeApp({
-  credential: cert({ projectId, clientEmail, privateKey })
-});
+const app =
+  getApps()[0] ??
+  initializeApp({
+    credential: cert({ projectId, clientEmail, privateKey }),
+  });
 const db = getFirestore(app);
 
 const pages = [
@@ -26,8 +33,8 @@ const pages = [
       { type: "heading", text: "Our mission" },
       { type: "paragraph", text: "{{School mission}}" },
       { type: "heading", text: "Our approach to learning" },
-      { type: "paragraph", text: "{{School approach to learning}}" }
-    ]
+      { type: "paragraph", text: "{{School approach to learning}}" },
+    ],
   },
   {
     slug: "directors-desk",
@@ -37,22 +44,28 @@ const pages = [
       { type: "heading", text: "A message from the director" },
       { type: "paragraph", text: "{{Director’s message}}" },
       { type: "heading", text: "Our direction" },
-      { type: "paragraph", text: "{{Director’s vision and priorities}}" }
-    ]
+      { type: "paragraph", text: "{{Director’s vision and priorities}}" },
+    ],
   },
   {
     slug: "general-instruction",
     title: "General Instruction",
     blocks: [
-      { type: "heading", text: "General instructions for students and parents" },
+      {
+        type: "heading",
+        text: "General instructions for students and parents",
+      },
       { type: "paragraph", text: "{{General instructions introduction}}" },
       { type: "heading", text: "School day and attendance" },
-      { type: "paragraph", text: "{{Attendance and punctuality instructions}}" },
+      {
+        type: "paragraph",
+        text: "{{Attendance and punctuality instructions}}",
+      },
       { type: "heading", text: "Student conduct" },
       { type: "paragraph", text: "{{Student conduct instructions}}" },
       { type: "heading", text: "Communication with the school" },
-      { type: "paragraph", text: "{{Parent communication instructions}}" }
-    ]
+      { type: "paragraph", text: "{{Parent communication instructions}}" },
+    ],
   },
   {
     slug: "principal-desk",
@@ -64,8 +77,11 @@ const pages = [
       { type: "heading", text: "Academic vision" },
       { type: "paragraph", text: "{{Principal’s academic vision}}" },
       { type: "heading", text: "Working together" },
-      { type: "paragraph", text: "{{Principal’s message to students and parents}}" }
-    ]
+      {
+        type: "paragraph",
+        text: "{{Principal’s message to students and parents}}",
+      },
+    ],
   },
   {
     slug: "special-features",
@@ -78,24 +94,30 @@ const pages = [
       { type: "heading", text: "Co curricular activities" },
       { type: "paragraph", text: "{{Co curricular activities details}}" },
       { type: "heading", text: "Student support" },
-      { type: "paragraph", text: "{{Student support features}}" }
-    ]
-  }
+      { type: "paragraph", text: "{{Student support features}}" },
+    ],
+  },
 ] as const;
 
 async function seed() {
   const batch = db.batch();
   for (const page of pages) {
     const ref = db.collection("pages").doc(page.slug);
-    batch.set(ref, {
-      ...page,
-      status: "published",
-      published: true,
-      updatedAt: Timestamp.now()
-    }, { merge: true });
+    batch.set(
+      ref,
+      {
+        ...page,
+        status: "published",
+        published: true,
+        updatedAt: Timestamp.now(),
+      },
+      { merge: true },
+    );
   }
   await batch.commit();
-  process.stdout.write(`Seeded ${pages.length} school pages into Firestore pages collection.\n`);
+  process.stdout.write(
+    `Seeded ${pages.length} school pages into Firestore pages collection.\n`,
+  );
 }
 
 seed().catch((error: unknown) => {

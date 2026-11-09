@@ -202,11 +202,20 @@ export function SchoolGalleryCarousel() {
     const step = firstCard.getBoundingClientRect().width + 12;
     const end = track.scrollWidth - track.clientWidth;
     if (direction > 0 && track.scrollLeft + step >= end - 4) {
-      track.scrollTo({ left: 0, behavior: reducedMotion ? "instant" : "smooth" });
+      track.scrollTo({
+        left: 0,
+        behavior: reducedMotion ? "instant" : "smooth",
+      });
     } else if (direction < 0 && track.scrollLeft <= 4) {
-      track.scrollTo({ left: end, behavior: reducedMotion ? "instant" : "smooth" });
+      track.scrollTo({
+        left: end,
+        behavior: reducedMotion ? "instant" : "smooth",
+      });
     } else {
-      track.scrollBy({ left: direction * step, behavior: reducedMotion ? "instant" : "smooth" });
+      track.scrollBy({
+        left: direction * step,
+        behavior: reducedMotion ? "instant" : "smooth",
+      });
     }
   }
 
@@ -226,7 +235,10 @@ export function SchoolGalleryCarousel() {
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 id="school-gallery-heading" className="m-0 text-3xl font-bold tracking-tight text-brand-deep sm:text-4xl">
+          <h2
+            id="school-gallery-heading"
+            className="m-0 text-3xl font-bold tracking-tight text-brand-deep sm:text-4xl"
+          >
             School Gallery
           </h2>
           <p className="mb-0 mt-2 text-sm text-text-secondary">
@@ -252,7 +264,11 @@ export function SchoolGalleryCarousel() {
           </button>
           <button
             type="button"
-            aria-label={autoScroll ? "Pause automatic gallery scrolling" : "Resume automatic gallery scrolling"}
+            aria-label={
+              autoScroll
+                ? "Pause automatic gallery scrolling"
+                : "Resume automatic gallery scrolling"
+            }
             aria-pressed={!autoScroll}
             onClick={() => {
               const shouldScroll = !autoScroll;
@@ -261,9 +277,16 @@ export function SchoolGalleryCarousel() {
             }}
             className="grid size-10 place-items-center rounded-full border border-border bg-white text-brand-deep shadow-sm transition hover:border-brand-sky hover:text-brand-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky"
           >
-            {autoScroll ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+            {autoScroll ? (
+              <Pause size={17} aria-hidden="true" />
+            ) : (
+              <Play size={17} aria-hidden="true" />
+            )}
           </button>
-          <Link href="/sis-memories" className="btn btn-primary ml-1 min-h-10 rounded-full px-4 sm:px-5">
+          <Link
+            href="/sis-memories"
+            className="btn btn-primary ml-1 min-h-10 rounded-full px-4 sm:px-5"
+          >
             <span className="hidden sm:inline">View All Gallery</span>
             <span className="sm:hidden">All Photos</span>
             <ArrowRight size={16} aria-hidden="true" />
@@ -298,7 +321,8 @@ export function SchoolGalleryCarousel() {
         ))}
       </div>
       <p className="sr-only" aria-live="polite">
-        Automatic gallery scrolling {autoScroll && !paused ? "is on" : "is paused"}.
+        Automatic gallery scrolling{" "}
+        {autoScroll && !paused ? "is on" : "is paused"}.
       </p>
     </section>
   );

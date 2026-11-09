@@ -37,7 +37,16 @@ export function LeadershipProfilePage({
             <div className="grid min-h-72 place-items-center bg-[radial-gradient(ellipse_at_top,#FDF9F7_0%,#F7CCAC_58%,#E9AE94_100%)] p-10 lg:min-h-[470px]">
               {profile.photo ? (
                 <div className="relative h-72 w-full max-w-sm overflow-hidden rounded-[28px] border-4 border-white shadow-xl lg:h-[390px]">
-                  <Image src={profile.photo} alt={`${profile.name}, ${profile.role}`} fill sizes="(max-width: 1023px) 80vw, 400px" style={{ objectPosition: profile.photoPosition || "50% 50%" }} className="object-cover" />
+                  <Image
+                    src={profile.photo}
+                    alt={`${profile.name}, ${profile.role}`}
+                    fill
+                    sizes="(max-width: 1023px) 80vw, 400px"
+                    style={{
+                      objectPosition: profile.photoPosition || "50% 50%",
+                    }}
+                    className="object-cover"
+                  />
                 </div>
               ) : (
                 <div className="grid size-44 place-items-center rounded-full border-8 border-white bg-gradient-to-br from-orange-500 to-orange-700 text-5xl font-extrabold tracking-wide text-white shadow-xl sm:size-56">

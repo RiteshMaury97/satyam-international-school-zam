@@ -11,16 +11,25 @@ type GalleryLightboxProps = {
   onChange: (index: number) => void;
 };
 
-export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: GalleryLightboxProps) {
+export function GalleryLightbox({
+  photos,
+  activeIndex,
+  onClose,
+  onChange,
+}: GalleryLightboxProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [imageError, setImageError] = useState(false);
-  const callbacksRef = useRef<{ onClose: () => void; previous: () => void; next: () => void }>({
+  const callbacksRef = useRef<{
+    onClose: () => void;
+    previous: () => void;
+    next: () => void;
+  }>({
     onClose,
     previous: () => {},
-    next: () => {}
+    next: () => {},
   });
   const photo = photos[activeIndex];
 
@@ -35,8 +44,10 @@ export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: Gall
   callbacksRef.current = { onClose, previous, next };
 
   useEffect(() => {
-    previousFocusRef.current = document.activeElement instanceof HTMLElement
-      ? document.activeElement : null;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     closeButtonRef.current?.focus();
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -58,9 +69,13 @@ export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: Gall
         return;
       }
       if (event.key === "Tab" && dialogRef.current) {
-        const focusable: HTMLElement[] = Array.from(dialogRef.current.querySelectorAll(
-          'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )).filter((element): element is HTMLElement => element instanceof HTMLElement);
+        const focusable: HTMLElement[] = Array.from(
+          dialogRef.current.querySelectorAll(
+            'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter(
+          (element): element is HTMLElement => element instanceof HTMLElement,
+        );
         if (focusable.length === 0) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -123,20 +138,35 @@ export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: Gall
         onTouchEnd={onTouchEnd}
       >
         <div className="mb-3 flex w-full items-center justify-between gap-4 text-white">
-          <p className="min-w-0 truncate text-sm font-medium" aria-live="polite">{photo.title}</p>
+          <p
+            className="min-w-0 truncate text-sm font-medium"
+            aria-live="polite"
+          >
+            {photo.title}
+          </p>
           <div className="flex shrink-0 items-center gap-3">
-            <span className="text-xs text-white/65">{activeIndex + 1} / {photos.length}</span>
-            <button ref={closeButtonRef} type="button" onClick={onClose}
+            <span className="text-xs text-white/65">
+              {activeIndex + 1} / {photos.length}
+            </span>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
               aria-label="Close photo viewer"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-2xl text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            >
               ×
             </button>
           </div>
         </div>
 
         <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
-          <button type="button" onClick={previous} aria-label="Previous photo"
-            className="absolute left-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-deep/50 text-3xl text-white hover:bg-brand-deep/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+          <button
+            type="button"
+            onClick={previous}
+            aria-label="Previous photo"
+            className="absolute left-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-deep/50 text-3xl text-white hover:bg-brand-deep/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          >
             ‹
           </button>
           {imageError ? (
@@ -152,12 +182,18 @@ export function GalleryLightbox({ photos, activeIndex, onClose, onChange }: Gall
               onError={() => setImageError(true)}
             />
           )}
-          <button type="button" onClick={next} aria-label="Next photo"
-            className="absolute right-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-deep/50 text-3xl text-white hover:bg-brand-deep/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+          <button
+            type="button"
+            onClick={next}
+            aria-label="Next photo"
+            className="absolute right-0 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-brand-deep/50 text-3xl text-white hover:bg-brand-deep/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          >
             ›
           </button>
         </div>
-        <p className="mt-3 text-center text-xs text-white/65">Use arrow keys to browse · Swipe to change photos</p>
+        <p className="mt-3 text-center text-xs text-white/65">
+          Use arrow keys to browse · Swipe to change photos
+        </p>
       </div>
     </div>
   );

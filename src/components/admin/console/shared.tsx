@@ -38,7 +38,7 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "documents", label: "Documents" },
   { id: "staff", label: "Staff" },
   { id: "disclosure", label: "Disclosure" },
-  { id: "roles", label: "Roles & access" },
+  { id: "roles", label: "Users & roles" },
 ];
 
 export const pageLabels: Record<string, string> = {

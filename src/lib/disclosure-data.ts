@@ -13,7 +13,11 @@ import type {
   DisclosureSection,
   TeachingStaffRow,
 } from "@/lib/disclosure-config";
-export type { BoardResult, DisclosureRow, DisclosureSection } from "@/lib/disclosure-config";
+export type {
+  BoardResult,
+  DisclosureRow,
+  DisclosureSection,
+} from "@/lib/disclosure-config";
 
 function clean(value: unknown): string {
   return typeof value === "string" || typeof value === "number"

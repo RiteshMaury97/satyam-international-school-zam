@@ -216,22 +216,39 @@ export const DEFAULT_VALUES: Record<string, string> = {
 };
 
 export const DEFAULT_LINKS: Record<string, string> = {
-  "affiliation-extension": "https://drive.google.com/file/d/1UcEfcSM80LdsWGNGbIw-eWZ-pvVrP_YW/view?usp=drive_link",
-  "trust-registration": "https://drive.google.com/file/d/10z_FYeUq01mgbHWkG4ETf7awD7Pe4tuN/view?usp=drive_link",
-  "no-objection-certificate": "https://drive.google.com/file/d/10M_ibSk1xkyOYxi_r5JR3DtprsDruf_U/view?usp=drive_link",
-  "recognition-certificate": "https://drive.google.com/file/d/1394GjsxsYC2ffOcJM3HXAM0-nTwg3-fk/view?usp=drive_link",
-  "building-safety": "https://drive.google.com/file/d/1mYdN4DwmhsF2xRI0rT4U0QdD_Mn8gm_q/view?usp=drive_link",
-  "fire-safety": "https://drive.google.com/file/d/1IzSEtU1ZpeadG7aQCZJbuByBI2txGL1W/view?usp=drive_link",
-  "land-certificate": "https://drive.google.com/file/d/13-J8II4oEzexRKaijaeR0kfkkDBDaAqw/view?usp=drive_link",
-  "water-health-sanitation": "https://drive.google.com/file/d/1BfOK3h7XrKaL302jJ3gibwvK4nKObQYy/view?usp=drive_link",
-  "water-testing": "https://drive.google.com/file/d/1BfOK3h7XrKaL302jJ3gibwvK4nKObQYy/view?usp=drive_link",
-  "building-map": "https://drive.google.com/file/d/10in3ylhtfWABWUWzpaeRgR9nVyBF72Py/view?usp=drive_link",
-  "self-certification": "https://drive.google.com/file/d/11p1JpZ4JY6c8VmmTRinjVRU-F2PKXiRO/view?usp=drive_link",
-  "mandatory-disclosure-details": "https://drive.google.com/file/d/1Ut9sqTIIQvvzuixaqgaTXSkjemxApVOE/view?usp=drive_link",
-  "fee-structure": "https://drive.google.com/file/d/1ru9qOF4eC4JlJX-swwahgY2639cRjPYl/view?usp=drive_link",
-  "academic-calendar": "https://drive.google.com/file/d/1UcEfcSM80LdsWGNGbIw-eWZ-pvVrP_YW/view?usp=drive_link",
-  "school-management-committee": "https://drive.google.com/file/d/1yU6LhpHgg8_xMENRe6w6dMnCRIJ7O93K/view?usp=drive_link",
-  "pta-members": "https://drive.google.com/file/d/1MX2kgSqWtRFQqViKOE_KBiMwppN9TcP7/view?usp=drive_link",
-  "board-results": "https://drive.google.com/file/d/1UcEfcSM80LdsWGNGbIw-eWZ-pvVrP_YW/view?usp=drive_link",
+  "affiliation-extension":
+    "https://drive.google.com/file/d/1UcEfcSM80LdsWGNGbIw-eWZ-pvVrP_YW/view?usp=drive_link",
+  "trust-registration":
+    "https://drive.google.com/file/d/10z_FYeUq01mgbHWkG4ETf7awD7Pe4tuN/view?usp=drive_link",
+  "no-objection-certificate":
+    "https://drive.google.com/file/d/10M_ibSk1xkyOYxi_r5JR3DtprsDruf_U/view?usp=drive_link",
+  "recognition-certificate":
+    "https://drive.google.com/file/d/1394GjsxsYC2ffOcJM3HXAM0-nTwg3-fk/view?usp=drive_link",
+  "building-safety":
+    "https://drive.google.com/file/d/1mYdN4DwmhsF2xRI0rT4U0QdD_Mn8gm_q/view?usp=drive_link",
+  "fire-safety":
+    "https://drive.google.com/file/d/1IzSEtU1ZpeadG7aQCZJbuByBI2txGL1W/view?usp=drive_link",
+  "land-certificate":
+    "https://drive.google.com/file/d/13-J8II4oEzexRKaijaeR0kfkkDBDaAqw/view?usp=drive_link",
+  "water-health-sanitation":
+    "https://drive.google.com/file/d/1BfOK3h7XrKaL302jJ3gibwvK4nKObQYy/view?usp=drive_link",
+  "water-testing":
+    "https://drive.google.com/file/d/1BfOK3h7XrKaL302jJ3gibwvK4nKObQYy/view?usp=drive_link",
+  "building-map":
+    "https://drive.google.com/file/d/10in3ylhtfWABWUWzpaeRgR9nVyBF72Py/view?usp=drive_link",
+  "self-certification":
+    "https://drive.google.com/file/d/11p1JpZ4JY6c8VmmTRinjVRU-F2PKXiRO/view?usp=drive_link",
+  "mandatory-disclosure-details":
+    "https://drive.google.com/file/d/1Ut9sqTIIQvvzuixaqgaTXSkjemxApVOE/view?usp=drive_link",
+  "fee-structure":
+    "https://drive.google.com/file/d/1ru9qOF4eC4JlJX-swwahgY2639cRjPYl/view?usp=drive_link",
+  "academic-calendar":
+    "https://drive.google.com/file/d/1UcEfcSM80LdsWGNGbIw-eWZ-pvVrP_YW/view?usp=drive_link",
+  "school-management-committee":
+    "https://drive.google.com/file/d/1yU6LhpHgg8_xMENRe6w6dMnCRIJ7O93K/view?usp=drive_link",
+  "pta-members":
+    "https://drive.google.com/file/d/1MX2kgSqWtRFQqViKOE_KBiMwppN9TcP7/view?usp=drive_link",
+  "board-results":
+    "https://drive.google.com/file/d/1UcEfcSM80LdsWGNGbIw-eWZ-pvVrP_YW/view?usp=drive_link",
   "inspection-video": "https://www.youtube.com/watch?v=seIhTT1ykKM",
 };

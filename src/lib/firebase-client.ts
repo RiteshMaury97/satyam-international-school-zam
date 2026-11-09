@@ -8,7 +8,9 @@ function getFirebaseConfig() {
   const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 
   if (!apiKey || !authDomain || !projectId) {
-    throw new Error("Firebase client configuration is missing. Add the public Firebase values to your environment.");
+    throw new Error(
+      "Firebase client configuration is missing. Add the public Firebase values to your environment.",
+    );
   }
 
   return { apiKey, authDomain, projectId };

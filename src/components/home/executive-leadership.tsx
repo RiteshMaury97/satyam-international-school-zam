@@ -8,7 +8,7 @@ import {
   ArrowRight,
   GraduationCap,
   UserCircle,
-} from "@phosphor-icons/react/dist/ssr";  
+} from "@phosphor-icons/react/dist/ssr";
 
 const leaders = [
   {
@@ -189,14 +189,21 @@ export function ExecutiveLeadership() {
                       alt={`${leader.name}, ${leader.role} at Satyam International School`}
                       fill
                       sizes="(max-width: 639px) 82vw, 340px"
-                      style={{ objectPosition: leader.photoPosition || "50% 50%" }}
+                      style={{
+                        objectPosition: leader.photoPosition || "50% 50%",
+                      }}
                       className="object-cover"
                     />
                   ) : (
                     <>
-                      <span aria-hidden="true" className="absolute -right-8 -top-12 size-36 rounded-full bg-orange-200/60 blur-xl" />
+                      <span
+                        aria-hidden="true"
+                        className="absolute -right-8 -top-12 size-36 rounded-full bg-orange-200/60 blur-xl"
+                      />
                       <div className="relative grid size-32 place-items-center rounded-full border-4 border-white bg-gradient-to-br from-orange-500 to-orange-700 text-white shadow-lg sm:size-36">
-                        <span className="text-3xl font-extrabold tracking-wide">{leader.initials}</span>
+                        <span className="text-3xl font-extrabold tracking-wide">
+                          {leader.initials}
+                        </span>
                       </div>
                     </>
                   )}

@@ -7,13 +7,23 @@ export function GalleryAlbums({ albums }: { albums: GalleryAlbum[] }) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
         <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-background-secondary text-text-muted">
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            aria-hidden="true"
+          >
             <rect x="3" y="4" width="18" height="16" rx="2" />
             <circle cx="8.5" cy="9" r="1.5" />
             <path d="m21 15-5-5L5 20" />
           </svg>
         </div>
-        <p className="text-base font-normal leading-6 text-text-secondary">Photos will appear here soon.</p>
+        <p className="text-base font-normal leading-6 text-text-secondary">
+          Photos will appear here soon.
+        </p>
       </div>
     );
   }
@@ -34,14 +44,23 @@ export function GalleryAlbums({ albums }: { albums: GalleryAlbum[] }) {
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
             ) : (
-              <div className="flex h-full items-center justify-center text-sm text-text-disabled">Album cover unavailable</div>
+              <div className="flex h-full items-center justify-center text-sm text-text-disabled">
+                Album cover unavailable
+              </div>
             )}
           </div>
           <div className="p-5">
-            <h2 className="text-lg font-medium leading-7 text-text-primary">{album.title}</h2>
+            <h2 className="text-lg font-medium leading-7 text-text-primary">
+              {album.title}
+            </h2>
             <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="text-sm font-normal leading-5 text-text-muted">{formatGalleryDate(album.date)}</p>
-              <p className="text-sm font-normal leading-5 text-text-muted">{album.photos.length} {album.photos.length === 1 ? "photo" : "photos"}</p>
+              <p className="text-sm font-normal leading-5 text-text-muted">
+                {formatGalleryDate(album.date)}
+              </p>
+              <p className="text-sm font-normal leading-5 text-text-muted">
+                {album.photos.length}{" "}
+                {album.photos.length === 1 ? "photo" : "photos"}
+              </p>
             </div>
           </div>
         </Link>

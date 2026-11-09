@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { signOut } from "firebase/auth";
+import Link from "next/link";
 import { getFirebaseAuth } from "@/lib/firebase-client";
 import { CloudinaryUpload } from "@/components/admin/cloudinary-upload";
 import {
@@ -18,7 +19,7 @@ import Image from "next/image";
 import {
   Bell, BookOpen, CalendarBlank, ClipboardText, FileText,
   Folder, Gear, House, Image as ImageIcon, List, MagnifyingGlass,
-  Monitor, Newspaper, Shield, SignOut, UsersThree, X,
+  Monitor, Newspaper, Shield, SignOut, UsersThree, UserCircle, X,
 } from "@phosphor-icons/react";
 
 export function AdminConsole({
@@ -228,7 +229,7 @@ export function AdminConsole({
           ))}
         </nav>
         <div className="border-t border-white/15 p-4">
-          <div className="flex items-center gap-3 rounded-xl px-2 py-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-[#ed6a08] text-lg font-semibold">{(adminEmail[0] || "A").toUpperCase()}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">Admin User</span><span className="block text-xs text-slate-300">{initialSuperadmin ? "Super Admin" : "Administrator"}</span></span><button onClick={() => void logout()} aria-label="Sign out" title="Sign out" className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><SignOut size={19}/></button></div>
+          <div className="flex items-center gap-2 rounded-xl px-2 py-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ed6a08] text-lg font-semibold">{(adminEmail[0] || "A").toUpperCase()}</span><Link href="/admin/profile" className="min-w-0 flex-1 rounded-lg px-1 py-1 text-white hover:text-orange-200"><span className="block truncate text-sm font-semibold">{adminEmail}</span><span className="block text-xs text-slate-300">{initialSuperadmin ? "Superadmin · Profile" : "Administrator · Profile"}</span></Link><button onClick={() => void logout()} aria-label="Sign out" title="Sign out" className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><SignOut size={19}/></button></div>
         </div>
       </aside>
 
@@ -238,6 +239,8 @@ export function AdminConsole({
           <button type="button" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)} className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"><List size={23}/></button>
           <div className="hidden min-w-0 sm:block"><p className="truncate text-sm font-semibold text-slate-900">Satyam International School</p><p className="text-xs text-slate-500">Admin Console</p></div>
           <label className="ml-auto flex w-full max-w-[520px] items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-500 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100"><MagnifyingGlass size={20}/><input aria-label="Search admin sections" placeholder="Search students, admissions, documents..." className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" onKeyDown={(event) => { if (event.key === "Enter") { const match = visibleTabs.find((item) => item.label.toLowerCase().includes(event.currentTarget.value.toLowerCase())); if (match) setTab(match.id); } }}/></label>
+          {initialSuperadmin && <Link href="/admin/users" className="hidden items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#142456] hover:border-orange-400 hover:text-orange-700 xl:inline-flex"><UsersThree size={18} />Users &amp; roles</Link>}
+          <Link href="/admin/profile" aria-label="Administrator profile" title="Profile" className="rounded-lg p-2 text-slate-600 hover:bg-orange-50 hover:text-orange-700"><UserCircle size={22} /></Link>
           <button aria-label="Notifications" className="relative hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 sm:block"><Bell size={21}/><span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500"/></button>
           <div className="hidden items-center gap-3 border-l border-slate-200 pl-4 md:flex"><span className="grid h-10 w-10 place-items-center rounded-full bg-orange-500 text-lg font-semibold text-white">{(adminEmail[0] || "A").toUpperCase()}</span><span className="max-w-[180px]"><span className="block truncate text-sm font-semibold text-slate-900">Admin User</span><span className="block text-xs text-slate-500">{initialSuperadmin ? "Super Admin" : "Administrator"}</span></span><button type="button" onClick={() => void logout()} className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100">Sign out</button></div>
         </div>

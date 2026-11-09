@@ -11,7 +11,9 @@ type VisitorStats = {
 };
 
 function formatted(value: number | undefined): string {
-  return typeof value === "number" ? new Intl.NumberFormat("en-IN").format(value) : "—";
+  return typeof value === "number"
+    ? new Intl.NumberFormat("en-IN").format(value)
+    : "—";
 }
 
 export function VisitorCounter() {
@@ -29,19 +31,59 @@ export function VisitorCounter() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path: pathname }),
       keepalive: true,
-      cache: "no-store"
+      cache: "no-store",
     })
-      .then((response) => response.ok ? response.json() as Promise<VisitorStats> : null)
-      .then((result) => { if (result) setStats(result); })
+      .then((response) =>
+        response.ok ? (response.json() as Promise<VisitorStats>) : null,
+      )
+      .then((result) => {
+        if (result) setStats(result);
+      })
       .catch(() => undefined);
   }, [pathname]);
 
   return (
-    <dl aria-label="Website visitor statistics" aria-live="polite" className="m-0 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4 sm:gap-6">
-      <div><dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">This page</dt><dd className="mt-1 text-sm font-semibold text-white">{formatted(stats?.pageViews)} <span className="text-xs font-normal text-white/55">views</span></dd></div>
-      <div><dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">Page unique today</dt><dd className="mt-1 text-sm font-semibold text-white">{formatted(stats?.pageUniqueVisitors)} <span className="text-xs font-normal text-white/55">estimated</span></dd></div>
-      <div><dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">Unique IPs today</dt><dd className="mt-1 text-sm font-semibold text-white">{formatted(stats?.uniqueVisitors)} <span className="text-xs font-normal text-white/55">estimated</span></dd></div>
-      <div><dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">Chrome today</dt><dd className="mt-1 text-sm font-semibold text-white">{formatted(stats?.chromeVisitors)} <span className="text-xs font-normal text-white/55">estimated</span></dd></div>
+    <dl
+      aria-label="Website visitor statistics"
+      aria-live="polite"
+      className="m-0 grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-4 sm:gap-6"
+    >
+      <div>
+        <dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">
+          This page
+        </dt>
+        <dd className="mt-1 text-sm font-semibold text-white">
+          {formatted(stats?.pageViews)}{" "}
+          <span className="text-xs font-normal text-white/55">views</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">
+          Page unique today
+        </dt>
+        <dd className="mt-1 text-sm font-semibold text-white">
+          {formatted(stats?.pageUniqueVisitors)}{" "}
+          <span className="text-xs font-normal text-white/55">estimated</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">
+          Unique IPs today
+        </dt>
+        <dd className="mt-1 text-sm font-semibold text-white">
+          {formatted(stats?.uniqueVisitors)}{" "}
+          <span className="text-xs font-normal text-white/55">estimated</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">
+          Chrome today
+        </dt>
+        <dd className="mt-1 text-sm font-semibold text-white">
+          {formatted(stats?.chromeVisitors)}{" "}
+          <span className="text-xs font-normal text-white/55">estimated</span>
+        </dd>
+      </div>
     </dl>
   );
 }

@@ -2,7 +2,11 @@ import { DOCUMENT_PAGE_CONFIG } from "@/lib/document-data";
 import { schoolPartners } from "@/lib/school-partners";
 
 export type SiteMapLink = { label: string; href: string };
-export type SiteMapSection = { title: string; description: string; links: SiteMapLink[] };
+export type SiteMapSection = {
+  title: string;
+  description: string;
+  links: SiteMapLink[];
+};
 
 const aboutLinks: SiteMapLink[] = [
   ["About the School", "/about/about-school"],
@@ -21,7 +25,10 @@ const schoolInfoLinks: SiteMapLink[] = [
   ["School Uniform", "/school-info/school-uniform"],
   ["Academic Calendar & Holidays", "/school-info/academic-calendar"],
   ["Staff Directory", "/school-info/staff-detail"],
-  ["Public Disclosure (School Info)", "/school-info/mandatory-public-disclosure"],
+  [
+    "Public Disclosure (School Info)",
+    "/school-info/mandatory-public-disclosure",
+  ],
 ].map(([label, href]) => ({ label, href }));
 
 const documentLinks = Object.values(DOCUMENT_PAGE_CONFIG).map((page) => ({
@@ -50,25 +57,59 @@ const partnerLinks = schoolPartners
 export const SITE_MAP_SECTIONS: SiteMapSection[] = [
   {
     title: "Explore the School",
-    description: "Start here for school information, updates, and student life.",
+    description:
+      "Start here for school information, updates, and student life.",
     links: [
       { label: "Home", href: "/" },
       { label: "Online Admission Form", href: "/online-admission-form" },
       { label: "SIS Memories", href: "/sis-memories" },
       { label: "School Notice Board", href: "/notices" },
-      { label: "Mandatory Public Disclosure", href: "/mandatory-public-disclosure" },
-      { label: "Academic Calendar & Holidays", href: "/school-info/academic-calendar" },
+      {
+        label: "Mandatory Public Disclosure",
+        href: "/mandatory-public-disclosure",
+      },
+      {
+        label: "Academic Calendar & Holidays",
+        href: "/school-info/academic-calendar",
+      },
     ],
   },
-  { title: "About Us", description: "Learn about our school, its people, and guiding principles.", links: aboutLinks },
-  { title: "Leadership", description: "Messages from the school’s leadership team.", links: leadershipLinks },
-  { title: "School Information", description: "Admissions, academics, school policies, and useful documents.", links: [...schoolInfoLinks, ...documentLinks] },
-  { title: "Our Partners", description: "Institutions working with us for better learning.", links: partnerLinks },
-  { title: "Contact & Support", description: "Reach the school or send a message to the relevant team.", links: contactLinks },
-  { title: "Policies", description: "Information about privacy and using this website.", links: [{ label: "Privacy Policy", href: "/privacy-policy" }] },
+  {
+    title: "About Us",
+    description: "Learn about our school, its people, and guiding principles.",
+    links: aboutLinks,
+  },
+  {
+    title: "Leadership",
+    description: "Messages from the school’s leadership team.",
+    links: leadershipLinks,
+  },
+  {
+    title: "School Information",
+    description:
+      "Admissions, academics, school policies, and useful documents.",
+    links: [...schoolInfoLinks, ...documentLinks],
+  },
+  {
+    title: "Our Partners",
+    description: "Institutions working with us for better learning.",
+    links: partnerLinks,
+  },
+  {
+    title: "Contact & Support",
+    description: "Reach the school or send a message to the relevant team.",
+    links: contactLinks,
+  },
+  {
+    title: "Policies",
+    description: "Information about privacy and using this website.",
+    links: [{ label: "Privacy Policy", href: "/privacy-policy" }],
+  },
 ];
 
 export const STATIC_PUBLIC_ROUTES = [
-  ...SITE_MAP_SECTIONS.flatMap((section) => section.links.map((link) => link.href)),
-  "/sitemap",
+  ...SITE_MAP_SECTIONS.flatMap((section) =>
+    section.links.map((link) => link.href),
+  ),
+  "/site-map",
 ];

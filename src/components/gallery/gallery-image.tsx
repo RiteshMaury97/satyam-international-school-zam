@@ -13,7 +13,13 @@ type GalleryImageProps = {
   onError?: () => void;
 };
 
-export function GalleryImage({ photo, sizes, className, priority = false, onError }: GalleryImageProps) {
+export function GalleryImage({
+  photo,
+  sizes,
+  className,
+  priority = false,
+  onError,
+}: GalleryImageProps) {
   if (photo.publicId) {
     return (
       <CldImage

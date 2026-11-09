@@ -11,10 +11,17 @@ export function getCloudinary() {
   const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
   if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error("Cloudinary configuration is missing. Add the Cloudinary credentials to the environment.");
+    throw new Error(
+      "Cloudinary configuration is missing. Add the Cloudinary credentials to the environment.",
+    );
   }
 
-  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret, secure: true });
+  cloudinary.config({
+    cloud_name: cloudName,
+    api_key: apiKey,
+    api_secret: apiSecret,
+    secure: true,
+  });
   configured = true;
   return cloudinary;
 }

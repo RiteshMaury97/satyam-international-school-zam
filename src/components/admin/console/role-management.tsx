@@ -34,6 +34,9 @@ export function RoleManagementPanel() {
   const [permissions, setPermissions] = useState<AdminPermission[]>([]);
   const [uid, setUid] = useState("");
   const [newUserRoleId, setNewUserRoleId] = useState("");
+  const [newUserName, setNewUserName] = useState("");
+  const [newUserEmail, setNewUserEmail] = useState("");
+  const [createUserRoleId, setCreateUserRoleId] = useState("");
   const [pendingRoles, setPendingRoles] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -165,6 +168,18 @@ export function RoleManagementPanel() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function createAdministrator(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError(""); setNotice(""); setSaving(true);
+    try {
+      await api("/api/admin/users", { method: "POST", body: JSON.stringify({ displayName: newUserName, email: newUserEmail, roleId: createUserRoleId }) });
+      setNewUserName(""); setNewUserEmail(""); setCreateUserRoleId("");
+      setNotice("Administrator account created. A password setup invitation was sent by email.");
+      await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Administrator account could not be created."); }
+    finally { setSaving(false); }
   }
 
   if (loading && roles.length === 0 && users.length === 0) {
@@ -312,11 +327,23 @@ export function RoleManagementPanel() {
         <section className="space-y-5 rounded-2xl border border-border bg-white p-5 sm:p-6">
           <div>
             <h2 className="text-xl font-semibold text-text-primary">
-              Administrator access
+              Add an administrator
             </h2>
             <p className="mt-1 text-sm text-text-muted">
-              Assign a role to an existing Firebase user by UID.
+              Create an account and email a secure password setup invitation.
             </p>
+          </div>
+
+          <form onSubmit={createAdministrator} className="space-y-3 rounded-xl bg-background-secondary p-4">
+            <label className="block text-sm font-semibold text-text-primary">Full name<input required minLength={2} maxLength={80} value={newUserName} onChange={(event) => setNewUserName(event.target.value)} placeholder="Administrator name" className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal" /></label>
+            <label className="block text-sm font-semibold text-text-primary">Email address<input required type="email" maxLength={254} value={newUserEmail} onChange={(event) => setNewUserEmail(event.target.value)} placeholder="name@school.in" className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal" /></label>
+            <label className="block text-sm font-semibold text-text-primary">Role<select required value={createUserRoleId} onChange={(event) => setCreateUserRoleId(event.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal"><option value="">Choose a role</option>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
+            <button type="submit" disabled={saving || !roles.length} className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Creating…" : "Create & send invitation"}</button>
+          </form>
+
+          <div className="border-t border-border pt-5">
+            <h3 className="text-base font-semibold text-text-primary">Assign an existing account</h3>
+            <p className="mt-1 text-sm text-text-muted">Assign a role to a Firebase user by UID.</p>
           </div>
 
           <form

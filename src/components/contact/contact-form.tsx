@@ -172,18 +172,37 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
       className={`space-y-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-8 ${isEnquiry ? "h-full rounded-3xl border border-[#f3d8ca]" : ""}`}
     >
       <div>
-        <h2 className={`${isEnquiry ? "text-3xl font-bold tracking-tight text-[#101f50]" : "text-2xl font-semibold leading-8"}`}>
-          {isEnquiry && <span aria-hidden="true" className="mr-3 inline-flex size-10 items-center justify-center rounded-full bg-[#fff0e5] align-middle text-xl text-[#e36005]">✉</span>}{title}
+        <h2
+          className={`${isEnquiry ? "text-3xl font-bold tracking-tight text-[#101f50]" : "text-2xl font-semibold leading-8"}`}
+        >
+          {isEnquiry && (
+            <span
+              aria-hidden="true"
+              className="mr-3 inline-flex size-10 items-center justify-center rounded-full bg-[#fff0e5] align-middle text-xl text-[#e36005]"
+            >
+              ✉
+            </span>
+          )}
+          {title}
         </h2>
-        <p className={`${isEnquiry ? "mt-2 text-sm text-[#4f4e67]" : "text-sm font-normal leading-5 mt-2 text-text-muted"}`}>
+        <p
+          className={`${isEnquiry ? "mt-2 text-sm text-[#4f4e67]" : "text-sm font-normal leading-5 mt-2 text-text-muted"}`}
+        >
           {description}
         </p>
-        {isEnquiry && <p className="mt-3 border-b border-[#eadbd4] pb-4 text-sm text-[#252b4e]">Required fields are marked with <span className="font-bold text-[#d43604]">*</span>.</p>}
+        {isEnquiry && (
+          <p className="mt-3 border-b border-[#eadbd4] pb-4 text-sm text-[#252b4e]">
+            Required fields are marked with{" "}
+            <span className="font-bold text-[#d43604]">*</span>.
+          </p>
+        )}
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={`block ${isEnquiry ? "order-1" : ""}`}>
-          <span className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}>
+          <span
+            className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
+          >
             {isEnquiry ? "Full Name" : "Name"}{" "}
             {!isEnquiry && (
               <span className="font-normal text-text-muted">(optional)</span>
@@ -200,7 +219,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         </label>
 
         <label className={`block ${isEnquiry ? "order-3" : ""}`}>
-          <span className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}>
+          <span
+            className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
+          >
             {isEnquiry ? "Mobile Number" : "Phone"}{" "}
             {!isEnquiry && (
               <span className="font-normal text-text-muted">
@@ -215,15 +236,23 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             inputMode="tel"
             autoComplete="tel"
             className={isEnquiry ? enquiryInputClass : inputClass}
-            placeholder={isEnquiry ? "Enter 10-digit mobile number" : "10 digit mobile number"}
+            placeholder={
+              isEnquiry
+                ? "Enter 10-digit mobile number"
+                : "10 digit mobile number"
+            }
           />
           <FieldError message={errors.phone?.message} />
         </label>
 
         <label className={`block ${isEnquiry ? "order-2" : "sm:col-span-2"}`}>
-          <span className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}>
+          <span
+            className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
+          >
             Email address{" "}
-            {!isEnquiry && <span className="font-normal text-text-muted">(optional)</span>}
+            {!isEnquiry && (
+              <span className="font-normal text-text-muted">(optional)</span>
+            )}
             {isEnquiry && " *"}
           </span>
           <input
@@ -231,7 +260,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             type="email"
             autoComplete="email"
             className={isEnquiry ? enquiryInputClass : inputClass}
-            placeholder={isEnquiry ? "Enter your email address" : "name@example.com"}
+            placeholder={
+              isEnquiry ? "Enter your email address" : "name@example.com"
+            }
           />
           <FieldError message={errors.email?.message} />
         </label>
@@ -241,8 +272,14 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             <span className="text-sm font-semibold text-[#101f50]">
               Enquiry Type *
             </span>
-            <select {...register("subject")} className={enquiryInputClass} defaultValue="">
-              <option value="" disabled>Select enquiry type</option>
+            <select
+              {...register("subject")}
+              className={enquiryInputClass}
+              defaultValue=""
+            >
+              <option value="" disabled>
+                Select enquiry type
+              </option>
               <option>Admissions</option>
               <option>Academics</option>
               <option>Facilities</option>
@@ -282,42 +319,66 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         )}
 
         <label className={`block sm:col-span-2 ${isEnquiry ? "order-5" : ""}`}>
-          <span className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}>
+          <span
+            className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
+          >
             Message *
           </span>
           <textarea
             {...register("message")}
             rows={isEnquiry ? 4 : 5}
             maxLength={isEnquiry ? 500 : 1500}
-            className={isEnquiry ? `${enquiryInputClass} min-h-28 resize-y` : inputClass}
-            placeholder={isEnquiry ? "Write your enquiry, question or requirements..." : "Write your message"}
+            className={
+              isEnquiry ? `${enquiryInputClass} min-h-28 resize-y` : inputClass
+            }
+            placeholder={
+              isEnquiry
+                ? "Write your enquiry, question or requirements..."
+                : "Write your message"
+            }
           />
           <FieldError message={errors.message?.message} />
-          {isEnquiry && <p className="mt-1 text-right text-xs text-[#4f4e67]">{messageLength} / 500</p>}
+          {isEnquiry && (
+            <p className="mt-1 text-right text-xs text-[#4f4e67]">
+              {messageLength} / 500
+            </p>
+          )}
         </label>
       </div>
 
-      {!isEnquiry && <p className="text-sm font-normal leading-5 rounded-xl bg-background-tertiary p-4 text-text-secondary">
-        Messages sent through this form go to the school office for review.
-      </p>}
+      {!isEnquiry && (
+        <p className="text-sm font-normal leading-5 rounded-xl bg-background-tertiary p-4 text-text-secondary">
+          Messages sent through this form go to the school office for review.
+        </p>
+      )}
 
-      <div className={isEnquiry ? "grid gap-4 sm:grid-cols-2 sm:items-center" : ""}>
-      <Turnstile
-        key={widgetKey}
-        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-        onSuccess={(nextToken) => {
-          setToken(nextToken);
-          setFormError(null);
-        }}
-        onExpire={() => setToken(null)}
-        onError={() => {
-          setToken(null);
-          setFormError(
-            "The security check could not load. Refresh the check and try again.",
-          );
-        }}
-      />
-      {isEnquiry && <p className="m-0 rounded-xl bg-[#fff1e7] p-4 text-sm leading-5 text-[#252b4e]"><span aria-hidden="true" className="mr-2 text-xl text-[#e36005]">♢</span>Your information is safe with us. We will use it only to respond to your enquiry.</p>}
+      <div
+        className={isEnquiry ? "grid gap-4 sm:grid-cols-2 sm:items-center" : ""}
+      >
+        <Turnstile
+          key={widgetKey}
+          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+          onSuccess={(nextToken) => {
+            setToken(nextToken);
+            setFormError(null);
+          }}
+          onExpire={() => setToken(null)}
+          onError={() => {
+            setToken(null);
+            setFormError(
+              "The security check could not load. Refresh the check and try again.",
+            );
+          }}
+        />
+        {isEnquiry && (
+          <p className="m-0 rounded-xl bg-[#fff1e7] p-4 text-sm leading-5 text-[#252b4e]">
+            <span aria-hidden="true" className="mr-2 text-xl text-[#e36005]">
+              ♢
+            </span>
+            Your information is safe with us. We will use it only to respond to
+            your enquiry.
+          </p>
+        )}
       </div>
       <input
         {...register("website")}
@@ -348,7 +409,11 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         disabled={!token || isSubmitting}
         className={`${isEnquiry ? "min-h-12 w-full rounded-xl bg-gradient-to-r from-[#d43604] via-[#e36005] to-[#f48819] px-5 font-semibold text-white hover:brightness-95" : "btn btn-primary w-full sm:w-auto"} disabled:cursor-not-allowed disabled:opacity-70`}
       >
-        {isSubmitting ? "Sending enquiry…" : isEnquiry ? "➤  Submit Enquiry" : "Send message"}
+        {isSubmitting
+          ? "Sending enquiry…"
+          : isEnquiry
+            ? "➤  Submit Enquiry"
+            : "Send message"}
       </button>
     </form>
   );

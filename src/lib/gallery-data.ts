@@ -20,8 +20,12 @@ export type GalleryAlbum = {
 
 function toIsoDate(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
-  if (typeof value === "object" && value !== null && "toDate" in value &&
-      typeof value.toDate === "function") {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "toDate" in value &&
+    typeof value.toDate === "function"
+  ) {
     return (value.toDate() as Date).toISOString();
   }
   if (typeof value === "string") {
@@ -31,28 +35,48 @@ function toIsoDate(value: unknown): string {
   return "";
 }
 
-function parsePhoto(value: unknown, index: number, fallback?: unknown): GalleryPhoto | null {
+function parsePhoto(
+  value: unknown,
+  index: number,
+  fallback?: unknown,
+): GalleryPhoto | null {
   if (typeof value !== "object" || value === null) return null;
   const data = value as Record<string, unknown>;
   const title = typeof data.title === "string" ? data.title.trim() : "";
-  const publicId = typeof data.public_id === "string" ? data.public_id :
-    typeof data.publicId === "string" ? data.publicId : "";
-  const secureUrl = typeof data.secure_url === "string" ? data.secure_url :
-    typeof data.secureUrl === "string" ? data.secureUrl :
-    typeof fallback === "string" ? fallback : "";
+  const publicId =
+    typeof data.public_id === "string"
+      ? data.public_id
+      : typeof data.publicId === "string"
+        ? data.publicId
+        : "";
+  const secureUrl =
+    typeof data.secure_url === "string"
+      ? data.secure_url
+      : typeof data.secureUrl === "string"
+        ? data.secureUrl
+        : typeof fallback === "string"
+          ? fallback
+          : "";
 
   if (!title || (!publicId && !secureUrl)) return null;
 
   return {
-    id: typeof data.id === "string" ? data.id : `${index}-${publicId || secureUrl}`,
+    id:
+      typeof data.id === "string"
+        ? data.id
+        : `${index}-${publicId || secureUrl}`,
     title,
     publicId,
     secureUrl,
-    blurDataUrl: typeof data.blurDataUrl === "string" ? data.blurDataUrl : undefined
+    blurDataUrl:
+      typeof data.blurDataUrl === "string" ? data.blurDataUrl : undefined,
   };
 }
 
-function parseAlbum(id: string, value: Record<string, unknown>): GalleryAlbum | null {
+function parseAlbum(
+  id: string,
+  value: Record<string, unknown>,
+): GalleryAlbum | null {
   if (value.published !== true && value.status !== "published") return null;
   const title = typeof value.title === "string" ? value.title.trim() : "";
   if (!title) return null;
@@ -64,34 +88,48 @@ function parseAlbum(id: string, value: Record<string, unknown>): GalleryAlbum | 
 
   const rawCover = value.cover ?? value.coverPhoto;
   const cover = parsePhoto(rawCover, 0, value.coverUrl);
-  const coverPhoto = cover ?? photos[0] ?? parsePhoto({
-    title: typeof value.coverTitle === "string" ? value.coverTitle : "",
-    public_id: value.coverPublicId,
-    secure_url: value.coverUrl
-  }, 0);
+  const coverPhoto =
+    cover ??
+    photos[0] ??
+    parsePhoto(
+      {
+        title: typeof value.coverTitle === "string" ? value.coverTitle : "",
+        public_id: value.coverPublicId,
+        secure_url: value.coverUrl,
+      },
+      0,
+    );
 
   return {
     id,
     title,
     date: toIsoDate(value.date ?? value.createdAt ?? value.updatedAt),
     cover: coverPhoto,
-    photos
+    photos,
   };
 }
 
 export const getGalleryAlbums = unstable_cache(
   async (): Promise<GalleryAlbum[]> => {
-    const snapshot = await getFirebaseAdminFirestore().collection("gallery").get();
+    const snapshot = await getFirebaseAdminFirestore()
+      .collection("gallery")
+      .get();
     return snapshot.docs
       .map((document) => parseAlbum(document.id, document.data()))
       .filter((album): album is GalleryAlbum => album !== null)
-      .sort((a, b) => Date.parse(b.date || "1970-01-01") - Date.parse(a.date || "1970-01-01"));
+      .sort(
+        (a, b) =>
+          Date.parse(b.date || "1970-01-01") -
+          Date.parse(a.date || "1970-01-01"),
+      );
   },
   ["school-gallery"],
-  { revalidate: 3600, tags: ["school-gallery"] }
+  { revalidate: 3600, tags: ["school-gallery"] },
 );
 
-export async function getGalleryAlbum(id: string): Promise<GalleryAlbum | null> {
+export async function getGalleryAlbum(
+  id: string,
+): Promise<GalleryAlbum | null> {
   const albums = await getGalleryAlbums();
   return albums.find((album) => album.id === id) ?? null;
 }
@@ -101,5 +139,9 @@ export function formatGalleryDate(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? ""
-    : new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "long", year: "numeric" }).format(date);
+    : new Intl.DateTimeFormat("en-IN", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }).format(date);
 }

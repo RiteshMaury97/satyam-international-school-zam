@@ -96,6 +96,27 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
   --motion-curve: cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-color: #e36005 #f7e6dc;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #f7e6dc;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid #f7e6dc;
+  border-radius: 999px;
+  background: #e36005;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #c94d00;
 }
 
 @layer base {
@@ -127,16 +148,16 @@
     @apply font-heading;
     text-wrap: balance;
   }
-  a {
+  :where(a) {
     @apply text-link transition-colors duration-200;
   }
-  a:visited {
+  :where(a):visited {
     @apply text-link-visited;
   }
-  a:hover {
+  :where(a):hover {
     @apply text-link-hover;
   }
-  a:active {
+  :where(a):active {
     @apply text-link-active;
   }
   header nav a:visited {
@@ -183,16 +204,16 @@
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 py-2 font-body text-sm font-semibold leading-[1.2] transition duration-200 ease-out focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-brand-sky active:translate-y-0 disabled:transform-none disabled:cursor-not-allowed disabled:opacity-70;
   }
   .btn-primary {
-    @apply border-btn-primary bg-btn-primary text-text-inverse hover:-translate-y-0.5 hover:border-btn-primary-hover hover:bg-btn-primary-hover active:border-btn-primary-active active:bg-btn-primary-active;
+    @apply border-btn-primary bg-btn-primary text-text-inverse hover:-translate-y-0.5 hover:border-btn-primary-hover hover:bg-btn-primary-hover hover:text-text-inverse active:border-btn-primary-active active:bg-btn-primary-active active:text-text-inverse;
   }
   .btn-secondary {
-    @apply border-brand-accent bg-brand-accent text-text-on-aqua hover:-translate-y-0.5 hover:border-brand-action-alt hover:bg-brand-action-alt hover:text-text-inverse;
+    @apply border-brand-accent bg-brand-accent text-text-on-aqua hover:-translate-y-0.5 hover:border-brand-action-alt hover:bg-brand-action-alt hover:text-text-inverse active:text-text-inverse;
   }
   .btn-outline {
-    @apply border-brand-action bg-transparent text-brand-action hover:border-brand-french hover:bg-brand-cyan hover:text-brand-deep;
+    @apply border-brand-action bg-transparent text-brand-action hover:border-brand-french hover:bg-brand-cyan hover:text-brand-deep active:text-brand-deep;
   }
   .btn-ghost {
-    @apply border-transparent bg-transparent text-brand-action hover:bg-brand-cyan hover:text-brand-deep;
+    @apply border-transparent bg-transparent text-brand-action hover:bg-brand-cyan hover:text-brand-deep active:text-brand-deep;
   }
   .btn:disabled {
     @apply translate-y-0 border-status-disabled-bg bg-status-disabled-bg text-text-muted opacity-70 shadow-none;

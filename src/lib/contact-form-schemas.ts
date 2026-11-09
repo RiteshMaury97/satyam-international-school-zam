@@ -41,13 +41,10 @@ export const generalEnquirySchema = z.object({
     .max(100, "Name must be 100 characters or fewer"),
   phone: phoneSchema,
   email: requiredEmailSchema,
-  subject: z
-    .enum([
-      "Admissions",
-      "Academics",
-      "Facilities",
-      "General Enquiry",
-    ], { message: "Choose a subject" }),
+  subject: z.enum(
+    ["Admissions", "Academics", "Facilities", "General Enquiry"],
+    { message: "Choose a subject" },
+  ),
   message: z
     .string()
     .trim()
@@ -118,11 +115,15 @@ export const parentComplaintSchema = z.object({
     .trim()
     .min(2, "Enter the student's class and section")
     .max(40, "Class and section must be 40 characters or fewer"),
-  category: z.string().refine(
-    (value): value is (typeof complaintCategories)[number] =>
-      complaintCategories.includes(value as (typeof complaintCategories)[number]),
-    { message: "Choose a complaint category" },
-  ),
+  category: z
+    .string()
+    .refine(
+      (value): value is (typeof complaintCategories)[number] =>
+        complaintCategories.includes(
+          value as (typeof complaintCategories)[number],
+        ),
+      { message: "Choose a complaint category" },
+    ),
   incidentDate: z
     .string()
     .refine((value) => value === "" || z.iso.date().safeParse(value).success, {
@@ -160,12 +161,21 @@ export const studentComplaintSchema = z.object({
     .trim()
     .min(2, "Choose your class and section")
     .max(40, "Class and section must be 40 characters or fewer"),
-  rollNumber: z.string().trim().max(30, "Roll number is too long").optional().default(""),
-  category: z.string().refine(
-    (value): value is (typeof studentComplaintCategories)[number] =>
-      studentComplaintCategories.includes(value as (typeof studentComplaintCategories)[number]),
-    { message: "Choose a complaint category" },
-  ),
+  rollNumber: z
+    .string()
+    .trim()
+    .max(30, "Roll number is too long")
+    .optional()
+    .default(""),
+  category: z
+    .string()
+    .refine(
+      (value): value is (typeof studentComplaintCategories)[number] =>
+        studentComplaintCategories.includes(
+          value as (typeof studentComplaintCategories)[number],
+        ),
+      { message: "Choose a complaint category" },
+    ),
   message: z
     .string()
     .trim()

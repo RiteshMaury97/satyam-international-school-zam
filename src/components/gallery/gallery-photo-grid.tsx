@@ -6,19 +6,34 @@ import { GalleryImage } from "@/components/gallery/gallery-image";
 import { GalleryLightbox } from "@/components/gallery/gallery-lightbox";
 import type { GalleryPhoto } from "@/lib/gallery-data";
 
-export function GalleryPhotoGrid({ albumTitle, photos }: { albumTitle: string; photos: GalleryPhoto[] }) {
+export function GalleryPhotoGrid({
+  albumTitle,
+  photos,
+}: {
+  albumTitle: string;
+  photos: GalleryPhoto[];
+}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   return (
     <>
       <div className="mb-6">
-        <Link href="/sis-memories" className="text-sm font-medium leading-5 text-brand-deep hover:underline">← All albums</Link>
-        <h1 className="text-4xl font-semibold leading-10 tracking-tight mt-4 text-text-primary">{albumTitle}</h1>
+        <Link
+          href="/sis-memories"
+          className="text-sm font-medium leading-5 text-brand-deep hover:underline"
+        >
+          ← All albums
+        </Link>
+        <h1 className="text-4xl font-semibold leading-10 tracking-tight mt-4 text-text-primary">
+          {albumTitle}
+        </h1>
       </div>
 
       {photos.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-16 text-center">
-          <p className="text-base font-normal leading-6 text-text-secondary">Photos will appear here soon.</p>
+          <p className="text-base font-normal leading-6 text-text-secondary">
+            Photos will appear here soon.
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">

@@ -61,9 +61,7 @@ const schoolInfoGroups: MenuGroup[] = [
   },
   {
     title: "SIS Syllabus",
-    links: [
-      ["SIS Syllabus 2025-26", "/school-info/sis-syllabus-2025-26"],
-    ],
+    links: [["SIS Syllabus 2025-26", "/school-info/sis-syllabus-2025-26"]],
   },
   {
     title: "CBSE Curriculum",
@@ -261,17 +259,17 @@ export function SiteHeader() {
       ref={headerRef}
       className="relative z-40 border-b border-slate-200 bg-nav-bg text-nav-text shadow-[0_8px_24px_-20px_rgba(15,23,42,0.45)]"
     >
-      <div className="bg-brand-deep text-white">
-        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2.5 sm:justify-between sm:px-6 lg:px-8">
+      <div className="bg-[#142456] text-white">
+        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-center gap-x-6 gap-y-1 px-4 py-1.5 sm:justify-between sm:px-6 lg:px-8">
           <Link
             href="/admin/login"
             onClick={closeMenus}
-            className="inline-flex min-h-8 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-[15px]"
+            className="inline-flex min-h-8 items-center gap-2 rounded-lg px-2 text-sm font-bold text-orange-300 transition hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-200"
           >
             <SignIn size={18} aria-hidden="true" />
             Staff Login
           </Link>
-          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium tracking-wide sm:justify-end sm:gap-x-4 sm:text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm font-medium tracking-wide sm:justify-end sm:gap-x-4">
             <span>
               <span className="text-white/70">CBSE Affiliation</span>{" "}
               <strong className="ml-1 text-white">2134306</strong>
