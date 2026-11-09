@@ -44,7 +44,7 @@ export default function ContactUsPage() {
 
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
           <h2 className="text-2xl font-semibold leading-8">Write to us</h2>
-          <a href="mailto:satyam6227@gmail.com" className="text-lg font-medium leading-7 mt-4 block break-all text-brand-deep underline underline-offset-4">satyam6227@gmail.com</a>
+          <a href="mailto:sischoolzam@gmail.com" className="text-lg font-medium leading-7 mt-4 block break-all text-brand-deep underline underline-offset-4">sischoolzam@gmail.com</a>
           <a href="https://wa.me/919336950476" target="_blank" rel="noreferrer" className="btn btn-primary mt-5">Message on WhatsApp</a>
         </section>
 

@@ -86,7 +86,7 @@ async function sendNotification(enquiry: Record<string, string>): Promise<void> 
   const user = process.env.SMTP_USER;
   const password = process.env.SMTP_PASSWORD;
   const from = process.env.SMTP_FROM || user;
-  const to = process.env.NOTIFY_EMAIL || "satyam6227@gmail.com";
+  const to = process.env.NOTIFY_EMAIL || "sischoolzam@gmail.com";
 
   if (!host || !user || !password || !from) {
     throw new Error("SMTP notification settings are incomplete.");

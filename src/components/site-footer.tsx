@@ -46,7 +46,7 @@ export function SiteFooter() {
             <div className="mt-4 grid gap-4 text-sm text-white/70">
               <a className="flex items-center gap-3 text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="tel:+919336950476"><PhoneCall size={18} className="text-brand-accent" aria-hidden="true" />+91 93369 50476</a>
               <a className="flex items-center gap-3 text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="tel:+918737000309"><PhoneCall size={18} className="text-brand-accent" aria-hidden="true" />+91 87370 00309</a>
-              <a className="flex items-center gap-3 break-all text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="mailto:satyam6227@gmail.com"><EnvelopeSimple size={18} className="shrink-0 text-brand-accent" aria-hidden="true" />satyam6227@gmail.com</a>
+              <a className="flex items-center gap-3 break-all text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="mailto:sischoolzam@gmail.com"><EnvelopeSimple size={18} className="shrink-0 text-brand-accent" aria-hidden="true" />sischoolzam@gmail.com</a>
               <span className="text-xs leading-5 text-white/50">Monday to Saturday · 9:00 AM to 4:00 PM</span>
             </div>
           </section>

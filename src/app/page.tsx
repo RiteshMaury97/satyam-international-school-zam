@@ -27,7 +27,7 @@ const faqs = [
 
 const schoolJsonLd = {
   "@context": "https://schema.org", "@type": "School", name: "Satyam International School",
-  url: "https://sischool.in/", email: "satyam6227@gmail.com", telephone: ["+91 9336950476", "+91 8737000309"],
+  url: "https://sischool.in/", email: "sischoolzam@gmail.com", telephone: ["+91 9336950476", "+91 8737000309"],
   address: { "@type": "PostalAddress", streetAddress: "Devi Dayal Marg, Lodipur", addressLocality: "Zamania", addressRegion: "Uttar Pradesh", postalCode: "232326", addressCountry: "IN" }
 };
 const faqJsonLd = {

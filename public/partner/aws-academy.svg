@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96" role="img" aria-labelledby="title">
+  <title id="title">AWS Academy</title>
+  <text x="22" y="48" fill="#252f3e" font-family="Arial,sans-serif" font-size="31" font-weight="700">aws</text>
+  <path d="M27 57c22 14 48 14 69 1" fill="none" stroke="#f8991d" stroke-width="4" stroke-linecap="round"/>
+  <path d="m91 54 6 3-7 4" fill="none" stroke="#f8991d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="111" y="48" fill="#52657c" font-family="Arial,sans-serif" font-size="18">academy</text>
+</svg>

@@ -181,7 +181,7 @@ export const getPublicDisclosure = unstable_cache(
         "school-name": "Satyam International School",
         "school-address": "Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh 232326, India",
         phone: "+91 9336950476 / +91 8737000309",
-        email: "satyam6227@gmail.com"
+        email: "sischoolzam@gmail.com"
       };
       const rows = definition.fields.map(([key, label]) => {
         const match = disclosureRecords.find((record) =>

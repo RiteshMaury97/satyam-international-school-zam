@@ -82,9 +82,12 @@
   }
   html {
     @apply scroll-smooth;
+    overflow-x: clip;
   }
   body {
     margin: 0;
+    max-width: 100%;
+    overflow-x: clip;
     background-color: var(--background-primary);
     color: var(--text-primary);
     font-family: var(--font-body), sans-serif;

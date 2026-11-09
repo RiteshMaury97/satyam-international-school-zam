@@ -215,7 +215,7 @@ export function SettingsManager({
     heroDescription: "",
     contactPhonePrimary: "+91 9336950476",
     contactPhoneSecondary: "+91 8737000309",
-    contactEmail: "satyam6227@gmail.com",
+    contactEmail: "sischoolzam@gmail.com",
     contactAddress:
       "Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh 232326, India",
     officeHours: "9:00 AM to 4:00 PM, Monday to Saturday",
