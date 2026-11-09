@@ -93,7 +93,7 @@ export function ExecutiveLeadership() {
   return (
     <section
       aria-labelledby="leadership-heading"
-      className="relative overflow-hidden bg-[linear-gradient(135deg,#fffaf7_0%,#fff_48%,#fff3ed_100%)] px-5 py-14 sm:px-8 sm:py-20"
+      className="relative overflow-hidden bg-[linear-gradient(135deg,#FAF3F0_0%,#FFFFFF_48%,#F7CCAC_100%)] px-5 py-14 sm:px-8 sm:py-20"
     >
       <div
         aria-hidden="true"
@@ -169,14 +169,14 @@ export function ExecutiveLeadership() {
             {leaders.map((leader, index) => (
               <article
                 key={leader.role}
-                className={`group relative flex min-h-[390px] w-[min(82vw,330px)] shrink-0 snap-start flex-col items-center overflow-hidden rounded-[28px] border bg-white/90 p-5 text-center shadow-[0_18px_44px_-30px_rgba(194,65,12,.45)] transition duration-300 sm:w-[340px] sm:p-6 ${index === activeIndex ? "border-orange-400 ring-1 ring-orange-200" : "border-orange-100"}`}
+                className={`group relative flex min-h-[390px] w-[min(82vw,330px)] shrink-0 snap-start flex-col items-center overflow-hidden rounded-[28px] border bg-white/90 p-5 text-center shadow-[0_18px_44px_-30px_rgba(227,96,5,.45)] transition duration-300 sm:w-[340px] sm:p-6 ${index === activeIndex ? "border-orange-400 ring-1 ring-orange-200" : "border-orange-100"}`}
               >
                 <Link
                   href={leader.href}
                   className="absolute inset-0 z-10 rounded-[28px] focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
                   aria-label={`Read about ${leader.name}, ${leader.role}`}
                 />
-                <div className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_top,#fff7ed_0%,#ffedd5_55%,#e2e8f0_100%)]">
+                <div className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-[22px] bg-[radial-gradient(ellipse_at_top,#FDF9F7_0%,#F7CCAC_55%,#E9AE94_100%)]">
                   {leader.photo ? (
                     <Image
                       src={leader.photo}

@@ -62,9 +62,9 @@ function StudentPortrait({ initials, featured = false }: { initials: string; fea
     <div
       aria-label={`Portrait placeholder for ${initials}`}
       role="img"
-      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[28px] border-4 border-white bg-[radial-gradient(ellipse_at_top,#fff7ed_0%,#ffedd5_58%,#e2e8f0_100%)] shadow-md ${featured ? "h-64 w-56 sm:h-72 sm:w-64" : "h-64 w-40 sm:w-44"}`}
+      className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[28px] border-4 border-white bg-[radial-gradient(ellipse_at_top,#FDF9F7_0%,#F7CCAC_58%,#E9AE94_100%)] shadow-md ${featured ? "h-64 w-56 sm:h-72 sm:w-64" : "h-64 w-40 sm:w-44"}`}
     >
-      <span aria-hidden="true" className="absolute -bottom-8 size-52 rounded-full bg-orange-500 shadow-[0_0_0_18px_rgba(249,115,22,.1)]" />
+      <span aria-hidden="true" className="absolute -bottom-8 size-52 rounded-full bg-orange-500 shadow-[0_0_0_18px_rgba(227,96,5,.1)]" />
       <span className={`relative grid place-items-center rounded-full border-4 border-white bg-gradient-to-br from-orange-500 to-orange-700 font-extrabold tracking-wide text-white shadow-xl ${featured ? "size-32 text-4xl" : "size-24 text-3xl"}`}>
         {initials}
       </span>
@@ -75,7 +75,7 @@ function StudentPortrait({ initials, featured = false }: { initials: string; fea
 
 export function StudentLeadershipPage() {
   return (
-    <main id="main-content" className="relative overflow-hidden bg-[linear-gradient(135deg,#fffaf7_0%,#fff_48%,#fff1e9_100%)] px-5 py-10 sm:px-8 sm:py-14">
+    <main id="main-content" className="relative overflow-hidden bg-[linear-gradient(135deg,#FAF3F0_0%,#FFFFFF_48%,#F7CCAC_100%)] px-5 py-10 sm:px-8 sm:py-14">
       <div aria-hidden="true" className="pointer-events-none absolute -left-28 -top-32 size-80 rounded-full bg-orange-200/60 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-24 size-72 rounded-full bg-slate-200/60 blur-3xl" />
       <div className="relative mx-auto max-w-[1440px]">
@@ -95,7 +95,7 @@ export function StudentLeadershipPage() {
           <span aria-hidden="true" className="mx-auto mt-5 block h-1 w-28 rounded-full bg-gradient-to-r from-orange-400 via-orange-600 to-orange-400" />
         </header>
 
-        <section aria-labelledby="captain-name" className="grid gap-7 rounded-[30px] border border-orange-100 bg-white/90 p-5 shadow-[0_22px_60px_-38px_rgba(194,65,12,.5)] sm:p-8 lg:grid-cols-[0.85fr_1fr_1.4fr] lg:items-center lg:gap-9">
+        <section aria-labelledby="captain-name" className="grid gap-7 rounded-[30px] border border-orange-100 bg-white/90 p-5 shadow-[0_22px_60px_-38px_rgba(227,96,5,.5)] sm:p-8 lg:grid-cols-[0.85fr_1fr_1.4fr] lg:items-center lg:gap-9">
           <div className="flex justify-center lg:justify-start">
             <StudentPortrait initials="SK" featured />
           </div>
@@ -109,7 +109,7 @@ export function StudentLeadershipPage() {
             </p>
             <span aria-hidden="true" className="mx-auto mt-5 block h-1 w-20 rounded-full bg-orange-500 lg:mx-0" />
           </div>
-          <blockquote className="relative m-0 rounded-[26px] bg-[linear-gradient(135deg,#fff4ed,#fff9f5)] p-6 sm:p-8">
+          <blockquote className="relative m-0 rounded-[26px] bg-[linear-gradient(135deg,#F7CCAC,#FAF3F0)] p-6 sm:p-8">
             <Quotes size={34} weight="fill" aria-hidden="true" className="text-orange-600" />
             <h2 className="mt-1 text-xl font-extrabold text-brand-deep sm:text-2xl">Student Leaders’ Message</h2>
             <p className="mt-4 text-base leading-7 text-slate-800">Dear Students,</p>
@@ -122,7 +122,7 @@ export function StudentLeadershipPage() {
 
         <section aria-label="Student leadership team" className="mt-8 grid gap-5 md:grid-cols-2">
           {studentLeaders.map(({ name, role, detail, initials, message, icon: Icon }) => (
-            <article key={role} className="grid gap-5 rounded-[28px] border border-orange-100 bg-white/90 p-4 shadow-[0_18px_44px_-34px_rgba(194,65,12,.5)] sm:grid-cols-[minmax(130px,.8fr)_1.2fr] sm:items-center sm:p-5 md:last:col-span-2 md:last:mx-auto md:last:w-full md:last:max-w-[calc(50%_-_0.625rem)]">
+            <article key={role} className="grid gap-5 rounded-[28px] border border-orange-100 bg-white/90 p-4 shadow-[0_18px_44px_-34px_rgba(227,96,5,.5)] sm:grid-cols-[minmax(130px,.8fr)_1.2fr] sm:items-center sm:p-5 md:last:col-span-2 md:last:mx-auto md:last:w-full md:last:max-w-[calc(50%_-_0.625rem)]">
               <div className="flex justify-center">
                 <StudentPortrait initials={initials} />
               </div>

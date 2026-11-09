@@ -42,7 +42,7 @@ const schoolJsonLd = {
     streetAddress: "Devi Dayal Marg, Lodipur",
     addressLocality: "Zamania",
     addressRegion: "Uttar Pradesh",
-    postalCode: "232326",
+    postalCode: "232329",
     addressCountry: "IN",
   },
 };

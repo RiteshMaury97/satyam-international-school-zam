@@ -62,7 +62,7 @@ export default async function PartnerPage({
         </nav>
 
         <article className="grid overflow-hidden rounded-3xl border border-border bg-white shadow-xl md:grid-cols-[.85fr_1.15fr]">
-          <div className="flex min-h-72 items-center justify-center bg-[#080b18] p-8 sm:min-h-96">
+          <div className="flex min-h-72 items-center justify-center bg-secondary-dark p-8 sm:min-h-96">
             <div className="relative size-56 overflow-hidden rounded-full bg-white p-3 ring-4 ring-blue-950 sm:size-64">
               <Image
                 src={partner.logo}

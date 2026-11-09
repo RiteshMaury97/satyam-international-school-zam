@@ -8,8 +8,8 @@ export function generateMetadata(): Metadata {
 
 ;
 
-const address = "Satyam International School, Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh 232326, India";
-const mapsUrl = "https://www.google.com/maps/dir/?api=1&destination=Satyam+International+School%2C+Devi+Dayal+Marg%2C+Lodipur%2C+Zamania%2C+Uttar+Pradesh+232326";
+const address = "Satyam International School, Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh 232329, India";
+const mapsUrl = "https://www.google.com/maps/dir/?api=1&destination=Satyam+International+School%2C+Devi+Dayal+Marg%2C+Lodipur%2C+Zamania%2C+Uttar+Pradesh+232329";
 
 export default function ContactUsPage() {
   return (

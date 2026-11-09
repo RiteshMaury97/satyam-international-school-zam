@@ -85,9 +85,9 @@ const directLinks = [
 ] as const;
 
 const navLinkClass =
-  "inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-brand-deep transition-colors hover:bg-brand-cyan hover:text-brand-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky sm:text-[15px] 2xl:px-3";
+  "inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-nav-text transition-colors hover:bg-nav-hover-bg hover:text-nav-hover-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky sm:text-[15px] 2xl:px-3";
 const dropdownLinkClass =
-  "block rounded-lg px-3 py-2 text-sm leading-5 text-text-secondary transition-colors hover:bg-brand-cyan hover:text-brand-french focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky";
+  "block rounded-lg px-3 py-2 text-sm leading-5 text-nav-text transition-colors hover:bg-nav-hover-bg hover:text-nav-hover-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-sky";
 
 function isActivePath(pathname: string, href: string): boolean {
   return href === "/"
@@ -122,7 +122,7 @@ function DropdownMenu({
     <div className={mobile ? "w-full" : "relative"}>
       <button
         type="button"
-        className={`${mobile ? "flex w-full justify-between rounded-lg px-3 py-3 text-left text-base" : navLinkClass} ${active ? "bg-brand-cyan text-brand-action" : ""}`}
+        className={`${mobile ? "flex w-full justify-between rounded-lg px-3 py-3 text-left text-base" : navLinkClass} ${active ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
         aria-expanded={open}
         aria-controls={`${id}-menu`}
         onClick={onToggle}
@@ -171,7 +171,7 @@ function DropdownMenu({
                     aria-current={
                       isActivePath(pathname, href) ? "page" : undefined
                     }
-                    className={`${dropdownLinkClass} ${isActivePath(pathname, href) ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}
+                    className={`${dropdownLinkClass} ${isActivePath(pathname, href) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
                   >
                     {linkLabel}
                   </Link>
@@ -252,7 +252,7 @@ export function SiteHeader() {
   return (
     <header
       ref={headerRef}
-      className="relative z-40 border-b border-slate-200 bg-white text-brand-deep shadow-[0_8px_24px_-20px_rgba(15,23,42,0.45)]"
+      className="relative z-40 border-b border-slate-200 bg-nav-bg text-nav-text shadow-[0_8px_24px_-20px_rgba(15,23,42,0.45)]"
     >
       <div className="bg-brand-deep text-white">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2.5 sm:justify-between sm:px-6 lg:px-8">
@@ -284,7 +284,7 @@ export function SiteHeader() {
             priority
           />
           <span className="min-w-0">
-            <strong className="block max-w-full truncate whitespace-nowrap text-[12px] font-bold leading-tight tracking-tight text-brand-deep min-[400px]:text-sm sm:text-xl">
+            <strong className="block max-w-full truncate whitespace-nowrap text-[12px] font-bold leading-tight tracking-tight text-nav-text min-[400px]:text-sm sm:text-xl">
               Satyam International School
             </strong>
             <small className="mt-1 block text-[11px] font-medium tracking-wide text-text-muted sm:text-sm">
@@ -297,14 +297,14 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <a href="tel:+919125884343" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-brand-deep transition hover:border-brand-sky hover:bg-brand-cyan md:inline-flex">
+          <a href="tel:+919125884343" className="hidden items-center gap-2 rounded-xl border border-input-border px-3 py-2 text-nav-text transition hover:border-input-hover-border hover:bg-nav-hover-bg md:inline-flex">
             <PhoneCall size={18} aria-hidden="true" className="text-brand-action" />
             <span className="text-left">
               <span className="block text-[11px] font-medium text-text-muted">Call the school</span>
               <span className="block text-sm font-semibold">+91 91258 84343</span>
             </span>
           </a>
-          <a href="mailto:sischoolzam@gmail.com" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-brand-deep transition hover:border-brand-sky hover:bg-brand-cyan lg:inline-flex">
+          <a href="mailto:sischoolzam@gmail.com" className="hidden items-center gap-2 rounded-xl border border-input-border px-3 py-2 text-nav-text transition hover:border-input-hover-border hover:bg-nav-hover-bg lg:inline-flex">
             <EnvelopeSimple size={18} aria-hidden="true" className="text-brand-action" />
             <span className="text-left">
               <span className="block text-[11px] font-medium text-text-muted">Email the school</span>
@@ -314,7 +314,7 @@ export function SiteHeader() {
           <ThemeToggle />
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-xl border border-slate-200 bg-white text-brand-deep shadow-sm transition hover:border-brand-sky hover:bg-brand-cyan 2xl:hidden sm:size-10"
+          className="grid size-9 place-items-center rounded-xl border border-input-border bg-nav-bg text-nav-text shadow-sm transition hover:border-input-hover-border hover:bg-nav-hover-bg 2xl:hidden sm:size-10"
             aria-label={
               mobileOpen ? "Close navigation menu" : "Open navigation menu"
             }
@@ -337,12 +337,12 @@ export function SiteHeader() {
 
       <nav
         aria-label="Main navigation"
-        className="mx-auto hidden max-w-[1520px] items-center justify-between gap-1 border-t border-slate-100 px-4 py-2 sm:px-6 lg:px-8 2xl:flex"
+        className="mx-auto hidden max-w-[1520px] items-center justify-between gap-1 border-t border-card-border px-4 py-2 sm:px-6 lg:px-8 2xl:flex"
       >
         <Link
           href="/"
           aria-current={pathname === "/" ? "page" : undefined}
-          className={`${navLinkClass} ${pathname === "/" ? "bg-background-tertiary text-brand-action" : ""}`}
+          className={`${navLinkClass} ${pathname === "/" ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
         >
           Home
         </Link>
@@ -363,7 +363,7 @@ export function SiteHeader() {
             key={href}
             href={href}
             aria-current={isActivePath(pathname, href) ? "page" : undefined}
-            className={`${navLinkClass} ${isActivePath(pathname, href) ? "bg-background-tertiary text-brand-action" : ""}`}
+            className={`${navLinkClass} ${isActivePath(pathname, href) ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
           >
             {label}
           </Link>
@@ -387,7 +387,7 @@ export function SiteHeader() {
           aria-current={
             isActivePath(pathname, directLinks[2][1]) ? "page" : undefined
           }
-          className={`${navLinkClass} ${isActivePath(pathname, directLinks[2][1]) ? "bg-background-tertiary text-brand-action" : ""}`}
+          className={`${navLinkClass} ${isActivePath(pathname, directLinks[2][1]) ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
         >
           {directLinks[2][0]}
         </Link>
@@ -407,7 +407,7 @@ export function SiteHeader() {
           href="/login"
           onClick={closeMenus}
           aria-current={isActivePath(pathname, "/login") ? "page" : undefined}
-          className={`${navLinkClass} ${isActivePath(pathname, "/login") ? "bg-background-tertiary text-brand-action" : ""}`}
+          className={`${navLinkClass} ${isActivePath(pathname, "/login") ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
         >
           <SignIn size={16} aria-hidden="true" className="mr-1.5" />
           Login
@@ -428,7 +428,7 @@ export function SiteHeader() {
         role="dialog"
         aria-modal="true"
         aria-label="Site navigation"
-        className={`fixed inset-y-0 right-0 z-[60] flex h-dvh w-[min(88vw,400px)] flex-col rounded-l-3xl border-l border-border bg-white shadow-2xl transition-transform duration-300 ease-out 2xl:hidden ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
+        className={`fixed inset-y-0 right-0 z-[60] flex h-dvh w-[min(88vw,400px)] flex-col rounded-l-3xl border-l border-border bg-nav-bg shadow-2xl transition-transform duration-300 ease-out 2xl:hidden ${mobileOpen ? "translate-x-0" : "translate-x-full"}`}
         inert={!mobileOpen}
       >
         <div className="flex items-center justify-between border-b border-border bg-background-secondary px-5 py-5">
@@ -439,7 +439,7 @@ export function SiteHeader() {
               <small className="mt-1 block text-xs text-text-muted">School navigation</small>
             </span>
           </div>
-          <button ref={mobileDrawerCloseRef} type="button" onClick={closeMenus} className="grid size-10 place-items-center rounded-xl border border-border text-brand-deep transition hover:bg-background-tertiary" aria-label="Close navigation menu">
+          <button ref={mobileDrawerCloseRef} type="button" onClick={closeMenus} className="grid size-10 place-items-center rounded-xl border border-border text-nav-text transition hover:bg-nav-hover-bg" aria-label="Close navigation menu">
             <X size={20} aria-hidden="true" />
           </button>
         </div>
@@ -450,7 +450,7 @@ export function SiteHeader() {
           <Link
             href="/"
             onClick={closeMenus}
-            className={`${dropdownLinkClass} ${pathname === "/" ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}
+            className={`${dropdownLinkClass} ${pathname === "/" ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
           >
             Home
           </Link>
@@ -474,7 +474,7 @@ export function SiteHeader() {
               href={href}
               onClick={closeMenus}
               aria-current={isActivePath(pathname, href) ? "page" : undefined}
-              className={`${dropdownLinkClass} ${isActivePath(pathname, href) ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}
+              className={`${dropdownLinkClass} ${isActivePath(pathname, href) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
             >
               {label}
             </Link>
@@ -499,7 +499,7 @@ export function SiteHeader() {
             aria-current={
               isActivePath(pathname, directLinks[2][1]) ? "page" : undefined
             }
-            className={`${dropdownLinkClass} ${isActivePath(pathname, directLinks[2][1]) ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}
+            className={`${dropdownLinkClass} ${isActivePath(pathname, directLinks[2][1]) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
           >
             {directLinks[2][0]}
           </Link>
@@ -521,7 +521,7 @@ export function SiteHeader() {
             href="/login"
             onClick={closeMenus}
             aria-current={isActivePath(pathname, "/login") ? "page" : undefined}
-            className={`${dropdownLinkClass} ${isActivePath(pathname, "/login") ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}
+            className={`${dropdownLinkClass} ${isActivePath(pathname, "/login") ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
           >
             <SignIn size={16} aria-hidden="true" className="mr-2 inline" />
             Login

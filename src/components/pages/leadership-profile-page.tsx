@@ -15,7 +15,7 @@ export function LeadershipProfilePage({
   return (
     <main
       id="main-content"
-      className="min-h-[70vh] bg-[linear-gradient(135deg,#fffaf7_0%,#fff_48%,#fff3ed_100%)] px-5 py-12 sm:px-8 sm:py-16"
+      className="min-h-[70vh] bg-[linear-gradient(135deg,#FAF3F0_0%,#FFFFFF_48%,#F7CCAC_100%)] px-5 py-12 sm:px-8 sm:py-16"
     >
       <div className="mx-auto max-w-5xl">
         <nav aria-label="Breadcrumb" className="mb-8 text-sm text-slate-600">
@@ -32,9 +32,9 @@ export function LeadershipProfilePage({
           </span>
         </nav>
 
-        <article className="overflow-hidden rounded-[32px] border border-orange-100 bg-white shadow-[0_24px_70px_-42px_rgba(194,65,12,.5)]">
+        <article className="overflow-hidden rounded-[32px] border border-orange-100 bg-white shadow-[0_24px_70px_-42px_rgba(227,96,5,.5)]">
           <div className="grid lg:grid-cols-[0.8fr_1.2fr]">
-            <div className="grid min-h-72 place-items-center bg-[radial-gradient(ellipse_at_top,#fff7ed_0%,#ffedd5_58%,#e2e8f0_100%)] p-10 lg:min-h-[470px]">
+            <div className="grid min-h-72 place-items-center bg-[radial-gradient(ellipse_at_top,#FDF9F7_0%,#F7CCAC_58%,#E9AE94_100%)] p-10 lg:min-h-[470px]">
               {profile.photo ? (
                 <div className="relative h-72 w-full max-w-sm overflow-hidden rounded-[28px] border-4 border-white shadow-xl lg:h-[390px]">
                   <Image src={profile.photo} alt={`${profile.name}, ${profile.role}`} fill sizes="(max-width: 1023px) 80vw, 400px" style={{ objectPosition: profile.photoPosition || "50% 50%" }} className="object-cover" />

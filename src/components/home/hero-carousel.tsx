@@ -104,7 +104,7 @@ export function HeroCarousel() {
       ))}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(3,20,53,.94)_0%,rgba(3,35,77,.82)_38%,rgba(3,45,85,.33)_74%,rgba(3,20,53,.18)_100%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(19,19,37,.94)_0%,rgba(37,43,78,.82)_38%,rgba(37,43,78,.33)_74%,rgba(19,19,37,.18)_100%)]"
       />
 
       <div className="mx-auto w-full max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12">

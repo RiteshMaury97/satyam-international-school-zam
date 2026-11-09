@@ -50,7 +50,7 @@ function AboutAndNotices() {
         </Link>
       </div>
 
-      <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_40px_-26px_rgba(3,62,138,.4)] sm:p-6" aria-labelledby="notice-board-heading">
+      <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_40px_-26px_rgba(37,43,78,.4)] sm:p-6" aria-labelledby="notice-board-heading">
         <div className="flex items-center justify-between gap-4">
           <h2 id="notice-board-heading" className="m-0 flex items-center gap-2 text-xl font-bold text-brand-deep sm:text-2xl">
             <BellRinging size={23} aria-hidden="true" className="text-brand-action" />Notice Board
@@ -72,33 +72,33 @@ function AboutAndNotices() {
 
 function SchoolPartners() {
   return (
-    <section id="our-partners" className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_top,#29130d_0%,#120d0f_45%,#090a12_100%)] px-5 py-14 text-white sm:px-8 sm:py-20" aria-labelledby="partners-heading">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 -z-10 h-64 w-[120%] rotate-[-8deg] rounded-[50%] border-t-2 border-orange-500/70 shadow-[0_-18px_50px_-25px_rgba(249,115,22,.75)]" />
-      <div aria-hidden="true" className="pointer-events-none absolute right-8 top-24 -z-10 size-28 bg-[radial-gradient(#a43d0c_1.5px,transparent_1.5px)] bg-[size:22px_22px] opacity-50" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-8 top-36 -z-10 size-24 bg-[radial-gradient(#a43d0c_1.5px,transparent_1.5px)] bg-[size:22px_22px] opacity-40" />
+    <section id="our-partners" className="relative isolate overflow-hidden bg-transparent px-5 py-14 text-text-primary sm:px-8 sm:py-20" aria-labelledby="partners-heading">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-24 bottom-0 -z-10 h-64 w-[120%] rotate-[-8deg] rounded-[50%] border-t-2 border-orange-500/70 shadow-[0_-18px_50px_-25px_rgba(227,96,5,.75)]" />
+      <div aria-hidden="true" className="pointer-events-none absolute right-8 top-24 -z-10 size-28 bg-[radial-gradient(#CE7653_1.5px,transparent_1.5px)] bg-[size:22px_22px] opacity-50" />
+      <div aria-hidden="true" className="pointer-events-none absolute left-8 top-36 -z-10 size-24 bg-[radial-gradient(#CE7653_1.5px,transparent_1.5px)] bg-[size:22px_22px] opacity-40" />
       <div className="mx-auto max-w-[1340px]">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/80 bg-orange-950/40 px-5 py-2 text-sm font-semibold text-orange-100 shadow-[0_0_24px_rgba(249,115,22,.16)]">
+          <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/80 bg-transparent px-5 py-2 text-sm font-semibold text-brand-action shadow-[0_0_24px_rgba(227,96,5,.16)]">
             <Handshake size={19} aria-hidden="true" className="text-orange-400" />Our Partners
           </span>
-          <h2 id="partners-heading" className="mt-4 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-            Our Trusted <span className="text-orange-500">Partner Institutions</span>
+          <h2 id="partners-heading" className="mt-4 text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-4xl lg:text-5xl">
+            Our Trusted <span className="text-brand-action">Partner Institutions</span>
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-white/70 sm:text-base sm:leading-7">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-text-secondary sm:text-base sm:leading-7">
             A strong network of institutions working together for quality education, skill development, and holistic student growth.
           </p>
           <span aria-hidden="true" className="mx-auto mt-6 block h-1 w-28 rounded-full bg-gradient-to-r from-orange-700 via-orange-400 to-orange-700" />
         </div>
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:items-center">
           {schoolPartners.map((partner) => (
-            <article key={partner.slug} className={`group relative isolate flex min-h-[430px] flex-col items-center overflow-hidden rounded-[28px] border border-orange-200/80 bg-[linear-gradient(145deg,#fffaf7_0%,#fff1e9_70%,#ffe9db_100%)] px-5 py-7 text-center text-slate-950 shadow-[0_18px_50px_-32px_rgba(249,115,22,.65)] transition duration-300 hover:-translate-y-1 hover:border-orange-400 hover:shadow-[0_25px_60px_-28px_rgba(249,115,22,.55)] sm:min-h-[480px] sm:px-7 sm:py-8 ${partner.slug === "buddham-sharanam-mahavidyalaya" ? "border-2 border-orange-500 shadow-[0_0_0_1px_rgba(249,115,22,.45),0_22px_65px_-24px_rgba(249,115,22,.55)] lg:-translate-y-1" : ""}`}>
+            <article key={partner.slug} className={`group relative isolate flex min-h-[430px] flex-col items-center overflow-hidden rounded-[28px] border border-orange-200/80 bg-[linear-gradient(145deg,#FFFFFF_0%,#FAF3F0_70%,#F7CCAC_100%)] px-5 py-7 text-center text-slate-950 shadow-[0_18px_50px_-32px_rgba(227,96,5,.65)] transition duration-300 hover:-translate-y-1 hover:border-orange-400 hover:shadow-[0_25px_60px_-28px_rgba(227,96,5,.55)] sm:min-h-[480px] sm:px-7 sm:py-8 ${partner.slug === "buddham-sharanam-mahavidyalaya" ? "border-2 border-orange-500 shadow-[0_0_0_1px_rgba(227,96,5,.45),0_22px_65px_-24px_rgba(227,96,5,.55)] lg:-translate-y-1" : ""}`}>
               <span aria-hidden="true" className="absolute left-0 top-0 -z-10 size-28 -translate-x-10 -translate-y-10 rounded-full bg-gradient-to-br from-orange-400 to-orange-100 opacity-70 blur-sm" />
               <span aria-hidden="true" className="absolute -bottom-10 left-1/2 -z-10 h-20 w-[130%] -translate-x-1/2 rounded-[50%] bg-orange-200/45" />
               <div className="relative grid size-52 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-3 shadow-inner ring-1 ring-orange-100 sm:size-60">
                 <Image src={partner.logo} alt={partner.alt} fill sizes="(max-width: 639px) 208px, 240px" className="rounded-full object-contain p-2" />
               </div>
               <h3 className="mt-5 min-h-14 max-w-[18rem] text-xl font-bold leading-7 tracking-tight text-slate-950 sm:text-2xl">{partner.name}</h3>
-              <Link href={partner.href} aria-label={`Visit ${partner.fullName}`} className="mt-auto inline-flex min-h-12 min-w-52 items-center justify-center rounded-full bg-gradient-to-r from-orange-600 to-orange-700 px-6 text-sm font-semibold text-white shadow-md shadow-orange-900/20 transition hover:from-orange-500 hover:to-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
+              <Link href={partner.href} aria-label={`Visit ${partner.fullName}`} className="mt-auto inline-flex min-h-12 min-w-52 items-center justify-center rounded-full bg-gradient-to-r from-orange-600 to-orange-700 px-6 text-sm font-semibold text-white visited:text-white hover:text-white shadow-md shadow-orange-900/20 transition hover:from-orange-500 hover:to-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300">
                 Visit Partner <ArrowUpRight size={18} aria-hidden="true" className="ml-2" />
               </Link>
             </article>
@@ -111,7 +111,7 @@ function SchoolPartners() {
 
 function AcademicInformation() {
   return (
-    <section className="relative overflow-hidden bg-[linear-gradient(135deg,#e4f4ff_0%,#d4edff_55%,#cce8fb_100%)] px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="academic-info-heading">
+    <section className="relative overflow-hidden bg-[linear-gradient(135deg,#FAF3F0_0%,#FDF9F7_55%,#F7CCAC_100%)] px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="academic-info-heading">
       <div className="relative z-10 mx-auto max-w-[1440px]">
         <div className="text-center">
           <h2 id="academic-info-heading" className="m-0 text-3xl font-bold tracking-tight text-brand-deep sm:text-4xl">Explore Academic Information</h2>

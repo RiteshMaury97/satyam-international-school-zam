@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { LeadershipProfilePage } from "@/components/pages/leadership-profile-page";
 import { getLeadershipProfile } from "@/lib/leadership-profiles";
 
-const newProfileSlugs = ["founder", "vice-principal", "co-ordinator"];
+const newProfileSlugs = ["founder", "vice-principal", "co-ordinator", "counselor"];
 
 export function generateStaticParams() {
   return newProfileSlugs.map((slug) => ({ slug }));
