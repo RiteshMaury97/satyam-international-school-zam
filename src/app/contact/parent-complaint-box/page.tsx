@@ -4,21 +4,45 @@ import Link from "next/link";
 import { ContactForm } from "@/components/contact/contact-form";
 
 export function generateMetadata(): Metadata {
-  return pageMetadata("Parent complaint box", "Share a concern with the Satyam International School office.", "/contact/parent-complaint-box");
+  return pageMetadata(
+    "Parent complaint box",
+    "Share a concern with the Satyam International School office.",
+    "/contact/parent-complaint-box",
+  );
 }
-
 
 export default function ParentComplaintPage() {
   return (
-    <main id="main-content" className="mx-auto max-w-6xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" className="text-sm font-normal leading-5 mb-6 text-text-muted"><Link href="/">Home</Link><span className="mx-2">/</span>Contact<span className="mx-2">/</span>Parent Complaint Box</nav>
+    <main
+      id="main-content"
+      className="mx-auto max-w-6xl px-4 pb-20 pt-24 sm:px-6 lg:px-8"
+    >
+      <nav
+        aria-label="Breadcrumb"
+        className="text-sm font-normal leading-5 mb-6 text-text-muted"
+      >
+        <Link href="/">Home</Link>
+        <span className="mx-2">/</span>Contact<span className="mx-2">/</span>
+        Parent Complaint Box
+      </nav>
       <div className="max-w-3xl">
-        <p className="text-sm font-medium leading-5 text-brand-deep">Contact and feedback</p>
-        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">Parent complaint box</h1>
-        <p className="text-base font-normal leading-6 mt-4 text-text-muted">Share a concern with the school. You may leave your name blank, but provide a phone number or email address so the office can respond.</p>
+        <p className="text-sm font-medium leading-5 text-brand-deep">
+          Contact and feedback
+        </p>
+        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">
+          Parent complaint box
+        </h1>
+        <p className="text-base font-normal leading-6 mt-4 text-text-muted">
+          Share a concern with the school. You may leave your name blank, but
+          provide a phone number or email address so the office can respond.
+        </p>
       </div>
       <div className="mt-8 max-w-3xl">
-        <ContactForm type="parent-complaint" title="Share a concern" description="Messages go to the school office for review. Please describe the concern clearly and respectfully." />
+        <ContactForm
+          type="parent-complaint"
+          title="Share a concern"
+          description="Messages go to the school office for review. Please describe the concern clearly and respectfully."
+        />
       </div>
     </main>
   );

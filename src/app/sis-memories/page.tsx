@@ -6,18 +6,28 @@ import { getGalleryAlbums } from "@/lib/gallery-data";
 export const revalidate = 3600;
 
 export function generateMetadata(): Metadata {
-  return pageMetadata("SIS Memories", "Explore photographs and memories from Satyam International School.", "/sis-memories");
+  return pageMetadata(
+    "SIS Memories",
+    "Explore photographs and memories from Satyam International School.",
+    "/sis-memories",
+  );
 }
-
 
 export default async function SisMemoriesPage() {
   const albums = await getGalleryAlbums();
 
   return (
-    <main id="main-content" className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8">
+    <main
+      id="main-content"
+      className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8"
+    >
       <header className="mb-9 max-w-3xl">
-        <p className="text-sm font-medium leading-5 text-brand-deep">Satyam International School</p>
-        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3 text-text-primary">SIS Memories</h1>
+        <p className="text-sm font-medium leading-5 text-brand-deep">
+          Satyam International School
+        </p>
+        <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3 text-text-primary">
+          SIS Memories
+        </h1>
         <p className="text-base font-normal leading-6 mt-4 text-text-secondary">
           Browse school albums and revisit moments from our school community.
         </p>

@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 96" role="img" aria-labelledby="title">
-  <title id="title">Microsoft Education</title>
-  <path d="M20 20h24v24H20z" fill="#f25022"/><path d="M48 20h24v24H48z" fill="#7fba00"/><path d="M20 48h24v24H20z" fill="#00a4ef"/><path d="M48 48h24v24H48z" fill="#ffb900"/>
-  <text x="86" y="43" fill="#454545" font-family="Arial,sans-serif" font-size="22" font-weight="500">Microsoft</text>
-  <text x="87" y="65" fill="#52657c" font-family="Arial,sans-serif" font-size="16">Education</text>
-</svg>

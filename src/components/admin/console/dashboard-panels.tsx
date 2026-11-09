@@ -162,10 +162,7 @@ export function SubmissionsPanel({
       {loading ? (
         <LoadingRows />
       ) : (
-        <SubmissionTable
-          rows={submissions}
-          onStatusChange={onUpdateStatus}
-        />
+        <SubmissionTable rows={submissions} onStatusChange={onUpdateStatus} />
       )}
     </section>
   );

@@ -6,34 +6,49 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const admin = await verifyAdminSession();
-  if (!admin) return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
+  if (!admin)
+    return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid upload request." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Invalid upload request." },
+      { status: 400 },
+    );
   }
 
-  const folder = typeof body === "object" && body !== null && "folder" in body &&
-    typeof body.folder === "string" && /^[a-zA-Z0-9/_-]{1,100}$/.test(body.folder)
-    ? body.folder : "sis-school";
+  const folder =
+    typeof body === "object" &&
+    body !== null &&
+    "folder" in body &&
+    typeof body.folder === "string" &&
+    /^[a-zA-Z0-9/_-]{1,100}$/.test(body.folder)
+      ? body.folder
+      : "sis-school";
 
   try {
     const cloudinary = getCloudinary();
     const timestamp = Math.floor(Date.now() / 1000);
     const params = { timestamp, folder, overwrite: false };
-    const signature = cloudinary.utils.api_sign_request(params, process.env.CLOUDINARY_API_SECRET || "");
+    const signature = cloudinary.utils.api_sign_request(
+      params,
+      process.env.CLOUDINARY_API_SECRET || "",
+    );
     return NextResponse.json({
       cloudName: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
       apiKey: process.env.CLOUDINARY_API_KEY,
       timestamp,
       folder,
       signature,
-      overwrite: false
+      overwrite: false,
     });
   } catch (error) {
     console.error("Cloudinary signing failed:", error);
-    return NextResponse.json({ error: "A signed upload could not be created." }, { status: 500 });
+    return NextResponse.json(
+      { error: "A signed upload could not be created." },
+      { status: 500 },
+    );
   }
 }

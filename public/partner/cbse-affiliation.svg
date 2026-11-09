@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 96" role="img" aria-labelledby="title">
-  <title id="title">CBSE Affiliation</title>
-  <circle cx="46" cy="43" r="31" fill="#f0f9ff" stroke="#0875bd" stroke-width="3"/>
-  <circle cx="46" cy="43" r="23" fill="none" stroke="#e4a624" stroke-width="2"/>
-  <path d="M31 49V37l15-9 15 9v12M36 48v-9h20v9M33 54h26" fill="none" stroke="#07539a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="88" y="42" fill="#123766" font-family="Arial,sans-serif" font-size="25" font-weight="700">CBSE</text>
-  <text x="88" y="64" fill="#52657c" font-family="Arial,sans-serif" font-size="13">Affiliation</text>
-</svg>

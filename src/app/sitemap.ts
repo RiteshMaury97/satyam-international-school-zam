@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { DOCUMENT_PAGE_CONFIG } from "@/lib/document-data";
 import { getGalleryAlbums } from "@/lib/gallery-data";
+import { schoolPartners } from "@/lib/school-partners";
 
 const siteUrl = "https://sischool.in";
 const aboutSlugs = [
@@ -30,6 +31,9 @@ const staticRoutes = [
   "/contact/parent-complaint-box",
   "/contact/students-complaint-box",
   ...aboutSlugs.map((slug) => `/about/${slug}`),
+  ...schoolPartners
+    .filter((partner) => partner.slug !== "satyam-international-school")
+    .map((partner) => partner.href),
   ...schoolInfoSlugs.map((slug) => `/school-info/${slug}`),
 ];
 
