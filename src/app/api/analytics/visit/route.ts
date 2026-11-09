@@ -1,0 +1,62 @@
+import { isIP } from "node:net";
+import { NextRequest, NextResponse } from "next/server";
+import { browserFamily, normalizeTrackedPath, recordVisitorPageView } from "@/lib/visitor-analytics";
+
+export const runtime = "nodejs";
+
+function clientAddress(request: NextRequest): string | null {
+  const forwardedAddress = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const address = forwardedAddress || request.headers.get("x-real-ip")?.trim();
+  if (!address || address.length > 64 || isIP(address) === 0) return null;
+  return address.toLowerCase().replace(/^::ffff:/, "");
+}
+
+function sameSiteRequest(request: NextRequest): boolean {
+  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try {
+    const expectedHost = request.headers.get("x-forwarded-host") || new URL(request.url).host;
+    return new URL(origin).host.toLowerCase() === expectedHost.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const responseHeaders = { "Cache-Control": "no-store, max-age=0" };
+  if (!sameSiteRequest(request)) {
+    return NextResponse.json({ error: "Request rejected." }, { status: 403, headers: responseHeaders });
+  }
+  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+    return NextResponse.json({ error: "Unsupported content type." }, { status: 415, headers: responseHeaders });
+  }
+  try {
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 1024) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413, headers: responseHeaders });
+    }
+    const rawBody = await request.text();
+    if (rawBody.length > 1024) {
+      return NextResponse.json({ error: "Request is too large." }, { status: 413, headers: responseHeaders });
+    }
+    let body: unknown;
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json({ error: "Invalid request." }, { status: 400, headers: responseHeaders });
+    }
+    const rawPath = typeof body === "object" && body !== null && "path" in body ? body.path : null;
+    const path = normalizeTrackedPath(rawPath);
+    if (!path) return NextResponse.json({ error: "Unknown page." }, { status: 400, headers: responseHeaders });
+
+    const stats = await recordVisitorPageView(
+      path,
+      clientAddress(request),
+      browserFamily(request.headers.get("user-agent") || "")
+    );
+    return NextResponse.json(stats, { headers: responseHeaders });
+  } catch {
+    return NextResponse.json({ error: "Visitor statistics are temporarily unavailable." }, { status: 503, headers: responseHeaders });
+  }
+}

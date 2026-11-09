@@ -5,5 +5,5 @@ import { AdminConsole } from "@/components/admin/admin-console";
 export default async function AdminHomePage() {
   const admin = await verifyAdminSession();
   if (!admin) redirect("/admin/login");
-  return <AdminConsole />;
+  return <AdminConsole initialAdminEmail={admin.email || "School administrator"} />;
 }

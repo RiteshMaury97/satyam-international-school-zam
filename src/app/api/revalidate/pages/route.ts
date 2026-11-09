@@ -9,26 +9,45 @@ export async function POST(request: NextRequest) {
   const authorization = request.headers.get("authorization");
 
   if (!secret || authorization !== `Bearer ${secret}`) {
-    return NextResponse.json({ error: "Unauthorized revalidation request." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized revalidation request." },
+      { status: 401 },
+    );
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Provide a valid JSON request body." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Provide a valid JSON request body." },
+      { status: 400 },
+    );
   }
 
-  if (typeof body !== "object" || body === null || !("slug" in body) || typeof body.slug !== "string") {
-    return NextResponse.json({ error: "Provide a page slug." }, { status: 400 });
+  if (
+    typeof body !== "object" ||
+    body === null ||
+    !("slug" in body) ||
+    typeof body.slug !== "string"
+  ) {
+    return NextResponse.json(
+      { error: "Provide a page slug." },
+      { status: 400 },
+    );
   }
 
   if (!isAboutPageSlug(body.slug) && !isInfoPageSlug(body.slug)) {
-    return NextResponse.json({ error: "This page slug cannot be revalidated." }, { status: 400 });
+    return NextResponse.json(
+      { error: "This page slug cannot be revalidated." },
+      { status: 400 },
+    );
   }
 
-  const path = isAboutPageSlug(body.slug) ? `/about/${body.slug}` : `/school-info/${body.slug}`;
-  revalidateTag("school-pages", "max");
+  const path = isAboutPageSlug(body.slug)
+    ? `/about/${body.slug}`
+    : `/school-info/${body.slug}`;
+  revalidateTag("school-pages");
   revalidatePath(path);
 
   return NextResponse.json({ revalidated: true, path });

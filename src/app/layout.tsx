@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${montserrat.variable} ${noto.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${montserrat.variable} ${noto.variable}`}>
       <body><a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-[180%] rounded-lg bg-white px-4 py-3 text-text-primary focus:translate-y-0">Skip to content</a><SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>{children}</SiteChrome></body>
     </html>
   );

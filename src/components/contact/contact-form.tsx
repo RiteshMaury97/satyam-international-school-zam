@@ -3,14 +3,14 @@
 import { Turnstile } from "@marsidev/react-turnstile";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldErrors } from "react-hook-form";
 import {
   complaintSchema,
   generalEnquirySchema,
   type ComplaintInput,
   type ComplaintOutput,
   type GeneralEnquiryInput,
-  type GeneralEnquiryOutput
+  type GeneralEnquiryOutput,
 } from "@/lib/contact-form-schemas";
 
 type FormType = "enquiry" | "parent-complaint" | "student-complaint";
@@ -27,7 +27,14 @@ const inputClass =
   "mt-2 w-full rounded-xl border border-border-default bg-white px-4 py-3 text-base text-text-primary outline-none transition-colors duration-300 placeholder:text-text-muted hover:border-border-strong focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40";
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="text-sm font-normal leading-5 mt-2 text-status-danger" role="alert">{message}</p> : null;
+  return message ? (
+    <p
+      className="text-sm font-normal leading-5 mt-2 text-status-danger"
+      role="alert"
+    >
+      {message}
+    </p>
+  ) : null;
 }
 
 export function ContactForm({ type, title, description }: ContactFormProps) {
@@ -39,18 +46,36 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
   const isEnquiry = type === "enquiry";
   const schema = isEnquiry ? generalEnquirySchema : complaintSchema;
 
-  const form = useForm<GeneralEnquiryInput | ComplaintInput, unknown, GeneralEnquiryOutput | ComplaintOutput>({
+  const form = useForm<
+    GeneralEnquiryInput | ComplaintInput,
+    unknown,
+    GeneralEnquiryOutput | ComplaintOutput
+  >({
     resolver: zodResolver(schema),
     defaultValues: isEnquiry
-      ? { name: "", phone: "", email: "", subject: "", message: "", website: "" }
-      : { name: "", phone: "", email: "", category: "", message: "", website: "" }
+      ? {
+          name: "",
+          phone: "",
+          email: "",
+          subject: "",
+          message: "",
+          website: "",
+        }
+      : {
+          name: "",
+          phone: "",
+          email: "",
+          category: "",
+          message: "",
+          website: "",
+        },
   });
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-    reset
+    reset,
   } = form;
 
   async function submit(values: GeneralEnquiryOutput | ComplaintOutput) {
@@ -66,12 +91,15 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
       const response = await fetch(`/api/forms/${type}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, turnstileToken: token })
+        body: JSON.stringify({ ...values, turnstileToken: token }),
       });
       const result = (await response.json()) as ApiResponse;
 
       if (!response.ok) {
-        setFormError(result.error ?? "Your message could not be submitted. Please try again.");
+        setFormError(
+          result.error ??
+            "Your message could not be submitted. Please try again.",
+        );
         return;
       }
 
@@ -79,7 +107,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
       reset();
       setToken(null);
     } catch {
-      setFormError("We could not connect to the school server. Check your connection and try again.");
+      setFormError(
+        "We could not connect to the school server. Check your connection and try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -93,16 +123,38 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
 
   if (success) {
     return (
-      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8" aria-live="polite">
-        <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-status-success-bg text-status-success" aria-hidden="true">
+      <section
+        className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8"
+        aria-live="polite"
+      >
+        <div
+          className="mb-4 flex size-12 items-center justify-center rounded-full bg-status-success-bg text-status-success"
+          aria-hidden="true"
+        >
           <span className="text-2xl">✓</span>
         </div>
         <h2 className="text-2xl font-semibold leading-8">Message received</h2>
-        <p className="text-base font-normal leading-6 mt-3 text-text-secondary">Your message has been received. The school office will review it.</p>
         <p className="text-base font-normal leading-6 mt-3 text-text-secondary">
-          For urgent questions, call <a className="font-semibold text-brand-deep underline underline-offset-4" href="tel:+919336950476">+91 9336950476</a>.
+          Your message has been received. The school office will review it.
         </p>
-        <button type="button" onClick={() => { setSuccess(false); setWidgetKey((current) => current + 1); }} className="btn btn-primary mt-6">
+        <p className="text-base font-normal leading-6 mt-3 text-text-secondary">
+          For urgent questions, call{" "}
+          <a
+            className="font-semibold text-brand-deep underline underline-offset-4"
+            href="tel:+919336950476"
+          >
+            +91 9336950476
+          </a>
+          .
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            setSuccess(false);
+            setWidgetKey((current) => current + 1);
+          }}
+          className="btn btn-primary mt-6"
+        >
           Send another message
         </button>
       </section>
@@ -110,55 +162,125 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit(submit)} noValidate className="space-y-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-8">
+    <form
+      onSubmit={handleSubmit(submit)}
+      noValidate
+      className="space-y-6 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-8"
+    >
       <div>
         <h2 className="text-2xl font-semibold leading-8">{title}</h2>
-        <p className="text-sm font-normal leading-5 mt-2 text-text-muted">{description}</p>
+        <p className="text-sm font-normal leading-5 mt-2 text-text-muted">
+          {description}
+        </p>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="text-sm font-medium leading-5 text-text-primary">Name {!isEnquiry && <span className="font-normal text-text-muted">(optional)</span>}{isEnquiry && " *"}</span>
-          <input {...register("name")} autoComplete="name" className={inputClass} placeholder="Enter your name" />
+          <span className="text-sm font-medium leading-5 text-text-primary">
+            Name{" "}
+            {!isEnquiry && (
+              <span className="font-normal text-text-muted">(optional)</span>
+            )}
+            {isEnquiry && " *"}
+          </span>
+          <input
+            {...register("name")}
+            autoComplete="name"
+            className={inputClass}
+            placeholder="Enter your name"
+          />
           <FieldError message={errors.name?.message} />
         </label>
 
         <label className="block">
-          <span className="text-sm font-medium leading-5 text-text-primary">Phone {!isEnquiry && <span className="font-normal text-text-muted">(phone or email required)</span>}{isEnquiry && " *"}</span>
-          <input {...register("phone")} type="tel" inputMode="tel" autoComplete="tel" className={inputClass} placeholder="10 digit mobile number" />
+          <span className="text-sm font-medium leading-5 text-text-primary">
+            Phone{" "}
+            {!isEnquiry && (
+              <span className="font-normal text-text-muted">
+                (phone or email required)
+              </span>
+            )}
+            {isEnquiry && " *"}
+          </span>
+          <input
+            {...register("phone")}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            className={inputClass}
+            placeholder="10 digit mobile number"
+          />
           <FieldError message={errors.phone?.message} />
         </label>
 
         <label className="block sm:col-span-2">
-          <span className="text-sm font-medium leading-5 text-text-primary">Email address <span className="font-normal text-text-muted">(optional)</span></span>
-          <input {...register("email")} type="email" autoComplete="email" className={inputClass} placeholder="name@example.com" />
+          <span className="text-sm font-medium leading-5 text-text-primary">
+            Email address{" "}
+            <span className="font-normal text-text-muted">(optional)</span>
+          </span>
+          <input
+            {...register("email")}
+            type="email"
+            autoComplete="email"
+            className={inputClass}
+            placeholder="name@example.com"
+          />
           <FieldError message={errors.email?.message} />
         </label>
 
         {isEnquiry ? (
           <label className="block sm:col-span-2">
-            <span className="text-sm font-medium leading-5 text-text-primary">Subject *</span>
-            <input {...register("subject")} className={inputClass} placeholder="What would you like to ask about?" />
-            <FieldError message={errors.subject?.message} />
+            <span className="text-sm font-medium leading-5 text-text-primary">
+              Subject *
+            </span>
+            <input
+              {...register("subject")}
+              className={inputClass}
+              placeholder="What would you like to ask about?"
+            />
+            <FieldError
+              message={
+                (errors as FieldErrors<GeneralEnquiryInput>).subject?.message
+              }
+            />
           </label>
         ) : (
           <label className="block sm:col-span-2">
-            <span className="text-sm font-medium leading-5 text-text-primary">Category *</span>
-            <select {...register("category")} className={inputClass} defaultValue="">
-              <option value="" disabled>Select a category</option>
+            <span className="text-sm font-medium leading-5 text-text-primary">
+              Category *
+            </span>
+            <select
+              {...register("category")}
+              className={inputClass}
+              defaultValue=""
+            >
+              <option value="" disabled>
+                Select a category
+              </option>
               <option value="Academic">Academic</option>
               <option value="Communication">Communication</option>
               <option value="Facilities">Facilities</option>
               <option value="Student support">Student support</option>
               <option value="Other">Other</option>
             </select>
-            <FieldError message={errors.category?.message} />
+            <FieldError
+              message={
+                (errors as FieldErrors<ComplaintInput>).category?.message
+              }
+            />
           </label>
         )}
 
         <label className="block sm:col-span-2">
-          <span className="text-sm font-medium leading-5 text-text-primary">Message *</span>
-          <textarea {...register("message")} rows={5} className={inputClass} placeholder="Write your message" />
+          <span className="text-sm font-medium leading-5 text-text-primary">
+            Message *
+          </span>
+          <textarea
+            {...register("message")}
+            rows={5}
+            className={inputClass}
+            placeholder="Write your message"
+          />
           <FieldError message={errors.message?.message} />
         </label>
       </div>
@@ -171,20 +293,48 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         <Turnstile
           key={widgetKey}
           siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-          onSuccess={(nextToken) => { setToken(nextToken); setFormError(null); }}
+          onSuccess={(nextToken) => {
+            setToken(nextToken);
+            setFormError(null);
+          }}
           onExpire={() => setToken(null)}
-          onError={() => { setToken(null); setFormError("The security check could not load. Refresh the check and try again."); }}
+          onError={() => {
+            setToken(null);
+            setFormError(
+              "The security check could not load. Refresh the check and try again.",
+            );
+          }}
         />
-        <input {...register("website")} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="sr-only" />
+        <input
+          {...register("website")}
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          className="sr-only"
+        />
         {formError && (
-          <div className="rounded-xl bg-status-danger-bg p-4 text-status-danger" role="alert">
+          <div
+            className="rounded-xl bg-status-danger-bg p-4 text-status-danger"
+            role="alert"
+          >
             <p className="text-sm font-normal leading-5">{formError}</p>
-            <button type="button" onClick={retry} className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4">Try again</button>
+            <button
+              type="button"
+              onClick={retry}
+              className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4"
+            >
+              Try again
+            </button>
           </div>
         )}
       </div>
 
-      <button type="submit" disabled={!token || isSubmitting} className="btn btn-primary w-full hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto">
+      <button
+        type="submit"
+        disabled={!token || isSubmitting}
+        className="btn btn-primary w-full hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
+      >
         {isSubmitting ? "Sending message…" : "Send message"}
       </button>
     </form>

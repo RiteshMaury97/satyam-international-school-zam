@@ -29,6 +29,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  distDir: isDevelopment ? "next-dev" : ".next",
   images: {
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }]
   },

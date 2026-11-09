@@ -1,5 +1,6 @@
 import type { PublicDisclosureData } from "@/lib/disclosure-data";
 import Link from "next/link";
+import { PrintButton } from "@/components/ui/print-button";
 
 type Props = { data: PublicDisclosureData };
 
@@ -28,7 +29,7 @@ export function PublicDisclosurePage({ data }: Props) {
           <p className="text-base font-normal leading-6 mt-4 text-text-secondary">School information and supporting documents published for public reference.</p>
           <p className="mt-3 text-sm text-text-secondary"><span className="font-semibold text-text-primary">Last updated:</span> {updatedLabel(data.lastUpdated)}</p>
         </div>
-        <button type="button" onClick={() => window.print()} className="btn btn-primary w-fit print:hidden">Print this page</button>
+        <PrintButton />
       </header>
 
       <div className="space-y-9">

@@ -13,10 +13,15 @@ export default function PrivacyPolicyPage() {
       <p className="text-sm font-medium leading-5 text-text-muted">Satyam International School</p>
       <h1 className="text-5xl font-semibold leading-none tracking-tight mt-3">Privacy policy</h1>
       <p className="text-base font-normal leading-6 mt-6 text-text-secondary">
-        We use the details submitted through the admission enquiry form to respond to your enquiry.
-        Further information about data handling, retention and your rights will be published here.
+        Information submitted through admission and contact forms is used by the school to respond to your enquiry.
       </p>
-      <p className="text-base font-normal leading-6 mt-4 text-text-secondary">{"{{Full privacy policy}}"}</p>
+      <h2 className="mt-8 text-xl font-semibold">Website visit statistics</h2>
+      <p className="text-base font-normal leading-6 mt-3 text-text-secondary">
+        We count page views and estimate daily unique visitors. The analytics service uses a keyed, daily hash of the network address to update aggregate counters; it does not save the full address or a persistent visitor identifier. Browser reporting uses only a broad browser family, such as Chrome, and does not create a device fingerprint. Counts are estimates and may not equal the number of people visiting the site.
+      </p>
+      <p className="text-base font-normal leading-6 mt-3 text-text-secondary">
+        The school website does not store raw IP addresses or full browser user-agent strings in its analytics records. The hosting provider may process connection data under its own privacy and logging policies. For questions about information submitted to the school, contact <a href="mailto:satyam6227@gmail.com" className="font-semibold underline underline-offset-4">satyam6227@gmail.com</a>.
+      </p>
       <Link href="/" className="btn btn-primary mt-8">Back to home</Link>
     </main>
   );

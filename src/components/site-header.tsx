@@ -28,15 +28,9 @@ const contactGroups: MenuGroup[] = [{ links: [
   ["Parent Complaint Box", "/contact/parent-complaint-box"], ["Student Complaint Box", "/contact/students-complaint-box"]
 ] }];
 
-const menuDefinitions = [
-  { id: "about", label: "About Us", groups: aboutGroups },
-  { id: "school-info", label: "School Info", groups: schoolInfoGroups },
-  { id: "contact", label: "Contact", groups: contactGroups }
-] as const;
-
 const directLinks = [
-  ["Online Admission", "/online-admission-form"], ["SIS Memories", "/sis-memories"],
-  ["Public Disclosure", "/mandatory-public-disclosure"], ["Notice Board", "/notices"]
+  ["Online Admission Form", "/online-admission-form"], ["SIS Memories", "/sis-memories"],
+  ["Mandatory Public Disclosure", "/mandatory-public-disclosure"]
 ] as const;
 
 const navLinkClass = "inline-flex min-h-10 items-center rounded-lg px-3 py-2 text-sm font-semibold text-brand-deep transition-colors hover:bg-brand-cyan hover:text-brand-action focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky";
@@ -73,7 +67,6 @@ function DropdownMenu({
       </button>
       <div
         id={`${id}-menu`}
-        aria-hidden={!open}
         inert={!open}
         className={`${mobile
           ? `grid transition-[grid-template-rows,opacity] duration-200 ${open ? "mt-1 grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"}`
@@ -141,20 +134,6 @@ export function SiteHeader() {
     setMobileOpen(false);
   }
 
-  const renderDropdowns = (mobile = false) => menuDefinitions.map((menu) => (
-    <DropdownMenu
-      key={menu.id}
-      id={`${mobile ? "mobile-" : ""}${menu.id}`}
-      label={menu.label}
-      groups={menu.groups}
-      open={openMenu === `${mobile ? "mobile-" : ""}${menu.id}`}
-      onToggle={() => setOpenMenu((current) => current === `${mobile ? "mobile-" : ""}${menu.id}` ? null : `${mobile ? "mobile-" : ""}${menu.id}`)}
-      pathname={pathname}
-      mobile={mobile}
-      onNavigate={closeMenus}
-    />
-  ));
-
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-border bg-white/95 text-brand-deep shadow-sm backdrop-blur-md">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-3 py-3 max-[360px]:gap-1 max-[360px]:px-2 sm:gap-3 sm:px-6 lg:px-8">
@@ -167,10 +146,6 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex shrink-0 items-center gap-2 max-[360px]:gap-1 sm:gap-3">
-          <Link href="/admin/login" onClick={closeMenus} className="hidden min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-brand-french transition-colors hover:bg-brand-cyan sm:inline-flex">
-            <SignIn size={17} aria-hidden="true" />Staff Login
-          </Link>
-          <Link href="/online-admission-form" onClick={closeMenus} className="btn btn-primary hidden min-h-10 px-3 text-xs sm:inline-flex">Online Admission</Link>
           <ThemeToggle />
           <button
             type="button"
@@ -185,22 +160,29 @@ export function SiteHeader() {
 
       <nav aria-label="Main navigation" className="mx-auto hidden max-w-[1440px] items-center justify-between gap-1 border-t border-border/70 px-4 py-2 sm:px-6 lg:px-8 xl:flex">
         <Link href="/" aria-current={pathname === "/" ? "page" : undefined} className={`${navLinkClass} ${pathname === "/" ? "bg-background-tertiary text-brand-action" : ""}`}>Home</Link>
-        {renderDropdowns()}
-        {directLinks.map(([label, href]) => (
+        <DropdownMenu key="about" id="about" label="About Us" groups={aboutGroups} open={openMenu === "about"} onToggle={() => setOpenMenu((current) => current === "about" ? null : "about")} pathname={pathname} onNavigate={closeMenus} />
+        {directLinks.slice(0, 2).map(([label, href]) => (
           <Link key={href} href={href} aria-current={isActivePath(pathname, href) ? "page" : undefined} className={`${navLinkClass} ${isActivePath(pathname, href) ? "bg-background-tertiary text-brand-action" : ""}`}>{label}</Link>
         ))}
+        <DropdownMenu key="school-info" id="school-info" label="School Info" groups={schoolInfoGroups} open={openMenu === "school-info"} onToggle={() => setOpenMenu((current) => current === "school-info" ? null : "school-info")} pathname={pathname} onNavigate={closeMenus} />
+        <Link href={directLinks[2][1]} aria-current={isActivePath(pathname, directLinks[2][1]) ? "page" : undefined} className={`${navLinkClass} ${isActivePath(pathname, directLinks[2][1]) ? "bg-background-tertiary text-brand-action" : ""}`}>{directLinks[2][0]}</Link>
+        <DropdownMenu key="contact" id="contact" label="Contact" groups={contactGroups} open={openMenu === "contact"} onToggle={() => setOpenMenu((current) => current === "contact" ? null : "contact")} pathname={pathname} onNavigate={closeMenus} />
+        <Link href="/admin/login" onClick={closeMenus} aria-current={isActivePath(pathname, "/admin/login") ? "page" : undefined} className={`${navLinkClass} ${isActivePath(pathname, "/admin/login") ? "bg-background-tertiary text-brand-action" : ""}`}><SignIn size={16} aria-hidden="true" className="mr-1.5" />Staff Login</Link>
       </nav>
 
-      <div id="mobile-site-navigation" className={`absolute inset-x-0 top-full border-b border-border bg-white px-4 shadow-lg transition-[opacity,transform,visibility] duration-200 sm:px-6 xl:hidden ${mobileOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"}`} aria-hidden={!mobileOpen} inert={!mobileOpen}>
+      <div id="mobile-site-navigation" className={`absolute inset-x-0 top-full border-b border-border bg-white px-4 shadow-lg transition-[opacity,transform,visibility] duration-200 sm:px-6 xl:hidden ${mobileOpen ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"}`} inert={!mobileOpen}>
         <nav aria-label="Mobile navigation" className="mx-auto grid max-h-[calc(100dvh-5rem)] max-w-2xl gap-1 overflow-y-auto py-3">
           <Link href="/" onClick={closeMenus} className={`${dropdownLinkClass} ${pathname === "/" ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}>Home</Link>
-          {renderDropdowns(true)}
-          {directLinks.map(([label, href]) => (
+          <DropdownMenu id="mobile-about" label="About Us" groups={aboutGroups} open={openMenu === "mobile-about"} onToggle={() => setOpenMenu((current) => current === "mobile-about" ? null : "mobile-about")} pathname={pathname} mobile onNavigate={closeMenus} />
+          {directLinks.slice(0, 2).map(([label, href]) => (
             <Link key={href} href={href} onClick={closeMenus} aria-current={isActivePath(pathname, href) ? "page" : undefined} className={`${dropdownLinkClass} ${isActivePath(pathname, href) ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}>{label}</Link>
           ))}
+          <DropdownMenu id="mobile-school-info" label="School Info" groups={schoolInfoGroups} open={openMenu === "mobile-school-info"} onToggle={() => setOpenMenu((current) => current === "mobile-school-info" ? null : "mobile-school-info")} pathname={pathname} mobile onNavigate={closeMenus} />
+          <Link href={directLinks[2][1]} onClick={closeMenus} aria-current={isActivePath(pathname, directLinks[2][1]) ? "page" : undefined} className={`${dropdownLinkClass} ${isActivePath(pathname, directLinks[2][1]) ? "bg-background-tertiary font-semibold text-brand-french" : ""}`}>{directLinks[2][0]}</Link>
+          <DropdownMenu id="mobile-contact" label="Contact" groups={contactGroups} open={openMenu === "mobile-contact"} onToggle={() => setOpenMenu((current) => current === "mobile-contact" ? null : "mobile-contact")} pathname={pathname} mobile onNavigate={closeMenus} />
+          <Link href="/admin/login" onClick={closeMenus} aria-current={isActivePath(pathname, "/admin/login") ? "page" : undefined} className={dropdownLinkClass}><SignIn size={16} aria-hidden="true" className="mr-2 inline" />Staff Login</Link>
           <div className="mt-2 grid grid-cols-2 gap-2 border-t border-border pt-3 sm:hidden">
-            <Link href="/admin/login" onClick={closeMenus} className="btn btn-outline min-h-10 px-2 text-xs"><SignIn size={16} aria-hidden="true" />Staff Login</Link>
-            <Link href="/online-admission-form" onClick={closeMenus} className="btn btn-primary min-h-10 px-2 text-xs">Online Admission</Link>
+            <Link href="/online-admission-form" onClick={closeMenus} className="btn btn-primary col-span-2 min-h-10 px-2 text-xs">Start an application</Link>
           </div>
         </nav>
       </div>
