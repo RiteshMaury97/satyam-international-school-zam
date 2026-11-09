@@ -14,6 +14,11 @@ import { StaffDirectory } from "@/components/staff/staff-directory";
 import { PublicDisclosurePage } from "@/components/disclosure/public-disclosure-page";
 import { getPublicDisclosure } from "@/lib/disclosure-data";
 import { pageMetadata } from "@/lib/seo";
+import { AdmissionProcedurePage } from "@/components/pages/admission-procedure-page";
+import { AcademicSystemPage } from "@/components/pages/academic-system-page";
+import { CoCurricularActivitiesPage } from "@/components/pages/co-curricular-activities-page";
+import { ModeOfAdmissionPage } from "@/components/pages/mode-of-admission-page";
+import { SchoolUniformPage } from "@/components/pages/school-uniform-page";
 
 export const revalidate = 3600;
 
@@ -116,6 +121,11 @@ export default async function SchoolInfoPage({
     return <DocumentListPage config={documentPage} documents={documents} />;
   }
   if (!isInfoPageSlug(slug)) notFound();
+  if (slug === "admission-procedure") return <AdmissionProcedurePage />;
+  if (slug === "academic-system") return <AcademicSystemPage />;
+  if (slug === "co-curricular-activities") return <CoCurricularActivitiesPage />;
+  if (slug === "mode-of-admission") return <ModeOfAdmissionPage />;
+  if (slug === "school-uniform") return <SchoolUniformPage />;
   const page = await getSchoolPage(slug);
   const hasContent = Boolean(
     page &&

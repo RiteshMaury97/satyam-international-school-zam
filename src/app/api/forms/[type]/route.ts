@@ -1,10 +1,15 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import type { UploadApiResponse } from "cloudinary";
 import {
   complaintSchema,
   generalEnquirySchema,
+  parentComplaintSchema,
+  studentComplaintSchema,
 } from "@/lib/contact-form-schemas";
+import { getCloudinary } from "@/lib/cloudinary";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 
 export const runtime = "nodejs";
@@ -21,16 +26,90 @@ const formConfig = {
   "parent-complaint": {
     collection: "parentComplaints",
     label: "Parent complaint",
-    schema: complaintSchema,
+    schema: parentComplaintSchema,
   },
   "student-complaint": {
     collection: "studentComplaints",
     label: "Student complaint",
-    schema: complaintSchema,
+    schema: studentComplaintSchema,
   },
 } as const;
 
 type FormType = keyof typeof formConfig;
+
+type ComplaintAttachment = {
+  publicId: string;
+  format: string;
+  originalName: string;
+  contentType: string;
+  size: number;
+};
+
+class InvalidComplaintAttachment extends Error {}
+
+async function uploadComplaintAttachment(
+  file: File,
+): Promise<ComplaintAttachment> {
+  const allowedTypes = new Map([
+    ["application/pdf", "pdf"],
+    ["image/jpeg", "jpg"],
+    ["image/png", "png"],
+  ]);
+  const extension = allowedTypes.get(file.type);
+  if (!extension || file.size === 0 || file.size > 5 * 1024 * 1024) {
+    throw new InvalidComplaintAttachment(
+      "Upload a PDF, JPG or PNG file no larger than 5 MB.",
+    );
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const isPdf =
+    file.type === "application/pdf" &&
+    buffer.subarray(0, 5).toString() === "%PDF-";
+  const isJpeg =
+    file.type === "image/jpeg" &&
+    buffer[0] === 0xff &&
+    buffer[1] === 0xd8 &&
+    buffer[2] === 0xff;
+  const isPng =
+    file.type === "image/png" &&
+    buffer
+      .subarray(0, 8)
+      .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  if (!isPdf && !isJpeg && !isPng) {
+    throw new InvalidComplaintAttachment(
+      "The selected file does not match its PDF, JPG or PNG type.",
+    );
+  }
+
+  const publicId = `${randomUUID()}.${extension}`;
+  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = getCloudinary().uploader.upload_stream(
+      {
+        folder: "sis-school/student-complaints",
+        public_id: publicId,
+        resource_type: "raw",
+        type: "authenticated",
+        overwrite: false,
+      },
+      (error, uploaded) => {
+        if (error) reject(error);
+        else if (!uploaded)
+          reject(new Error("The file upload did not complete."));
+        else resolve(uploaded);
+      },
+    );
+    Readable.from([buffer]).pipe(stream);
+  });
+
+  return {
+    publicId: result.public_id,
+    format: result.format || extension,
+    originalName: file.name.slice(0, 180),
+    contentType: file.type,
+    size: file.size,
+  };
+}
 
 function getClientIp(request: NextRequest): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -165,8 +244,22 @@ export async function POST(
   const ipHash = hash(ip);
 
   let body: unknown;
+  let attachmentFile: File | null = null;
   try {
-    body = await request.json();
+    if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      const payload: Record<string, unknown> = {};
+      for (const [key, value] of formData.entries()) {
+        if (key === "attachment" && value instanceof File && value.size > 0) {
+          attachmentFile = value;
+        } else if (typeof value === "string") {
+          payload[key] = value;
+        }
+      }
+      body = payload;
+    } else {
+      body = await request.json();
+    }
   } catch {
     return NextResponse.json(
       { error: "The submitted form data could not be read. Please try again." },
@@ -204,6 +297,13 @@ export async function POST(
     );
   }
 
+  if (attachmentFile && formType !== "student-complaint") {
+    return NextResponse.json(
+      { error: "Attachments are only accepted with student complaints." },
+      { status: 400 },
+    );
+  }
+
   if (!token) {
     return NextResponse.json(
       { error: "Complete the security check before submitting." },
@@ -235,8 +335,23 @@ export async function POST(
     const { website, ...fields } = parsed.data;
     void website;
     const db = getFirebaseAdminFirestore();
+    let attachment: ComplaintAttachment | undefined;
+    if (attachmentFile) {
+      try {
+        attachment = await uploadComplaintAttachment(attachmentFile);
+      } catch (uploadError) {
+        if (uploadError instanceof InvalidComplaintAttachment) {
+          return NextResponse.json(
+            { error: uploadError.message },
+            { status: 400 },
+          );
+        }
+        throw uploadError;
+      }
+    }
     const saved = await db.collection(config.collection).add({
       ...fields,
+      ...(attachment ? { attachment } : {}),
       status: "new",
       createdAt: new Date(),
       hashedIp: ipHash,

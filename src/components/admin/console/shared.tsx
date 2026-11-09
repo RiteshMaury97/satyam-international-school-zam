@@ -112,6 +112,7 @@ export function displayName(record: RecordData): string {
   return String(
     record.parentName ??
       record.name ??
+      record.studentName ??
       record.childName ??
       record.title ??
       "Submission",
@@ -120,6 +121,23 @@ export function displayName(record: RecordData): string {
 
 export function displayContact(record: RecordData): string {
   return String(record.phone ?? record.email ?? "No contact details");
+}
+
+function formatSubmissionValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (typeof value === "object") {
+    if (Array.isArray(value)) return value.map(formatSubmissionValue).join(", ");
+    return Object.entries(value as Record<string, unknown>)
+      .map(([key, item]) => `${key}: ${formatSubmissionValue(item)}`)
+      .join(" · ");
+  }
+  return String(value);
+}
+
+function submissionFieldLabel(key: string): string {
+  return key
+    .replace(/([A-Z])/g, " $1")
+    .replace(/^./, (character) => character.toUpperCase());
 }
 
 export function formatDate(value: string): string {
@@ -226,6 +244,58 @@ export function SubmissionTable({
                 <p className="mt-1 max-w-[240px] truncate text-xs text-text-muted">
                   {String(row.subject ?? row.message ?? "")}
                 </p>
+                <details className="mt-2 text-xs">
+                  <summary className="w-fit cursor-pointer font-semibold text-brand-deep underline underline-offset-2">
+                    View all details
+                  </summary>
+                  <dl className="mt-3 grid max-w-md gap-2 rounded-xl border border-border bg-background-secondary p-3 sm:grid-cols-2">
+                    {Object.entries(row)
+                      .filter(
+                        ([key, value]) =>
+                          ![
+                            "hashedIp",
+                            "website",
+                            "id",
+                            "submissionType",
+                            "status",
+                            "createdAt",
+                            "updatedAt",
+                          ].includes(key) &&
+                          value !== undefined &&
+                          value !== "",
+                      )
+                      .map(([key, value]) => (
+                        <div key={key} className={key === "message" ? "sm:col-span-2" : ""}>
+                          <dt className="font-semibold text-text-primary">
+                            {submissionFieldLabel(key)}
+                          </dt>
+                          <dd className="mt-1 whitespace-pre-wrap break-words text-text-secondary">
+                            {key === "attachment" &&
+                            typeof value === "object" &&
+                            value !== null &&
+                            typeof value.originalName === "string" ? (
+                              <a
+                                href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}`}
+                                className="font-semibold text-brand-deep underline underline-offset-2"
+                              >
+                                Download {value.originalName}
+                              </a>
+                            ) : (
+                              formatSubmissionValue(value)
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    <div>
+                      <dt className="font-semibold text-text-primary">Received</dt>
+                      <dd className="mt-1 text-text-secondary">{formatDate(row.createdAt)}</dd>
+                    </div>
+                    <div>
+                      <dt className="font-semibold text-text-primary">Status</dt>
+                      <dd className="mt-1 text-text-secondary">{row.status || "new"}</dd>
+                    </div>
+                  </dl>
+                </details>
               </td>
               <td className="px-4 py-4 text-text-secondary">
                 {displayContact(row)}

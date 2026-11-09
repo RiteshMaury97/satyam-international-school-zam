@@ -10,6 +10,10 @@ import {
 import { pageMetadata } from "@/lib/seo";
 import { getLeadershipProfile } from "@/lib/leadership-profiles";
 import { StudentLeadershipPage } from "@/components/pages/student-leadership-page";
+import { AboutSchoolPage } from "@/components/pages/about-school-page";
+import { LeadershipMessagePage } from "@/components/pages/leadership-message-page";
+import { GeneralInstructionPage } from "@/components/pages/general-instruction-page";
+import { SpecialFeaturesPage } from "@/components/pages/special-features-page";
 
 export const revalidate = 3600;
 
@@ -61,8 +65,36 @@ export default async function AboutPage({
   const { slug } = await params;
   if (!isAboutPageSlug(slug)) notFound();
   if (slug === "student-leadership") return <StudentLeadershipPage />;
+  if (slug === "general-instruction") return <GeneralInstructionPage />;
+  if (slug === "special-features") return <SpecialFeaturesPage />;
 
   const page = await getSchoolPage(slug);
+  if (slug === "directors-desk") {
+    const managingDirector = getLeadershipProfile("managing-director");
+    if (managingDirector) {
+      return <LeadershipMessagePage profile={managingDirector} blocks={page?.blocks} />;
+    }
+  }
+  if (slug === "principal-desk") {
+    const principal = getLeadershipProfile("principal");
+    if (principal) {
+      return (
+        <LeadershipMessagePage
+          profile={principal}
+          blocks={page?.blocks}
+          variant="principal"
+          portraitPublicId={page?.portraitImagePublicId}
+        />
+      );
+    }
+  }
+  if (slug === "about-school") {
+    return (
+      <AboutSchoolPage
+        page={page ?? { slug: "about-school", title: "About School", blocks: [] }}
+      />
+    );
+  }
   if (!page || page.blocks.length === 0) {
     const profileSlug =
       slug === "directors-desk"

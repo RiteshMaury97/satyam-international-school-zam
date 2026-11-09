@@ -135,19 +135,30 @@ export function AdminConsole({
       "createdAt",
       "parentName",
       "name",
+      "studentName",
+      "classSection",
+      "rollNumber",
+      "incidentDate",
       "childName",
       "phone",
       "email",
       "subject",
       "category",
       "message",
+      "attachment",
     ];
     const escape = (value: unknown) =>
       `"${String(value ?? "").replace(/"/g, '""')}"`;
     const lines = [
       columns.map(escape).join(","),
       ...filteredForExport.map((row) =>
-        columns.map((column) => escape(row[column])).join(","),
+        columns.map((column) => {
+          const value = row[column];
+          if (column === "attachment" && typeof value === "object" && value !== null && "originalName" in value) {
+            return escape(value.originalName);
+          }
+          return escape(value);
+        }).join(","),
       ),
     ];
     const blob = new Blob([`\uFEFF${lines.join("\r\n")}`], {
