@@ -23,7 +23,7 @@ export const schoolPartners = [
     slug: "satyam-international-school",
     name: "Satyam International School",
     fullName: "Satyam International School",
-    logo: "/partner/satyam-international-school-logo.jpg",
+    logo: "/partner/sis-logo.png",
     alt: "Satyam International School gold and purple school crest",
     href: "/about/about-school",
     description:
