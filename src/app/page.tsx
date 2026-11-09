@@ -36,7 +36,7 @@ const schoolJsonLd = {
   name: "Satyam International School",
   url: "https://sischool.in/",
   email: "sischoolzam@gmail.com",
-  telephone: ["+91 9336950476", "+91 8737000309"],
+  telephone: ["+91 91258 84343"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "Devi Dayal Marg, Lodipur",

@@ -36,22 +36,21 @@ export default function ContactUsPage() {
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
           <h2 className="text-2xl font-semibold leading-8">Call the school</h2>
           <div className="mt-4 space-y-3">
-            <a href="tel:+919336950476" className="text-lg font-medium leading-7 block text-brand-deep underline underline-offset-4">+91 9336950476</a>
-            <a href="tel:+918737000309" className="text-lg font-medium leading-7 block text-brand-deep underline underline-offset-4">+91 8737000309</a>
+            <a href="tel:+919125884343" className="text-lg font-medium leading-7 block text-brand-deep underline underline-offset-4">+91 91258 84343</a>
           </div>
-          <p className="text-sm font-normal leading-5 mt-4 text-text-muted">Monday to Saturday, 9:00 AM to 4:00 PM</p>
+          <p className="text-sm font-normal leading-5 mt-4 text-text-muted">Monday to Saturday, 9:00 AM to 2:00 PM</p>
         </section>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5">
           <h2 className="text-2xl font-semibold leading-8">Write to us</h2>
           <a href="mailto:sischoolzam@gmail.com" className="text-lg font-medium leading-7 mt-4 block break-all text-brand-deep underline underline-offset-4">sischoolzam@gmail.com</a>
-          <a href="https://wa.me/919336950476" target="_blank" rel="noreferrer" className="btn btn-primary mt-5">Message on WhatsApp</a>
+          <a href="https://wa.me/919125884343" target="_blank" rel="noreferrer" className="btn btn-primary mt-5">Message on WhatsApp</a>
         </section>
 
         <section className="rounded-2xl bg-brand-cyan p-6">
           <h2 className="text-2xl font-semibold leading-8">Office hours</h2>
           <p className="text-base font-normal leading-6 mt-4 text-text-secondary">Monday to Saturday</p>
-          <p className="text-lg font-medium leading-7 mt-1 text-text-primary">9:00 AM to 4:00 PM</p>
+          <p className="text-lg font-medium leading-7 mt-1 text-text-primary">9:00 AM to 2:00 PM</p>
           <p className="text-sm font-normal leading-5 mt-3 text-text-muted">For admission questions, you can also use our <Link href="/online-admission-form" className="font-semibold underline underline-offset-4">online admission form</Link>.</p>
         </section>
       </div>

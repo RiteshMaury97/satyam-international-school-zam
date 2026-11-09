@@ -51,6 +51,13 @@ const leaders = [
     href: "/leadership/co-ordinator",
     note: "Coordinating school programmes and activities",
   },
+  {
+    name: "Miss. SHABEENA KHANAM",
+    role: "Counselor",
+    initials: "SK",
+    href: "/leadership/counselor",
+    note: "Supporting student wellbeing and a caring school community",
+  },
 ];
 
 export function ExecutiveLeadership() {

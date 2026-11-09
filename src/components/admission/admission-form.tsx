@@ -102,8 +102,8 @@ export function AdmissionForm() {
         </p>
         <p className="text-base font-normal leading-6 mt-4 text-text-secondary">
           You can also call the school at{" "}
-          <a className="font-semibold text-brand-deep underline underline-offset-4" href="tel:+919336950476">
-            +91 9336950476
+          <a className="font-semibold text-brand-deep underline underline-offset-4" href="tel:+919125884343">
+            +91 91258 84343
           </a>.
         </p>
         <button

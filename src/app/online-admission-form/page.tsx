@@ -102,13 +102,13 @@ export default function OnlineAdmissionFormPage() {
               Need help?
             </h2>
             <p className="text-sm font-normal leading-5 mt-2 text-text-secondary">
-              Call the school between 9:00 AM and 4:00 PM, Monday to Saturday.
+              Call the school between 9:00 AM and 2:00 PM, Monday to Saturday.
             </p>
             <a
-              href="tel:+919336950476"
+              href="tel:+919125884343"
               className="text-base font-medium leading-6 mt-3 inline-block text-brand-deep underline underline-offset-4"
             >
-              +91 9336950476
+              +91 91258 84343
             </a>
           </section>
         </aside>

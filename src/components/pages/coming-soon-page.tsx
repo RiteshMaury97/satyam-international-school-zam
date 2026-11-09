@@ -21,11 +21,11 @@ export function ComingSoonPage({ title, breadcrumb }: ComingSoonPageProps) {
           This page is coming soon. We are preparing it and will publish it shortly.
         </p>
         <p className="text-sm font-normal leading-5 mt-4 text-text-muted">
-          For urgent questions, call +91 9336950476 between 9:00 AM and 4:00 PM, Monday to Saturday.
+          For urgent questions, call +91 91258 84343 between 9:00 AM and 2:00 PM, Monday to Saturday.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
           <Link href="/" className="btn btn-outline">Back to home</Link>
-          <a href="tel:+919336950476" className="btn btn-secondary">Call the school</a>
+          <a href="tel:+919125884343" className="btn btn-secondary">Call the school</a>
         </div>
       </section>
     </main>

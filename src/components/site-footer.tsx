@@ -44,10 +44,9 @@ export function SiteFooter() {
           <section aria-labelledby="footer-contact-title">
             <h2 id="footer-contact-title" className="text-sm font-semibold uppercase tracking-[.12em] text-white">Talk to our team</h2>
             <div className="mt-4 grid gap-4 text-sm text-white/70">
-              <a className="flex items-center gap-3 text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="tel:+919336950476"><PhoneCall size={18} className="text-brand-accent" aria-hidden="true" />+91 93369 50476</a>
-              <a className="flex items-center gap-3 text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="tel:+918737000309"><PhoneCall size={18} className="text-brand-accent" aria-hidden="true" />+91 87370 00309</a>
+              <a className="flex items-center gap-3 text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="tel:+919125884343"><PhoneCall size={18} className="text-brand-accent" aria-hidden="true" />+91 91258 84343</a>
               <a className="flex items-center gap-3 break-all text-white/70 visited:text-white/70 transition-colors hover:text-brand-accent" href="mailto:sischoolzam@gmail.com"><EnvelopeSimple size={18} className="shrink-0 text-brand-accent" aria-hidden="true" />sischoolzam@gmail.com</a>
-              <span className="text-xs leading-5 text-white/50">Monday to Saturday · 9:00 AM to 4:00 PM</span>
+              <span className="text-xs leading-5 text-white/50">Monday to Saturday · 9:00 AM to 2:00 PM</span>
             </div>
           </section>
 
@@ -71,7 +70,7 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/privacy-policy" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Privacy policy</Link>
             <Link href="/contact/contact-us" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Contact the school</Link>
-            <a href="https://wa.me/919336950476" target="_blank" rel="noreferrer" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">WhatsApp</a>
+            <a href="https://wa.me/919125884343" target="_blank" rel="noreferrer" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">WhatsApp</a>
           </div>
         </div>
       </div>

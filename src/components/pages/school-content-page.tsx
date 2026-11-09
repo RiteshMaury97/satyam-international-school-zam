@@ -107,7 +107,7 @@ export function SchoolContentPage({ page, breadcrumb, showPortrait, leadershipPr
           <Link href="/online-admission-form" className="btn btn-secondary mt-6 w-full">
             Enquire about admission
           </Link>
-          <p className="text-sm font-normal leading-5 mt-4 text-white/75">Monday to Saturday, 9:00 AM to 4:00 PM</p>
+          <p className="text-sm font-normal leading-5 mt-4 text-white/75">Monday to Saturday, 9:00 AM to 2:00 PM</p>
         </aside>
       </div>
     </main>

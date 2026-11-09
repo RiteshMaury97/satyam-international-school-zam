@@ -141,9 +141,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           For urgent questions, call{" "}
           <a
             className="font-semibold text-brand-deep underline underline-offset-4"
-            href="tel:+919336950476"
+            href="tel:+919125884343"
           >
-            +91 9336950476
+            +91 91258 84343
           </a>
           .
         </p>

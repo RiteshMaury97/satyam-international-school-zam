@@ -68,6 +68,16 @@ export const leadershipProfiles: LeadershipProfile[] = [
     message:
       "Through cooperation and clear communication, school activities can support students' learning and participation.",
   },
+  {
+    slug: "counselor",
+    name: "Miss. SHABEENA KHANAM",
+    role: "Counselor",
+    initials: "SK",
+    introduction:
+      "The school counselor supports student wellbeing and helps create a caring, encouraging learning environment.",
+    message:
+      "Every student deserves to feel heard and supported. We encourage students to speak up, care for one another and ask for help whenever they need it.",
+  },
 ];
 
 export function getLeadershipProfile(slug: string) {

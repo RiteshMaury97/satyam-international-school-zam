@@ -297,11 +297,11 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <a href="tel:+919336950476" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-brand-deep transition hover:border-brand-sky hover:bg-brand-cyan md:inline-flex">
+          <a href="tel:+919125884343" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-brand-deep transition hover:border-brand-sky hover:bg-brand-cyan md:inline-flex">
             <PhoneCall size={18} aria-hidden="true" className="text-brand-action" />
             <span className="text-left">
               <span className="block text-[11px] font-medium text-text-muted">Call the school</span>
-              <span className="block text-sm font-semibold">+91 93369 50476</span>
+              <span className="block text-sm font-semibold">+91 91258 84343</span>
             </span>
           </a>
           <a href="mailto:sischoolzam@gmail.com" className="hidden items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-brand-deep transition hover:border-brand-sky hover:bg-brand-cyan lg:inline-flex">
