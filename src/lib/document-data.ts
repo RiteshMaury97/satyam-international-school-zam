@@ -30,9 +30,6 @@ export const DOCUMENT_PAGE_CONFIG: Record<string, DocumentPageConfig> = {
   "annual-exam-time-table": { slug: "annual-exam-time-table", title: "Annual Exam Time Table", category: "annual-exam-time-table", classFilter: true },
   "half-yearly-time-table": { slug: "half-yearly-time-table", title: "Half Yearly Time Table", category: "half-yearly-time-table", classFilter: true },
   "sis-syllabus-2025-26": { slug: "sis-syllabus-2025-26", title: "SiS Syllabus 2025-26", category: "sis-syllabus", academicYear: "2025-26", classFilter: true },
-  "sis-syllabus-2024-25": { slug: "sis-syllabus-2024-25", title: "SiS Syllabus 2024-25", category: "sis-syllabus", academicYear: "2024-25", classFilter: true },
-  "sis-syllabus-2023-24": { slug: "sis-syllabus-2023-24", title: "SiS Syllabus 2023-24", category: "sis-syllabus", academicYear: "2023-24", classFilter: true },
-  "sis-syllabus-2022-23": { slug: "sis-syllabus-2022-23", title: "SiS Syllabus 2022-23", category: "sis-syllabus", academicYear: "2022-23", classFilter: true },
   "cbse-class-9-curriculum": { slug: "cbse-class-9-curriculum", title: "CBSE Class 9 Curriculum", category: "cbse-curriculum", classFilter: false, fixedClass: "9" },
   "cbse-class-10-curriculum": { slug: "cbse-class-10-curriculum", title: "CBSE Class 10 Curriculum", category: "cbse-curriculum", classFilter: false, fixedClass: "10" }
 };

@@ -20,6 +20,7 @@ export const ADMIN_PERMISSION_CATALOG = [
     description: "Manage school contact and site settings.",
   },
   { id: "news", label: "News", description: "Publish and manage school news." },
+  { id: "calendar", label: "Calendar & notices", description: "Manage academic calendar events, holidays, and school notices." },
   {
     id: "uploads",
     label: "Uploads",

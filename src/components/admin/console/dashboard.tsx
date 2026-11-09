@@ -14,6 +14,12 @@ import { OverviewPanel, SubmissionsPanel } from "./dashboard-panels";
 import { api, tabs, type DashboardData, type Submission, type Tab } from "./shared";
 import { RoleManagementPanel } from "./role-management";
 import type { AdminPermission } from "@/lib/admin-permissions";
+import Image from "next/image";
+import {
+  Bell, BookOpen, CalendarBlank, ClipboardText, FileText,
+  Folder, Gear, House, Image as ImageIcon, List, MagnifyingGlass,
+  Monitor, Newspaper, Shield, SignOut, UsersThree, X,
+} from "@phosphor-icons/react";
 
 export function AdminConsole({
   initialAdminEmail,
@@ -30,6 +36,7 @@ export function AdminConsole({
     content: "pages",
     settings: "settings",
     news: "news",
+    calendar: "calendar",
     uploads: "uploads",
     gallery: "gallery",
     documents: "documents",
@@ -48,7 +55,14 @@ export function AdminConsole({
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const adminEmail = initialAdminEmail;
+  const navIcons = {
+    overview: House, submissions: ClipboardText, content: Monitor,
+    settings: Gear, news: Newspaper, calendar: CalendarBlank,
+    uploads: Folder, gallery: ImageIcon, documents: FileText,
+    staff: UsersThree, disclosure: BookOpen, roles: Shield,
+  };
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -187,37 +201,15 @@ export function AdminConsole({
     : [];
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-border bg-white">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <div>
-            <p className="text-sm font-normal leading-5 text-brand-deep">
-              Satyam International School
-            </p>
-            <p className="text-lg font-semibold text-text-primary">
-              School administration
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-text-muted sm:block">
-              {adminEmail}
-            </span>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-background-secondary"
-            >
-              Sign out
-            </button>
-          </div>
+    <div className="min-h-screen bg-[#f7f8fc] lg:flex">
+      {mobileNavOpen && <button aria-label="Close navigation" onClick={() => setMobileNavOpen(false)} className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden" />}
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-[292px] flex-col bg-[#171a3a] text-white shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex min-h-[112px] items-center gap-3 border-b border-white/10 px-6">
+          <Image src="/sis-logo.png" alt="" width={52} height={52} className="h-[52px] w-[52px] rounded-xl bg-white object-contain p-1" />
+          <div className="min-w-0 flex-1"><p className="text-[15px] font-bold leading-5">Satyam International School</p><p className="mt-1 text-xs text-slate-300">Admin Console</p></div>
+          <button className="rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden" aria-label="Close menu" onClick={() => setMobileNavOpen(false)}><X size={20}/></button>
         </div>
-      </header>
-
-      <div className="mx-auto max-w-[1500px] px-4 py-6 sm:px-6 lg:px-8">
-        <nav
-          aria-label="Admin sections"
-          className="mb-6 flex gap-2 overflow-x-auto pb-2"
-        >
+        <nav aria-label="Admin sections" className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
           {visibleTabs.map((item) => (
             <button
               key={item.id}
@@ -225,15 +217,34 @@ export function AdminConsole({
               onClick={() => {
                 setTab(item.id);
                 setError("");
+                setMobileNavOpen(false);
               }}
-              className={`shrink-0 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors ${tab === item.id ? "bg-brand-deep text-white" : "bg-white text-text-secondary hover:bg-background-secondary"}`}
+              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors ${tab === item.id ? "bg-[#ed6a08] text-white shadow-lg shadow-orange-950/20" : "text-slate-200 hover:bg-white/10 hover:text-white"}`}
             >
-              {item.label}
+              {(() => { const Icon = navIcons[item.id]; return <Icon size={21} weight={tab === item.id ? "fill" : "regular"} aria-hidden="true"/>; })()}
+              <span>{item.label === "Overview" ? "Dashboard" : item.label}</span>
+              {item.id !== "overview" && <span className="ml-auto text-slate-400" aria-hidden="true">⌄</span>}
             </button>
           ))}
         </nav>
+        <div className="border-t border-white/15 p-4">
+          <div className="flex items-center gap-3 rounded-xl px-2 py-3"><span className="grid h-10 w-10 place-items-center rounded-full bg-[#ed6a08] text-lg font-semibold">{(adminEmail[0] || "A").toUpperCase()}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">Admin User</span><span className="block text-xs text-slate-300">{initialSuperadmin ? "Super Admin" : "Administrator"}</span></span><button onClick={() => void logout()} aria-label="Sign out" title="Sign out" className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><SignOut size={19}/></button></div>
+        </div>
+      </aside>
 
-        <main id="main-content">
+      <div className="min-w-0 flex-1">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="flex h-[76px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+          <button type="button" aria-label="Open navigation" onClick={() => setMobileNavOpen(true)} className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"><List size={23}/></button>
+          <div className="hidden min-w-0 sm:block"><p className="truncate text-sm font-semibold text-slate-900">Satyam International School</p><p className="text-xs text-slate-500">Admin Console</p></div>
+          <label className="ml-auto flex w-full max-w-[520px] items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-500 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100"><MagnifyingGlass size={20}/><input aria-label="Search admin sections" placeholder="Search students, admissions, documents..." className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" onKeyDown={(event) => { if (event.key === "Enter") { const match = visibleTabs.find((item) => item.label.toLowerCase().includes(event.currentTarget.value.toLowerCase())); if (match) setTab(match.id); } }}/></label>
+          <button aria-label="Notifications" className="relative hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 sm:block"><Bell size={21}/><span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500"/></button>
+          <div className="hidden items-center gap-3 border-l border-slate-200 pl-4 md:flex"><span className="grid h-10 w-10 place-items-center rounded-full bg-orange-500 text-lg font-semibold text-white">{(adminEmail[0] || "A").toUpperCase()}</span><span className="max-w-[180px]"><span className="block truncate text-sm font-semibold text-slate-900">Admin User</span><span className="block text-xs text-slate-500">{initialSuperadmin ? "Super Admin" : "Administrator"}</span></span><button type="button" onClick={() => void logout()} className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100">Sign out</button></div>
+        </div>
+      </header>
+
+      <div className="px-4 py-7 sm:px-6 lg:px-8">
+        <main id="main-content" className="mx-auto max-w-[1500px]">
           {visibleTabs.length === 0 && (
             <p className="rounded-xl border border-border bg-white p-5 text-sm text-text-secondary">
               This role has no admin section access yet. Ask a superadmin to assign powers.
@@ -284,6 +295,20 @@ export function AdminConsole({
           {tab === "content" && (initialSuperadmin || initialPermissions.includes("pages")) && <PagesManager onSaved={revalidate} />}
           {tab === "settings" && (initialSuperadmin || initialPermissions.includes("settings")) && <SettingsManager onSaved={revalidate} />}
           {tab === "news" && (initialSuperadmin || initialPermissions.includes("news")) && <NewsManager onSaved={revalidate} />}
+          {tab === "calendar" && (initialSuperadmin || initialPermissions.includes("calendar")) && (
+            <div className="space-y-10">
+              <section>
+                <h2 className="mb-2 text-xl font-semibold">Academic calendar and holidays</h2>
+                <p className="mb-4 text-sm text-text-muted">Create one record per event. Set type to Holiday for school holidays; use the ISO date format YYYY-MM-DD. Published records appear on the public calendar.</p>
+                <JsonRecordManager resource="calendarEvents" title="Calendar event" fields={["title", "date", "type", "description", "academicYear", "order"]} onSaved={revalidate} />
+              </section>
+              <section>
+                <h2 className="mb-2 text-xl font-semibold">School notices</h2>
+                <p className="mb-4 text-sm text-text-muted">Published notices appear on the public notice board. Use an optional date and summary to help families scan updates.</p>
+                <JsonRecordManager resource="notices" title="Notice" fields={["title", "date", "summary", "body", "order"]} onSaved={revalidate} />
+              </section>
+            </div>
+          )}
           {tab === "uploads" && (initialSuperadmin || initialPermissions.includes("uploads")) && (
             <div className="grid gap-4 lg:grid-cols-2">
               <CloudinaryUpload folder="sis-school/images" />
@@ -436,6 +461,7 @@ export function AdminConsole({
           )}
           {tab === "roles" && initialSuperadmin && <RoleManagementPanel />}
         </main>
+      </div>
       </div>
     </div>
   );

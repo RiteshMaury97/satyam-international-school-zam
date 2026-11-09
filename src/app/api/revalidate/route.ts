@@ -8,6 +8,7 @@ const validTypes = [
   "page",
   "settings",
   "news",
+  "calendar",
   "gallery",
   "documents",
   "staff",
@@ -43,6 +44,7 @@ export async function POST(request: NextRequest) {
     page: "pages",
     settings: "settings",
     news: "news",
+    calendar: "calendar",
     gallery: "gallery",
     documents: "documents",
     staff: "staff",
@@ -60,11 +62,18 @@ export async function POST(request: NextRequest) {
   } else {
     revalidatePath("/");
     revalidatePath("/news");
+    revalidatePath("/notices");
+    revalidatePath("/school-info/academic-calendar");
     revalidatePath("/gallery");
     revalidatePath("/sis-memories");
     revalidatePath("/school-info");
     revalidateTag("school-pages");
     if (type === "gallery") revalidateTag("school-gallery");
+    if (type === "calendar") {
+      revalidateTag("school-calendar");
+      revalidatePath("/notices");
+      revalidatePath("/school-info/academic-calendar");
+    }
     if (type === "documents") revalidateTag("school-documents");
     if (type === "staff") {
       revalidatePath("/school-info/staff-detail");

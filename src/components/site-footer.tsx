@@ -69,6 +69,7 @@ export function SiteFooter() {
           <p className="m-0">© {new Date().getFullYear()} Satyam International School. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/privacy-policy" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Privacy policy</Link>
+            <Link href="/sitemap" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Sitemap</Link>
             <Link href="/contact/contact-us" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Contact the school</Link>
             <a href="https://wa.me/919125884343" target="_blank" rel="noreferrer" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">WhatsApp</a>
           </div>

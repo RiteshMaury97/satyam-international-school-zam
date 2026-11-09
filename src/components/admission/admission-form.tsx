@@ -1,237 +1,108 @@
 "use client";
 
 import { Turnstile } from "@marsidev/react-turnstile";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import {
-  admissionEnquirySchema,
-  type AdmissionEnquiryInput,
-  type AdmissionEnquiryOutput
-} from "@/lib/admission-schema";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { CalendarBlank, CheckCircle, FileArrowUp, GraduationCap, Info, Paperclip, UsersThree } from "@phosphor-icons/react";
+import { admissionEnquirySchema, type AdmissionEnquiryInput } from "@/lib/admission-schema";
 
-type ApiResponse = {
-  message?: string;
-  error?: string;
-};
+const steps = ["Student Details", "Parent / Guardian", "Academic Details", "Upload Documents", "Review & Submit"];
+const uploadFields = [
+  ["studentPhoto", "Student's Photograph", true],
+  ["marksheet", "Previous School Result / Mark Sheet", true],
+  ["birthCertificate", "Birth Certificate", true],
+  ["studentAadhaar", "Aadhaar Card (Student)", true],
+  ["fatherAadhaar", "Aadhaar Card (Father)", true],
+  ["motherAadhaar", "Aadhaar Card (Mother)", true],
+  ["transferCertificate", "Transfer / School Leaving Certificate", false],
+] as const;
 
-const fieldClass =
-  "mt-2 w-full rounded-xl border border-border-default bg-white px-4 py-3 text-base text-text-primary outline-none transition-colors duration-300 placeholder:text-text-muted hover:border-border-strong focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40";
+const inputClass = "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
+const labelClass = "block text-sm font-semibold text-slate-800";
 
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null;
-  return <p className="text-sm font-normal leading-5 mt-2 text-status-danger" role="alert">{message}</p>;
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className={labelClass}>{label}{children}</label>;
+}
+
+function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
+  return <section className="space-y-4 border-b border-slate-200 pb-6 last:border-0"><h2 className="flex items-center gap-3 rounded-xl border-b-2 border-orange-400 bg-orange-50 px-4 py-3 text-lg font-bold text-[#142456]">{icon}{title}</h2>{children}</section>;
+}
+
+function TextField({ name, label, type = "text", required = false, values, setValues, placeholder = "" }: {
+  name: keyof AdmissionEnquiryInput; label: string; type?: string; required?: boolean;
+  values: Record<string, string | boolean>; setValues: (name: string, value: string | boolean) => void; placeholder?: string;
+}) {
+  return <Field label={`${label}${required ? " *" : ""}`}><input className={inputClass} type={type} required={required} value={String(values[name] ?? "")} onChange={(e) => setValues(name, e.target.value)} placeholder={placeholder} /></Field>;
 }
 
 export function AdmissionForm() {
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [widgetKey, setWidgetKey] = useState(0);
-  const [formError, setFormError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset
-  } = useForm<AdmissionEnquiryInput, unknown, AdmissionEnquiryOutput>({
-    resolver: zodResolver(admissionEnquirySchema),
-    defaultValues: {
-      parentName: "",
-      phone: "",
-      email: "",
-      childName: "",
-      dateOfBirth: "",
-      classApplyingFor: "",
-      previousSchool: "",
-      address: "",
-      message: "",
-      consent: false,
-      website: ""
-    }
+  const [step, setStep] = useState(0);
+  const [values, setFormValues] = useState<Record<string, string | boolean>>({
+    studentName: "", gender: "", aadhaarNumber: "", panNumber: "", dateOfBirth: "", classApplyingFor: "",
+    fatherName: "", motherName: "", guardianIsParent: false, guardianName: "", guardianRelation: "", phone: "", email: "", address: "",
+    previousSchool: "", previousSchoolAddress: "", lastClassPassed: "", board: "", previousRollNumber: "", previousResult: "", message: "", consent: false, website: "",
   });
+  const [files, setFiles] = useState<Record<string, File>>({});
+  const [token, setToken] = useState("");
+  const [turnstileKey, setTurnstileKey] = useState(0);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  async function onSubmit(values: AdmissionEnquiryOutput) {
-    if (!turnstileToken) {
-      setFormError("Complete the security check before submitting your enquiry.");
-      return;
+  function update(name: string, value: string | boolean) { setFormValues((current) => ({ ...current, [name]: value })); }
+  function nextStep() {
+    setError("");
+    const section = document.querySelector<HTMLElement>(`[data-admission-step="${step}"]`);
+    const controls = section?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") ?? [];
+    for (const control of controls) {
+      if (control.required && !control.checkValidity()) { control.reportValidity(); return; }
     }
-
-    setIsSubmitting(true);
-    setFormError(null);
-
+    if (step === 3) {
+      const missing = uploadFields.find(([key, , required]) => required && !files[key]);
+      if (missing) { setError(`Upload ${missing[1].toLowerCase()} to continue.`); return; }
+    }
+    setStep((current) => Math.min(4, current + 1));
+  }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (!token) { setError("Complete the security check before submitting."); return; }
+    if (!values.consent) { setError("Please agree to the privacy policy before submitting."); return; }
+    const parsed = admissionEnquirySchema.safeParse(values);
+    if (!parsed.success) { setError(parsed.error.issues[0]?.message ?? "Check the required fields."); setStep(0); return; }
+    setSaving(true);
     try {
-      const response = await fetch("/api/forms/admission", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, turnstileToken })
-      });
-      const result = (await response.json()) as ApiResponse;
-
-      if (!response.ok) {
-        setFormError(result.error ?? "Your enquiry could not be submitted. Please try again.");
-        return;
-      }
-
+      const data = new FormData();
+      for (const [key, value] of Object.entries(parsed.data)) data.append(key, String(value));
+      data.append("turnstileToken", token);
+      for (const [key, file] of Object.entries(files)) data.append(`document_${key}`, file, file.name);
+      const response = await fetch("/api/forms/admission", { method: "POST", body: data });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) { setError(result.error ?? "Your application could not be submitted."); setTurnstileKey((n) => n + 1); setToken(""); return; }
       setSuccess(true);
-      reset();
-      setTurnstileToken(null);
-    } catch {
-      setFormError("We could not connect to the school server. Check your connection and try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
+    } catch { setError("We could not connect to the school server. Please try again."); }
+    finally { setSaving(false); }
   }
 
-  function retry() {
-    setFormError(null);
-    setTurnstileToken(null);
-    setWidgetKey((current) => current + 1);
-  }
+  if (success) return <section className="rounded-2xl border border-green-200 bg-white p-8 text-center shadow-lg"><CheckCircle className="mx-auto text-green-600" size={52} weight="fill"/><h2 className="mt-4 text-2xl font-bold text-[#142456]">Application received</h2><p className="mt-2 text-slate-600">Your admission application and documents have been sent securely to the school. Our team will contact you.</p><p className="mt-4 text-sm text-slate-500">For assistance, call <a href="tel:+919125884343" className="font-semibold text-orange-700">+91 91258 84343</a>.</p></section>;
 
-  if (success) {
-    return (
-      <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8" aria-live="polite">
-        <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-status-success-bg text-status-success" aria-hidden="true">
-          <span className="text-2xl">✓</span>
-        </div>
-        <h2 className="text-2xl font-semibold leading-8">Enquiry received</h2>
-        <p className="text-base font-normal leading-6 mt-3 text-text-secondary">
-          Enquiry received. Our admission team will contact you.
-        </p>
-        <p className="text-base font-normal leading-6 mt-4 text-text-secondary">
-          You can also call the school at{" "}
-          <a className="font-semibold text-brand-deep underline underline-offset-4" href="tel:+919125884343">
-            +91 91258 84343
-          </a>.
-        </p>
-        <button
-          type="button"
-          className="btn btn-primary mt-6 hover:opacity-90"
-          onClick={() => {
-            setSuccess(false);
-            setWidgetKey((current) => current + 1);
-          }}
-        >
-          Send another enquiry
-        </button>
-      </section>
-    );
-  }
+  return <form onSubmit={submit} className="grid items-start gap-5 xl:grid-cols-[290px_minmax(0,1fr)]">
+    <aside className="space-y-4 xl:sticky xl:top-24">
+      <section className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm"><h2 className="flex items-center gap-2 border-b border-orange-200 pb-3 text-lg font-bold text-[#142456]"><GraduationCap className="text-orange-600" size={26}/>Admission Information</h2><dl className="divide-y divide-orange-100 text-sm"><div className="py-3"><dt className="font-semibold">Academic Session</dt><dd className="text-slate-600">2026 – 2027</dd></div><div className="py-3"><dt className="font-semibold">Classes</dt><dd className="text-slate-600">Nursery to Class XII</dd></div><div className="py-3"><dt className="font-semibold">Mode</dt><dd className="text-slate-600">Online Application</dd></div><div className="py-3"><dt className="font-semibold">Application Fee</dt><dd className="text-slate-600">As per school guidelines</dd></div></dl></section>
+      <section className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm"><h2 className="flex items-center gap-2 border-b border-orange-200 pb-3 text-lg font-bold text-[#142456]"><Info className="text-orange-600" size={24}/>Instructions</h2><ul className="mt-3 list-inside list-disc space-y-2 text-sm text-slate-700"><li>Fill in all details accurately.</li><li>Use names as shown on official documents.</li><li>Upload clear JPG, PNG, or PDF files, up to 5 MB each.</li><li>Fields marked * are mandatory.</li></ul></section>
+      <section className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm"><h2 className="flex items-center gap-2 border-b border-orange-200 pb-3 text-lg font-bold text-[#142456]"><Paperclip className="text-orange-600" size={24}/>Required Documents</h2><ul className="mt-3 space-y-2 text-sm text-slate-700">{uploadFields.map(([, title, required]) => <li key={title} className="flex gap-2"><CheckCircle size={17} className="shrink-0 text-orange-500" weight="fill"/>{title}{required ? " *" : ""}</li>)}</ul></section>
+    </aside>
 
-  return (
-    <form
-      className="space-y-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-8"
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-    >
-      <div>
-        <h2 className="text-2xl font-semibold leading-8">Parent or guardian details</h2>
-        <div className="mt-4 grid gap-6 sm:grid-cols-2">
-          <label className="block">
-            <span className="text-sm font-medium leading-5 text-text-primary">Parent or guardian name *</span>
-            <input {...register("parentName")} autoComplete="name" className={fieldClass} placeholder="Enter full name" />
-            <FieldError message={errors.parentName?.message} />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium leading-5 text-text-primary">Phone number *</span>
-            <input {...register("phone")} type="tel" inputMode="tel" autoComplete="tel" className={fieldClass} placeholder="10 digit mobile number" />
-            <FieldError message={errors.phone?.message} />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="text-sm font-medium leading-5 text-text-primary">Email address <span className="font-normal text-text-muted">(optional)</span></span>
-            <input {...register("email")} type="email" autoComplete="email" className={fieldClass} placeholder="name@example.com" />
-            <FieldError message={errors.email?.message} />
-          </label>
-        </div>
+    <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-lg sm:p-6">
+      <ol className="mb-6 grid grid-cols-5 gap-1" aria-label="Application steps">{steps.map((title, index) => <li key={title} className={`border-b-2 px-1 pb-3 text-center text-[11px] font-semibold sm:text-sm ${index === step ? "border-orange-500 text-orange-700" : index < step ? "border-green-500 text-green-700" : "border-slate-200 text-slate-500"}`}><span className={`mx-auto mb-1 grid size-8 place-items-center rounded-full ${index === step ? "bg-orange-600 text-white" : index < step ? "bg-green-600 text-white" : "bg-slate-200 text-slate-700"}`}>{index + 1}</span><span className="hidden sm:inline">{title}</span><span className="sm:hidden">{title.split(" ")[0]}</span></li>)}</ol>
+      <div className="space-y-6">
+        {step === 0 && <div data-admission-step="0" className="space-y-5"><Section title="Student Details" icon={<UsersThree className="text-orange-600" size={26}/>}><div className="grid gap-4 md:grid-cols-3"><TextField name="studentName" label="Student's Full Name" required values={values} setValues={update}/><TextField name="dateOfBirth" label="Date of Birth" type="date" required values={values} setValues={update}/><Field label="Gender *"><select required className={inputClass} value={String(values.gender)} onChange={(e)=>update("gender",e.target.value)}><option value="">Select gender</option><option>Male</option><option>Female</option><option>Other</option></select></Field><TextField name="aadhaarNumber" label="Aadhaar Number (Student)" required values={values} setValues={update} placeholder="12 digit Aadhaar number"/><TextField name="panNumber" label="PAN Number (if available)" values={values} setValues={update} placeholder="Enter PAN number"/><Field label="Class Applying For *"><select required className={inputClass} value={String(values.classApplyingFor)} onChange={(e)=>update("classApplyingFor",e.target.value)}><option value="">Select class</option>{["Nursery","LKG","UKG",...Array.from({length:12},(_,i)=>`Class ${i+1}`)].map((c)=><option key={c}>{c}</option>)}</select></Field></div></Section></div>}
+        {step === 1 && <div data-admission-step="1" className="space-y-5"><Section title="Parent / Guardian Details" icon={<UsersThree className="text-orange-600" size={26}/>}><div className="grid gap-4 md:grid-cols-2"><TextField name="fatherName" label="Father's Name" required={!Boolean(values.guardianIsParent)} values={values} setValues={update}/><TextField name="motherName" label="Mother's Name" required={!Boolean(values.guardianIsParent)} values={values} setValues={update}/><label className="flex items-center gap-2 text-sm md:col-span-2"><input type="checkbox" checked={Boolean(values.guardianIsParent)} onChange={(e)=>update("guardianIsParent",e.target.checked)}/>If parent names are unavailable, enter guardian details</label><TextField name="guardianName" label="Guardian's Name (if applicable)" required={Boolean(values.guardianIsParent)} values={values} setValues={update}/><Field label={`Relation with Student${values.guardianIsParent?" *":""}`}><select required={Boolean(values.guardianIsParent)} className={inputClass} value={String(values.guardianRelation)} onChange={(e)=>update("guardianRelation",e.target.value)}><option value="">Select relation</option>{["Grandparent","Uncle/Aunt","Legal Guardian","Other"].map(x=><option key={x}>{x}</option>)}</select></Field><TextField name="phone" label="Contact Number" type="tel" required values={values} setValues={update} placeholder="10 digit mobile number"/><TextField name="email" label="Email Address (optional)" type="email" values={values} setValues={update}/><p className="text-xs text-slate-500 md:col-span-2">Aadhaar and PAN information is stored securely and is not included in notification emails.</p></div></Section></div>}
+        {step === 2 && <div data-admission-step="2" className="space-y-5"><Section title="Previous School Details" icon={<CalendarBlank className="text-orange-600" size={26}/>}><div className="grid gap-4 md:grid-cols-3"><TextField name="previousSchool" label="Previous School Name" required values={values} setValues={update}/><TextField name="previousSchoolAddress" label="School Address" values={values} setValues={update}/><Field label="Last Class Passed *"><select required className={inputClass} value={String(values.lastClassPassed)} onChange={(e)=>update("lastClassPassed",e.target.value)}><option value="">Select class</option>{["Nursery","LKG","UKG",...Array.from({length:12},(_,i)=>`Class ${i+1}`)].map((c)=><option key={c}>{c}</option>)}</select></Field><Field label="Board / Affiliation"><select className={inputClass} value={String(values.board)} onChange={(e)=>update("board",e.target.value)}><option value="">Select board</option>{["CBSE","ICSE","State Board","Other"].map(x=><option key={x}>{x}</option>)}</select></Field><TextField name="previousRollNumber" label="Admission / Roll Number" values={values} setValues={update}/><TextField name="previousResult" label="Previous Result / Marks (%)" required values={values} setValues={update} placeholder="e.g. 85.50"/><label className="md:col-span-3">Residential Address<textarea className={inputClass} rows={2} value={String(values.address)} onChange={(e)=>update("address",e.target.value)}/></label></div></Section></div>}
+        {step === 3 && <div data-admission-step="3"><Section title="Document Uploads" icon={<FileArrowUp className="text-orange-600" size={26}/>}><p className="text-sm text-slate-600">Upload clear JPG, PNG, or PDF files. Maximum size: 5 MB per file. Photos must be images.</p><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{uploadFields.map(([key,title,required])=><label key={key} className="rounded-xl border border-dashed border-slate-300 p-4 text-sm"><span className="block min-h-10 font-semibold text-[#142456]">{title}{required?" *":""}</span><input type="file" accept={key==="studentPhoto"?"image/jpeg,image/png":"image/jpeg,image/png,application/pdf"} required={required} onChange={(e)=>{const file=e.target.files?.[0];if(file)setFiles((current)=>({...current,[key]:file}));}} className="mt-3 block w-full text-xs"/>{files[key]&&<span className="mt-2 block truncate text-xs text-green-700">{files[key].name}</span>}</label>)}</div></Section></div>}
+        {step === 4 && <div data-admission-step="4" className="space-y-5"><Section title="Review & Submit" icon={<CheckCircle className="text-orange-600" size={26}/>}><p className="text-sm text-slate-600">Check your application details before submitting. Student identity numbers and uploaded copies are only available to authorized administrators.</p><dl className="grid gap-3 rounded-xl bg-orange-50 p-4 text-sm sm:grid-cols-2">{Object.entries(values).filter(([key,value])=>value&&!["website","consent"].includes(key)&&!key.toLowerCase().includes("aadhaar")&&!key.toLowerCase().includes("pan")).map(([key,value])=><div key={key}><dt className="font-semibold text-slate-600">{key.replace(/([A-Z])/g," $1")}</dt><dd className="text-slate-900">{String(value)}</dd></div>)}{uploadFields.map(([key,title])=><div key={key}><dt className="font-semibold text-slate-600">{title}</dt><dd className="text-slate-900">{files[key]?.name??"Not selected"}</dd></div>)}</dl><label className="flex items-start gap-3 text-sm text-slate-700"><input type="checkbox" checked={Boolean(values.consent)} onChange={(e)=>update("consent",e.target.checked)} className="mt-1" required/>I agree that the school may use these details to process this application. I have read the <a href="/privacy-policy" className="text-orange-700 underline">Privacy Policy</a>.</label><Turnstile key={turnstileKey} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY??""} onSuccess={setToken} onExpire={()=>setToken("")} onError={()=>{setToken("");setError("The security check could not load. Refresh the check and try again.");}}/><input value={String(values.website)} onChange={(e)=>update("website",e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[10000px] h-px w-px"/></Section></div>}
       </div>
-
-      <div className="border-t border-border-default pt-6">
-        <h2 className="text-2xl font-semibold leading-8">Child details</h2>
-        <div className="mt-4 grid gap-6 sm:grid-cols-2">
-          <label className="block">
-            <span className="text-sm font-medium leading-5 text-text-primary">Child’s name *</span>
-            <input {...register("childName")} autoComplete="off" className={fieldClass} placeholder="Enter child's full name" />
-            <FieldError message={errors.childName?.message} />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium leading-5 text-text-primary">Date of birth *</span>
-            <input {...register("dateOfBirth")} type="date" className={fieldClass} />
-            <FieldError message={errors.dateOfBirth?.message} />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium leading-5 text-text-primary">Class applying for *</span>
-            <input {...register("classApplyingFor")} className={fieldClass} placeholder="Enter class" />
-            <FieldError message={errors.classApplyingFor?.message} />
-          </label>
-          <label className="block">
-            <span className="text-sm font-medium leading-5 text-text-primary">Previous school <span className="font-normal text-text-muted">(optional)</span></span>
-            <input {...register("previousSchool")} className={fieldClass} placeholder="Enter previous school" />
-            <FieldError message={errors.previousSchool?.message} />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="text-sm font-medium leading-5 text-text-primary">Address <span className="font-normal text-text-muted">(optional)</span></span>
-            <textarea {...register("address")} rows={2} autoComplete="street-address" className={fieldClass} placeholder="Enter your address" />
-            <FieldError message={errors.address?.message} />
-          </label>
-          <label className="block sm:col-span-2">
-            <span className="text-sm font-medium leading-5 text-text-primary">Message <span className="font-normal text-text-muted">(optional)</span></span>
-            <textarea {...register("message")} rows={3} className={fieldClass} placeholder="Share any questions for the admission team" />
-            <FieldError message={errors.message?.message} />
-          </label>
-        </div>
-      </div>
-
-      <div className="border-t border-border-default pt-6">
-        <label className="flex items-start gap-3">
-          <input {...register("consent")} type="checkbox" className="mt-1 size-4 accent-brand-deep" />
-          <span className="text-sm font-normal leading-5 text-text-secondary">
-            I agree that the school may use the information provided to respond to this admission enquiry. I have read the{" "}
-            <a href="/privacy-policy" className="font-semibold text-brand-deep underline underline-offset-4">Privacy policy</a>.
-          </span>
-        </label>
-        <FieldError message={errors.consent?.message} />
-      </div>
-
-      <Turnstile
-        key={widgetKey}
-        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-        onSuccess={(token) => {
-          setTurnstileToken(token);
-          setFormError(null);
-        }}
-        onExpire={() => setTurnstileToken(null)}
-        onError={() => {
-          setTurnstileToken(null);
-          setFormError("The security check could not load. Refresh the check and try again.");
-        }}
-      />
-      <input
-        {...register("website")}
-        type="text"
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="absolute -left-[10000px] h-px w-px overflow-hidden"
-      />
-      {formError && (
-        <div className="rounded-xl bg-status-danger-bg p-4 text-status-danger" role="alert">
-          <p className="text-sm font-normal leading-5">{formError}</p>
-          <button type="button" onClick={retry} className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4">
-            Try again
-          </button>
-        </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={!turnstileToken || isSubmitting}
-        className="btn btn-primary w-full hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto"
-      >
-        {isSubmitting ? "Sending enquiry…" : "Send admission enquiry"}
-      </button>
-      <p className="text-sm font-normal leading-5 text-text-muted">Fields marked with * are required.</p>
-    </form>
-  );
+      {error&&<p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-4"><button type="button" onClick={()=>{setError("");setStep((current)=>Math.max(0,current-1));}} disabled={step===0} className="rounded-lg border border-orange-500 px-4 py-2.5 text-sm font-semibold text-[#142456] disabled:opacity-40">← Back</button>{step<4?<button type="button" onClick={nextStep} className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700">Next: {steps[step+1]} →</button>:<button type="submit" disabled={saving||!token} className="rounded-lg bg-orange-600 px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50">{saving?"Submitting…":"Submit Application →"}</button>}</div>
+    </div>
+  </form>;
 }

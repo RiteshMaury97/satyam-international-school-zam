@@ -53,15 +53,16 @@ const schoolInfoGroups: MenuGroup[] = [
   },
   {
     title: "Administration",
-    links: [["Staff Detail", "/school-info/staff-detail"]],
+    links: [
+      ["Academic Calendar", "/school-info/academic-calendar"],
+      ["School Notices", "/notices"],
+      ["Staff Detail", "/school-info/staff-detail"],
+    ],
   },
   {
     title: "SIS Syllabus",
     links: [
       ["SIS Syllabus 2025-26", "/school-info/sis-syllabus-2025-26"],
-      ["SIS Syllabus 2024-25", "/school-info/sis-syllabus-2024-25"],
-      ["SIS Syllabus 2023-24", "/school-info/sis-syllabus-2023-24"],
-      ["SIS Syllabus 2022-23", "/school-info/sis-syllabus-2022-23"],
     ],
   },
   {

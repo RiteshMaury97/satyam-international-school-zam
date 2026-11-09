@@ -5,7 +5,7 @@ import { getCloudinary } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
 
-const complaintCollections = ["studentComplaints"] as const;
+const allowedCollections = ["studentComplaints", "admissionEnquiries"] as const;
 
 export async function GET(request: NextRequest) {
   const authorization = await authorizeAdminPermission("submissions");
@@ -19,14 +19,13 @@ export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const id = url.searchParams.get("id");
   const collection = url.searchParams.get("collection");
+  const kind = url.searchParams.get("kind");
   if (
     !id ||
-    !complaintCollections.includes(
-      collection as (typeof complaintCollections)[number],
-    )
+    !allowedCollections.includes(collection as (typeof allowedCollections)[number])
   ) {
     return NextResponse.json(
-      { error: "A valid complaint attachment is required." },
+      { error: "A valid submission attachment is required." },
       { status: 400 },
     );
   }
@@ -36,7 +35,10 @@ export async function GET(request: NextRequest) {
       .collection(collection)
       .doc(id)
       .get();
-    const attachment = snapshot.data()?.attachment;
+    const data = snapshot.data();
+    const attachment = collection === "admissionEnquiries" && typeof kind === "string"
+      ? (Array.isArray(data?.attachments) ? data.attachments.find((item: unknown) => typeof item === "object" && item !== null && "kind" in item && item.kind === kind) : undefined)
+      : data?.attachment;
     if (
       !snapshot.exists ||
       typeof attachment !== "object" ||
@@ -65,7 +67,7 @@ export async function GET(request: NextRequest) {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
-    console.error("Student complaint attachment request failed:", error);
+      console.error("Submission attachment request failed:", error);
     return NextResponse.json(
       { error: "The attachment could not be opened." },
       { status: 500 },

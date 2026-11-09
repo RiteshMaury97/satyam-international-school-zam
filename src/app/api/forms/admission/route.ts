@@ -1,13 +1,43 @@
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
+import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+import type { UploadApiResponse } from "cloudinary";
 import { admissionEnquirySchema } from "@/lib/admission-schema";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { getCloudinary } from "@/lib/cloudinary";
+import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 
 export const runtime = "nodejs";
 
 const RATE_LIMIT = 5;
 const WINDOW_MS = 60 * 60 * 1000;
+const documentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar", "transferCertificate"] as const;
+const requiredDocumentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar"] as const;
+
+type AdmissionAttachment = { kind: string; publicId: string; format: string; originalName: string; contentType: string; size: number };
+class InvalidAdmissionAttachment extends Error {}
+
+async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionAttachment> {
+  const formats: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
+  const format = formats[file.type];
+  const photo = kind === "studentPhoto";
+  if (!format || file.size <= 0 || file.size > 5 * 1024 * 1024 || (photo && !file.type.startsWith("image/"))) {
+    throw new InvalidAdmissionAttachment(`${kind} must be a clear JPG, PNG${photo ? " image" : " or PDF"} no larger than 5 MB.`);
+  }
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const valid = file.type === "application/pdf" ? buffer.subarray(0, 5).toString() === "%PDF-" : file.type === "image/jpeg" ? buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff : buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+  if (!valid) throw new InvalidAdmissionAttachment(`${kind} does not match the selected file type.`);
+  const publicId = randomUUID();
+  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = getCloudinary().uploader.upload_stream({ folder: "sis-school/admission-applications", public_id: publicId, resource_type: "raw", type: "authenticated", overwrite: false }, (error, uploaded) => {
+      if (error) reject(error);
+      else if (!uploaded) reject(new Error("The document upload did not complete."));
+      else resolve(uploaded);
+    });
+    Readable.from([buffer]).pipe(stream);
+  });
+  return { kind, publicId: result.public_id, format: result.format || format, originalName: file.name.slice(0, 180), contentType: file.type, size: file.size };
+}
 
 function getClientIp(request: NextRequest): string {
   const forwardedFor = request.headers.get("x-forwarded-for");
@@ -75,55 +105,13 @@ async function enforceRateLimit(ipHash: string): Promise<boolean> {
   });
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    };
-    return entities[character] ?? character;
-  });
-}
-
-async function sendNotification(
-  enquiry: Record<string, string>,
-): Promise<void> {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT ?? "587");
-  const user = process.env.SMTP_USER;
-  const password = process.env.SMTP_PASSWORD;
-  const from = process.env.SMTP_FROM || user;
-  const to = process.env.NOTIFY_EMAIL || "sischoolzam@gmail.com";
-
-  if (!host || !user || !password || !from) {
-    throw new Error("SMTP notification settings are incomplete.");
-  }
-
-  const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure: process.env.SMTP_SECURE === "true",
-    auth: { user, pass: password },
-  });
-
-  const rows = Object.entries(enquiry)
-    .map(
-      ([key, value]) =>
-        `<p><strong>${escapeHtml(key)}</strong>: ${escapeHtml(value)}</p>`,
-    )
-    .join("");
-
-  await transporter.sendMail({
-    from,
-    to,
-    subject: "New admission enquiry | Satyam International School",
-    text: Object.entries(enquiry)
-      .map(([key, value]) => `${key}: ${value}`)
-      .join("\n"),
-    html: `<h2>New admission enquiry</h2>${rows}`,
+async function sendNotification(enquiry: Record<string, string>, attachmentNames: string[]): Promise<void> {
+  await sendAdminFormNotification({
+    subject: "New admission application | Satyam International School",
+    title: "New admission application",
+    reference: enquiry["Enquiry ID"] ?? "",
+    fields: enquiry,
+    notes: [`Documents received: ${attachmentNames.join(", ")}`, "Identity numbers and document files are available through the authorized admin submissions panel."],
   });
 }
 
@@ -132,8 +120,17 @@ export async function POST(request: NextRequest) {
   const ipHash = sha256(ip);
 
   let body: unknown;
+  const files = new Map<string, File>();
   try {
-    body = await request.json();
+    if (request.headers.get("content-type")?.includes("multipart/form-data")) {
+      const formData = await request.formData();
+      const payload: Record<string, unknown> = {};
+      for (const [key, value] of formData.entries()) {
+        if (key.startsWith("document_") && value instanceof File && value.size > 0) files.set(key.slice("document_".length), value);
+        else if (typeof value === "string") payload[key] = value;
+      }
+      body = payload;
+    } else body = await request.json();
   } catch {
     return NextResponse.json(
       {
@@ -144,6 +141,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const unsupportedFile = [...files.keys()].find((key) => !documentFields.includes(key as (typeof documentFields)[number]));
+  if (unsupportedFile) return NextResponse.json({ error: "An unsupported document field was submitted." }, { status: 400 });
+
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return NextResponse.json(
       { error: "The submitted form data is invalid." },
@@ -152,6 +152,7 @@ export async function POST(request: NextRequest) {
   }
 
   const payload = body as Record<string, unknown>;
+  if (typeof payload.guardianIsParent === "string") payload.guardianIsParent = payload.guardianIsParent === "true";
   const turnstileToken =
     typeof payload.turnstileToken === "string" ? payload.turnstileToken : "";
   const parsed = admissionEnquirySchema.safeParse(payload);
@@ -173,6 +174,9 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const missingDocument = requiredDocumentFields.find((field) => !files.has(field));
+  if (missingDocument) return NextResponse.json({ error: `Upload the required ${missingDocument.replace(/([A-Z])/g, " $1").toLowerCase()} document.` }, { status: 400 });
 
   if (!turnstileToken) {
     return NextResponse.json(
@@ -204,11 +208,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { website, ...enquiry } = parsed.data;
+    const { website, aadhaarNumber, panNumber, ...enquiry } = parsed.data;
     void website;
     const db = getFirebaseAdminFirestore();
+    const attachments: AdmissionAttachment[] = [];
+    for (const [kind, file] of files) attachments.push(await uploadAdmissionFile(kind, file));
     const document = {
       ...enquiry,
+      aadhaarNumber,
+      panNumber,
+      attachments,
       status: "new",
       createdAt: new Date(),
       hashedIp: ipHash,
@@ -219,17 +228,20 @@ export async function POST(request: NextRequest) {
     try {
       const notificationData: Record<string, string> = {
         "Enquiry ID": saved.id,
-        "Parent or guardian": enquiry.parentName,
+        Student: enquiry.studentName,
+        Father: enquiry.fatherName || enquiry.guardianName,
+        Mother: enquiry.motherName || "Not provided",
         Phone: enquiry.phone,
         Email: enquiry.email || "Not provided",
-        Child: enquiry.childName,
         "Date of birth": enquiry.dateOfBirth,
         "Class applying for": enquiry.classApplyingFor,
         "Previous school": enquiry.previousSchool || "Not provided",
-        Address: enquiry.address || "Not provided",
-        Message: enquiry.message || "Not provided",
+        "Academic history": `${enquiry.lastClassPassed}; ${enquiry.board || "Board not provided"}; ${enquiry.previousResult}`,
+        "Other information": enquiry.message || "Not provided",
+        "Student Aadhaar": "Stored securely; view in authorized admin panel",
+        PAN: "Stored securely; view in authorized admin panel",
       };
-      await sendNotification(notificationData);
+      await sendNotification(notificationData, attachments.map((item) => item.originalName));
     } catch (emailError) {
       console.error(
         "Admission enquiry saved but notification email failed:",
@@ -242,6 +254,7 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
+    if (error instanceof InvalidAdmissionAttachment) return NextResponse.json({ error: error.message }, { status: 400 });
     console.error("Admission enquiry submission failed:", error);
     return NextResponse.json(
       {

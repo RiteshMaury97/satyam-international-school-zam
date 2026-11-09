@@ -1,16 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
-import nodemailer from "nodemailer";
 import type { UploadApiResponse } from "cloudinary";
 import {
-  complaintSchema,
   generalEnquirySchema,
   parentComplaintSchema,
   studentComplaintSchema,
 } from "@/lib/contact-form-schemas";
 import { getCloudinary } from "@/lib/cloudinary";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 
 export const runtime = "nodejs";
 
@@ -167,63 +166,15 @@ async function allowRequest(ipHash: string): Promise<boolean> {
   });
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (character) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      })[character] ?? character,
-  );
-}
-
 async function sendNotification(
   label: string,
   record: Record<string, unknown>,
   id: string,
 ): Promise<void> {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT ?? "587");
-  const user = process.env.SMTP_USER;
-  const password = process.env.SMTP_PASSWORD;
-  const from = process.env.SMTP_FROM || user;
-  const to = process.env.NOTIFY_EMAIL || "sischoolzam@gmail.com";
-
-  if (!host || !user || !password || !from)
-    throw new Error("SMTP notification settings are incomplete.");
-
-  const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure: process.env.SMTP_SECURE === "true",
-    auth: { user, pass: password },
-  });
-
-  const rows = Object.entries(record)
-    .filter(([key]) => key !== "website")
-    .map(
-      ([key, value]) =>
-        `<p><strong>${escapeHtml(key)}</strong>: ${escapeHtml(String(value ?? ""))}</p>`,
-    )
-    .join("");
-
-  await transporter.sendMail({
-    from,
-    to,
-    subject: `${label} | Satyam International School`,
-    text: [
-      `${label}`,
-      `Reference: ${id}`,
-      ...Object.entries(record).map(
-        ([key, value]) => `${key}: ${String(value ?? "")}`,
-      ),
-    ].join("\n"),
-    html: `<h2>${escapeHtml(label)}</h2><p><strong>Reference:</strong> ${escapeHtml(id)}</p>${rows}`,
-  });
+  const fields = Object.fromEntries(Object.entries(record)
+    .filter(([key]) => !["website", "hashedIp"].includes(key))
+    .map(([key, value]) => [key, typeof value === "object" && value !== null && "originalName" in value ? `Received ${String(value.originalName)}; available in Admin Submissions.` : String(value ?? "")]));
+  await sendAdminFormNotification({ subject: `${label} | Satyam International School`, title: label, reference: id, fields });
 }
 
 export async function POST(

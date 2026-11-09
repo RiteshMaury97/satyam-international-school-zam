@@ -9,6 +9,8 @@ export const runtime = "nodejs";
 const contentCollections = {
   pages: "pages",
   news: "news",
+  calendarEvents: "calendarEvents",
+  notices: "notices",
   gallery: "gallery",
   galleryAlbums: "galleryAlbums",
   galleryPhotos: "galleryPhotos",
@@ -66,11 +68,14 @@ function permissionForResource(
   if (resource === "dashboard" && operation === "read") return "overview";
   if (resource === "submissions" || resource === "submission-status") return "submissions";
   if (resource === "settings") return "settings";
+  if (resource === "calendarEvents" || resource === "notices") return "calendar";
   if (!isContentResource(resource)) return null;
   if (resource === "mediaAssets") return "uploads";
   const permissionByResource: Record<Exclude<ContentResource, "mediaAssets">, AdminPermission> = {
     pages: "pages",
     news: "news",
+    calendarEvents: "calendar",
+    notices: "calendar",
     gallery: "gallery",
     galleryAlbums: "gallery",
     galleryPhotos: "gallery",

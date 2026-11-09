@@ -80,7 +80,9 @@ export function JsonRecordManager({
           resource === "galleryPhotos" ||
           resource === "gallery"
           ? "gallery"
-          : resource,
+          : resource === "calendarEvents" || resource === "notices"
+            ? "calendar"
+            : resource,
       );
       setNotice(`${title} record saved.`);
       setId("");

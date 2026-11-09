@@ -6,6 +6,7 @@ export type Tab =
   | "content"
   | "settings"
   | "news"
+  | "calendar"
   | "uploads"
   | "gallery"
   | "documents"
@@ -31,6 +32,7 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "content", label: "Pages" },
   { id: "settings", label: "Settings" },
   { id: "news", label: "News" },
+  { id: "calendar", label: "Calendar & notices" },
   { id: "uploads", label: "Uploads" },
   { id: "gallery", label: "Gallery" },
   { id: "documents", label: "Documents" },
@@ -280,6 +282,12 @@ export function SubmissionTable({
                               >
                                 Download {value.originalName}
                               </a>
+                            ) : key === "attachments" && Array.isArray(value) ? (
+                              <ul className="space-y-1">{value.map((item, index) => {
+                                if (typeof item !== "object" || item === null || !("kind" in item) || !("originalName" in item)) return null;
+                                const attachment = item as { kind: string; originalName: string };
+                                return <li key={`${attachment.kind}-${index}`}><a href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}&kind=${encodeURIComponent(attachment.kind)}`} className="font-semibold text-brand-deep underline underline-offset-2">Download {attachment.originalName}</a></li>;
+                              })}</ul>
                             ) : (
                               formatSubmissionValue(value)
                             )}

@@ -20,8 +20,7 @@ const LEADERSHIP_SLUGS = new Set([
 const SCHOOL_INFO_SLUGS = new Set([
   "admission-procedure", "academic-system", "co-curricular-activities", "mode-of-admission", "school-uniform",
   "staff-detail", "mandatory-public-disclosure", "class-time-table", "model-paper", "annual-exam-time-table",
-  "half-yearly-time-table", "sis-syllabus-2025-26", "sis-syllabus-2024-25", "sis-syllabus-2023-24",
-  "sis-syllabus-2022-23", "cbse-class-9-curriculum", "cbse-class-10-curriculum"
+  "half-yearly-time-table", "sis-syllabus-2025-26", "cbse-class-9-curriculum", "cbse-class-10-curriculum"
 ]);
 
 export type VisitorStats = {
