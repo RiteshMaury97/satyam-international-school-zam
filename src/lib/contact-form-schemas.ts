@@ -33,6 +33,15 @@ const honeypotSchema = z
   .optional()
   .default("");
 
+export const privacyRequestSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: requiredEmailSchema,
+  requestType: z.enum(["access", "correction", "deletion"]),
+  details: z.string().trim().max(1000).optional().default(""),
+  website: honeypotSchema,
+  turnstileToken: z.string().trim().min(1).max(4096),
+});
+
 export const generalEnquirySchema = z.object({
   name: z
     .string()

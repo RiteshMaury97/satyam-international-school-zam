@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getFirebaseAdminAuth } from "@/lib/firebase-admin";
-import { ADMIN_SESSION_COOKIE, getAdminSessionMaxAge } from "@/lib/admin-auth";
+import { randomUUID } from "node:crypto";
+import { FieldValue } from "firebase-admin/firestore";
+import { cookies } from "next/headers";
+import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { ADMIN_SESSION_COOKIE, getAdminSessionMaxAge, verifyAdminSession } from "@/lib/admin-auth";
+import { consumeAdminAuthAttempt, readBoundedJson } from "@/lib/api-security";
+import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
 
@@ -11,11 +16,18 @@ const cookieOptions = {
   path: "/",
   maxAge: getAdminSessionMaxAge() / 1000,
 };
+const SESSION_ID_COOKIE = "__sis_admin_session_id";
+
+function deviceLabel(userAgent: string): string {
+  const device = /ipad|tablet/i.test(userAgent) ? "Tablet" : /mobile|android|iphone/i.test(userAgent) ? "Mobile device" : "Desktop";
+  const browser = /edg\//i.test(userAgent) ? "Edge" : /firefox\//i.test(userAgent) ? "Firefox" : /chrome\//i.test(userAgent) ? "Chrome" : /safari\//i.test(userAgent) ? "Safari" : "Browser";
+  return `${browser} on ${device}`;
+}
 
 function getClientIp(request: NextRequest): string {
   return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
     "unknown"
   );
 }
@@ -38,13 +50,32 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
 }
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  try {
+    if (!(await consumeAdminAuthAttempt(ip))) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please try again in 15 minutes." },
+        { status: 429, headers: { "Retry-After": "900" } },
+      );
+    }
+  } catch (error) {
+    console.error("Admin sign-in rate limit could not be checked:", error);
+    return NextResponse.json(
+      { error: "Sign in is temporarily unavailable. Please try again." },
+      { status: 503 },
+    );
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
+    body = await readBoundedJson(request);
+  } catch (error) {
+    if (error instanceof Error && error.message === "too-large") {
+      return NextResponse.json({ error: "Sign-in request is too large." }, { status: 413 });
+    }
     return NextResponse.json(
       { error: "Invalid sign in request." },
-      { status: 400 },
+      { status: error instanceof Error && error.message === "content-type" ? 415 : 400 },
     );
   }
 
@@ -86,8 +117,34 @@ export async function POST(request: NextRequest) {
     const sessionCookie = await auth.createSessionCookie(body.idToken, {
       expiresIn: getAdminSessionMaxAge(),
     });
+    const db = getFirebaseAdminFirestore();
+    const oldSessions = await db.collection("adminSessions").where("uid", "==", decoded.uid).get();
+    const expired = oldSessions.docs.filter((doc) => {
+      const expiry = doc.data().expiresAt;
+      const expiryMs = expiry && typeof expiry.toMillis === "function" ? expiry.toMillis() : expiry instanceof Date ? expiry.getTime() : 0;
+      return expiryMs <= Date.now();
+    });
+    for (let offset = 0; offset < expired.length; offset += 450) {
+      const batch = db.batch();
+      expired.slice(offset, offset + 450).forEach((doc) => batch.delete(doc.ref));
+      await batch.commit();
+    }
+    const sessionId = randomUUID();
+    await db.collection("adminSessions").doc(sessionId).set({
+      uid: decoded.uid,
+      device: deviceLabel(request.headers.get("user-agent") ?? ""),
+      createdAt: FieldValue.serverTimestamp(),
+      expiresAt: new Date(Date.now() + getAdminSessionMaxAge()),
+    });
+    await auditAdminAction({
+      uid: decoded.uid,
+      email: decoded.email,
+      superadmin: decoded.superadmin === true,
+      roleId: typeof decoded.roleId === "string" ? decoded.roleId : null,
+    }, "session.created", decoded.uid);
     const response = NextResponse.json({ authenticated: true });
     response.cookies.set(ADMIN_SESSION_COOKIE, sessionCookie, cookieOptions);
+    response.cookies.set(SESSION_ID_COOKIE, sessionId, cookieOptions);
     return response;
   } catch (error) {
     console.error("Admin session creation failed:", error);
@@ -102,10 +159,15 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE() {
+  const admin = await verifyAdminSession();
+  if (admin) await auditAdminAction(admin, "session.signed_out", admin.uid);
+  const sessionId = (await cookies()).get(SESSION_ID_COOKIE)?.value;
+  if (sessionId) await getFirebaseAdminFirestore().collection("adminSessions").doc(sessionId).delete().catch(() => undefined);
   const response = NextResponse.json({ authenticated: false });
   response.cookies.set(ADMIN_SESSION_COOKIE, "", {
     ...cookieOptions,
     maxAge: 0,
   });
+  response.cookies.set(SESSION_ID_COOKIE, "", { ...cookieOptions, maxAge: 0 });
   return response;
 }

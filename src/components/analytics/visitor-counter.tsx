@@ -26,20 +26,22 @@ export function VisitorCounter() {
     lastPath.current = pathname;
     setStats(null);
 
-    void fetch("/api/analytics/visit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: pathname }),
-      keepalive: true,
-      cache: "no-store",
-    })
-      .then((response) =>
-        response.ok ? (response.json() as Promise<VisitorStats>) : null,
-      )
-      .then((result) => {
-        if (result) setStats(result);
+    const send = () => {
+      if (localStorage.getItem("sis-cookie-consent-v1") !== "accepted") return;
+      void fetch("/api/analytics/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-sis-analytics-consent": "true" },
+        body: JSON.stringify({ path: pathname }),
+        keepalive: true,
+        cache: "no-store",
       })
-      .catch(() => undefined);
+        .then((response) => response.ok ? response.json() as Promise<VisitorStats> : null)
+        .then((result) => { if (result) setStats(result); })
+        .catch(() => undefined);
+    };
+    send();
+    window.addEventListener("sis-cookie-consent-change", send);
+    return () => window.removeEventListener("sis-cookie-consent-change", send);
   }, [pathname]);
 
   return (
@@ -68,7 +70,7 @@ export function VisitorCounter() {
       </div>
       <div>
         <dt className="text-[10px] font-semibold uppercase tracking-[.12em] text-white/45">
-          Unique IPs today
+          Unique visitors today
         </dt>
         <dd className="mt-1 text-sm font-semibold text-white">
           {formatted(stats?.uniqueVisitors)}{" "}

@@ -8,7 +8,7 @@ export default async function AdminUsersPage() {
   const admin = await verifyAdminSession();
   if (!admin) redirect("/admin/login");
   const access = await getAdminAccess(admin);
-  if (!access.superadmin) redirect("/admin");
+  if (!access.superadmin) redirect("/403");
   return (
     <main className="min-h-screen bg-[#f7f8fc] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1500px] space-y-6">

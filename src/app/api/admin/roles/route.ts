@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { ADMIN_PERMISSION_CATALOG, isAdminPermission, type AdminPermission } from "@/lib/admin-permissions";
+import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
 
@@ -86,6 +87,7 @@ export async function POST(request: NextRequest) {
   try {
     const ref = getFirebaseAdminFirestore().collection("adminRoles").doc();
     await ref.create({ ...role, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), createdBy: authorization.admin.uid });
+    await auditAdminAction(authorization.admin, "role.created", ref.id, { name: role.name });
     return NextResponse.json({ role: { id: ref.id, ...role } }, { status: 201 });
   } catch (error) {
     console.error("Admin role could not be created:", error);
@@ -117,6 +119,7 @@ export async function PUT(request: NextRequest) {
     const snapshot = await ref.get();
     if (!snapshot.exists) return NextResponse.json({ error: "That role was not found." }, { status: 404 });
     await ref.update({ ...role, updatedAt: FieldValue.serverTimestamp(), updatedBy: authorization.admin.uid });
+    await auditAdminAction(authorization.admin, "role.updated", ref.id, { name: role.name });
     return NextResponse.json({ role: { id: ref.id, ...role } });
   } catch (error) {
     console.error("Admin role could not be updated:", error);
@@ -142,6 +145,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: "Reassign every user from this role before deleting it." }, { status: 409 });
     }
     await ref.delete();
+    await auditAdminAction(authorization.admin, "role.deleted", roleId, { name: String(snapshot.data()?.name ?? "") });
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("Admin role could not be deleted:", error);

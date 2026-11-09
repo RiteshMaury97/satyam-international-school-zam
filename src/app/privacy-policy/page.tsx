@@ -1,53 +1,14 @@
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo";
-import Link from "next/link";
+import { LegalPage } from "@/components/legal-page";
 
-export function generateMetadata(): Metadata {
-  return pageMetadata(
-    "Privacy policy",
-    "Privacy information for Satyam International School website enquiries.",
-    "/privacy-policy",
-  );
-}
+export const metadata: Metadata = { title: "Privacy Policy | Satyam International School", description: "What information Satyam International School collects through this website and how it is used." };
 
 export default function PrivacyPolicyPage() {
-  return (
-    <main id="main-content" className="mx-auto max-w-3xl px-4 pb-20 pt-24">
-      <p className="text-sm font-medium leading-5 text-text-muted">
-        Satyam International School
-      </p>
-      <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
-        Privacy policy
-      </h1>
-      <p className="text-base font-normal leading-6 mt-6 text-text-secondary">
-        Information submitted through admission and contact forms is used by the
-        school to respond to your enquiry.
-      </p>
-      <h2 className="mt-8 text-xl font-semibold">Website visit statistics</h2>
-      <p className="text-base font-normal leading-6 mt-3 text-text-secondary">
-        We count page views and estimate daily unique visitors. The analytics
-        service uses a keyed, daily hash of the network address to update
-        aggregate counters; it does not save the full address or a persistent
-        visitor identifier. Browser reporting uses only a broad browser family,
-        such as Chrome, and does not create a device fingerprint. Counts are
-        estimates and may not equal the number of people visiting the site.
-      </p>
-      <p className="text-base font-normal leading-6 mt-3 text-text-secondary">
-        The school website does not store raw IP addresses or full browser
-        user-agent strings in its analytics records. The hosting provider may
-        process connection data under its own privacy and logging policies. For
-        questions about information submitted to the school, contact{" "}
-        <a
-          href="mailto:sischoolzam@gmail.com"
-          className="font-semibold underline underline-offset-4"
-        >
-          sischoolzam@gmail.com
-        </a>
-        .
-      </p>
-      <Link href="/" className="btn btn-primary mt-8">
-        Back to home
-      </Link>
-    </main>
-  );
+  return <LegalPage title="Privacy Policy" intro="This policy describes information handled through the Satyam International School website and the purposes for which it is used. Last reviewed: 9 November 2026." sections={[
+    { title: "Information you provide", paragraphs: ["Contact, enquiry and complaint forms may collect your name, email address, phone number, subject and message. Admission applications may collect student and parent or guardian details, date of birth, class applied for, previous school information, identity details and the documents you choose or are required to upload. Do not include information that is not requested.", "We use these details to respond to requests, assess admission applications, review complaints, provide school services and maintain the related school records."] },
+    { title: "Where information is stored and who receives it", paragraphs: ["Form records, privacy requests, and administrator audit records are stored in the school's Firebase/Firestore service. Uploaded application and complaint documents are stored with the school's configured Cloudinary service and can be accessed by authorized school administrators. Form notifications may be sent by email to the configured school notification address and administrators authorized to review submissions. Google Firebase Authentication is used for administrator accounts. Hosting and security providers may process connection data to deliver and protect the website.", "For school administrator security, the site records the administrator account, action and time for sign-ins, profile changes, role changes, status updates, and content changes. It stores a broad browser/device label and sign-in and expiry time for active administrator sessions. Rate limiting stores a one-way hash of the network address and attempt timestamps; it does not store the raw address in those records.", "The website does not sell personal information. Access to submitted records is restricted through server-side administrator permissions and database rules."] },
+    { title: "Website analytics and technical data", paragraphs: ["If you allow optional analytics, the site records page views and estimated visitor counts. It uses a keyed daily hash derived from the network address to update aggregate counters; it does not retain the full IP address or a persistent visitor identifier in analytics records. Browser reporting uses a broad browser family. Analytics requires your choice in the consent banner and can be rejected without affecting site use.", "Essential browser storage remembers your analytics choice. Security checks, authentication and third-party services embedded in a form may use technically necessary storage when you use those features. The hosting provider may retain server logs under its own policies."] },
+    { title: "Retention and your choices", paragraphs: ["Administrator session cookies expire after five days. Session records are removed on sign-out or when all sessions are revoked; expired records are hidden from the active-session list and cleaned up at the next sign-in. The application does not currently apply an automatic deletion schedule to submitted school forms, uploaded documents, privacy requests or administrator audit records. These records are retained for handling requests and school administration; the school should review and delete them when no longer needed or when a valid request requires it. Analytics stores daily aggregate records; short-lived request-throttling records contain hashed addresses and timestamps.", "To ask about, correct or request deletion of information you submitted, use the Privacy Data Request form or email sischoolzam@gmail.com with the form type and approximate submission date. We may need to verify your identity or authority before acting, and some school records may need to be retained for legitimate administrative or legal reasons."] },
+    { title: "Contact", paragraphs: ["Satyam International School, Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh 232329. Email: sischoolzam@gmail.com. Phone: +91 91258 84343."] },
+  ]} />;
 }

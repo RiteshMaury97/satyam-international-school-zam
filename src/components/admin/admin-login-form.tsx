@@ -9,6 +9,9 @@ import { getFirebaseAuth } from "@/lib/firebase-client";
 function getSignInErrorMessage(cause: unknown, fallback: string) {
   if (cause instanceof Error && "code" in cause) {
     const code = String(cause.code);
+    if (code === "auth/too-many-requests") {
+      return "Sign in is temporarily locked after repeated attempts. Wait a few minutes, then try again.";
+    }
     if (code === "auth/invalid-credential") {
       return "The email or password is incorrect.";
     }
@@ -47,6 +50,7 @@ export function AdminLoginForm() {
 
     if (!response.ok) {
       await signOut(getFirebaseAuth());
+      if (response.status === 429) throw new Error("Too many sign-in attempts. Wait 15 minutes before trying again.");
       throw new Error(result.error || "You could not be signed in.");
     }
 
@@ -66,6 +70,10 @@ export function AdminLoginForm() {
       const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
       await finishSignIn(credential);
     } catch (cause) {
+      if ((cause instanceof Error && cause.message.startsWith("Too many sign-in attempts")) || (cause && typeof cause === "object" && "code" in cause && cause.code === "auth/too-many-requests")) {
+        window.location.assign("/429");
+        return;
+      }
       setError(getSignInErrorMessage(cause, "Sign in failed. Please try again."));
       setToken("");
     } finally {

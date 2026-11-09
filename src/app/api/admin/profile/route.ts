@@ -4,6 +4,9 @@ import {
   getFirebaseAdminFirestore,
 } from "@/lib/firebase-admin";
 import { verifyAdminSession } from "@/lib/admin-auth";
+import { getAdminAccess } from "@/lib/admin-rbac";
+import { ADMIN_PERMISSION_CATALOG } from "@/lib/admin-permissions";
+import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
 
@@ -17,6 +20,7 @@ export async function GET() {
   try {
     const auth = getFirebaseAdminAuth();
     const user = await auth.getUser(session.uid);
+    const access = await getAdminAccess(session);
     const roleId =
       typeof user.customClaims?.roleId === "string"
         ? user.customClaims.roleId
@@ -32,6 +36,11 @@ export async function GET() {
       email: user.email ?? "",
       displayName: user.displayName ?? "",
       photoURL: user.photoURL ?? "",
+      createdAt: user.metadata.creationTime ?? "",
+      lastSignInAt: user.metadata.lastSignInTime ?? "",
+      emailVerified: user.emailVerified,
+      disabled: user.disabled,
+      mfaEnabled: (user.multiFactor?.enrolledFactors.length ?? 0) > 0,
       role:
         user.customClaims?.superadmin === true
           ? "Superadmin"
@@ -40,6 +49,11 @@ export async function GET() {
                 (user.customClaims?.admin === true ? "Administrator" : ""),
             ),
       superadmin: user.customClaims?.superadmin === true,
+      accessLevel: access.superadmin ? "Full access" : `${access.permissions.length} section${access.permissions.length === 1 ? "" : "s"}`,
+      permissions: access.permissions.map((permission) => ({
+        id: permission,
+        label: ADMIN_PERMISSION_CATALOG.find((item) => item.id === permission)?.label ?? permission,
+      })),
     });
   } catch (error) {
     console.error("Administrator profile could not be loaded:", error);
@@ -91,6 +105,7 @@ export async function PATCH(request: NextRequest) {
       displayName,
       photoURL: photoURL || null,
     });
+    await auditAdminAction(session, "profile.updated", session.uid);
     return NextResponse.json({ saved: true, displayName, photoURL });
   } catch (error) {
     console.error("Administrator profile could not be updated:", error);

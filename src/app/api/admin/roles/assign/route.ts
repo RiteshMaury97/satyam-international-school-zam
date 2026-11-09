@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
+import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
 
@@ -48,6 +49,8 @@ export async function POST(request: NextRequest) {
       delete claims.roleId;
       await auth.setCustomUserClaims(uid, claims);
     }
+
+    await auditAdminAction(authorization.admin, "user.role_changed", uid, { roleId: roleId ?? "removed" });
 
     return NextResponse.json({ assigned: true, uid, roleId, requiresSignIn: true });
   } catch (error) {

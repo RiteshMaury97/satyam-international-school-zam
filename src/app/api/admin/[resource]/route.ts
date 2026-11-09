@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
 import type { AdminPermission } from "@/lib/admin-permissions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
 
@@ -26,6 +27,7 @@ const submissionCollections = [
   "generalEnquiries",
   "parentComplaints",
   "studentComplaints",
+  "privacyRequests",
 ] as const;
 
 function isContentResource(value: string): value is ContentResource {
@@ -289,6 +291,7 @@ export async function POST(
           status,
           updatedAt: FieldValue.serverTimestamp(),
         });
+      await auditAdminAction(auth.admin, "submission.status_changed", `${collection}/${id}`, { status: String(status) });
       return NextResponse.json({ saved: true });
     }
 
@@ -304,6 +307,7 @@ export async function POST(
           },
           { merge: true },
         );
+      await auditAdminAction(auth.admin, "settings.updated", "settings/site");
       return NextResponse.json({ saved: true, id: "site" });
     }
 
@@ -343,6 +347,7 @@ export async function POST(
           },
           { merge: true },
         );
+      await auditAdminAction(auth.admin, "content.saved", `${resource}/${id}`);
       return NextResponse.json({ saved: true, id });
     }
 
@@ -388,6 +393,7 @@ export async function DELETE(
       .collection(contentCollections[resource])
       .doc(id)
       .delete();
+    await auditAdminAction(auth.admin, "content.deleted", `${resource}/${id}`);
     return NextResponse.json({ deleted: true });
   } catch (error) {
     console.error("Admin item delete failed:", error);

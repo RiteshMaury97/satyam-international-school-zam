@@ -5,6 +5,7 @@ import {
 } from "@/lib/firebase-admin";
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { sendAdminInvitationEmail } from "@/lib/admin-email-notifications";
+import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
 
@@ -84,6 +85,7 @@ export async function POST(request: NextRequest) {
       role: roleName,
       resetLink,
     });
+    await auditAdminAction(authorization.admin, "user.created", uid, { email, roleId, roleName });
     return NextResponse.json(
       {
         created: true,

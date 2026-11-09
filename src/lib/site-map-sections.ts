@@ -102,8 +102,14 @@ export const SITE_MAP_SECTIONS: SiteMapSection[] = [
   },
   {
     title: "Policies",
-    description: "Information about privacy and using this website.",
-    links: [{ label: "Privacy Policy", href: "/privacy-policy" }],
+    description: "Privacy, website terms, cookies, and responsible disclosure.",
+    links: [
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Privacy Data Request", href: "/privacy-request" },
+      { label: "Terms of Use", href: "/terms-of-use" },
+      { label: "Cookie Policy", href: "/cookie-policy" },
+      { label: "Security & Responsible Disclosure", href: "/security" },
+    ],
   },
 ];
 

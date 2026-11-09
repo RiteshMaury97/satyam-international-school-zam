@@ -165,6 +165,10 @@ export function SiteFooter() {
             >
               Privacy policy
             </Link>
+            <Link href="/terms-of-use" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Terms of use</Link>
+            <Link href="/cookie-policy" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Cookie policy</Link>
+            <Link href="/security" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Security</Link>
+            <Link href="/privacy-request" className="text-white/55 visited:text-white/55 transition-colors hover:text-white">Data request</Link>
             <Link
               href="/site-map"
               className="text-white/55 visited:text-white/55 transition-colors hover:text-white"

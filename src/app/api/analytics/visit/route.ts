@@ -33,6 +33,9 @@ function sameSiteRequest(request: NextRequest): boolean {
 
 export async function POST(request: NextRequest) {
   const responseHeaders = { "Cache-Control": "no-store, max-age=0" };
+  if (request.headers.get("x-sis-analytics-consent") !== "true") {
+    return NextResponse.json({ error: "Analytics consent is required." }, { status: 403, headers: responseHeaders });
+  }
   if (!sameSiteRequest(request)) {
     return NextResponse.json(
       { error: "Request rejected." },
