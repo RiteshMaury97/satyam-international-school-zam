@@ -289,47 +289,44 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         Messages sent through this form go to the school office for review.
       </p>
 
-      <div className="space-y-3">
-        <Turnstile
-          key={widgetKey}
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-          options={{ size: "compact" }}
-          onSuccess={(nextToken) => {
-            setToken(nextToken);
-            setFormError(null);
-          }}
-          onExpire={() => setToken(null)}
-          onError={() => {
-            setToken(null);
-            setFormError(
-              "The security check could not load. Refresh the check and try again.",
-            );
-          }}
-        />
-        <input
-          {...register("website")}
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="sr-only"
-        />
-        {formError && (
-          <div
-            className="rounded-xl bg-status-danger-bg p-4 text-status-danger"
-            role="alert"
+      <Turnstile
+        key={widgetKey}
+        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+        onSuccess={(nextToken) => {
+          setToken(nextToken);
+          setFormError(null);
+        }}
+        onExpire={() => setToken(null)}
+        onError={() => {
+          setToken(null);
+          setFormError(
+            "The security check could not load. Refresh the check and try again.",
+          );
+        }}
+      />
+      <input
+        {...register("website")}
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="sr-only"
+      />
+      {formError && (
+        <div
+          className="rounded-xl bg-status-danger-bg p-4 text-status-danger"
+          role="alert"
+        >
+          <p className="text-sm font-normal leading-5">{formError}</p>
+          <button
+            type="button"
+            onClick={retry}
+            className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4"
           >
-            <p className="text-sm font-normal leading-5">{formError}</p>
-            <button
-              type="button"
-              onClick={retry}
-              className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4"
-            >
-              Try again
-            </button>
-          </div>
-        )}
-      </div>
+            Try again
+          </button>
+        </div>
+      )}
 
       <button
         type="submit"

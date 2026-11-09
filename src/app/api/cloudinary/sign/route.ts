@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminSession } from "@/lib/admin-auth";
+import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getCloudinary } from "@/lib/cloudinary";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const admin = await verifyAdminSession();
-  if (!admin)
-    return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
+  const authorization = await authorizeAdminPermission("uploads");
+  if ("status" in authorization) {
+    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
+  }
 
   let body: unknown;
   try {

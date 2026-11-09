@@ -56,7 +56,7 @@ Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`,
 
 1. Create a Firebase project and register a Web app.
 2. Copy the Web app API key, Auth domain and Project ID into the three `NEXT_PUBLIC_FIREBASE_*` variables.
-3. In Firebase Authentication, enable **Email/Password** sign in.
+3. In Firebase Authentication, enable **Email/Password** and **Google** sign in. Add the deployed site domain to Firebase Authentication's authorized domains for Google popup sign in.
 4. Create a Firestore database in production mode.
 5. In Project settings, create a service account key. Put its project ID, client email and private key into `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` and `FIREBASE_ADMIN_PRIVATE_KEY`. For `.env.local`, a multiline private key is accepted; escaped `\n` is also normalized by the server helper.
 6. Deploy the checked in rules:
@@ -67,7 +67,14 @@ Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`,
    firebase deploy --only firestore:rules
    ```
 
-7. Verify the rules in the Firebase console or Emulator Suite before production. Public reads are limited to published public content. Browser writes are denied. Form submissions, admin reads and content mutations use server routes with Firebase Admin SDK; Admin SDK operations bypass Firestore Security Rules and must remain protected by server authentication and validation.
+7. Assign the `admin: true` custom claim only to approved school administrators. The initial account created by `seed:admin` is also given `superadmin: true`. Both email/password and Google login are accepted only for users with administrator claims. Verify the rules in the Firebase console or Emulator Suite before production. Public reads are limited to published public content. Browser writes are denied. Form submissions, admin reads and content mutations use server routes with Firebase Admin SDK; Admin SDK operations bypass Firestore Security Rules and must remain protected by server authentication and validation.
+
+### Administrator roles
+
+- Sign in as a superadmin and open **Roles & access** in the admin console to create roles and choose their section permissions.
+- Assign a role to an existing Firebase Authentication user by UID. The user must sign in again before their new administrator claim takes effect.
+- Roles can grant access to the dashboard, submissions, pages, settings, news, uploads, gallery, documents, staff and disclosure. Role assignment cannot grant superadmin status; that claim must be set through a trusted Firebase Admin process.
+- Role definitions are stored in the server-only `adminRoles` Firestore collection. API routes check permissions server-side on every request. Existing administrators without a role keep their previous full access until a superadmin assigns a role.
 
 ### Firestore collections
 
@@ -147,7 +154,7 @@ Configure `NOTIFY_EMAIL` and the `SMTP_*` values if email notifications are requ
 - `next.config.ts` sets Content Security Policy, HSTS, frame and content type protections, Referrer Policy and Permissions Policy. CSP explicitly permits `challenges.cloudflare.com`, `api.cloudinary.com` and `res.cloudinary.com`, along with the Firebase endpoints used by the client SDK.
 - Admin session cookies are `HttpOnly`, `Secure`, `SameSite=Strict` and path scoped to `/`.
 - `firestore.rules` denies browser writes and restricts submission reads to admin authenticated clients. Server routes use Firebase Admin and must keep their own authorization checks.
-- The site includes a skip link, visible keyboard focus, semantic landmarks, responsive navigation, a theme toggle and reduced motion CSS.
+- The site uses a fixed light theme and includes a skip link, visible keyboard focus, semantic landmarks, responsive navigation and reduced motion CSS.
 
 Before production, run the manual test matrix in the release checklist below using the actual production domain and credentials. Do not treat static source checks as a substitute for browser testing.
 
@@ -175,7 +182,7 @@ Run these checks against a production preview with valid Firebase, Cloudinary, S
 - [ ] No horizontal overflow at 390 CSS pixels and at 320 CSS pixels.
 - [ ] Keyboard only navigation reaches every link, menu, form field, button and dialog control in a logical order; focus is visible.
 - [ ] Reduced motion is respected with the operating system preference enabled.
-- [ ] Light and dark themes are checked on the homepage, forms, document lists, staff directory, disclosure page and admin login.
+- [ ] The fixed light theme is checked on the homepage, forms, document lists, staff directory, disclosure page and admin login.
 - [ ] Print preview for Mandatory Public Disclosure is readable and omits site navigation and footer.
 - [ ] Firestore rules are deployed and verified with unauthenticated, authenticated non admin and admin test identities.
 - [ ] Check mobile Lighthouse Performance, Accessibility and SEO. Target 90 or higher in each category; record the tested URL, date, device profile and report before release.

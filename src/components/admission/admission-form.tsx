@@ -194,38 +194,35 @@ export function AdmissionForm() {
         <FieldError message={errors.consent?.message} />
       </div>
 
-      <div className="space-y-3">
-        <Turnstile
-          key={widgetKey}
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
-          options={{ size: "compact" }}
-          onSuccess={(token) => {
-            setTurnstileToken(token);
-            setFormError(null);
-          }}
-          onExpire={() => setTurnstileToken(null)}
-          onError={() => {
-            setTurnstileToken(null);
-            setFormError("The security check could not load. Refresh the check and try again.");
-          }}
-        />
-        <input
-          {...register("website")}
-          type="text"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="absolute -left-[10000px] h-px w-px overflow-hidden"
-        />
-        {formError && (
-          <div className="rounded-xl bg-status-danger-bg p-4 text-status-danger" role="alert">
-            <p className="text-sm font-normal leading-5">{formError}</p>
-            <button type="button" onClick={retry} className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4">
-              Try again
-            </button>
-          </div>
-        )}
-      </div>
+      <Turnstile
+        key={widgetKey}
+        siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}
+        onSuccess={(token) => {
+          setTurnstileToken(token);
+          setFormError(null);
+        }}
+        onExpire={() => setTurnstileToken(null)}
+        onError={() => {
+          setTurnstileToken(null);
+          setFormError("The security check could not load. Refresh the check and try again.");
+        }}
+      />
+      <input
+        {...register("website")}
+        type="text"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[10000px] h-px w-px overflow-hidden"
+      />
+      {formError && (
+        <div className="rounded-xl bg-status-danger-bg p-4 text-status-danger" role="alert">
+          <p className="text-sm font-normal leading-5">{formError}</p>
+          <button type="button" onClick={retry} className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4">
+            Try again
+          </button>
+        </div>
+      )}
 
       <button
         type="submit"

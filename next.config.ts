@@ -1,14 +1,30 @@
 import type { NextConfig } from "next";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
+const firebaseAuthDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN?.trim();
+const firebaseAuthOrigin = (() => {
+  if (!firebaseAuthDomain) return "";
+  try {
+    const parsed = new URL(
+      firebaseAuthDomain.includes("://")
+        ? firebaseAuthDomain
+        : `https://${firebaseAuthDomain}`,
+    );
+    return parsed.protocol === "https:" || parsed.protocol === "http:"
+      ? ` ${parsed.origin}`
+      : "";
+  } catch {
+    return "";
+  }
+})();
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com`,
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://apis.google.com`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://www.gstatic.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://challenges.cloudflare.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://www.googleapis.com https://api.cloudinary.com https://res.cloudinary.com",
-  "frame-src https://challenges.cloudflare.com",
+  `frame-src 'self' https://challenges.cloudflare.com${firebaseAuthOrigin}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

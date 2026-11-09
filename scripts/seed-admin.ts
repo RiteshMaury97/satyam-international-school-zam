@@ -47,6 +47,7 @@ async function seedAdmin() {
   await auth.setCustomUserClaims(user.uid, {
     ...(user.customClaims ?? {}),
     admin: true,
+    superadmin: true,
   });
   process.stdout.write(
     `Administrator claim assigned to ${email} (${user.uid}). Remove ADMIN_SEED_PASSWORD from the environment after use.\n`,

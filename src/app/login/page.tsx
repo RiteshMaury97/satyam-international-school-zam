@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import {
   ArrowUpRight,
   Buildings,
   Files,
-  Globe,
+  BookOpenText,
   SignIn,
 } from "@phosphor-icons/react/dist/ssr";
 
@@ -19,20 +18,20 @@ const loginOptions = [
   {
     title: "TC Login",
     description: "Open the transfer certificate service.",
-    href: process.env.NEXT_PUBLIC_TC_LOGIN_URL,
+    href: "https://tc.sischool.in/admin/login",
     icon: Files,
   },
   {
-    title: "Main Website",
-    description: "Return to the Satyam International School website.",
-    href: "/",
-    icon: Globe,
+    title: "School ERP",
+    description: "Open the school ERP portal.",
+    href: "https://tiny.sischool.in/sis-school_erp",
+    icon: Buildings,
   },
   {
-    title: "CRM Login",
-    description: "Open the school CRM service.",
-    href: process.env.NEXT_PUBLIC_CRM_LOGIN_URL,
-    icon: Buildings,
+    title: "School Library ERP",
+    description: "Open the school library portal.",
+    href: "https://tiny.sischool.in/sis-library",
+    icon: BookOpenText,
   },
   {
     title: "Staff Login",
@@ -103,14 +102,6 @@ export default function LoginHubPage() {
           })}
         </div>
 
-        <p className="mt-8 text-sm text-text-muted">
-          <Link
-            href="/"
-            className="font-semibold text-brand-action underline underline-offset-4"
-          >
-            Return to the school website
-          </Link>
-        </p>
       </section>
     </main>
   );

@@ -13,7 +13,7 @@ const schoolLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative overflow-hidden bg-[#131325] text-white dark:bg-[#0B0F1A]">
+    <footer className="relative overflow-hidden bg-[#131325] text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-40 size-[28rem] rounded-full bg-brand-action/20 blur-3xl" />
       <div className="relative mx-auto max-w-[1280px] px-5 pb-6 pt-12 sm:px-8 sm:pt-16 lg:px-10">
         <div className="grid gap-10 border-b border-white/15 pb-10 md:grid-cols-2 lg:grid-cols-[1.35fr_.8fr_1fr_1.15fr] lg:gap-12 lg:pb-14">

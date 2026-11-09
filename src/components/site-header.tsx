@@ -4,8 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CaretDown, EnvelopeSimple, List, PhoneCall, SignIn, X } from "@phosphor-icons/react/dist/ssr";
-import { ThemeToggle } from "@/components/theme-toggle";
+import {
+  CaretDown,
+  EnvelopeSimple,
+  List,
+  PhoneCall,
+  SignIn,
+  X,
+} from "@phosphor-icons/react/dist/ssr";
 
 type MenuGroup = {
   title?: string;
@@ -256,15 +262,35 @@ export function SiteHeader() {
     >
       <div className="bg-brand-deep text-white">
         <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-2.5 sm:justify-between sm:px-6 lg:px-8">
-          <Link href="/admin/login" onClick={closeMenus} className="inline-flex min-h-8 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-[15px]">
-            <SignIn size={18} aria-hidden="true" />Staff Login
+          <Link
+            href="/admin/login"
+            onClick={closeMenus}
+            className="inline-flex min-h-8 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-[15px]"
+          >
+            <SignIn size={18} aria-hidden="true" />
+            Staff Login
           </Link>
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium tracking-wide sm:justify-end sm:gap-x-4 sm:text-sm">
-            <span><span className="text-white/70">CBSE Affiliation</span> <strong className="ml-1 text-white">2134306</strong></span>
-            <span className="hidden h-4 w-px bg-white/30 md:block" aria-hidden="true" />
-            <span><span className="text-white/70">School Code</span> <strong className="ml-1 text-white">72252</strong></span>
-            <span className="hidden h-4 w-px bg-white/30 md:block" aria-hidden="true" />
-            <span><span className="text-white/70">UDISE</span> <strong className="ml-1 text-white">09651113316</strong></span>
+            <span>
+              <span className="text-white/70">CBSE Affiliation</span>{" "}
+              <strong className="ml-1 text-white">2134306</strong>
+            </span>
+            <span
+              className="hidden h-4 w-px bg-white/30 md:block"
+              aria-hidden="true"
+            />
+            <span>
+              <span className="text-white/70">School Code</span>{" "}
+              <strong className="ml-1 text-white">72252</strong>
+            </span>
+            <span
+              className="hidden h-4 w-px bg-white/30 md:block"
+              aria-hidden="true"
+            />
+            <span>
+              <span className="text-white/70">UDISE</span>{" "}
+              <strong className="ml-1 text-white">09651113316</strong>
+            </span>
           </div>
         </div>
       </div>
@@ -297,24 +323,45 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-          <a href="tel:+919125884343" className="hidden items-center gap-2 rounded-xl border border-input-border px-3 py-2 text-nav-text transition hover:border-input-hover-border hover:bg-nav-hover-bg md:inline-flex">
-            <PhoneCall size={18} aria-hidden="true" className="text-brand-action" />
+          <a
+            href="tel:+919125884343"
+            className="hidden items-center gap-2 rounded-xl border border-input-border px-3 py-2 text-nav-text transition hover:border-input-hover-border hover:bg-nav-hover-bg md:inline-flex"
+          >
+            <PhoneCall
+              size={18}
+              aria-hidden="true"
+              className="text-brand-action"
+            />
             <span className="text-left">
-              <span className="block text-[11px] font-medium text-text-muted">Call the school</span>
-              <span className="block text-sm font-semibold">+91 91258 84343</span>
+              <span className="block text-[11px] font-medium text-text-muted">
+                Call the school
+              </span>
+              <span className="block text-sm font-semibold">
+                +91 91258 84343
+              </span>
             </span>
           </a>
-          <a href="mailto:sischoolzam@gmail.com" className="hidden items-center gap-2 rounded-xl border border-input-border px-3 py-2 text-nav-text transition hover:border-input-hover-border hover:bg-nav-hover-bg lg:inline-flex">
-            <EnvelopeSimple size={18} aria-hidden="true" className="text-brand-action" />
+          <a
+            href="mailto:sischoolzam@gmail.com"
+            className="hidden items-center gap-2 rounded-xl border border-input-border px-3 py-2 text-nav-text transition hover:border-input-hover-border hover:bg-nav-hover-bg lg:inline-flex"
+          >
+            <EnvelopeSimple
+              size={18}
+              aria-hidden="true"
+              className="text-brand-action"
+            />
             <span className="text-left">
-              <span className="block text-[11px] font-medium text-text-muted">Email the school</span>
-              <span className="block text-sm font-semibold">sischoolzam@gmail.com</span>
+              <span className="block text-[11px] font-medium text-text-muted">
+                Email the school
+              </span>
+              <span className="block text-sm font-semibold">
+                sischoolzam@gmail.com
+              </span>
             </span>
           </a>
-          <ThemeToggle />
           <button
             type="button"
-          className="grid size-9 place-items-center rounded-xl border border-input-border bg-nav-bg text-nav-text shadow-sm transition hover:border-input-hover-border hover:bg-nav-hover-bg 2xl:hidden sm:size-10"
+            className="grid size-9 place-items-center rounded-xl border border-input-border bg-nav-bg text-nav-text shadow-sm transition hover:border-input-hover-border hover:bg-nav-hover-bg 2xl:hidden sm:size-10"
             aria-label={
               mobileOpen ? "Close navigation menu" : "Open navigation menu"
             }
@@ -433,13 +480,29 @@ export function SiteHeader() {
       >
         <div className="flex items-center justify-between border-b border-border bg-background-secondary px-5 py-5">
           <div className="flex items-center gap-3">
-            <Image src="/sis-logo.png" alt="" width={42} height={42} className="size-10 rounded-full object-contain" />
+            <Image
+              src="/sis-logo.png"
+              alt=""
+              width={42}
+              height={42}
+              className="size-10 rounded-full object-contain"
+            />
             <span>
-              <strong className="block text-sm font-bold text-brand-deep">Satyam International</strong>
-              <small className="mt-1 block text-xs text-text-muted">School navigation</small>
+              <strong className="block text-sm font-bold text-brand-deep">
+                Satyam International
+              </strong>
+              <small className="mt-1 block text-xs text-text-muted">
+                School navigation
+              </small>
             </span>
           </div>
-          <button ref={mobileDrawerCloseRef} type="button" onClick={closeMenus} className="grid size-10 place-items-center rounded-xl border border-border text-nav-text transition hover:bg-nav-hover-bg" aria-label="Close navigation menu">
+          <button
+            ref={mobileDrawerCloseRef}
+            type="button"
+            onClick={closeMenus}
+            className="grid size-10 place-items-center rounded-xl border border-border text-nav-text transition hover:bg-nav-hover-bg"
+            aria-label="Close navigation menu"
+          >
             <X size={20} aria-hidden="true" />
           </button>
         </div>
@@ -528,10 +591,19 @@ export function SiteHeader() {
           </Link>
         </nav>
         <div className="grid gap-2 border-t border-border bg-background-secondary p-4">
-          <Link href="/admin/login" onClick={closeMenus} className="btn btn-outline min-h-11 w-full justify-center">
-            <SignIn size={17} aria-hidden="true" />Staff Login
+          <Link
+            href="/admin/login"
+            onClick={closeMenus}
+            className="btn btn-outline min-h-11 w-full justify-center"
+          >
+            <SignIn size={17} aria-hidden="true" />
+            Staff Login
           </Link>
-          <Link href="/online-admission-form" onClick={closeMenus} className="btn btn-primary min-h-11 w-full justify-center">
+          <Link
+            href="/online-admission-form"
+            onClick={closeMenus}
+            className="btn btn-primary min-h-11 w-full justify-center"
+          >
             Online Admission Form
           </Link>
         </div>

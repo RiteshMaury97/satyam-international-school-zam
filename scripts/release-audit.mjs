@@ -45,6 +45,7 @@ check("CSP permits Cloudflare Turnstile", cspConfig.includes("https://challenges
 check("CSP permits Cloudinary image and upload hosts", cspConfig.includes("https://res.cloudinary.com") && cspConfig.includes("https://api.cloudinary.com"));
 check("Security headers include HSTS, frame denial and nosniff", ["Strict-Transport-Security", "X-Frame-Options", "X-Content-Type-Options", "Content-Security-Policy"].every((headerName) => cspConfig.includes(headerName)));
 check("Admin session cookie is Secure and HttpOnly", read("src/app/api/admin/session/route.ts").includes("secure: true") && read("src/app/api/admin/session/route.ts").includes("httpOnly: true"));
+check("Admin API routes enforce role permissions and superadmin role management", read("src/lib/admin-rbac.ts").includes("authorizeAdminPermission") && read("src/app/api/admin/roles/route.ts").includes("authorizeSuperadmin") && read("src/app/api/admin/roles/assign/route.ts").includes("setCustomUserClaims"));
 
 const firestoreRules = read("firestore.rules");
 check("Firestore rules deny client writes and have a deny all fallback", firestoreRules.includes("allow write: if false") && firestoreRules.includes("allow read, write: if false"));
@@ -54,7 +55,7 @@ check("Admission form has client and server Turnstile integration", read("src/co
 check("Contact forms have client and server Turnstile integration", read("src/components/contact/contact-form.tsx").includes("Turnstile") && read("src/app/api/forms/[type]/route.ts").includes("verifyTurnstile"));
 check("Admin login has client and server Turnstile integration", read("src/components/admin/admin-login-form.tsx").includes("Turnstile") && read("src/app/api/admin/session/route.ts").includes("verifyTurnstile"));
 check("Reduced motion support exists", read("src/app/globals.css").includes("prefers-reduced-motion: reduce"));
-check("Theme toggle and dark theme styles exist", existsSync(join(root, "src/components/theme-toggle.tsx")) && read("src/app/globals.css").includes(".dark"));
+check("Dark mode controls and styles are removed", !existsSync(join(root, "src/components/theme-toggle.tsx")) && !read("src/app/globals.css").includes(".dark") && !read("tailwind.config.ts").includes("darkMode"));
 check("README contains Firebase, Cloudinary, Turnstile, seeding and deployment guidance", ["Firebase setup", "Cloudinary setup", "Cloudflare Turnstile setup", "seed:admin", "Deploy to Vercel"].every((term) => read("README.md").includes(term)));
 
 for (const item of checks) {

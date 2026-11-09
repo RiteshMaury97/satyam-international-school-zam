@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -63,6 +63,28 @@ const leaders = [
 export function ExecutiveLeadership() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    function onWheel(event: WheelEvent) {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const target = Math.max(
+        0,
+        Math.min(
+          track.scrollWidth - track.clientWidth,
+          track.scrollLeft + event.deltaY,
+        ),
+      );
+      if (target === track.scrollLeft) return;
+      event.preventDefault();
+      track.scrollLeft = target;
+    }
+
+    track.addEventListener("wheel", onWheel, { passive: false });
+    return () => track.removeEventListener("wheel", onWheel);
+  }, []);
 
   function moveTo(index: number) {
     const track = trackRef.current;
@@ -147,22 +169,6 @@ export function ExecutiveLeadership() {
           <div
             ref={trackRef}
             onScroll={updateActiveIndex}
-            onWheel={(event) => {
-              if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-                const track = event.currentTarget;
-                const target = Math.max(
-                  0,
-                  Math.min(
-                    track.scrollWidth - track.clientWidth,
-                    track.scrollLeft + event.deltaY,
-                  ),
-                );
-                if (target !== track.scrollLeft) {
-                  track.scrollLeft = target;
-                  event.preventDefault();
-                }
-              }
-            }}
             className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             aria-label="Executive leadership profiles. Use the mouse wheel to scroll."
           >

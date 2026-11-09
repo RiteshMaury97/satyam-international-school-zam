@@ -75,7 +75,8 @@ export async function POST(request: NextRequest) {
 
     const auth = getFirebaseAdminAuth();
     const decoded = await auth.verifyIdToken(body.idToken, true);
-    if (decoded.admin !== true) {
+    const currentUser = await auth.getUser(decoded.uid);
+    if (currentUser.customClaims?.admin !== true && currentUser.customClaims?.superadmin !== true) {
       return NextResponse.json(
         { error: "This account is not authorised for school administration." },
         { status: 403 },

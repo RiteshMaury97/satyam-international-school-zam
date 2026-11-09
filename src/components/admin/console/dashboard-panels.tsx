@@ -18,11 +18,13 @@ export function OverviewPanel({
   dashboard,
   loading,
   countCards,
+  canViewSubmissions,
   onViewAll,
 }: {
   dashboard: DashboardData | null;
   loading: boolean;
   countCards: readonly CountCard[];
+  canViewSubmissions: boolean;
   onViewAll: () => void;
 }) {
   return (
@@ -47,7 +49,7 @@ export function OverviewPanel({
               </div>
             ))}
       </div>
-      <div>
+      {canViewSubmissions && <div>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-semibold">Latest 10 submissions</h2>
           <button
@@ -99,7 +101,7 @@ export function OverviewPanel({
             description="New admission enquiries, general enquiries and complaints will appear here."
           />
         )}
-      </div>
+      </div>}
     </section>
   );
 }

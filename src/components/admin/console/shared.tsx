@@ -10,7 +10,8 @@ export type Tab =
   | "gallery"
   | "documents"
   | "staff"
-  | "disclosure";
+  | "disclosure"
+  | "roles";
 export type RecordData = Record<string, unknown>;
 export type Submission = RecordData & {
   id: string;
@@ -35,6 +36,7 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "documents", label: "Documents" },
   { id: "staff", label: "Staff" },
   { id: "disclosure", label: "Disclosure" },
+  { id: "roles", label: "Roles & access" },
 ];
 
 export const pageLabels: Record<string, string> = {

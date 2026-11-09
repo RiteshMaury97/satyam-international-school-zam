@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { verifyAdminSession } from "@/lib/admin-auth";
+import { authorizeAdminPermission } from "@/lib/admin-rbac";
 
 export const runtime = "nodejs";
 
@@ -15,10 +15,6 @@ const validTypes = [
 ] as const;
 
 export async function POST(request: NextRequest) {
-  const admin = await verifyAdminSession();
-  if (!admin)
-    return NextResponse.json({ error: "Unauthorised." }, { status: 401 });
-
   let body: unknown;
   try {
     body = await request.json();
@@ -42,7 +38,21 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const type = body.type;
+  const type = body.type as (typeof validTypes)[number];
+  const permissionByType = {
+    page: "pages",
+    settings: "settings",
+    news: "news",
+    gallery: "gallery",
+    documents: "documents",
+    staff: "staff",
+    disclosure: "disclosure",
+  } as const;
+  const authorization = await authorizeAdminPermission(permissionByType[type]);
+  if ("status" in authorization) {
+    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
+  }
+
   if (type === "page" && "slug" in body && typeof body.slug === "string") {
     revalidatePath(`/about/${body.slug}`);
     revalidatePath(`/school-info/${body.slug}`);

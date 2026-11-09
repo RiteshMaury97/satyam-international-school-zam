@@ -55,6 +55,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Role definitions are read and changed only by trusted Firebase Admin server code.
+    match /adminRoles/{roleId} {
+      allow read, write: if false;
+    }
+
     match /admissionEnquiries/{enquiryId} {
       allow read: if isAdmin();
       allow write: if false;

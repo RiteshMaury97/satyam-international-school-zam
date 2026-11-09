@@ -1,0 +1,60 @@
+export const ADMIN_PERMISSION_CATALOG = [
+  {
+    id: "overview",
+    label: "Overview",
+    description: "View dashboard totals and recent activity.",
+  },
+  {
+    id: "submissions",
+    label: "Submissions",
+    description: "Review enquiries and complaints, and update their status.",
+  },
+  {
+    id: "pages",
+    label: "Pages",
+    description: "Create and edit school website pages.",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    description: "Manage school contact and site settings.",
+  },
+  { id: "news", label: "News", description: "Publish and manage school news." },
+  {
+    id: "uploads",
+    label: "Uploads",
+    description: "Upload school images and documents.",
+  },
+  {
+    id: "gallery",
+    label: "Gallery",
+    description: "Manage gallery albums and photos.",
+  },
+  {
+    id: "documents",
+    label: "Documents",
+    description: "Manage school documents and disclosures.",
+  },
+  {
+    id: "staff",
+    label: "Staff",
+    description: "Manage staff directory entries.",
+  },
+  {
+    id: "disclosure",
+    label: "Disclosure",
+    description: "Manage mandatory public disclosure details.",
+  },
+] as const;
+
+export type AdminPermission = (typeof ADMIN_PERMISSION_CATALOG)[number]["id"];
+
+export function isAdminPermission(value: unknown): value is AdminPermission {
+  return (
+    typeof value === "string" &&
+    ADMIN_PERMISSION_CATALOG.some((item) => item.id === value)
+  );
+}
+
+export const ALL_ADMIN_PERMISSIONS: AdminPermission[] =
+  ADMIN_PERMISSION_CATALOG.map((item) => item.id);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { verifyAdminSession } from "@/lib/admin-auth";
+import { authorizeAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
+import type { AdminPermission } from "@/lib/admin-permissions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 
 export const runtime = "nodejs";
@@ -58,32 +59,57 @@ function serialize(
   };
 }
 
-async function requireAdmin() {
-  const admin = await verifyAdminSession();
-  if (!admin) {
+function permissionForResource(
+  resource: string,
+  operation: "read" | "write",
+): AdminPermission | null {
+  if (resource === "dashboard" && operation === "read") return "overview";
+  if (resource === "submissions" || resource === "submission-status") return "submissions";
+  if (resource === "settings") return "settings";
+  if (!isContentResource(resource)) return null;
+  if (resource === "mediaAssets") return "uploads";
+  const permissionByResource: Record<Exclude<ContentResource, "mediaAssets">, AdminPermission> = {
+    pages: "pages",
+    news: "news",
+    gallery: "gallery",
+    galleryAlbums: "gallery",
+    galleryPhotos: "gallery",
+    documents: "documents",
+    staff: "staff",
+    disclosure: "disclosure",
+  };
+  return permissionByResource[resource as Exclude<ContentResource, "mediaAssets">];
+}
+
+async function requireAdmin(permission: AdminPermission) {
+  const authorization = await authorizeAdminPermission(permission);
+  if ("status" in authorization) {
     return {
       response: NextResponse.json(
-        { error: "Your administrator session has expired." },
-        { status: 401 },
+        { error: authorization.error },
+        { status: authorization.status },
       ),
     };
   }
-  return { admin };
+  return { admin: authorization.admin };
 }
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const auth = await requireAdmin();
+  const { resource } = await context.params;
+  const permission = permissionForResource(resource, "read");
+  if (!permission) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const auth = await requireAdmin(permission);
   if ("response" in auth) return auth.response;
 
-  const { resource } = await context.params;
   const db = getFirebaseAdminFirestore();
   const url = new URL(request.url);
 
   try {
     if (resource === "dashboard") {
+      const canViewSubmissions = await hasAdminPermission(auth.admin, "submissions");
       const counts = await Promise.all(
         submissionCollections.map(async (collection) => {
           const snapshot = await db
@@ -94,29 +120,32 @@ export async function GET(
           return snapshot.data().count;
         }),
       );
-      const latestSnapshots = await Promise.all(
-        submissionCollections.map((collection) =>
-          db
-            .collection(collection)
-            .orderBy("createdAt", "desc")
-            .limit(10)
-            .get(),
-        ),
-      );
-      const latest = latestSnapshots
-        .flatMap((snapshot, index) =>
-          snapshot.docs.map((doc) =>
-            serialize(doc.id, {
-              ...doc.data(),
-              submissionType: submissionCollections[index],
-            }),
+      let latest: Record<string, unknown>[] = [];
+      if (canViewSubmissions) {
+        const latestSnapshots = await Promise.all(
+          submissionCollections.map((collection) =>
+            db
+              .collection(collection)
+              .orderBy("createdAt", "desc")
+              .limit(10)
+              .get(),
           ),
-        )
-        .sort(
-          (a, b) =>
-            Date.parse(String(b.createdAt)) - Date.parse(String(a.createdAt)),
-        )
-        .slice(0, 10);
+        );
+        latest = latestSnapshots
+          .flatMap((snapshot, index) =>
+            snapshot.docs.map((doc) =>
+              serialize(doc.id, {
+                ...doc.data(),
+                submissionType: submissionCollections[index],
+              }),
+            ),
+          )
+          .sort(
+            (a, b) =>
+              Date.parse(String(b.createdAt)) - Date.parse(String(a.createdAt)),
+          )
+          .slice(0, 10);
+      }
 
       return NextResponse.json({
         counts: {
@@ -206,10 +235,12 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const auth = await requireAdmin();
+  const { resource } = await context.params;
+  const permission = permissionForResource(resource, "write");
+  if (!permission) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const auth = await requireAdmin(permission);
   if ("response" in auth) return auth.response;
 
-  const { resource } = await context.params;
   let body: unknown;
   try {
     body = await request.json();
@@ -327,10 +358,12 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const auth = await requireAdmin();
+  const { resource } = await context.params;
+  const permission = permissionForResource(resource, "write");
+  if (!permission) return NextResponse.json({ error: "This item cannot be deleted." }, { status: 404 });
+  const auth = await requireAdmin(permission);
   if ("response" in auth) return auth.response;
 
-  const { resource } = await context.params;
   if (!isContentResource(resource)) {
     return NextResponse.json(
       { error: "This item cannot be deleted." },

@@ -12,9 +12,36 @@ import {
 } from "./managers";
 import { OverviewPanel, SubmissionsPanel } from "./dashboard-panels";
 import { api, tabs, type DashboardData, type Submission, type Tab } from "./shared";
+import { RoleManagementPanel } from "./role-management";
+import type { AdminPermission } from "@/lib/admin-permissions";
 
-export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string }) {
-  const [tab, setTab] = useState<Tab>("overview");
+export function AdminConsole({
+  initialAdminEmail,
+  initialPermissions,
+  initialSuperadmin,
+}: {
+  initialAdminEmail: string;
+  initialPermissions: AdminPermission[];
+  initialSuperadmin: boolean;
+}) {
+  const tabPermission: Partial<Record<Tab, AdminPermission>> = {
+    overview: "overview",
+    submissions: "submissions",
+    content: "pages",
+    settings: "settings",
+    news: "news",
+    uploads: "uploads",
+    gallery: "gallery",
+    documents: "documents",
+    staff: "staff",
+    disclosure: "disclosure",
+  };
+  const visibleTabs = tabs.filter((item) =>
+    item.id === "roles"
+      ? initialSuperadmin
+      : initialSuperadmin || (tabPermission[item.id] !== undefined && initialPermissions.includes(tabPermission[item.id]!)),
+  );
+  const [tab, setTab] = useState<Tab>(visibleTabs[0]?.id ?? "overview");
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [search, setSearch] = useState("");
@@ -61,8 +88,8 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
   }, [search, status]);
 
   useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
+    if (initialSuperadmin || initialPermissions.includes("overview")) void loadDashboard();
+  }, [initialPermissions, initialSuperadmin, loadDashboard]);
 
   useEffect(() => {
     if (tab === "submissions") void loadSubmissions();
@@ -180,7 +207,7 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
           aria-label="Admin sections"
           className="mb-6 flex gap-2 overflow-x-auto pb-2"
         >
-          {tabs.map((item) => (
+          {visibleTabs.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -196,9 +223,14 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
         </nav>
 
         <main id="main-content">
+          {visibleTabs.length === 0 && (
+            <p className="rounded-xl border border-border bg-white p-5 text-sm text-text-secondary">
+              This role has no admin section access yet. Ask a superadmin to assign powers.
+            </p>
+          )}
           <div className="mb-6">
             <h1 className="text-3xl font-semibold leading-9">
-              {tabs.find((item) => item.id === tab)?.label}
+              {visibleTabs.find((item) => item.id === tab)?.label}
             </h1>
             <p className="text-sm font-normal leading-5 mt-2 text-text-muted">
               Manage school enquiries, website content and published
@@ -215,16 +247,17 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
             </div>
           )}
 
-          {tab === "overview" && (
+          {tab === "overview" && (initialSuperadmin || initialPermissions.includes("overview")) && (
             <OverviewPanel
               dashboard={dashboard}
               loading={loading}
               countCards={countCards}
+              canViewSubmissions={initialSuperadmin || initialPermissions.includes("submissions")}
               onViewAll={() => setTab("submissions")}
             />
           )}
 
-          {tab === "submissions" && (
+          {tab === "submissions" && (initialSuperadmin || initialPermissions.includes("submissions")) && (
             <SubmissionsPanel
               loading={loading}
               submissions={submissions}
@@ -237,10 +270,10 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
               onUpdateStatus={updateStatus}
             />
           )}
-          {tab === "content" && <PagesManager onSaved={revalidate} />}
-          {tab === "settings" && <SettingsManager onSaved={revalidate} />}
-          {tab === "news" && <NewsManager onSaved={revalidate} />}
-          {tab === "uploads" && (
+          {tab === "content" && (initialSuperadmin || initialPermissions.includes("pages")) && <PagesManager onSaved={revalidate} />}
+          {tab === "settings" && (initialSuperadmin || initialPermissions.includes("settings")) && <SettingsManager onSaved={revalidate} />}
+          {tab === "news" && (initialSuperadmin || initialPermissions.includes("news")) && <NewsManager onSaved={revalidate} />}
+          {tab === "uploads" && (initialSuperadmin || initialPermissions.includes("uploads")) && (
             <div className="grid gap-4 lg:grid-cols-2">
               <CloudinaryUpload folder="sis-school/images" />
               <CloudinaryUpload folder="sis-school/documents" />
@@ -250,7 +283,7 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
               </p>
             </div>
           )}
-          {tab === "gallery" && (
+          {tab === "gallery" && (initialSuperadmin || initialPermissions.includes("gallery")) && (
             <div className="space-y-8">
               <section>
                 <h2 className="mb-2 font-semibold">
@@ -282,7 +315,7 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
               </section>
             </div>
           )}
-          {tab === "documents" && (
+          {tab === "documents" && (initialSuperadmin || initialPermissions.includes("documents")) && (
             <div className="space-y-6">
               <div className="rounded-2xl border border-border bg-white p-5 text-sm text-text-secondary">
                 <h2 className="mb-2 font-semibold text-text-primary">
@@ -338,7 +371,7 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
               />
             </div>
           )}
-          {tab === "staff" && (
+          {tab === "staff" && (initialSuperadmin || initialPermissions.includes("staff")) && (
             <JsonRecordManager
               resource="staff"
               title="Staff member"
@@ -356,7 +389,7 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
               onSaved={revalidate}
             />
           )}
-          {tab === "disclosure" && (
+          {tab === "disclosure" && (initialSuperadmin || initialPermissions.includes("disclosure")) && (
             <div className="space-y-4">
               <div className="rounded-xl border border-border bg-white p-4 text-sm text-text-secondary">
                 <h2 className="mb-2 font-semibold text-text-primary">
@@ -390,6 +423,7 @@ export function AdminConsole({ initialAdminEmail }: { initialAdminEmail: string 
               />
             </div>
           )}
+          {tab === "roles" && initialSuperadmin && <RoleManagementPanel />}
         </main>
       </div>
     </div>
