@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RoleManagementPanel } from "@/components/admin/console/role-management";
+import { AdminProfileShell } from "@/components/admin/admin-profile-shell";
 import { verifyAdminSession } from "@/lib/admin-auth";
 import { getAdminAccess } from "@/lib/admin-rbac";
 
@@ -10,8 +11,14 @@ export default async function AdminUsersPage() {
   const access = await getAdminAccess(admin);
   if (!access.superadmin) redirect("/403");
   return (
-    <main className="min-h-screen bg-[#f7f8fc] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-[1500px] space-y-6">
+    <AdminProfileShell
+      email={admin.email || "School administrator"}
+      role="Super Admin"
+      permissions={access.permissions}
+      superadmin={access.superadmin}
+      activeSection="roles"
+    >
+      <main className="mx-auto max-w-[1500px] space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Link
@@ -39,7 +46,7 @@ export default async function AdminUsersPage() {
           </Link>
         </div>
         <RoleManagementPanel />
-      </div>
-    </main>
+      </main>
+    </AdminProfileShell>
   );
 }

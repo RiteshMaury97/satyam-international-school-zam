@@ -20,10 +20,8 @@ export async function GET(request: NextRequest) {
   const id = url.searchParams.get("id");
   const collection = url.searchParams.get("collection");
   const kind = url.searchParams.get("kind");
-  if (
-    !id ||
-    !allowedCollections.includes(collection as (typeof allowedCollections)[number])
-  ) {
+  const collectionName = allowedCollections.find((candidate) => candidate === collection);
+  if (!id || !collectionName) {
     return NextResponse.json(
       { error: "A valid submission attachment is required." },
       { status: 400 },
@@ -32,11 +30,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const snapshot = await getFirebaseAdminFirestore()
-      .collection(collection)
+      .collection(collectionName)
       .doc(id)
       .get();
     const data = snapshot.data();
-    const attachment = collection === "admissionEnquiries" && typeof kind === "string"
+    const attachment = collectionName === "admissionEnquiries" && typeof kind === "string"
       ? (Array.isArray(data?.attachments) ? data.attachments.find((item: unknown) => typeof item === "object" && item !== null && "kind" in item && item.kind === kind) : undefined)
       : data?.attachment;
     if (
@@ -53,11 +51,12 @@ export async function GET(request: NextRequest) {
     }
 
     const expiresAt = Math.floor(Date.now() / 1000) + 300;
+    const resourceType = attachment.resourceType === "image" ? "image" : "raw";
     const downloadUrl = getCloudinary().utils.private_download_url(
       attachment.publicId,
       attachment.format,
       {
-        resource_type: "raw",
+        resource_type: resourceType,
         type: "authenticated",
         expires_at: expiresAt,
         attachment: true,

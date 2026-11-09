@@ -1,10 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
-import type { UploadApiResponse } from "cloudinary";
 import { admissionEnquirySchema } from "@/lib/admission-schema";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getCloudinary } from "@/lib/cloudinary";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 
 export const runtime = "nodejs";
@@ -14,8 +11,14 @@ const WINDOW_MS = 60 * 60 * 1000;
 const documentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar", "transferCertificate"] as const;
 const requiredDocumentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar"] as const;
 
-type AdmissionAttachment = { kind: string; publicId: string; format: string; originalName: string; contentType: string; size: number };
+type AdmissionAttachment = { kind: string; publicId: string; resourceType: "image" | "raw"; format: string; originalName: string; contentType: string; size: number };
 class InvalidAdmissionAttachment extends Error {}
+class CloudinaryUploadError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+    this.name = "CloudinaryUploadError";
+  }
+}
 
 async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionAttachment> {
   const formats: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
@@ -28,15 +31,34 @@ async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionA
   const valid = file.type === "application/pdf" ? buffer.subarray(0, 5).toString() === "%PDF-" : file.type === "image/jpeg" ? buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff : buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
   if (!valid) throw new InvalidAdmissionAttachment(`${kind} does not match the selected file type.`);
   const publicId = randomUUID();
-  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
-    const stream = getCloudinary().uploader.upload_stream({ folder: "sis-school/admission-applications", public_id: publicId, resource_type: "raw", type: "authenticated", overwrite: false }, (error, uploaded) => {
-      if (error) reject(error);
-      else if (!uploaded) reject(new Error("The document upload did not complete."));
-      else resolve(uploaded);
-    });
-    Readable.from([buffer]).pipe(stream);
+  const resourceType = file.type.startsWith("image/") ? "image" : "raw";
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) throw new Error("Cloudinary configuration is missing.");
+
+  const form = new FormData();
+  form.append("file", new Blob([buffer], { type: file.type }), file.name);
+  form.append("folder", "sis-school/admission-applications");
+  form.append("public_id", publicId);
+  form.append("type", "authenticated");
+  form.append("overwrite", "false");
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resourceType}/upload`, {
+    method: "POST",
+    headers: { Authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString("base64")}` },
+    body: form,
+    cache: "no-store",
   });
-  return { kind, publicId: result.public_id, format: result.format || format, originalName: file.name.slice(0, 180), contentType: file.type, size: file.size };
+  const result = await response.json().catch(() => ({})) as {
+    public_id?: string;
+    format?: string;
+    error?: { message?: string };
+  };
+  if (!response.ok || !result.public_id) {
+    const message = response.headers.get("X-Cld-Error") || result.error?.message || "Cloudinary rejected the document upload.";
+    throw new CloudinaryUploadError(response.status, message);
+  }
+  return { kind, publicId: result.public_id, resourceType, format: result.format || format, originalName: file.name.slice(0, 180), contentType: file.type, size: file.size };
 }
 
 function getClientIp(request: NextRequest): string {
@@ -79,7 +101,7 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
 
 async function enforceRateLimit(ipHash: string): Promise<boolean> {
   const db = getFirebaseAdminFirestore();
-  const ref = db.collection("admissionRateLimits").doc(ipHash);
+  const ref = db.collection("admissionRateLimitsV2").doc(ipHash);
   const now = Date.now();
 
   return db.runTransaction(async (transaction) => {
@@ -105,6 +127,17 @@ async function enforceRateLimit(ipHash: string): Promise<boolean> {
   });
 }
 
+async function releaseRateLimit(ipHash: string): Promise<void> {
+  const ref = getFirebaseAdminFirestore().collection("admissionRateLimitsV2").doc(ipHash);
+  await getFirebaseAdminFirestore().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    if (!snapshot.exists) return;
+    const count = typeof snapshot.data()?.count === "number" ? snapshot.data()!.count as number : 0;
+    if (count <= 1) transaction.update(ref, { count: 0, updatedAt: new Date() });
+    else transaction.update(ref, { count: count - 1, updatedAt: new Date() });
+  });
+}
+
 async function sendNotification(enquiry: Record<string, string>, attachmentNames: string[]): Promise<void> {
   await sendAdminFormNotification({
     subject: "New admission application | Satyam International School",
@@ -118,6 +151,7 @@ async function sendNotification(enquiry: Record<string, string>, attachmentNames
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
   const ipHash = sha256(ip);
+  let rateLimitReserved = false;
 
   let body: unknown;
   const files = new Map<string, File>();
@@ -152,7 +186,10 @@ export async function POST(request: NextRequest) {
   }
 
   const payload = body as Record<string, unknown>;
-  if (typeof payload.guardianIsParent === "string") payload.guardianIsParent = payload.guardianIsParent === "true";
+  for (const field of ["guardianIsParent", "consent"] as const) {
+    if (payload[field] === "true") payload[field] = true;
+    else if (payload[field] === "false") payload[field] = false;
+  }
   const turnstileToken =
     typeof payload.turnstileToken === "string" ? payload.turnstileToken : "";
   const parsed = admissionEnquirySchema.safeParse(payload);
@@ -197,7 +234,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const allowed = await enforceRateLimit(ipHash);
+    const production = process.env.NODE_ENV === "production";
+    const allowed = !production || await enforceRateLimit(ipHash);
     if (!allowed) {
       return NextResponse.json(
         {
@@ -207,6 +245,7 @@ export async function POST(request: NextRequest) {
         { status: 429 },
       );
     }
+    rateLimitReserved = production;
 
     const { website, aadhaarNumber, panNumber, ...enquiry } = parsed.data;
     void website;
@@ -224,6 +263,7 @@ export async function POST(request: NextRequest) {
     };
 
     const saved = await db.collection("admissionEnquiries").add(document);
+    rateLimitReserved = false;
 
     try {
       const notificationData: Record<string, string> = {
@@ -254,7 +294,19 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
   } catch (error) {
+    if (rateLimitReserved) {
+      try {
+        await releaseRateLimit(ipHash);
+      } catch (releaseError) {
+        console.error("Could not release failed admission rate-limit reservation:", releaseError);
+      }
+    }
     if (error instanceof InvalidAdmissionAttachment) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof CloudinaryUploadError && error.status === 403) {
+      console.error("Cloudinary rejected an admission document upload:", error.message);
+      return NextResponse.json({ error: "The document storage service rejected an upload. Please retry with JPG, PNG, or PDF files, or contact the school office if the problem continues." }, { status: 503 });
+    }
+    if (error instanceof CloudinaryUploadError) console.error("Cloudinary admission document upload failed:", error.status, error.message);
     console.error("Admission enquiry submission failed:", error);
     return NextResponse.json(
       {

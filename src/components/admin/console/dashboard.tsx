@@ -11,7 +11,7 @@ import {
   PagesManager,
   SettingsManager,
 } from "./managers";
-import { OverviewPanel, SubmissionsPanel } from "./dashboard-panels";
+import { ContactEnquiriesPanel, OverviewPanel, SubmissionsPanel } from "./dashboard-panels";
 import { api, tabs, type DashboardData, type Submission, type Tab } from "./shared";
 import { RoleManagementPanel } from "./role-management";
 import type { AdminPermission } from "@/lib/admin-permissions";
@@ -26,10 +26,14 @@ export function AdminConsole({
   initialAdminEmail,
   initialPermissions,
   initialSuperadmin,
+  initialTab = "overview",
+  initialSubmissionType,
 }: {
   initialAdminEmail: string;
   initialPermissions: AdminPermission[];
   initialSuperadmin: boolean;
+  initialTab?: Tab;
+  initialSubmissionType?: string;
 }) {
   const tabPermission: Partial<Record<Tab, AdminPermission>> = {
     overview: "overview",
@@ -49,7 +53,7 @@ export function AdminConsole({
       ? initialSuperadmin
       : initialSuperadmin || (tabPermission[item.id] !== undefined && initialPermissions.includes(tabPermission[item.id]!)),
   );
-  const [tab, setTab] = useState<Tab>(visibleTabs[0]?.id ?? "overview");
+  const [tab, setTab] = useState<Tab>(visibleTabs.some((item) => item.id === initialTab) ? initialTab : visibleTabs[0]?.id ?? "overview");
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [search, setSearch] = useState("");
@@ -87,6 +91,7 @@ export function AdminConsole({
     setError("");
     try {
       const query = new URLSearchParams({ search, status });
+      if (initialSubmissionType) query.set("type", initialSubmissionType);
       const result = await api<{ submissions: Submission[] }>(
         `/api/admin/submissions?${query.toString()}`,
       );
@@ -100,7 +105,7 @@ export function AdminConsole({
     } finally {
       setLoading(false);
     }
-  }, [search, status]);
+  }, [initialSubmissionType, search, status]);
 
   useEffect(() => {
     if (initialSuperadmin || initialPermissions.includes("overview")) void loadDashboard();
@@ -138,6 +143,30 @@ export function AdminConsole({
         cause instanceof Error ? cause.message : "Status could not be updated.",
       );
     }
+  }
+
+  async function addEnquiry(values: Record<string, unknown>) {
+    setError("");
+    await api("/api/admin/submissions", {
+      method: "POST",
+      body: JSON.stringify(values),
+    });
+    await loadSubmissions();
+    await loadDashboard();
+  }
+
+  async function addSubmissionNote(row: Submission, note: string) {
+    setError("");
+    await api("/api/admin/submission-status", {
+      method: "POST",
+      body: JSON.stringify({
+        action: "add-note",
+        id: row.id,
+        collection: row.submissionType,
+        note,
+      }),
+    });
+    await loadSubmissions();
   }
 
   const filteredForExport = useMemo(() => submissions, [submissions]);
@@ -195,9 +224,12 @@ export function AdminConsole({
 
   const countCards = dashboard
     ? ([
-        ["New admission enquiries", dashboard.counts.admissions],
-        ["New general enquiries", dashboard.counts.enquiries],
-        ["New complaints", dashboard.counts.complaints],
+        ["Online admission forms", dashboard.byType.admissionEnquiries.total, dashboard.byType.admissionEnquiries.new, dashboard.byType.admissionEnquiries.contacted, dashboard.byType.admissionEnquiries.closed],
+        ["Contact enquiries", dashboard.byType.generalEnquiries.total, dashboard.byType.generalEnquiries.new, dashboard.byType.generalEnquiries.contacted, dashboard.byType.generalEnquiries.closed],
+        ["Parent complaints", dashboard.byType.parentComplaints.total, dashboard.byType.parentComplaints.new, dashboard.byType.parentComplaints.contacted, dashboard.byType.parentComplaints.closed],
+        ["Student complaints", dashboard.byType.studentComplaints.total, dashboard.byType.studentComplaints.new, dashboard.byType.studentComplaints.contacted, dashboard.byType.studentComplaints.closed],
+        ["Privacy requests", dashboard.byType.privacyRequests.total, dashboard.byType.privacyRequests.new, dashboard.byType.privacyRequests.contacted, dashboard.byType.privacyRequests.closed],
+        ["All submissions", dashboard.counts.total, dashboard.counts.new, dashboard.counts.contacted, dashboard.counts.closed],
       ] as const)
     : [];
 
@@ -211,22 +243,54 @@ export function AdminConsole({
           <button className="rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden" aria-label="Close menu" onClick={() => setMobileNavOpen(false)}><X size={20}/></button>
         </div>
         <nav aria-label="Admin sections" className="flex-1 space-y-1 overflow-y-auto px-4 py-5">
-          {visibleTabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setTab(item.id);
-                setError("");
-                setMobileNavOpen(false);
-              }}
-              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors ${tab === item.id ? "bg-[#ed6a08] text-white shadow-lg shadow-orange-950/20" : "text-slate-200 hover:bg-white/10 hover:text-white"}`}
-            >
-              {(() => { const Icon = navIcons[item.id]; return <Icon size={21} weight={tab === item.id ? "fill" : "regular"} aria-hidden="true"/>; })()}
-              <span>{item.label === "Overview" ? "Dashboard" : item.label}</span>
-              {item.id !== "overview" && <span className="ml-auto text-slate-400" aria-hidden="true">⌄</span>}
-            </button>
-          ))}
+          {visibleTabs.map((item) => {
+            const destinations: Record<Tab, string> = {
+              overview: "/admin",
+              submissions: "/admin/submissions",
+              content: "/admin/pages",
+              settings: "/admin/settings",
+              news: "/admin/news",
+              calendar: "/admin/calendar-notices",
+              uploads: "/admin/uploads",
+              gallery: "/admin/gallery",
+              documents: "/admin/documents",
+              staff: "/admin/staff",
+              disclosure: "/admin/disclosure",
+              roles: "/admin/users",
+            };
+            const Icon = navIcons[item.id];
+            const selected = tab === item.id && !initialSubmissionType;
+            return <div key={item.id}>
+              <Link
+                href={destinations[item.id]}
+                onClick={() => setMobileNavOpen(false)}
+                aria-current={selected ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors ${selected ? "bg-[#ed6a08] text-white shadow-lg shadow-orange-950/20" : "text-slate-200 hover:bg-white/10 hover:text-white"}`}
+              >
+                <Icon size={21} weight={selected ? "fill" : "regular"} aria-hidden="true" />
+                <span>{item.label === "Overview" ? "Dashboard" : item.label}</span>
+                {item.id === "submissions" && <span className="ml-auto text-slate-400" aria-hidden="true">⌄</span>}
+              </Link>
+              {item.id === "submissions" && (initialSuperadmin || initialPermissions.includes("submissions")) && (
+                <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                  {([
+                    ["Online admission", "admissionEnquiries", "online-admission"],
+                    ["Contact enquiries", "generalEnquiries", "contact"],
+                    ["Parent complaints", "parentComplaints", "parent-complaints"],
+                    ["Student complaints", "studentComplaints", "student-complaints"],
+                    ["Privacy requests", "privacyRequests", "privacy-requests"],
+                  ] as const).map(([label, type, slug]) => <Link key={type} href={`/admin/submissions/${slug}`} onClick={() => setMobileNavOpen(false)} className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialSubmissionType === type ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>{label}</Link>)}
+                </div>
+              )}
+            </div>;
+          })}
+          <Link
+            href="/admin/profile"
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <UserCircle size={21} aria-hidden="true" />
+            <span>My profile</span>
+          </Link>
         </nav>
         <div className="border-t border-white/15 p-4">
           <div className="flex items-center gap-2 rounded-xl px-2 py-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ed6a08] text-lg font-semibold">{(adminEmail[0] || "A").toUpperCase()}</span><Link href="/admin/profile" className="min-w-0 flex-1 rounded-lg px-1 py-1 text-white hover:text-orange-200"><span className="block truncate text-sm font-semibold">{adminEmail}</span><span className="block text-xs text-slate-300">{initialSuperadmin ? "Superadmin · Profile" : "Administrator · Profile"}</span></Link><button onClick={() => void logout()} aria-label="Sign out" title="Sign out" className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"><SignOut size={19}/></button></div>
@@ -255,11 +319,12 @@ export function AdminConsole({
           )}
           <div className="mb-6">
             <h1 className="text-3xl font-semibold leading-9">
-              {visibleTabs.find((item) => item.id === tab)?.label}
+              {initialSubmissionType ? ({ admissionEnquiries: "Online Admission Forms", generalEnquiries: "Contact Enquiries", contactEnquiries: "Contact Enquiries", parentComplaints: "Parent Complaints", studentComplaints: "Student Complaints", privacyRequests: "Privacy Requests" } as Record<string, string>)[initialSubmissionType] : visibleTabs.find((item) => item.id === tab)?.label}
             </h1>
             <p className="text-sm font-normal leading-5 mt-2 text-text-muted">
-              Manage school enquiries, website content and published
-              information.
+              {initialSubmissionType === "contactEnquiries"
+                ? "Manage enquiries, admission queries and general messages received from the website."
+                : "Manage school enquiries, website content and published information."}
             </p>
           </div>
 
@@ -283,7 +348,14 @@ export function AdminConsole({
           )}
 
           {tab === "submissions" && (initialSuperadmin || initialPermissions.includes("submissions")) && (
-            <SubmissionsPanel
+            initialSubmissionType === "contactEnquiries" ? <ContactEnquiriesPanel
+              loading={loading}
+              submissions={submissions}
+              onUpdateStatus={updateStatus}
+              onExport={exportCsv}
+              onAddEnquiry={addEnquiry}
+              onAddNote={addSubmissionNote}
+            /> : <SubmissionsPanel
               loading={loading}
               submissions={submissions}
               search={search}

@@ -126,18 +126,7 @@ export function AdminProfilePanel() {
     ["Two-factor authentication", <StatusPill key="mfa" ok={Boolean(profile?.mfaEnabled)} yes="Enabled" no="Not enabled" />],
   ] as const;
 
-  return <div className="min-h-screen bg-[#fbf7f4] text-[#101d49]">
-    <header className="sticky top-0 z-20 border-b border-orange-200 bg-white/95 backdrop-blur"><div className="mx-auto flex min-h-[72px] max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-7"><Link href="/admin" className="flex items-center gap-3 text-[#142456] no-underline"><Image src="/sis-logo.png" alt="" width={46} height={46} className="size-11 object-contain" /><span><strong className="block text-sm font-extrabold leading-5 sm:text-lg">Satyam International School</strong><span className="text-xs text-slate-600">Admin Console</span></span></Link><div className="flex items-center gap-2 sm:gap-4"><Link href="/admin" className="hidden items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#142456] hover:border-orange-300 sm:inline-flex"><House size={17} />Dashboard</Link><span className="grid size-10 place-items-center rounded-full bg-orange-600 font-bold text-white">{profile?.displayName?.[0]?.toUpperCase() || "A"}</span><span className="hidden max-w-[180px] sm:block"><strong className="block truncate text-sm">{profile?.displayName || "Admin User"}</strong><span className="block text-xs text-slate-500">{profile?.role || "Administrator"}</span></span></div></div></header>
-    <aside className="fixed bottom-0 left-0 top-[73px] z-10 hidden w-[238px] border-r border-[#f0ddd2] bg-white px-3 py-5 lg:block">
-      <nav aria-label="Admin navigation" className="flex h-full flex-col gap-1">
-        <Link href="/admin" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#263354] hover:bg-orange-50 hover:text-orange-800"><House size={19} />Dashboard</Link>
-        {profile?.superadmin && <Link href="/admin/users" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-[#263354] hover:bg-orange-50 hover:text-orange-800"><UsersThree size={19} />Users &amp; Roles</Link>}
-        <Link href="/admin/profile" aria-current="page" className="mt-2 flex min-h-11 items-center gap-3 rounded-xl bg-orange-600 px-3 text-sm font-bold text-white shadow-sm"><User size={19} />My Profile</Link>
-        <div className="mt-auto border-t border-slate-100 pt-4"><Link href="/admin" className="flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-800"><ArrowRight size={15} className="rotate-180" />Back to admin dashboard</Link></div>
-      </nav>
-    </aside>
-
-    <div className="lg:pl-[238px]"><main className="mx-auto max-w-[1600px] px-4 pb-12 pt-6 sm:px-7 sm:pt-8">
+  return <main className="mx-auto max-w-[1500px]">
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs text-slate-600"><Link href="/admin" className="inline-flex items-center gap-1.5 font-semibold text-orange-700 hover:text-orange-900"><House size={15} />Home</Link><span aria-hidden="true">›</span><span aria-current="page" className="font-semibold text-[#142456]">My Profile</span></nav>
       <div className="flex flex-wrap items-end justify-between gap-4"><div className="flex items-center gap-3"><User size={34} weight="duotone" className="text-orange-600" /><div><h1 className="m-0 text-2xl font-extrabold tracking-tight sm:text-3xl">My Profile</h1><p className="mb-0 mt-1 text-sm text-slate-600">View and manage your profile, account details, roles, and security settings.</p></div></div><button type="button" onClick={() => { setActiveTab("personal"); setNotice(""); }} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-orange-700"><PencilSimple size={17} />Edit Profile</button></div>
 
@@ -163,7 +152,5 @@ export function AdminProfilePanel() {
 
         {activeTab === "activity" && <Panel title="Activity Log" icon={Clock} className="max-w-3xl"><p className="mt-0 text-sm text-slate-600">{profile?.superadmin ? "Recent actions by all administrators." : "Your recent account and content actions."}</p>{auditLoading ? <p className="text-sm text-slate-500">Loading activity…</p> : auditEntries.length ? <ol className="m-0 divide-y divide-slate-100 p-0">{auditEntries.map((entry) => <li key={entry.id} className="list-none py-3 first:pt-0"><div className="flex flex-wrap justify-between gap-2"><strong className="text-sm capitalize text-[#142456]">{entry.action.replaceAll(".", " ")}</strong><time className="text-xs text-slate-500">{dateLabel(entry.createdAt)}</time></div>{profile?.superadmin && <p className="mb-0 mt-1 text-xs font-semibold text-orange-800">{entry.actorEmail || "Administrator"}</p>}<p className="mb-0 mt-1 break-all text-xs text-slate-600">{entry.target}</p></li>)}</ol> : <p className="mb-0 rounded-xl bg-slate-50 p-4 text-sm text-slate-500">No logged actions yet. New changes will appear here.</p>}</Panel>}
       </div>}
-    </main>
-    <div aria-hidden="true" className="h-8 bg-[linear-gradient(175deg,transparent_0_34%,#ffd3b6_35%_69%,#ed6a08_70%)]" /></div>
-  </div>;
+  </main>;
 }

@@ -4,6 +4,7 @@ import { authorizeAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
 import type { AdminPermission } from "@/lib/admin-permissions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { generalEnquirySchema } from "@/lib/contact-form-schemas";
 
 export const runtime = "nodejs";
 
@@ -117,16 +118,22 @@ export async function GET(
   try {
     if (resource === "dashboard") {
       const canViewSubmissions = await hasAdminPermission(auth.admin, "submissions");
-      const counts = await Promise.all(
-        submissionCollections.map(async (collection) => {
-          const snapshot = await db
-            .collection(collection)
-            .where("status", "==", "new")
-            .count()
-            .get();
-          return snapshot.data().count;
-        }),
-      );
+      const collectionCounts = canViewSubmissions
+        ? await Promise.all(submissionCollections.map(async (collection) => {
+            const [total, fresh, contacted, closed] = await Promise.all([
+              db.collection(collection).count().get(),
+              db.collection(collection).where("status", "==", "new").count().get(),
+              db.collection(collection).where("status", "==", "contacted").count().get(),
+              db.collection(collection).where("status", "==", "closed").count().get(),
+            ]);
+            return {
+              total: total.data().count,
+              new: fresh.data().count,
+              contacted: contacted.data().count,
+              closed: closed.data().count,
+            };
+          }))
+        : submissionCollections.map(() => ({ total: 0, new: 0, contacted: 0, closed: 0 }));
       let latest: Record<string, unknown>[] = [];
       if (canViewSubmissions) {
         const latestSnapshots = await Promise.all(
@@ -156,10 +163,19 @@ export async function GET(
 
       return NextResponse.json({
         counts: {
-          admissions: counts[0],
-          enquiries: counts[1],
-          complaints: counts[2] + counts[3],
+          admissions: collectionCounts[0].total,
+          enquiries: collectionCounts[1].total,
+          parentComplaints: collectionCounts[2].total,
+          studentComplaints: collectionCounts[3].total,
+          privacyRequests: collectionCounts[4].total,
+          total: collectionCounts.reduce((sum, item) => sum + item.total, 0),
+          new: collectionCounts.reduce((sum, item) => sum + item.new, 0),
+          contacted: collectionCounts.reduce((sum, item) => sum + item.contacted, 0),
+          closed: collectionCounts.reduce((sum, item) => sum + item.closed, 0),
         },
+        byType: Object.fromEntries(
+          submissionCollections.map((collection, index) => [collection, collectionCounts[index]]),
+        ),
         latest,
       });
     }
@@ -169,12 +185,20 @@ export async function GET(
         .toLowerCase()
         .trim();
       const status = url.searchParams.get("status") || "all";
+      const type = url.searchParams.get("type");
+      if (type && type !== "contactEnquiries" && !submissionCollections.includes(type as (typeof submissionCollections)[number])) {
+        return NextResponse.json({ error: "Unknown submission type." }, { status: 400 });
+      }
+      const selectedCollections = type
+        ? type === "contactEnquiries"
+          ? ["generalEnquiries", "admissionEnquiries"] as const
+          : [type as (typeof submissionCollections)[number]]
+        : submissionCollections;
       const snapshots = await Promise.all(
-        submissionCollections.map((collection) =>
+        selectedCollections.map((collection) =>
           db
             .collection(collection)
             .orderBy("createdAt", "desc")
-            .limit(300)
             .get(),
         ),
       );
@@ -183,7 +207,7 @@ export async function GET(
           snapshot.docs.map((doc) =>
             serialize(doc.id, {
               ...doc.data(),
-              submissionType: submissionCollections[index],
+              submissionType: selectedCollections[index],
             }),
           ),
         )
@@ -268,8 +292,43 @@ export async function POST(
   const db = getFirebaseAdminFirestore();
 
   try {
+    if (resource === "submissions") {
+      const parsed = generalEnquirySchema.safeParse({ ...data, website: "" });
+      if (!parsed.success) {
+        return NextResponse.json(
+          { error: parsed.error.issues[0]?.message ?? "Check the enquiry fields." },
+          { status: 400 },
+        );
+      }
+      const { website, ...fields } = parsed.data;
+      void website;
+      const saved = await db.collection("generalEnquiries").add({
+        ...fields,
+        status: "new",
+        createdAt: FieldValue.serverTimestamp(),
+        createdBy: auth.admin.email || auth.admin.uid,
+      });
+      await auditAdminAction(auth.admin, "submission.created", `generalEnquiries/${saved.id}`);
+      return NextResponse.json({ saved: true, id: saved.id }, { status: 201 });
+    }
+
     if (resource === "submission-status") {
       const { id, collection, status } = data;
+      if (data.action === "add-note") {
+        if (typeof id !== "string" || !submissionCollections.includes(collection as (typeof submissionCollections)[number]) || typeof data.note !== "string" || !data.note.trim() || data.note.trim().length > 1000) {
+          return NextResponse.json({ error: "Enter a note of up to 1,000 characters." }, { status: 400 });
+        }
+        await db.collection(collection as string).doc(id).update({
+          adminNotes: FieldValue.arrayUnion({
+            note: data.note.trim(),
+            author: auth.admin.email || auth.admin.uid,
+            createdAt: new Date().toISOString(),
+          }),
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        await auditAdminAction(auth.admin, "submission.note_added", `${collection}/${id}`);
+        return NextResponse.json({ saved: true });
+      }
       if (
         typeof id !== "string" ||
         !submissionCollections.includes(

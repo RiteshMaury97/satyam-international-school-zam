@@ -22,7 +22,18 @@ export type Submission = RecordData & {
 };
 
 export type DashboardData = {
-  counts: { admissions: number; enquiries: number; complaints: number };
+  counts: {
+    admissions: number;
+    enquiries: number;
+    parentComplaints: number;
+    studentComplaints: number;
+    privacyRequests: number;
+    total: number;
+    new: number;
+    contacted: number;
+    closed: number;
+  };
+  byType: Record<string, { total: number; new: number; contacted: number; closed: number }>;
   latest: Submission[];
 };
 

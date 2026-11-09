@@ -1,7 +1,7 @@
 "use client";
 
 import { Turnstile } from "@marsidev/react-turnstile";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   CalendarBlank,
   CheckCircle,
@@ -36,6 +36,49 @@ const uploadFields = [
 const inputClass =
   "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
 const labelClass = "block text-sm font-semibold text-slate-800";
+const draftKey = "sis-admission-draft-v1";
+const emptyValues: Record<string, string | boolean> = {
+  studentName: "",
+  gender: "",
+  aadhaarNumber: "",
+  panNumber: "",
+  dateOfBirth: "",
+  classApplyingFor: "",
+  fatherName: "",
+  motherName: "",
+  guardianIsParent: false,
+  guardianName: "",
+  guardianRelation: "",
+  phone: "",
+  email: "",
+  address: "",
+  previousSchool: "",
+  previousSchoolAddress: "",
+  lastClassPassed: "",
+  board: "",
+  previousRollNumber: "",
+  previousResult: "",
+  message: "",
+  consent: false,
+  website: "",
+};
+const stepFields: Record<number, string[]> = {
+  0: ["studentName", "gender", "aadhaarNumber", "panNumber", "dateOfBirth", "classApplyingFor"],
+  1: ["fatherName", "motherName", "guardianIsParent", "guardianName", "guardianRelation", "phone", "email"],
+  2: ["previousSchool", "previousSchoolAddress", "lastClassPassed", "board", "previousRollNumber", "previousResult", "address", "message"],
+  4: ["consent"],
+};
+const fieldStep: Record<string, number> = Object.fromEntries(
+  Object.entries(stepFields).flatMap(([stepNumber, fields]) => fields.map((field) => [field, Number(stepNumber)])),
+);
+function isAllowedUpload(key: string, file: File): boolean {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  const photo = key === "studentPhoto";
+  const allowedExtensions = photo ? ["jpg", "jpeg", "png"] : ["jpg", "jpeg", "png", "pdf"];
+  const allowedMimeTypes = photo ? ["image/jpeg", "image/png"] : ["image/jpeg", "image/png", "application/pdf"];
+  return Boolean(extension && allowedExtensions.includes(extension)) &&
+    (!file.type || file.type === "application/octet-stream" || allowedMimeTypes.includes(file.type));
+}
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -99,82 +142,146 @@ function TextField({
 
 export function AdmissionForm() {
   const [step, setStep] = useState(0);
-  const [values, setFormValues] = useState<Record<string, string | boolean>>({
-    studentName: "",
-    gender: "",
-    aadhaarNumber: "",
-    panNumber: "",
-    dateOfBirth: "",
-    classApplyingFor: "",
-    fatherName: "",
-    motherName: "",
-    guardianIsParent: false,
-    guardianName: "",
-    guardianRelation: "",
-    phone: "",
-    email: "",
-    address: "",
-    previousSchool: "",
-    previousSchoolAddress: "",
-    lastClassPassed: "",
-    board: "",
-    previousRollNumber: "",
-    previousResult: "",
-    message: "",
-    consent: false,
-    website: "",
-  });
+  const [values, setFormValues] = useState<Record<string, string | boolean>>(emptyValues);
   const [files, setFiles] = useState<Record<string, File>>({});
   const [token, setToken] = useState("");
   const [turnstileKey, setTurnstileKey] = useState(0);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const [draftStatus, setDraftStatus] = useState("Drafts are saved in this browser.");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(draftKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { values?: Record<string, unknown>; step?: unknown };
+        const restored = { ...emptyValues };
+        for (const key of Object.keys(emptyValues)) {
+          if (key === "aadhaarNumber" || key === "panNumber" || key === "website") continue;
+          const value = parsed.values?.[key];
+          if (typeof value === typeof emptyValues[key]) restored[key] = value as string | boolean;
+        }
+        setFormValues(restored);
+        if (typeof parsed.step === "number" && Number.isInteger(parsed.step)) {
+          setStep(Math.max(0, Math.min(4, parsed.step)));
+        }
+        setDraftStatus("Draft restored. Re-enter Aadhaar/PAN and reselect documents for privacy.");
+      }
+    } catch {
+      try { localStorage.removeItem(draftKey); } catch { /* Storage can be disabled by browser policy. */ }
+      setDraftStatus("A saved draft could not be read. You can start a new one.");
+    } finally {
+      setDraftLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoaded || success) return;
+    const timeout = window.setTimeout(() => {
+      const draftValues = { ...values };
+      delete draftValues.aadhaarNumber;
+      delete draftValues.panNumber;
+      delete draftValues.website;
+      try {
+        localStorage.setItem(draftKey, JSON.stringify({ values: draftValues, step }));
+        setDraftStatus("Draft autosaved. Aadhaar/PAN and uploaded files are not stored in the browser.");
+      } catch {
+        setDraftStatus("Autosave is unavailable in this browser. Use Save Draft or keep this tab open.");
+      }
+    }, 400);
+    return () => window.clearTimeout(timeout);
+  }, [draftLoaded, step, success, values]);
 
   function update(name: string, value: string | boolean) {
+    setError("");
     setFormValues((current) => ({ ...current, [name]: value }));
   }
-  function nextStep() {
-    setError("");
-    const section = document.querySelector<HTMLElement>(
-      `[data-admission-step="${step}"]`,
-    );
-    const controls =
-      section?.querySelectorAll<
-        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-      >("input, select, textarea") ?? [];
+  function saveDraft() {
+    const draftValues = { ...values };
+    delete draftValues.aadhaarNumber;
+    delete draftValues.panNumber;
+    delete draftValues.website;
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ values: draftValues, step }));
+      setDraftStatus("Draft saved. Aadhaar/PAN and uploaded files are not stored in the browser.");
+    } catch {
+      setDraftStatus("Draft could not be saved in this browser.");
+    }
+  }
+  function validateCurrentStep(): boolean {
+    const section = document.querySelector<HTMLElement>(`[data-admission-step="${step}"]`);
+    const controls = section?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea") ?? [];
     for (const control of controls) {
       if (control.required && !control.checkValidity()) {
         control.reportValidity();
-        return;
+        return false;
       }
     }
+
+    if (step <= 2) {
+      const parsed = admissionEnquirySchema.safeParse(values);
+      const allowedFields = new Set(stepFields[step]);
+      const issues = parsed.success ? [] : parsed.error.issues.filter((issue) => allowedFields.has(String(issue.path[0] ?? "")));
+      if (issues.length) {
+        setError(issues.map((issue) => issue.message).join(" "));
+        return false;
+      }
+    }
+
     if (step === 3) {
-      const missing = uploadFields.find(
-        ([key, , required]) => required && !files[key],
-      );
-      if (missing) {
-        setError(`Upload ${missing[1].toLowerCase()} to continue.`);
-        return;
+      const fileIssues: string[] = [];
+      for (const [key, label, required] of uploadFields) {
+        const file = files[key];
+        if (required && !file) fileIssues.push(`Upload ${label.toLowerCase()}.`);
+        if (!file) continue;
+        if (file.size > 5 * 1024 * 1024) fileIssues.push(`${label} must be 5 MB or smaller.`);
+        if (!isAllowedUpload(key, file)) fileIssues.push(`${label} must be a JPG, PNG, or PDF${key === "studentPhoto" ? " image" : ""}.`);
+      }
+      if (fileIssues.length) {
+        setError(fileIssues.join(" "));
+        return false;
       }
     }
+    return true;
+  }
+  function nextStep() {
+    setError("");
+    if (!validateCurrentStep()) return;
     setStep((current) => Math.min(4, current + 1));
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    const parsed = admissionEnquirySchema.safeParse(values);
+    if (!parsed.success) {
+      const firstIssue = parsed.error.issues[0];
+      const invalidStep = fieldStep[String(firstIssue?.path[0] ?? "")] ?? 0;
+      setStep(invalidStep);
+      setError(parsed.error.issues.filter((issue) => (fieldStep[String(issue.path[0] ?? "")] ?? 0) === invalidStep).map((issue) => issue.message).join(" ") || "Check the required fields.");
+      return;
+    }
+    const fileIssues: string[] = [];
+    for (const [key, label, required] of uploadFields) {
+      const file = files[key];
+      if (required && !file) fileIssues.push(`Upload ${label.toLowerCase()}.`);
+      if (file && file.size > 5 * 1024 * 1024) fileIssues.push(`${label} must be 5 MB or smaller.`);
+      if (file) {
+        if (!isAllowedUpload(key, file)) fileIssues.push(`${label} has an unsupported file type.`);
+      }
+    }
+    if (fileIssues.length) {
+      setStep(3);
+      setError(fileIssues.join(" "));
+      return;
+    }
     if (!token) {
       setError("Complete the security check before submitting.");
       return;
     }
     if (!values.consent) {
       setError("Please agree to the privacy policy before submitting.");
-      return;
-    }
-    const parsed = admissionEnquirySchema.safeParse(values);
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Check the required fields.");
-      setStep(0);
       return;
     }
     setSaving(true);
@@ -196,6 +303,7 @@ export function AdmissionForm() {
         setToken("");
         return;
       }
+      localStorage.removeItem(draftKey);
       setSuccess(true);
     } catch {
       setError("We could not connect to the school server. Please try again.");
@@ -585,6 +693,7 @@ export function AdmissionForm() {
                         }
                         required={required}
                         onChange={(e) => {
+                          setError("");
                           const file = e.target.files?.[0];
                           if (file)
                             setFiles((current) => ({
@@ -692,7 +801,7 @@ export function AdmissionForm() {
             {error}
           </p>
         )}
-        <div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-slate-200 pt-4">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
           <button
             type="button"
             onClick={() => {
@@ -704,6 +813,16 @@ export function AdmissionForm() {
           >
             ← Back
           </button>
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={saveDraft}
+              className="rounded-lg border border-orange-500 px-4 py-2.5 text-sm font-semibold text-orange-800 transition hover:bg-orange-50"
+            >
+              Save Draft
+            </button>
+            <span aria-live="polite" className="text-xs text-slate-500">{draftStatus}</span>
+          </div>
           {step < 4 ? (
             <button
               type="button"
