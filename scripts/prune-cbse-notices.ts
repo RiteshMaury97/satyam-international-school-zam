@@ -126,4 +126,4 @@ async function main() {
   );
 }
 
-main().finally(() => app.delete());
+void main();

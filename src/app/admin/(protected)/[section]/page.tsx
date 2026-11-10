@@ -10,9 +10,10 @@ const sections: Record<
   { tab: Tab; permission?: AdminPermission; superadmin?: boolean }
 > = {
   submissions: { tab: "submissions", permission: "submissions" },
+  careers: { tab: "careers", permission: "careers" },
   "cbse-notices": { tab: "cbseNotices", permission: "cbseNotices" },
   settings: { tab: "settings", permission: "settings" },
-  news: { tab: "news", permission: "news" },
+  news: { tab: "news", permission: "calendar" },
   "calendar-notices": { tab: "calendar", permission: "calendar" },
   uploads: { tab: "uploads", permission: "uploads" },
   gallery: { tab: "gallery", permission: "gallery" },

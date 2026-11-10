@@ -19,6 +19,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import type { CbseNotice, CbseNoticeEditable } from "@/lib/cbse-notice-types";
+import { compareCbseNoticesNewestFirst } from "@/lib/cbse-notice-sort";
 import { api } from "./shared";
 
 type Counts = {
@@ -248,7 +249,7 @@ export function CbseNoticesManager() {
         (!fromDate || (published && published >= fromDate)) &&
         (!toDate || (published && published <= toDate))
       );
-    });
+    }).sort(compareCbseNoticesNewestFirst);
   }, [
     category,
     fromDate,

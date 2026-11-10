@@ -49,7 +49,7 @@ const permissionByTab: Partial<Record<Tab, AdminPermission>> = {
   cbseNotices: "cbseNotices",
   content: "pages",
   settings: "settings",
-  news: "news",
+  news: "calendar",
   calendar: "calendar",
   uploads: "uploads",
   gallery: "gallery",

@@ -11,6 +11,13 @@ export type SchoolCalendarItem = {
   academicYear: string;
   summary?: string;
   body?: string;
+  documentUrl?: string;
+  documentName?: string;
+  category?: string;
+  archived?: boolean;
+  className?: string;
+  session?: string;
+  pinned?: boolean;
 };
 
 function value(data: Record<string, unknown>, key: string): string {
@@ -59,10 +66,20 @@ export const getPublicNotices = unstable_cache(
           description: value(data, "summary"),
           summary: value(data, "summary"),
           body: value(data, "body"),
+          documentUrl: value(data, "documentUrl"),
+          documentName: value(data, "documentName"),
+          category: value(data, "category"),
+          archived: data.archived === true,
+          className: value(data, "className"),
+          session: value(data, "session"),
+          pinned: data.pinned === true,
           academicYear: "",
         };
       })
-      .filter((notice) => notice.title)
+      .filter((notice) => {
+        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+        return notice.title && notice.archived !== true && (!notice.date || notice.date <= today);
+      })
       .sort((a, b) => b.date.localeCompare(a.date));
   },
   ["school-public-notices"],

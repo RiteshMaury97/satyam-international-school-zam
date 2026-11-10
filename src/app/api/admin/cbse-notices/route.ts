@@ -148,6 +148,11 @@ export async function PATCH(request: NextRequest) {
         { status: 404 },
       );
     const current = snapshot.data() ?? {};
+    const sourceTag = current.isAutomatic === true ? "CBSE" : "School";
+    const tags = [
+      sourceTag,
+      ...new Set(edited.tags.filter((tag) => tag !== "CBSE" && tag !== "School")),
+    ];
     const mutableKeys = [
       "title",
       "description",
@@ -195,6 +200,7 @@ export async function PATCH(request: NextRequest) {
     });
     await ref.update({
       ...edited,
+      tags,
       isPublished: edited.status === "published",
       manualFields: [...manualFields],
       revisionHistory: history,

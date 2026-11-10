@@ -10,6 +10,11 @@ export const ADMIN_PERMISSION_CATALOG = [
     description: "Review enquiries and complaints, and update their status.",
   },
   {
+    id: "careers",
+    label: "Careers",
+    description: "Manage vacancies, applications, interviews, and recruitment records.",
+  },
+  {
     id: "cbseNotices",
     label: "CBSE notices",
     description: "Manage imported CBSE notices, categories, and publication status.",

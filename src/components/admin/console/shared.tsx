@@ -3,6 +3,7 @@
 export type Tab =
   | "overview"
   | "submissions"
+  | "careers"
   | "cbseNotices"
   | "content"
   | "settings"
@@ -40,9 +41,10 @@ export type DashboardData = {
 export const tabs: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "submissions", label: "Submissions" },
+  { id: "careers", label: "Career Management" },
   { id: "cbseNotices", label: "CBSE Notice Management" },
   { id: "settings", label: "Settings" },
-  { id: "news", label: "News" },
+  { id: "news", label: "School Notices" },
   { id: "calendar", label: "Calendar & notices" },
   { id: "uploads", label: "Uploads" },
   { id: "gallery", label: "Gallery" },

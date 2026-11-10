@@ -19,25 +19,17 @@ const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
 const INCLUDED_CLASSES = new Set<string>(CBSE_NOTICE_CLASS_SCOPE);
 const MAX_HTML_BYTES = 8 * 1024 * 1024;
 const MAX_NOTICES_PER_SOURCE = 600;
+const CBSE_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const SOURCE_PAGES = [
-  { name: "CBSE Latest", url: "https://www.cbse.gov.in/cbsenew/cbse.html" },
+  { name: "CBSE Latest", url: "https://cbse.gov.in/cbsenew/cbse.html" },
   {
     name: "CBSE Examination Circulars",
-    url: "https://www.cbse.gov.in/cbsenew/Examination_Circular.html",
-  },
-  { name: "CBSE Academic Announcements", url: "https://cbseacademic.nic.in/" },
-  {
-    name: "CBSE Academic Circulars",
-    url: "https://cbseacademic.nic.in/circulars.html",
-  },
-  {
-    name: "CBSE Academic Circular Archive",
-    url: "https://cbseacademic.nic.in/circulars_archive.html",
-    archive: true,
+    url: "https://cbse.gov.in/cbsenew/Examination_Circular.html",
   },
 ] as const;
 
-const allowedHosts = ["cbse.gov.in", "cbseacademic.nic.in"];
+const allowedHosts = ["cbse.gov.in"];
 
 type NoticeAttachment = {
   name: string;
@@ -420,7 +412,7 @@ function parseSource(html: string, sourceUrl: string): ImportedNotice[] {
       categoryRules,
       /announcement/i.test(title) ? "Important Announcement" : "Circular",
     );
-    const tags = classify(combined, tagRules, "CBSE");
+    const tags = [...new Set(["CBSE", ...classify(combined, tagRules, "CBSE")])];
     const targetAudience = audience(combined);
     const classes = extractClasses(combined);
     const subjects = extractSubjects(combined);
@@ -496,9 +488,10 @@ async function fetchOfficialHtml(
     const response = await fetch(sourceUrl, {
       signal: controller.signal,
       headers: {
-        "User-Agent":
-          "SatyamInternationalSchoolNoticeBoard/1.0 (+https://sischool.in/cbse-notices)",
+        "User-Agent": CBSE_USER_AGENT,
         Accept: "text/html,application/xhtml+xml",
+        "Accept-Language": "en-IN,en;q=0.9",
+        Referer: "https://cbse.gov.in/",
       },
       cache: "no-store",
       redirect: "manual",
@@ -513,9 +506,10 @@ async function fetchOfficialHtml(
       const redirectResponse = await fetch(target, {
         signal: controller.signal,
         headers: {
-          "User-Agent":
-            "SatyamInternationalSchoolNoticeBoard/1.0 (+https://sischool.in/cbse-notices)",
+          "User-Agent": CBSE_USER_AGENT,
           Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "en-IN,en;q=0.9",
+          Referer: "https://cbse.gov.in/",
         },
         cache: "no-store",
         redirect: "manual",
@@ -895,12 +889,28 @@ export async function runCbseNoticeSync(
     error?: string;
   }> = [];
   try {
-    const sourceResultsSettled = await Promise.allSettled(
-      SOURCE_PAGES.map(async (source) => ({
-        source,
-        result: await fetchSource(source),
-      })),
+    type SettledSource = PromiseSettledResult<{
+      source: (typeof SOURCE_PAGES)[number];
+      result: SourceFetchResult;
+    }>;
+    const sourceResultsSettled: SettledSource[] = new Array(
+      SOURCE_PAGES.length,
     );
+    // Fetch CBSE's two main-site listings serially to reduce concurrent
+    // requests that can trigger source-side rate or security rejection.
+    for (let index = 0; index < SOURCE_PAGES.length; index += 1) {
+      const source = SOURCE_PAGES[index];
+      if (
+        index > 0 &&
+        new URL(source.url).hostname ===
+          new URL(SOURCE_PAGES[index - 1].url).hostname
+      )
+        await new Promise((resolve) => setTimeout(resolve, 750));
+      const [settled] = await Promise.allSettled([
+        (async () => ({ source, result: await fetchSource(source) }))(),
+      ]);
+      sourceResultsSettled[index] = settled;
+    }
     const notices = new Map<string, ImportedNotice>();
     sourceResultsSettled.forEach((result, index) => {
       const source = SOURCE_PAGES[index];

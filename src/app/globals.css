@@ -281,3 +281,26 @@
     display: none !important;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #print-notices,
+  #print-notices * {
+    visibility: visible !important;
+  }
+  #print-notices {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  #print-notices .notice-print-hide {
+    display: none !important;
+  }
+  #print-notices article {
+    break-inside: avoid;
+    box-shadow: none !important;
+  }
+}

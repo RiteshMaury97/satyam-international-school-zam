@@ -89,6 +89,7 @@ const directLinks = [
   ["SIS Memories", "/sis-memories"],
   ["Mandatory Public Disclosure", "/mandatory-public-disclosure"],
 ] as const;
+const careersLink = ["Careers", "/careers"] as const;
 
 const navLinkClass =
   "inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-2.5 py-2 text-sm font-semibold text-nav-text transition-colors hover:bg-nav-hover-bg hover:text-nav-hover-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-sky sm:text-[15px] 2xl:px-3";
@@ -438,6 +439,7 @@ export function SiteHeader() {
         >
           {directLinks[2][0]}
         </Link>
+        <Link href={careersLink[1]} aria-current={isActivePath(pathname, careersLink[1]) ? "page" : undefined} className={`${navLinkClass} ${isActivePath(pathname, careersLink[1]) ? "bg-nav-hover-bg text-nav-active-text" : ""}`}>{careersLink[0]}</Link>
         <DropdownMenu
           key="contact"
           id="contact"
@@ -566,6 +568,7 @@ export function SiteHeader() {
           >
             {directLinks[2][0]}
           </Link>
+          <Link href={careersLink[1]} onClick={closeMenus} aria-current={isActivePath(pathname, careersLink[1]) ? "page" : undefined} className={`${dropdownLinkClass} ${isActivePath(pathname, careersLink[1]) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}>{careersLink[0]}</Link>
           <DropdownMenu
             id="mobile-contact"
             label="Contact"

@@ -15,6 +15,8 @@ type UploadedAsset = {
 type CloudinaryUploadProps = {
   folder: string;
   accept?: string;
+  maxBytes?: number;
+  compact?: boolean;
   onUploaded?: (asset: UploadedAsset) => void;
 };
 
@@ -31,6 +33,8 @@ type SignResponse = {
 export function CloudinaryUpload({
   folder,
   accept = "image/*,application/pdf",
+  maxBytes,
+  compact = false,
   onUploaded,
 }: CloudinaryUploadProps) {
   const [progress, setProgress] = useState(0);
@@ -42,6 +46,10 @@ export function CloudinaryUpload({
     setError("");
     setAsset(null);
     setProgress(0);
+    if (maxBytes && file.size > maxBytes) {
+      setError(`Choose a file smaller than ${Math.floor(maxBytes / (1024 * 1024))} MB.`);
+      return;
+    }
     setLoading(true);
 
     try {
@@ -119,13 +127,8 @@ export function CloudinaryUpload({
   }
 
   return (
-    <section className="rounded-2xl border border-border bg-white p-5">
-      <label
-        className="text-sm font-medium leading-5 mb-3 block"
-        htmlFor={`upload-${folder}`}
-      >
-        Upload file
-      </label>
+    <section className={compact ? "min-w-0" : "rounded-2xl border border-border bg-white p-5"}>
+      {!compact && <label className="text-sm font-medium leading-5 mb-3 block" htmlFor={`upload-${folder}`}>Upload file</label>}
       <input
         id={`upload-${folder}`}
         type="file"
@@ -135,7 +138,7 @@ export function CloudinaryUpload({
           const file = event.target.files?.[0];
           if (file) void upload(file);
         }}
-        className="block w-full text-sm text-text-secondary file:mr-4 file:rounded-lg file:border-0 file:bg-background-secondary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-text-secondary"
+        className={compact ? "block w-full text-sm text-text-secondary file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-brand-action/50 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-action" : "block w-full text-sm text-text-secondary file:mr-4 file:rounded-lg file:border-0 file:bg-background-secondary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-text-secondary"}
       />
       {loading && (
         <div className="mt-4" aria-live="polite">

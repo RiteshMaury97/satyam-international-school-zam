@@ -13,6 +13,7 @@ export const CBSE_NOTICE_CLASS_SCOPE = [
   "Class 11",
   "Class 12",
 ] as const;
+export const CBSE_NOTICE_SOURCE_TAGS = ["CBSE", "School"] as const;
 export type CbseNoticeStatus = (typeof CBSE_NOTICE_STATUSES)[number];
 
 export const CBSE_NOTICE_CATEGORIES = [
@@ -76,7 +77,7 @@ export type CbseNoticeEditable = z.infer<typeof cbseNoticeEditableSchema>;
 export type CbseNotice = CbseNoticeEditable & {
   id: string;
   noticeId: string;
-  sourceName: "CBSE";
+  sourceName: (typeof CBSE_NOTICE_SOURCE_TAGS)[number];
   sourcePageUrl: string;
   originalNoticeUrl: string | null;
   isAutomatic: boolean;

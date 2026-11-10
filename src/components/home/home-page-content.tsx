@@ -5,6 +5,7 @@ import { SchoolGalleryCarousel } from "@/components/home/school-gallery-carousel
 import { ExecutiveLeadership } from "@/components/home/executive-leadership";
 import { schoolPartners } from "@/lib/school-partners";
 import { getPublicCbseNoticePage } from "@/lib/cbse-notice-data";
+import { getPublicNotices } from "@/lib/school-calendar-data";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -59,8 +60,14 @@ const academicLinks = [
 
 async function AboutAndNotices() {
   let recentNotices: Awaited<ReturnType<typeof getPublicCbseNoticePage>>["notices"] = [];
+  let recentSchoolNotices: Awaited<ReturnType<typeof getPublicNotices>> = [];
   try {
     recentNotices = (await getPublicCbseNoticePage(undefined, 3)).notices;
+  } catch {
+    // Keep the rest of the homepage available if notice data is temporarily unavailable.
+  }
+  try {
+    recentSchoolNotices = (await getPublicNotices()).slice(0, 3);
   } catch {
     // Keep the rest of the homepage available if notice data is temporarily unavailable.
   }
@@ -99,78 +106,42 @@ async function AboutAndNotices() {
         </Link>
       </div>
 
-      <aside
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_12px_40px_-26px_rgba(37,43,78,.4)] sm:p-6"
-        aria-labelledby="notice-board-heading"
-      >
-        <div className="flex items-center justify-between gap-4">
-          <h2
-            id="notice-board-heading"
-            className="m-0 flex items-center gap-2 text-xl font-bold text-brand-deep sm:text-2xl"
-          >
-            <BellRinging
-              size={23}
-              aria-hidden="true"
-              className="text-brand-action"
-            />
-            Notice Board
-          </h2>
-          <Link
-            href="/cbse-notices"
-            className="shrink-0 text-xs font-bold text-brand-action hover:underline sm:text-sm"
-          >
-            View All{" "}
-            <ArrowRight size={15} aria-hidden="true" className="ml-1 inline" />
-          </Link>
-        </div>
-        <div className="mt-5 min-h-28 rounded-xl bg-background-secondary p-4">
-          {recentNotices.length ? (
-            <ul className="m-0 list-none space-y-3 p-0">
-              {recentNotices.map((notice) => (
-                <li key={notice.id}>
-                  <Link
-                    href={`/cbse-notices/${notice.id}`}
-                    className="flex items-start gap-3 rounded-lg p-1 hover:bg-white"
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-brand-action">
-                      <BellRinging size={18} aria-hidden="true" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block line-clamp-2 text-sm font-semibold leading-5 text-brand-deep">
-                        {notice.title}
-                      </span>
-                      <span className="mt-1 block text-xs text-text-muted">
-                        {notice.publicationDate ?? "CBSE notice"}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="flex min-h-20 items-center gap-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand-action">
-                <BellRinging size={21} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="m-0 text-sm font-semibold text-brand-deep">
-                  CBSE announcements
-                </p>
-                <p className="mb-0 mt-1 text-xs leading-5 text-text-muted">
-                  Official notices and circulars from CBSE.
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-        <Link
-          href="/cbse-notices"
-          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-action hover:text-brand-french"
-        >
-          Visit the Notice Board <ArrowRight size={16} aria-hidden="true" />
-        </Link>
-      </aside>
+      <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3" aria-label="Notice boards">
+        <NoticeBoardPreview title="School Notice Board" description="Announcements, letters and documents published by Satyam International School." badge="School" href="/notices" notices={recentSchoolNotices.map((notice) => ({ id: notice.id, title: notice.title, date: notice.date }))} />
+        <NoticeBoardPreview title="CBSE Notice Board" description="Official circulars and announcements published by the Central Board of Secondary Education." badge="CBSE" href="/cbse-notices" notices={recentNotices.map((notice) => ({ id: notice.id, title: notice.title, date: notice.publicationDate ?? "" }))} />
+      </div>
     </section>
+  );
+}
+
+function NoticeBoardPreview({
+  title,
+  description,
+  badge,
+  href,
+  notices,
+}: {
+  title: string;
+  description: string;
+  badge: "School" | "CBSE";
+  href: string;
+  notices: { id: string; title: string; date: string }[];
+}) {
+  return (
+    <aside className="rounded-2xl border border-orange-200 bg-white p-5 shadow-[0_12px_40px_-26px_rgba(37,43,78,.4)] sm:p-6" aria-label={title}>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide ${badge === "School" ? "bg-orange-100 text-orange-800" : "bg-blue-100 text-blue-800"}`}>{badge}</span>
+          <h2 className="mt-3 text-xl font-bold text-brand-deep">{title}</h2>
+        </div>
+        <Link href={href} className="shrink-0 text-xs font-bold text-brand-action hover:underline sm:text-sm">View all <ArrowRight size={15} className="ml-1 inline" aria-hidden="true" /></Link>
+      </div>
+      <p className="mt-2 min-h-10 text-sm leading-5 text-text-secondary">{description}</p>
+      <div className="mt-3 rounded-xl bg-background-secondary p-3">
+        {notices.length ? <ul className="m-0 list-none space-y-2 p-0">{notices.slice(0, 3).map((notice) => <li key={notice.id}><Link href={badge === "CBSE" ? `/cbse-notices/${notice.id}` : href} className="flex items-start gap-2 rounded-lg p-2 hover:bg-white"><BellRinging size={17} className="mt-0.5 shrink-0 text-brand-action" aria-hidden="true" /><span className="min-w-0"><span className="block line-clamp-2 text-sm font-semibold leading-5 text-brand-deep">{notice.title}</span>{notice.date && <span className="mt-1 block text-xs text-text-muted">{notice.date}</span>}</span></Link></li>)}</ul> : <p className="m-0 py-4 text-sm text-text-muted">New {badge.toLowerCase()} notices will appear here when published.</p>}
+      </div>
+      <Link href={href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-action hover:text-brand-french">Open {badge} notice board <ArrowRight size={16} aria-hidden="true" /></Link>
+    </aside>
   );
 }
 

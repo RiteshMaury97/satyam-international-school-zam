@@ -5,11 +5,6 @@ import { getCloudinary } from "@/lib/cloudinary";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const authorization = await authorizeAdminPermission("uploads");
-  if ("status" in authorization) {
-    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -28,6 +23,13 @@ export async function POST(request: NextRequest) {
     /^[a-zA-Z0-9/_-]{1,100}$/.test(body.folder)
       ? body.folder
       : "sis-school";
+
+  const authorization = await authorizeAdminPermission(
+    folder === "sis-school/notices" ? "calendar" : "uploads",
+  );
+  if ("status" in authorization) {
+    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
+  }
 
   try {
     const cloudinary = getCloudinary();

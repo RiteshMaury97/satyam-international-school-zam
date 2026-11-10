@@ -1,190 +1,229 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { EmptyState, LoadingRows, api, type RecordData } from "./shared";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CloudinaryUpload } from "@/components/admin/cloudinary-upload";
+import { api, type RecordData } from "./shared";
 
-export function NewsManager({
-  onSaved,
-}: {
-  onSaved: (type: string) => Promise<void>;
-}) {
+const categories = ["General", "Academic", "Events", "Circular", "Admission", "Others"] as const;
+type View = "create" | "all" | "scheduled" | "archived";
+const inputClass = "mt-2 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-normal text-slate-900 outline-none transition focus:border-orange-500 focus:ring-4 focus:ring-orange-100";
+const classes = ["All Classes", ...Array.from({ length: 12 }, (_, index) => `Class ${index + 1}`)];
+
+function localDate() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60_000;
+  return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+}
+
+function currentSession() {
+  const [year, month] = localDate().split("-").map(Number);
+  const startYear = month >= 4 ? year : year - 1;
+  return `${startYear}-${String(startYear + 1).slice(-2)}`;
+}
+
+function isScheduled(item: RecordData) {
+  return item.published === true && typeof item.date === "string" && item.date > localDate();
+}
+
+export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<void> }) {
   const [items, setItems] = useState<RecordData[]>([]);
+  const [view, setView] = useState<View>("create");
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
+  const [date, setDate] = useState(localDate());
+  const [className, setClassName] = useState("All Classes");
+  const [session, setSession] = useState(currentSession());
+  const [category, setCategory] = useState<(typeof categories)[number] | "">("");
   const [summary, setSummary] = useState("");
   const [body, setBody] = useState("");
-  const [published, setPublished] = useState(false);
+  const [documentUrl, setDocumentUrl] = useState("");
+  const [documentName, setDocumentName] = useState("");
+  const [documentMode, setDocumentMode] = useState<"upload" | "link">("upload");
+  const [published, setPublished] = useState(true);
+  const [pinned, setPinned] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [classFilter, setClassFilter] = useState("all");
+  const [sessionFilter, setSessionFilter] = useState("all");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const result = await api<{ items: RecordData[] }>("/api/admin/news");
-      setItems(result.items);
+      const result = await api<{ items: RecordData[] }>("/api/admin/notices");
+      setItems(result.items.sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? ""))));
     } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "News could not be loaded.",
-      );
+      setError(cause instanceof Error ? cause.message : "School notices could not be loaded.");
     } finally {
       setLoading(false);
     }
   }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  useEffect(() => { void load(); }, [load]);
+
+  const availableSessions = useMemo(() => Array.from(new Set([currentSession(), ...items.map((item) => String(item.session ?? "")).filter(Boolean)])).sort().reverse(), [items]);
+  const visibleItems = useMemo(() => items.filter((item) => {
+    const archived = item.archived === true;
+    if (view === "archived" ? !archived : archived) return false;
+    if (view === "scheduled" && !isScheduled(item)) return false;
+    const status = archived ? "archived" : item.published !== true ? "draft" : isScheduled(item) ? "scheduled" : "published";
+    if (statusFilter !== "all" && statusFilter !== status) return false;
+    if (categoryFilter !== "all" && item.category !== categoryFilter) return false;
+    if (classFilter !== "all" && (item.className ?? "All Classes") !== classFilter) return false;
+    if (sessionFilter !== "all" && item.session !== sessionFilter) return false;
+    const noticeDate = String(item.date ?? "");
+    if (fromDate && noticeDate < fromDate) return false;
+    if (toDate && noticeDate > toDate) return false;
+    const text = [item.title, item.summary, item.body, item.category, item.className, item.session].map((value) => String(value ?? "")).join(" ").toLowerCase();
+    return !search.trim() || text.includes(search.trim().toLowerCase());
+  }), [items, view, statusFilter, categoryFilter, classFilter, sessionFilter, fromDate, toDate, search]);
+
+  function resetForm() {
+    setId(""); setTitle(""); setDate(localDate()); setCategory(""); setClassName("All Classes"); setSession(currentSession());
+    setSummary(""); setBody(""); setDocumentUrl(""); setDocumentName(""); setDocumentMode("upload");
+    setPublished(true); setShowPreview(false);
+    setPinned(false);
+  }
 
   function edit(item: RecordData) {
-    setId(String(item.id));
-    setTitle(String(item.title ?? ""));
-    setSummary(String(item.summary ?? ""));
-    setBody(String(item.body ?? ""));
-    setPublished(item.published === true);
-    setNotice("");
-    setError("");
+    setId(String(item.id)); setTitle(String(item.title ?? ""));
+    setDate(String(item.date ?? ""));
+    setClassName(String(item.className ?? "All Classes"));
+    setSession(String(item.session ?? currentSession()));
+    setCategory(categories.includes(item.category as (typeof categories)[number]) ? item.category as (typeof categories)[number] : "Others");
+    setSummary(String(item.summary ?? "")); setBody(String(item.body ?? ""));
+    setDocumentUrl(String(item.documentUrl ?? "")); setDocumentName(String(item.documentName ?? ""));
+    setDocumentMode(item.documentMode === "link" ? "link" : "upload");
+    setPublished(item.published === true); setShowPreview(false); setError(""); setNotice(""); setView("create");
+    setPinned(item.pinned === true);
   }
 
   async function save() {
-    if (!title.trim()) {
-      setError("Enter a news title.");
+    if (!title.trim() || !date || !category || !body.trim()) {
+      setError("Enter a title, date, category, and notice details before saving.");
       return;
     }
-    setSaving(true);
-    setError("");
-    setNotice("");
+    if (summary.length > 200) { setError("The summary must be 200 characters or fewer."); return; }
+    if (documentMode === "link" && documentUrl) {
+      try {
+        const parsedUrl = new URL(documentUrl);
+        if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") throw new Error();
+      } catch {
+        setError("Enter a valid document link starting with https:// or http://.");
+        return;
+      }
+    }
+    setSaving(true); setError(""); setNotice("");
     try {
-      await api("/api/admin/news", {
-        method: "POST",
-        body: JSON.stringify({
-          id,
-          title,
-          summary,
-          body,
-          published,
-          status: published ? "published" : "draft",
-        }),
-      });
-      await onSaved("news");
-      setNotice("News item saved.");
-      setId("");
-      setTitle("");
-      setSummary("");
-      setBody("");
-      setPublished(false);
-      await load();
+      await api("/api/admin/notices", { method: "POST", body: JSON.stringify({
+        id, type: "School", title: title.trim(), date, category, className, session, summary: summary.trim(), body: body.trim(),
+        documentUrl, documentName, documentMode, published, pinned, archived: false,
+        status: published ? (date > localDate() ? "scheduled" : "published") : "draft",
+      }) });
+      await onSaved("calendar");
+      setNotice(id ? "School notice updated." : "School notice created.");
+      resetForm(); await load(); setView("all");
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "News item could not be saved.",
-      );
-    } finally {
-      setSaving(false);
+      setError(cause instanceof Error ? cause.message : "School notice could not be saved.");
+    } finally { setSaving(false); }
+  }
+
+  async function setArchived(item: RecordData, archived: boolean) {
+    setError("");
+    try {
+      await api("/api/admin/notices", { method: "POST", body: JSON.stringify({ id: item.id, type: "School", archived }) });
+      await onSaved("calendar"); await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Notice status could not be updated.");
     }
   }
 
+  async function deleteNotice(item: RecordData) {
+    const noticeId = String(item.id ?? "");
+    if (!noticeId || !window.confirm(`Permanently delete “${String(item.title ?? "this notice")}” from the database? This cannot be undone.`)) return;
+    setDeletingId(noticeId); setError("");
+    try {
+      await api(`/api/admin/notices?id=${encodeURIComponent(noticeId)}`, { method: "DELETE" });
+      await onSaved("calendar");
+      setNotice("Notice permanently deleted.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Notice could not be deleted.");
+    } finally { setDeletingId(""); }
+  }
+
+  const tabs: { id: View; label: string; count?: number }[] = [
+    { id: "create", label: "Create Notice" },
+    { id: "all", label: "All Notices", count: items.filter((item) => item.archived !== true).length },
+    { id: "scheduled", label: "Scheduled", count: items.filter((item) => item.archived !== true && isScheduled(item)).length },
+    { id: "archived", label: "Archived", count: items.filter((item) => item.archived === true).length },
+  ];
+
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
-      <div className="space-y-4">
-        <label className="block text-sm font-semibold">
-          Title
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-          />
-        </label>
-        <label className="block text-sm font-semibold">
-          Summary
-          <textarea
-            rows={2}
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-          />
-        </label>
-        <label className="block text-sm font-semibold">
-          Article content
-          <textarea
-            rows={8}
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-          />
-        </label>
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <input
-            type="checkbox"
-            checked={published}
-            onChange={(e) => setPublished(e.target.checked)}
-          />{" "}
-          Publish this news item
-        </label>
-        {error && (
-          <p role="alert" className="text-sm text-status-danger">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p role="status" className="text-sm text-status-success">
-            {notice}
-          </p>
-        )}
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => void save()}
-          className="btn btn-primary"
-        >
-          {saving ? "Saving..." : id ? "Update news" : "Create news"}
-        </button>
-        {id && (
-          <button
-            type="button"
-            onClick={() => {
-              setId("");
-              setTitle("");
-              setSummary("");
-              setBody("");
-              setPublished(false);
-            }}
-            className="ml-2 text-sm text-text-secondary underline"
-          >
-            Cancel edit
-          </button>
-        )}
-      </div>
-      <div>
-        <h3 className="mb-3 font-semibold">Existing news</h3>
-        {loading ? (
-          <LoadingRows />
-        ) : items.length === 0 ? (
-          <EmptyState
-            title="No news items yet"
-            description="Create a news item using the form."
-          />
-        ) : (
-          <div className="space-y-2">
-            {items.map((item) => (
-              <button
-                key={String(item.id)}
-                type="button"
-                onClick={() => edit(item)}
-                className="block w-full rounded-xl border border-border bg-white p-4 text-left hover:border-border-strong"
-              >
-                <span className="block font-semibold">
-                  {String(item.title ?? "Untitled")}
-                </span>
-                <span className="mt-1 block text-xs text-text-muted">
-                  {item.published === true ? "Published" : "Draft"} Ã‚Â· Edit
-                </span>
-              </button>
-            ))}
+    <div className="mx-auto max-w-5xl pb-8">
+      <div className="mb-6 flex items-center gap-2 text-sm text-slate-500"><a href="/admin" className="font-semibold text-orange-700 hover:underline">Admin</a><span>/</span><span>School Information</span><span>/</span><span className="font-semibold text-orange-700">School Notices</span></div>
+      <header className="mb-7 flex items-center gap-4">
+        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-2xl text-orange-700" aria-hidden="true">📣</span>
+        <div><h1 className="m-0 text-3xl font-bold tracking-tight text-[#111b46]">School Notices</h1><p className="mb-0 mt-1 text-sm text-slate-600">Manage school notices, circulars and important announcements for students, parents and staff.</p></div>
+      </header>
+
+      <nav aria-label="School notice sections" className="mb-7 grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 sm:grid-cols-4">
+        {tabs.map((tab) => <button key={tab.id} type="button" onClick={() => { setView(tab.id); setError(""); setNotice(""); }} className={`min-h-12 rounded-xl px-3 text-sm font-bold transition ${view === tab.id ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:bg-orange-50 hover:text-orange-800"}`}>{tab.label}{tab.count !== undefined && <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${view === tab.id ? "bg-white/20" : "bg-slate-100"}`}>{tab.count}</span>}</button>)}
+      </nav>
+
+      {view === "create" ? <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-[0_15px_45px_-35px_rgba(15,23,42,.55)] sm:p-7">
+        <div className="mb-6"><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-orange-700">School Notice Board</p><h2 className="m-0 text-2xl font-bold text-[#111b46]">{id ? "Edit School Notice" : "Write a School Notice"}</h2><p className="mb-0 mt-2 max-w-2xl text-sm leading-6 text-slate-600">Publish official school announcements with a date and an optional downloadable PDF. School notices appear separately from official CBSE notices.</p></div>
+        <div className="space-y-5">
+          <label className="block text-sm font-bold text-slate-900">Notice Title <span className="text-red-600">*</span><input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter a clear and short notice title" className={inputClass} /></label>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block text-sm font-bold text-slate-900">Notice Date <span className="text-red-600">*</span><input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} /></label>
+            <label className="block text-sm font-bold text-slate-900">Category <span className="text-red-600">*</span><select required value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className={inputClass}><option value="">Select category</option>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
           </div>
-        )}
-      </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <label className="block text-sm font-bold text-slate-900">Class<select value={className} onChange={(e) => setClassName(e.target.value)} className={inputClass}>{classes.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="block text-sm font-bold text-slate-900">Session<select value={session} onChange={(e) => setSession(e.target.value)} className={inputClass}>{availableSessions.map((item) => <option key={item}>{item}</option>)}</select></label>
+          </div>
+          <label className="block text-sm font-bold text-slate-900">Summary <span className="font-normal text-slate-500">(optional, up to 200 characters)</span><textarea rows={3} maxLength={200} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Write a brief summary shown in the notice list" className={inputClass} /><span className="mt-1 block text-right text-xs font-medium text-slate-500">{summary.length} / 200</span></label>
+          <label className="block text-sm font-bold text-slate-900">Notice Details <span className="text-red-600">*</span><textarea required rows={10} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write the complete notice details here..." className={`${inputClass} resize-y`} /></label>
+          <div className="rounded-2xl border border-dashed border-orange-300 bg-orange-50/40 p-4">
+            <div className="mb-4"><p className="m-0 text-sm font-bold text-slate-900">Attach a document <span className="font-normal text-slate-500">(optional)</span></p><p className="mb-0 mt-1 text-xs text-slate-600">Upload a PDF up to 10 MB or provide a document link.</p></div>
+            <div className="mb-4 inline-flex rounded-lg border border-orange-200 bg-white p-1" role="group" aria-label="Choose document method">
+              <button type="button" aria-pressed={documentMode === "upload"} onClick={() => { setDocumentMode("upload"); setDocumentUrl(""); setDocumentName(""); }} className={`rounded-md px-3 py-2 text-xs font-semibold ${documentMode === "upload" ? "bg-orange-600 text-white" : "text-slate-700 hover:bg-orange-50"}`}>Upload PDF</button>
+              <button type="button" aria-pressed={documentMode === "link"} onClick={() => { setDocumentMode("link"); setDocumentUrl(""); setDocumentName(""); }} className={`rounded-md px-3 py-2 text-xs font-semibold ${documentMode === "link" ? "bg-orange-600 text-white" : "text-slate-700 hover:bg-orange-50"}`}>Add a link</button>
+            </div>
+            {documentMode === "upload" ? <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 flex-1"><CloudinaryUpload folder="sis-school/notices" accept="application/pdf,.pdf" maxBytes={10 * 1024 * 1024} compact onUploaded={(asset) => { setDocumentUrl(asset.secure_url); setDocumentName(asset.original_filename || "Notice document.pdf"); setDocumentMode("upload"); }} /></div>{documentName && <span className="max-w-56 truncate text-xs font-semibold text-green-700">Attached: {documentName}</span>}{documentUrl && <button type="button" onClick={() => { setDocumentUrl(""); setDocumentName(""); }} className="text-sm font-semibold text-red-700 underline">Remove file</button>}</div> : <div className="grid gap-3 sm:grid-cols-[1fr_0.7fr]"><label className="block text-sm font-semibold text-slate-800">Document URL<input type="url" value={documentUrl} onChange={(event) => setDocumentUrl(event.target.value)} placeholder="https://example.com/document.pdf" className={inputClass} /></label><label className="block text-sm font-semibold text-slate-800">Link label <span className="font-normal text-slate-500">(optional)</span><input value={documentName} onChange={(event) => setDocumentName(event.target.value)} placeholder="Open document" className={inputClass} /></label></div>}
+          </div>
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 text-sm"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Publish this school notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">{date > localDate() ? "It will appear on the public notice board on its notice date." : "It will be visible on the website notice board after saving."}</span></span></label>
+          <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-orange-50 p-4 text-sm"><input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Pin as an important notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">Pinned notices are highlighted and appear before other notices.</span></span></label>
+          {error && <p role="alert" className="m-0 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}{notice && <p role="status" className="m-0 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</p>}
+          {showPreview && <article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">School</span>{category && <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">{category}</span>}<time className="text-xs text-slate-500">{date}</time></div><h3 className="mt-3 text-xl font-bold text-[#111b46]">{title || "Notice title preview"}</h3>{summary && <p className="mt-2 text-sm text-slate-600">{summary}</p>}<p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{body || "Notice details preview"}</p>{documentUrl && <p className="mt-3 text-sm font-semibold text-orange-700">Document: {documentName || "Open document"}</p>}</article>}
+          <div className="flex flex-wrap gap-3"><button type="button" disabled={saving} onClick={() => void save()} className="btn btn-primary min-h-12 px-6">{saving ? "Saving…" : id ? "Update School Notice" : "Create School Notice"}</button><button type="button" onClick={() => setShowPreview((shown) => !shown)} className="min-h-12 rounded-xl border border-orange-500 px-5 font-bold text-orange-700 hover:bg-orange-50">{showPreview ? "Hide Preview" : "Preview"}</button>{id && <button type="button" onClick={resetForm} className="min-h-12 rounded-xl px-4 text-sm font-semibold text-slate-600 underline">Cancel edit</button>}</div>
+        </div>
+      </section> : <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm sm:p-7">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="m-0 text-2xl font-bold text-[#111b46]">{tabs.find((tab) => tab.id === view)?.label}</h2><p className="mb-0 mt-1 text-sm text-slate-600">Browse and manage school published notices.</p></div><button type="button" onClick={() => { resetForm(); setView("create"); }} className="btn btn-primary">Create Notice</button></div>
+        <div className="mb-5 rounded-xl border border-orange-200 p-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+            <input aria-label="Search notices" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title, notice, keyword or tag" className="rounded-lg border border-orange-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-orange-100 lg:col-span-1" />
+            <label className="text-xs font-medium text-slate-600">Status<select aria-label="Filter by status" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-800"><option value="all">All status</option><option value="published">Published</option><option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="archived">Archived</option></select></label>
+            <label className="text-xs font-medium text-slate-600">Category<select aria-label="Filter by category" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-800"><option value="all">All category</option>{categories.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="text-xs font-medium text-slate-600">Class<select aria-label="Filter by class" value={classFilter} onChange={(event) => setClassFilter(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-800"><option value="all">All class</option>{classes.map((item) => <option key={item}>{item}</option>)}</select></label>
+            <label className="text-xs font-medium text-slate-600">Session<select aria-label="Filter by session" value={sessionFilter} onChange={(event) => setSessionFilter(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm text-slate-800"><option value="all">All session</option>{availableSessions.map((item) => <option key={item}>{item}</option>)}</select></label>
+          </div>
+          <div className="mt-3 grid max-w-md gap-2 sm:grid-cols-2">
+            <label className="text-xs font-medium text-slate-600">From<input aria-label="Filter from date" type="date" value={fromDate} onChange={(event) => setFromDate(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm text-slate-800" /></label>
+            <label className="text-xs font-medium text-slate-600">To<input aria-label="Filter to date" type="date" value={toDate} onChange={(event) => setToDate(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm text-slate-800" /></label>
+          </div>
+        </div>
+        {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+        {loading ? <div className="space-y-3">{[1, 2, 3].map((row) => <div key={row} className="h-20 animate-pulse rounded-xl bg-slate-100" />)}</div> : visibleItems.length === 0 ? <div className="rounded-xl border border-dashed border-slate-300 px-5 py-12 text-center"><h3 className="m-0 font-bold text-slate-800">No matching notices</h3><p className="mb-0 mt-2 text-sm text-slate-500">Adjust the filters or create a school notice.</p></div> : <ul className="m-0 list-none divide-y divide-slate-100 p-0">{visibleItems.map((item) => <li key={String(item.id)} className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"><button type="button" onClick={() => edit(item)} className="min-w-0 text-left"><span className="flex flex-wrap items-center gap-2"><strong className="text-base text-[#111b46]">{String(item.title ?? "Untitled notice")}</strong><span className="rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-bold text-orange-800">School</span>{typeof item.category === "string" && <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">{item.category}</span>}</span><span className="mt-1 block text-xs text-slate-500">{String(item.date ?? "Date not set")} · {item.archived === true ? "Archived" : isScheduled(item) ? "Scheduled" : item.published === true ? "Published" : "Draft"}{typeof item.className === "string" && item.className !== "All Classes" ? ` · ${item.className}` : ""}{typeof item.session === "string" ? ` · ${item.session}` : ""}{item.documentName ? ` · PDF: ${String(item.documentName)}` : ""}</span></button><div className="flex shrink-0 gap-2"><button type="button" onClick={() => edit(item)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-orange-400">Edit</button><button type="button" onClick={() => void setArchived(item, item.archived !== true)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:border-orange-400">{item.archived === true ? "Restore" : "Archive"}</button><button type="button" disabled={deletingId === String(item.id)} onClick={() => void deleteNotice(item)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700 hover:border-red-400 disabled:opacity-50">{deletingId === String(item.id) ? "Deleting…" : "Delete"}</button></div></li>)}</ul>}
+      </section>}
     </div>
   );
 }

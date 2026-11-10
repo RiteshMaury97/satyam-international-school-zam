@@ -59,9 +59,17 @@ export function serializeCbseNotice(snapshot: DocumentSnapshot): CbseNotice {
           (item): item is string => typeof item === "string",
         )
       : [],
-    tags: Array.isArray(data.tags)
-      ? data.tags.filter((item): item is string => typeof item === "string")
-      : [],
+    tags: [
+      data.isAutomatic === true ? "CBSE" : "School",
+      ...new Set(
+        (Array.isArray(data.tags)
+          ? data.tags.filter(
+              (item): item is string =>
+                typeof item === "string" && item !== "CBSE" && item !== "School",
+            )
+          : []),
+      ),
+    ],
     targetAudience: Array.isArray(data.targetAudience)
       ? data.targetAudience.filter(
           (item): item is string => typeof item === "string",
@@ -79,7 +87,7 @@ export function serializeCbseNotice(snapshot: DocumentSnapshot): CbseNotice {
       typeof data.publicationDate === "string" ? data.publicationDate : null,
     effectiveDate:
       typeof data.effectiveDate === "string" ? data.effectiveDate : null,
-    sourceName: "CBSE",
+    sourceName: data.isAutomatic === true ? "CBSE" : "School",
     sourcePageUrl: String(data.sourcePageUrl ?? "https://www.cbse.gov.in/"),
     originalNoticeUrl:
       typeof data.originalNoticeUrl === "string"

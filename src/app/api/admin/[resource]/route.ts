@@ -316,9 +316,6 @@ export async function POST(
       { error: "Unknown admin resource." },
       { status: 404 },
     );
-  const auth = await requireAdmin(permission);
-  if ("response" in auth) return auth.response;
-
   let body: unknown;
   try {
     body = await request.json();
@@ -336,6 +333,11 @@ export async function POST(
   }
 
   const data = body as Record<string, unknown>;
+  const effectivePermission = resource === "mediaAssets" && data.folder === "sis-school/notices"
+    ? "calendar"
+    : permission;
+  const auth = await requireAdmin(effectivePermission);
+  if ("response" in auth) return auth.response;
   const db = getFirebaseAdminFirestore();
 
   try {

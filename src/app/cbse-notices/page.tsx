@@ -23,7 +23,7 @@ export default async function CbseNoticeBoardPage() {
   }
 
   return (
-    <main id="main-content" className="min-h-[70vh] bg-background-primary">
+    <main id="main-content" className="min-h-[70vh] bg-[#fffaf7]">
       <CbseNoticeBoard
         initialNotices={notices.notices}
         initialCursor={notices.nextCursor}

@@ -25,6 +25,7 @@ import {
 } from "./shared";
 import { RoleManagementPanel } from "./role-management";
 import { CbseNoticesManager } from "./cbse-notices-manager";
+import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
 import type { AdminPermission } from "@/lib/admin-permissions";
 import Image from "next/image";
 import {
@@ -62,12 +63,13 @@ export function AdminConsole({
   initialSubmissionType?: string;
 }) {
   const tabPermission: Partial<Record<Tab, AdminPermission>> = {
+    careers: "careers",
     overview: "overview",
     submissions: "submissions",
     cbseNotices: "cbseNotices",
     content: "pages",
     settings: "settings",
-    news: "news",
+    news: "calendar",
     calendar: "calendar",
     uploads: "uploads",
     gallery: "gallery",
@@ -95,6 +97,7 @@ export function AdminConsole({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const adminEmail = initialAdminEmail;
   const navIcons = {
+    careers: UsersThree,
     overview: House,
     submissions: ClipboardText,
     cbseNotices: BellRinging,
@@ -662,6 +665,10 @@ export function AdminConsole({
               (initialSuperadmin || initialPermissions.includes("cbseNotices")) && (
                 <CbseNoticesManager />
               )}
+            {tab === "careers" &&
+              (initialSuperadmin || initialPermissions.includes("careers")) && (
+                <CareerManagement />
+              )}
             {tab === "content" &&
               (initialSuperadmin || initialPermissions.includes("pages")) && (
                 <PagesManager onSaved={revalidate} />
@@ -672,7 +679,7 @@ export function AdminConsole({
                 <SettingsManager onSaved={revalidate} />
               )}
             {tab === "news" &&
-              (initialSuperadmin || initialPermissions.includes("news")) && (
+              (initialSuperadmin || initialPermissions.includes("calendar")) && (
                 <NewsManager onSaved={revalidate} />
               )}
             {tab === "calendar" &&
@@ -699,22 +706,6 @@ export function AdminConsole({
                         "academicYear",
                         "order",
                       ]}
-                      onSaved={revalidate}
-                    />
-                  </section>
-                  <section>
-                    <h2 className="mb-2 text-xl font-semibold">
-                      School notices
-                    </h2>
-                    <p className="mb-4 text-sm text-text-muted">
-                      Published notices appear on the public notice board. Use
-                      an optional date and summary to help families scan
-                      updates.
-                    </p>
-                    <JsonRecordManager
-                      resource="notices"
-                      title="Notice"
-                      fields={["title", "date", "summary", "body", "order"]}
                       onSaved={revalidate}
                     />
                   </section>
