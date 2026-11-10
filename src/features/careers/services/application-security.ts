@@ -126,6 +126,7 @@ export async function uploadCareerDocument(
       folder: "sis-school/career-applications",
       public_id: publicId,
       timestamp,
+      type: "authenticated",
     };
     const form = new FormData();
     const uploadBytes = new Uint8Array(buffer.byteLength);
@@ -135,13 +136,14 @@ export async function uploadCareerDocument(
     form.append("timestamp", String(timestamp));
     form.append("folder", signatureParams.folder);
     form.append("public_id", publicId);
+    form.append("type", signatureParams.type);
     form.append(
       "signature",
       cloudinary.utils.api_sign_request(signatureParams, apiSecret),
     );
 
     const response = await fetch(
-      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/raw/authenticated`,
+      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/raw/upload`,
       { method: "POST", body: form, cache: "no-store" },
     );
     const responseText = await response.text();
@@ -159,13 +161,17 @@ export async function uploadCareerDocument(
             error?: { message?: string };
           })
         : {};
-    if (!response.ok || !result.public_id)
+    if (!response.ok || !result.public_id) {
+      const providerMessage =
+        result.error?.message ||
+        (response.headers.get("content-type")?.includes("application/json")
+          ? responseText.slice(0, 500)
+          : `Cloudinary returned HTTP ${response.status}.`);
       throw new CareerDocumentStorageError(
         response.status,
-        result.error?.message ||
-          responseText.slice(0, 500) ||
-          `Cloudinary upload failed (HTTP ${response.status}).`,
+        providerMessage,
       );
+    }
     return {
       id: randomUUID(),
       publicId: result.public_id,

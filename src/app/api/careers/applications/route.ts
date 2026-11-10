@@ -278,12 +278,16 @@ export async function POST(request: NextRequest) {
         console.error("Could not release failed career submission rate limit:", releaseError);
       }
     }
-    if (error instanceof CareerDocumentStorageError && error.status === 403) {
-      console.error("Cloudinary rejected a career document upload (403):", error.message);
+    if (error instanceof CareerDocumentStorageError) {
+      console.error(
+        "Cloudinary career document upload failed:",
+        error.status,
+        error.message,
+      );
       return NextResponse.json(
         {
           error:
-            "Secure document storage rejected the upload. Please try again later or contact the school recruitment office.",
+            "Secure document storage could not accept the upload. Please try again later or contact the school recruitment office.",
         },
         { status: 503 },
       );
