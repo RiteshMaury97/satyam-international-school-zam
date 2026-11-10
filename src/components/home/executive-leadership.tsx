@@ -67,23 +67,24 @@ export function ExecutiveLeadership() {
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
+    const activeTrack = track;
 
     function onWheel(event: WheelEvent) {
       if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
       const target = Math.max(
         0,
         Math.min(
-          track.scrollWidth - track.clientWidth,
-          track.scrollLeft + event.deltaY,
+          activeTrack.scrollWidth - activeTrack.clientWidth,
+          activeTrack.scrollLeft + event.deltaY,
         ),
       );
-      if (target === track.scrollLeft) return;
+      if (target === activeTrack.scrollLeft) return;
       event.preventDefault();
-      track.scrollLeft = target;
+      activeTrack.scrollLeft = target;
     }
 
-    track.addEventListener("wheel", onWheel, { passive: false });
-    return () => track.removeEventListener("wheel", onWheel);
+    activeTrack.addEventListener("wheel", onWheel, { passive: false });
+    return () => activeTrack.removeEventListener("wheel", onWheel);
   }, []);
 
   function moveTo(index: number) {

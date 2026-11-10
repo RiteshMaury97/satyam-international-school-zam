@@ -59,7 +59,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           name: "",
           phone: "",
           email: "",
-          subject: "",
+          subject: "General Enquiry",
           message: "",
           website: "",
         }

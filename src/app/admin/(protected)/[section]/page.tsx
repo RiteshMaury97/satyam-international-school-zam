@@ -10,15 +10,13 @@ const sections: Record<
   { tab: Tab; permission?: AdminPermission; superadmin?: boolean }
 > = {
   submissions: { tab: "submissions", permission: "submissions" },
-  pages: { tab: "content", permission: "pages" },
+  "cbse-notices": { tab: "cbseNotices", permission: "cbseNotices" },
   settings: { tab: "settings", permission: "settings" },
   news: { tab: "news", permission: "news" },
   "calendar-notices": { tab: "calendar", permission: "calendar" },
   uploads: { tab: "uploads", permission: "uploads" },
   gallery: { tab: "gallery", permission: "gallery" },
-  documents: { tab: "documents", permission: "documents" },
   staff: { tab: "staff", permission: "staff" },
-  disclosure: { tab: "disclosure", permission: "disclosure" },
   roles: { tab: "roles", superadmin: true },
 };
 

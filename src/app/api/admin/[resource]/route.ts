@@ -16,7 +16,6 @@ const contentCollections = {
   gallery: "gallery",
   galleryAlbums: "galleryAlbums",
   galleryPhotos: "galleryPhotos",
-  documents: "documents",
   staff: "staff",
   disclosure: "disclosure",
   mediaAssets: "mediaAssets",
@@ -69,12 +68,17 @@ function permissionForResource(
   operation: "read" | "write",
 ): AdminPermission | null {
   if (resource === "dashboard" && operation === "read") return "overview";
-  if (resource === "submissions" || resource === "submission-status") return "submissions";
+  if (resource === "submissions" || resource === "submission-status")
+    return "submissions";
   if (resource === "settings") return "settings";
-  if (resource === "calendarEvents" || resource === "notices") return "calendar";
+  if (resource === "calendarEvents" || resource === "notices")
+    return "calendar";
   if (!isContentResource(resource)) return null;
   if (resource === "mediaAssets") return "uploads";
-  const permissionByResource: Record<Exclude<ContentResource, "mediaAssets">, AdminPermission> = {
+  const permissionByResource: Record<
+    Exclude<ContentResource, "mediaAssets">,
+    AdminPermission
+  > = {
     pages: "pages",
     news: "news",
     calendarEvents: "calendar",
@@ -82,11 +86,12 @@ function permissionForResource(
     gallery: "gallery",
     galleryAlbums: "gallery",
     galleryPhotos: "gallery",
-    documents: "documents",
     staff: "staff",
     disclosure: "disclosure",
   };
-  return permissionByResource[resource as Exclude<ContentResource, "mediaAssets">];
+  return permissionByResource[
+    resource as Exclude<ContentResource, "mediaAssets">
+  ];
 }
 
 async function requireAdmin(permission: AdminPermission) {
@@ -108,7 +113,11 @@ export async function GET(
 ) {
   const { resource } = await context.params;
   const permission = permissionForResource(resource, "read");
-  if (!permission) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  if (!permission)
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const auth = await requireAdmin(permission);
   if ("response" in auth) return auth.response;
 
@@ -117,23 +126,45 @@ export async function GET(
 
   try {
     if (resource === "dashboard") {
-      const canViewSubmissions = await hasAdminPermission(auth.admin, "submissions");
+      const canViewSubmissions = await hasAdminPermission(
+        auth.admin,
+        "submissions",
+      );
       const collectionCounts = canViewSubmissions
-        ? await Promise.all(submissionCollections.map(async (collection) => {
-            const [total, fresh, contacted, closed] = await Promise.all([
-              db.collection(collection).count().get(),
-              db.collection(collection).where("status", "==", "new").count().get(),
-              db.collection(collection).where("status", "==", "contacted").count().get(),
-              db.collection(collection).where("status", "==", "closed").count().get(),
-            ]);
-            return {
-              total: total.data().count,
-              new: fresh.data().count,
-              contacted: contacted.data().count,
-              closed: closed.data().count,
-            };
-          }))
-        : submissionCollections.map(() => ({ total: 0, new: 0, contacted: 0, closed: 0 }));
+        ? await Promise.all(
+            submissionCollections.map(async (collection) => {
+              const [total, fresh, contacted, closed] = await Promise.all([
+                db.collection(collection).count().get(),
+                db
+                  .collection(collection)
+                  .where("status", "==", "new")
+                  .count()
+                  .get(),
+                db
+                  .collection(collection)
+                  .where("status", "==", "contacted")
+                  .count()
+                  .get(),
+                db
+                  .collection(collection)
+                  .where("status", "==", "closed")
+                  .count()
+                  .get(),
+              ]);
+              return {
+                total: total.data().count,
+                new: fresh.data().count,
+                contacted: contacted.data().count,
+                closed: closed.data().count,
+              };
+            }),
+          )
+        : submissionCollections.map(() => ({
+            total: 0,
+            new: 0,
+            contacted: 0,
+            closed: 0,
+          }));
       let latest: Record<string, unknown>[] = [];
       if (canViewSubmissions) {
         const latestSnapshots = await Promise.all(
@@ -170,11 +201,17 @@ export async function GET(
           privacyRequests: collectionCounts[4].total,
           total: collectionCounts.reduce((sum, item) => sum + item.total, 0),
           new: collectionCounts.reduce((sum, item) => sum + item.new, 0),
-          contacted: collectionCounts.reduce((sum, item) => sum + item.contacted, 0),
+          contacted: collectionCounts.reduce(
+            (sum, item) => sum + item.contacted,
+            0,
+          ),
           closed: collectionCounts.reduce((sum, item) => sum + item.closed, 0),
         },
         byType: Object.fromEntries(
-          submissionCollections.map((collection, index) => [collection, collectionCounts[index]]),
+          submissionCollections.map((collection, index) => [
+            collection,
+            collectionCounts[index],
+          ]),
         ),
         latest,
       });
@@ -186,20 +223,26 @@ export async function GET(
         .trim();
       const status = url.searchParams.get("status") || "all";
       const type = url.searchParams.get("type");
-      if (type && type !== "contactEnquiries" && !submissionCollections.includes(type as (typeof submissionCollections)[number])) {
-        return NextResponse.json({ error: "Unknown submission type." }, { status: 400 });
+      if (
+        type &&
+        type !== "contactEnquiries" &&
+        !submissionCollections.includes(
+          type as (typeof submissionCollections)[number],
+        )
+      ) {
+        return NextResponse.json(
+          { error: "Unknown submission type." },
+          { status: 400 },
+        );
       }
       const selectedCollections = type
         ? type === "contactEnquiries"
-          ? ["generalEnquiries", "admissionEnquiries"] as const
+          ? (["generalEnquiries", "admissionEnquiries"] as const)
           : [type as (typeof submissionCollections)[number]]
         : submissionCollections;
       const snapshots = await Promise.all(
         selectedCollections.map((collection) =>
-          db
-            .collection(collection)
-            .orderBy("createdAt", "desc")
-            .get(),
+          db.collection(collection).orderBy("createdAt", "desc").get(),
         ),
       );
       const records = snapshots
@@ -268,7 +311,11 @@ export async function POST(
 ) {
   const { resource } = await context.params;
   const permission = permissionForResource(resource, "write");
-  if (!permission) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  if (!permission)
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const auth = await requireAdmin(permission);
   if ("response" in auth) return auth.response;
 
@@ -296,7 +343,10 @@ export async function POST(
       const parsed = generalEnquirySchema.safeParse({ ...data, website: "" });
       if (!parsed.success) {
         return NextResponse.json(
-          { error: parsed.error.issues[0]?.message ?? "Check the enquiry fields." },
+          {
+            error:
+              parsed.error.issues[0]?.message ?? "Check the enquiry fields.",
+          },
           { status: 400 },
         );
       }
@@ -308,25 +358,47 @@ export async function POST(
         createdAt: FieldValue.serverTimestamp(),
         createdBy: auth.admin.email || auth.admin.uid,
       });
-      await auditAdminAction(auth.admin, "submission.created", `generalEnquiries/${saved.id}`);
+      await auditAdminAction(
+        auth.admin,
+        "submission.created",
+        `generalEnquiries/${saved.id}`,
+      );
       return NextResponse.json({ saved: true, id: saved.id }, { status: 201 });
     }
 
     if (resource === "submission-status") {
       const { id, collection, status } = data;
       if (data.action === "add-note") {
-        if (typeof id !== "string" || !submissionCollections.includes(collection as (typeof submissionCollections)[number]) || typeof data.note !== "string" || !data.note.trim() || data.note.trim().length > 1000) {
-          return NextResponse.json({ error: "Enter a note of up to 1,000 characters." }, { status: 400 });
+        if (
+          typeof id !== "string" ||
+          !submissionCollections.includes(
+            collection as (typeof submissionCollections)[number],
+          ) ||
+          typeof data.note !== "string" ||
+          !data.note.trim() ||
+          data.note.trim().length > 1000
+        ) {
+          return NextResponse.json(
+            { error: "Enter a note of up to 1,000 characters." },
+            { status: 400 },
+          );
         }
-        await db.collection(collection as string).doc(id).update({
-          adminNotes: FieldValue.arrayUnion({
-            note: data.note.trim(),
-            author: auth.admin.email || auth.admin.uid,
-            createdAt: new Date().toISOString(),
-          }),
-          updatedAt: FieldValue.serverTimestamp(),
-        });
-        await auditAdminAction(auth.admin, "submission.note_added", `${collection}/${id}`);
+        await db
+          .collection(collection as string)
+          .doc(id)
+          .update({
+            adminNotes: FieldValue.arrayUnion({
+              note: data.note.trim(),
+              author: auth.admin.email || auth.admin.uid,
+              createdAt: new Date().toISOString(),
+            }),
+            updatedAt: FieldValue.serverTimestamp(),
+          });
+        await auditAdminAction(
+          auth.admin,
+          "submission.note_added",
+          `${collection}/${id}`,
+        );
         return NextResponse.json({ saved: true });
       }
       if (
@@ -350,7 +422,12 @@ export async function POST(
           status,
           updatedAt: FieldValue.serverTimestamp(),
         });
-      await auditAdminAction(auth.admin, "submission.status_changed", `${collection}/${id}`, { status: String(status) });
+      await auditAdminAction(
+        auth.admin,
+        "submission.status_changed",
+        `${collection}/${id}`,
+        { status: String(status) },
+      );
       return NextResponse.json({ saved: true });
     }
 
@@ -429,7 +506,11 @@ export async function DELETE(
 ) {
   const { resource } = await context.params;
   const permission = permissionForResource(resource, "write");
-  if (!permission) return NextResponse.json({ error: "This item cannot be deleted." }, { status: 404 });
+  if (!permission)
+    return NextResponse.json(
+      { error: "This item cannot be deleted." },
+      { status: 404 },
+    );
   const auth = await requireAdmin(permission);
   if ("response" in auth) return auth.response;
 

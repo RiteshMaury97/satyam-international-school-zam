@@ -56,6 +56,7 @@ const schoolInfoGroups: MenuGroup[] = [
     links: [
       ["Academic Calendar", "/school-info/academic-calendar"],
       ["School Notices", "/notices"],
+      ["CBSE Notice Board", "/cbse-notices"],
       ["Staff Detail", "/school-info/staff-detail"],
     ],
   },

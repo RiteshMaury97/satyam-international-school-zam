@@ -3,13 +3,13 @@
 export type Tab =
   | "overview"
   | "submissions"
+  | "cbseNotices"
   | "content"
   | "settings"
   | "news"
   | "calendar"
   | "uploads"
   | "gallery"
-  | "documents"
   | "staff"
   | "disclosure"
   | "roles";
@@ -40,15 +40,13 @@ export type DashboardData = {
 export const tabs: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "submissions", label: "Submissions" },
-  { id: "content", label: "Pages" },
+  { id: "cbseNotices", label: "CBSE Notice Management" },
   { id: "settings", label: "Settings" },
   { id: "news", label: "News" },
   { id: "calendar", label: "Calendar & notices" },
   { id: "uploads", label: "Uploads" },
   { id: "gallery", label: "Gallery" },
-  { id: "documents", label: "Documents" },
   { id: "staff", label: "Staff" },
-  { id: "disclosure", label: "Disclosure" },
   { id: "roles", label: "Users & roles" },
 ];
 
@@ -286,12 +284,12 @@ export function SubmissionTable({
                             {key === "attachment" &&
                             typeof value === "object" &&
                             value !== null &&
-                            typeof value.originalName === "string" ? (
+                            typeof (value as { originalName?: unknown }).originalName === "string" ? (
                               <a
                                 href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}`}
                                 className="font-semibold text-brand-deep underline underline-offset-2"
                               >
-                                Download {value.originalName}
+                                Download {(value as { originalName: string }).originalName}
                               </a>
                             ) : key === "attachments" && Array.isArray(value) ? (
                               <ul className="space-y-1">{value.map((item, index) => {

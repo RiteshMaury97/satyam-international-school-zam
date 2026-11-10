@@ -10,7 +10,6 @@ const validTypes = [
   "news",
   "calendar",
   "gallery",
-  "documents",
   "staff",
   "disclosure",
 ] as const;
@@ -46,7 +45,6 @@ export async function POST(request: NextRequest) {
     news: "news",
     calendar: "calendar",
     gallery: "gallery",
-    documents: "documents",
     staff: "staff",
     disclosure: "disclosure",
   } as const;
@@ -74,7 +72,6 @@ export async function POST(request: NextRequest) {
       revalidatePath("/notices");
       revalidatePath("/school-info/academic-calendar");
     }
-    if (type === "documents") revalidateTag("school-documents");
     if (type === "staff") {
       revalidatePath("/school-info/staff-detail");
       revalidateTag("school-staff");
@@ -82,11 +79,6 @@ export async function POST(request: NextRequest) {
       revalidateTag("school-disclosure");
     }
     if (type === "disclosure") {
-      revalidatePath("/mandatory-public-disclosure");
-      revalidatePath("/school-info/mandatory-public-disclosure");
-      revalidateTag("school-disclosure");
-    }
-    if (type === "documents") {
       revalidatePath("/mandatory-public-disclosure");
       revalidatePath("/school-info/mandatory-public-disclosure");
       revalidateTag("school-disclosure");

@@ -6,10 +6,10 @@ import Image from "next/image";
 import { signOut } from "firebase/auth";
 import {
   Bell,
+  BellRinging,
   BookOpen,
   CalendarBlank,
   ClipboardText,
-  FileText,
   Folder,
   Gear,
   House,
@@ -31,13 +31,13 @@ import { tabs, type Tab } from "./console/shared";
 const icons = {
   overview: House,
   submissions: ClipboardText,
+  cbseNotices: BellRinging,
   content: Monitor,
   settings: Gear,
   news: Newspaper,
   calendar: CalendarBlank,
   uploads: Folder,
   gallery: ImageIcon,
-  documents: FileText,
   staff: UsersThree,
   disclosure: BookOpen,
   roles: Shield,
@@ -46,13 +46,13 @@ const icons = {
 const permissionByTab: Partial<Record<Tab, AdminPermission>> = {
   overview: "overview",
   submissions: "submissions",
+  cbseNotices: "cbseNotices",
   content: "pages",
   settings: "settings",
   news: "news",
   calendar: "calendar",
   uploads: "uploads",
   gallery: "gallery",
-  documents: "documents",
   staff: "staff",
   disclosure: "disclosure",
 };
@@ -83,13 +83,13 @@ export function AdminProfileShell({
   const destinations: Record<Tab, string> = {
     overview: "/admin",
     submissions: "/admin/submissions",
+    cbseNotices: "/admin/cbse-notices",
     content: "/admin/pages",
     settings: "/admin/settings",
     news: "/admin/news",
     calendar: "/admin/calendar-notices",
     uploads: "/admin/uploads",
     gallery: "/admin/gallery",
-    documents: "/admin/documents",
     staff: "/admin/staff",
     disclosure: "/admin/disclosure",
     roles: "/admin/users",
@@ -238,7 +238,7 @@ export function AdminProfileShell({
               <MagnifyingGlass size={18} />
               <input
                 aria-label="Search admin"
-                placeholder="Search students, admissions, documents..."
+                placeholder="Search students and admissions..."
                 className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
               />
             </label>

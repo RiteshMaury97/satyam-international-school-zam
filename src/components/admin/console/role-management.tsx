@@ -128,6 +128,7 @@ export function RoleManagementPanel() {
 
   async function deleteRole(role: ManagedRole) {
     if (
+      // eslint-disable-next-line no-alert -- confirm before permanently deleting a role.
       !window.confirm(`Delete the “${role.name}” role? This cannot be undone.`)
     )
       return;

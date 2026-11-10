@@ -140,25 +140,6 @@ export function JsonRecordManager({
             }
           />
         )}
-        {resource === "documents" && (
-          <CloudinaryUpload
-            folder="sis-school/documents"
-            accept="application/pdf,.pdf"
-            onUploaded={(asset) =>
-              setRecord((current) => ({
-                ...current,
-                secure_url: asset.secure_url,
-                public_id: asset.public_id,
-                fileName: asset.original_filename
-                  ? asset.original_filename.toLowerCase().endsWith(".pdf")
-                    ? asset.original_filename
-                    : `${asset.original_filename}.pdf`
-                  : (current.fileName ?? ""),
-                bytes: asset.bytes ?? 0,
-              }))
-            }
-          />
-        )}
         {fields.map((field) => (
           <label key={field} className="block text-sm font-semibold capitalize">
             {field.replace(/([A-Z])/g, " $1")}

@@ -4,6 +4,7 @@ import { HeroCarousel } from "@/components/home/hero-carousel";
 import { SchoolGalleryCarousel } from "@/components/home/school-gallery-carousel";
 import { ExecutiveLeadership } from "@/components/home/executive-leadership";
 import { schoolPartners } from "@/lib/school-partners";
+import { getPublicCbseNoticePage } from "@/lib/cbse-notice-data";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -56,7 +57,14 @@ const academicLinks = [
   },
 ];
 
-function AboutAndNotices() {
+async function AboutAndNotices() {
+  let recentNotices: Awaited<ReturnType<typeof getPublicCbseNoticePage>>["notices"] = [];
+  try {
+    recentNotices = (await getPublicCbseNoticePage(undefined, 3)).notices;
+  } catch {
+    // Keep the rest of the homepage available if notice data is temporarily unavailable.
+  }
+
   return (
     <section className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_1.05fr_1.12fr] lg:items-center lg:gap-9 lg:px-10">
       <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md">
@@ -108,28 +116,55 @@ function AboutAndNotices() {
             Notice Board
           </h2>
           <Link
-            href="/notices"
+            href="/cbse-notices"
             className="shrink-0 text-xs font-bold text-brand-action hover:underline sm:text-sm"
           >
             View All{" "}
             <ArrowRight size={15} aria-hidden="true" className="ml-1 inline" />
           </Link>
         </div>
-        <div className="mt-5 flex min-h-28 items-center gap-4 rounded-xl bg-background-secondary p-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand-action">
-            <BellRinging size={21} aria-hidden="true" />
-          </span>
-          <div>
-            <p className="m-0 text-sm font-semibold text-brand-deep">
-              School announcements
-            </p>
-            <p className="mb-0 mt-1 text-xs leading-5 text-text-muted">
-              New notices and important updates will appear here.
-            </p>
-          </div>
+        <div className="mt-5 min-h-28 rounded-xl bg-background-secondary p-4">
+          {recentNotices.length ? (
+            <ul className="m-0 list-none space-y-3 p-0">
+              {recentNotices.map((notice) => (
+                <li key={notice.id}>
+                  <Link
+                    href={`/cbse-notices/${notice.id}`}
+                    className="flex items-start gap-3 rounded-lg p-1 hover:bg-white"
+                  >
+                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-white text-brand-action">
+                      <BellRinging size={18} aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block line-clamp-2 text-sm font-semibold leading-5 text-brand-deep">
+                        {notice.title}
+                      </span>
+                      <span className="mt-1 block text-xs text-text-muted">
+                        {notice.publicationDate ?? "CBSE notice"}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex min-h-20 items-center gap-4">
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-white text-brand-action">
+                <BellRinging size={21} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="m-0 text-sm font-semibold text-brand-deep">
+                  CBSE announcements
+                </p>
+                <p className="mb-0 mt-1 text-xs leading-5 text-text-muted">
+                  Official notices and circulars from CBSE.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
         <Link
-          href="/notices"
+          href="/cbse-notices"
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand-action hover:text-brand-french"
         >
           Visit the Notice Board <ArrowRight size={16} aria-hidden="true" />
@@ -279,7 +314,7 @@ function AcademicInformation() {
   );
 }
 
-export function HomePageContent() {
+export async function HomePageContent() {
   return (
     <main
       id="main-content"

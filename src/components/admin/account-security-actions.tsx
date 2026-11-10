@@ -58,6 +58,7 @@ export function ActiveAdminSessions() {
 
   async function revokeAll() {
     if (
+      // eslint-disable-next-line no-alert -- confirm before invalidating every active session.
       !window.confirm(
         "Sign out this account on every device? You will need to sign in again.",
       )

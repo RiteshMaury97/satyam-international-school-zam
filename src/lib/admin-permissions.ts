@@ -10,6 +10,11 @@ export const ADMIN_PERMISSION_CATALOG = [
     description: "Review enquiries and complaints, and update their status.",
   },
   {
+    id: "cbseNotices",
+    label: "CBSE notices",
+    description: "Manage imported CBSE notices, categories, and publication status.",
+  },
+  {
     id: "pages",
     label: "Pages",
     description: "Create and edit school website pages.",
@@ -29,17 +34,12 @@ export const ADMIN_PERMISSION_CATALOG = [
   {
     id: "uploads",
     label: "Uploads",
-    description: "Upload school images and documents.",
+    description: "Upload school images and media.",
   },
   {
     id: "gallery",
     label: "Gallery",
     description: "Manage gallery albums and photos.",
-  },
-  {
-    id: "documents",
-    label: "Documents",
-    description: "Manage school documents and disclosures.",
   },
   {
     id: "staff",

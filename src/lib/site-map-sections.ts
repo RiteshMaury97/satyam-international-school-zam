@@ -64,6 +64,7 @@ export const SITE_MAP_SECTIONS: SiteMapSection[] = [
       { label: "Online Admission Form", href: "/online-admission-form" },
       { label: "SIS Memories", href: "/sis-memories" },
       { label: "School Notice Board", href: "/notices" },
+      { label: "CBSE Notice Board", href: "/cbse-notices" },
       {
         label: "Mandatory Public Disclosure",
         href: "/mandatory-public-disclosure",
