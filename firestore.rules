@@ -64,6 +64,18 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Career applications and recruitment records are accessed only through
+    // server routes that enforce the dedicated careers administrator permission.
+    match /careerJobs/{jobId} { allow read, write: if false; }
+    match /careerApplications/{applicationId} { allow read, write: if false; }
+    match /careerApplicationDedupe/{dedupeId} { allow read, write: if false; }
+    match /careerRateLimits/{limitId} { allow read, write: if false; }
+    match /careerInterviews/{interviewId} { allow read, write: if false; }
+    match /careerEvaluations/{evaluationId} { allow read, write: if false; }
+    match /careerEmailLogs/{logId} { allow read, write: if false; }
+    match /careerAdminNotes/{noteId} { allow read, write: if false; }
+    match /careerSettings/{settingId} { allow read, write: if false; }
+
     match /staff/{staffId} {
       allow read: if isPublished();
       allow write: if false;

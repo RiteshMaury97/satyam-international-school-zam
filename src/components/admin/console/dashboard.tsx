@@ -362,6 +362,7 @@ export function AdminConsole({
             const destinations: Record<Tab, string> = {
               overview: "/admin",
               submissions: "/admin/submissions",
+              careers: "/admin/careers",
               cbseNotices: "/admin/cbse-notices",
               content: "/admin/pages",
               settings: "/admin/settings",

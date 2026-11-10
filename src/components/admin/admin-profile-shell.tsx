@@ -7,6 +7,7 @@ import { signOut } from "firebase/auth";
 import {
   Bell,
   BellRinging,
+  Briefcase,
   BookOpen,
   CalendarBlank,
   ClipboardText,
@@ -29,6 +30,7 @@ import type { AdminPermission } from "@/lib/admin-permissions";
 import { tabs, type Tab } from "./console/shared";
 
 const icons = {
+  careers: Briefcase,
   overview: House,
   submissions: ClipboardText,
   cbseNotices: BellRinging,
@@ -44,6 +46,7 @@ const icons = {
 };
 
 const permissionByTab: Partial<Record<Tab, AdminPermission>> = {
+  careers: "careers",
   overview: "overview",
   submissions: "submissions",
   cbseNotices: "cbseNotices",
@@ -83,6 +86,7 @@ export function AdminProfileShell({
   const destinations: Record<Tab, string> = {
     overview: "/admin",
     submissions: "/admin/submissions",
+    careers: "/admin/careers",
     cbseNotices: "/admin/cbse-notices",
     content: "/admin/pages",
     settings: "/admin/settings",

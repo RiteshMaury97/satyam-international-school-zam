@@ -24,6 +24,7 @@ export function CareersListing() {
   const [jobs, setJobs] = useState<CareerJob[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [contact, setContact] = useState({ phone: "", email: "", address: "" });
   useEffect(() => {
     fetch("/api/careers/jobs")
       .then(async (r) => {
@@ -37,6 +38,9 @@ export function CareersListing() {
         ),
       )
       .finally(() => setLoading(false));
+  }, []);
+  useEffect(() => {
+    fetch("/api/careers/contact").then((r) => r.json()).then((data: { contact?: typeof contact }) => { if (data.contact) setContact(data.contact); }).catch(() => undefined);
   }, []);
   return (
     <main className="mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6">
@@ -109,16 +113,13 @@ export function CareersListing() {
           information. Submission of an application does not guarantee
           employment. Only shortlisted candidates will be contacted.
         </p>
-        <p className="mt-3 text-sm text-slate-600">
-          Recruitment contact: use the school contact details on our{" "}
-          <a
-            className="font-bold text-orange-700 underline"
-            href="/contact/contact-us"
-          >
-            Contact Us page
-          </a>
-          .
-        </p>
+        <div className="mt-4 rounded-xl bg-white p-4 text-sm text-slate-700">
+          <h3 className="font-bold text-[#142456]">Contact the school recruitment team</h3>
+          {contact.phone && <p className="mt-2">Phone: <a className="font-semibold text-orange-700" href={`tel:${contact.phone}`}>{contact.phone}</a></p>}
+          {contact.email && <p>Email: <a className="font-semibold text-orange-700" href={`mailto:${contact.email}`}>{contact.email}</a></p>}
+          {contact.address && <p>{contact.address}</p>}
+          {!contact.phone && !contact.email && <a className="font-semibold text-orange-700 underline" href="/contact/contact-us">Contact the school office</a>}
+        </div>
       </section>
     </main>
   );

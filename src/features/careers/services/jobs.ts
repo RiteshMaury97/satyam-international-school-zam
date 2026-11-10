@@ -24,6 +24,17 @@ export function serializeJob(
     updatedAt: asIso(data.updatedAt),
   } as CareerJob;
 }
+function publicJob(job: CareerJob): CareerJob {
+  return {
+    id: job.id, slug: job.slug, title: job.title, department: job.department,
+    employmentType: job.employmentType, location: job.location, openings: job.openings,
+    qualification: job.qualification, experience: job.experience, salaryRange: job.salaryRange,
+    description: job.description, responsibilities: job.responsibilities, skills: job.skills,
+    eligibility: job.eligibility, requiredDocuments: job.requiredDocuments, questions: job.questions,
+    startDate: job.startDate, closingDate: job.closingDate, status: job.status,
+    createdAt: job.createdAt, updatedAt: job.updatedAt,
+  };
+}
 export async function listPublishedJobs(): Promise<CareerJob[]> {
   const now = new Date().toISOString().slice(0, 10);
   const snapshot = await getFirebaseAdminFirestore()
@@ -31,7 +42,7 @@ export async function listPublishedJobs(): Promise<CareerJob[]> {
     .where("status", "==", "published")
     .get();
   return snapshot.docs
-    .map((doc) => serializeJob(doc.id, doc.data()))
+    .map((doc) => publicJob(serializeJob(doc.id, doc.data())))
     .filter(
       (job) =>
         (!job.startDate || job.startDate <= now) &&

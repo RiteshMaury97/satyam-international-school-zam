@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 const text = (max = 4000) => z.string().trim().max(max);
+const isoDate = text(10).refine((value) => !value || /^\d{4}-\d{2}-\d{2}$/.test(value), "Use a YYYY-MM-DD date.");
 export const careerJobSchema = z
   .object({
     title: text(120).min(2),
@@ -28,8 +29,8 @@ export const careerJobSchema = z
         }),
       )
       .max(30),
-    startDate: text(10),
-    closingDate: text(10),
+    startDate: isoDate,
+    closingDate: isoDate,
     status: z.enum(["draft", "published", "closed"]),
   })
   .refine(
@@ -92,6 +93,6 @@ export const applicationSchema = z.object({
   declaration: z.literal(true),
   privacyConsent: z.literal(true),
   turnstileToken: text(4000).optional(),
-});
+}).passthrough();
 
 export type ApplicationInput = z.infer<typeof applicationSchema>;

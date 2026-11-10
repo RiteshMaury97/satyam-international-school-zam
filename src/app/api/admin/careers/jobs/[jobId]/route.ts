@@ -1,0 +1,87 @@
+import { NextRequest, NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
+import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { auditAdminAction } from "@/lib/admin-audit";
+import { careerJobSchema } from "@/features/careers/schemas";
+
+export const runtime = "nodejs";
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ jobId: string }> },
+) {
+  const auth = await authorizeAdminPermission("careers");
+  if ("status" in auth)
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { jobId } = await context.params;
+  try {
+    const parsed = careerJobSchema.partial().safeParse(await request.json());
+    if (!parsed.success || !Object.keys(parsed.data).length)
+      return NextResponse.json(
+        {
+          error: parsed.success
+            ? "Provide vacancy fields to update."
+            : parsed.error.issues[0]?.message,
+        },
+        { status: 400 },
+      );
+    const ref = getFirebaseAdminFirestore().collection("careerJobs").doc(jobId);
+    if (typeof parsed.data.slug === "string") {
+      const existing = await getFirebaseAdminFirestore()
+        .collection("careerJobs")
+        .where("slug", "==", parsed.data.slug)
+        .get();
+      if (existing.docs.some((doc) => doc.id !== jobId))
+        return NextResponse.json(
+          { error: "That vacancy URL is already in use." },
+          { status: 409 },
+        );
+    }
+    await ref.update({
+      ...parsed.data,
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    await auditAdminAction(auth.admin, "career.job.updated", jobId);
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Career job update failed:", error);
+    return NextResponse.json(
+      { error: "Vacancy could not be updated." },
+      { status: 500 },
+    );
+  }
+}
+export async function DELETE(
+  _request: NextRequest,
+  context: { params: Promise<{ jobId: string }> },
+) {
+  const auth = await authorizeAdminPermission("careers");
+  if ("status" in auth)
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { jobId } = await context.params;
+  try {
+    const ref = getFirebaseAdminFirestore().collection("careerJobs").doc(jobId);
+    const applications = await getFirebaseAdminFirestore()
+      .collection("careerApplications")
+      .where("jobId", "==", jobId)
+      .limit(1)
+      .get();
+    if (!applications.empty) {
+      await ref.update({
+        status: "closed",
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      await auditAdminAction(auth.admin, "career.job.archived", jobId);
+      return NextResponse.json({ archived: true });
+    }
+    await ref.delete();
+    await auditAdminAction(auth.admin, "career.job.deleted", jobId);
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    console.error("Career job delete failed:", error);
+    return NextResponse.json(
+      { error: "Vacancy could not be removed." },
+      { status: 500 },
+    );
+  }
+}
