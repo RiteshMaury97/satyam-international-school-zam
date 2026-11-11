@@ -29,6 +29,7 @@ import { RoleManagementPanel } from "./role-management";
 import { CbseNoticesManager } from "./cbse-notices-manager";
 import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
 import { AcademicsManager } from "@/features/academics/components/AcademicsManager";
+import { CbseRecordsManager } from "@/features/cbse-curriculum/components/CbseRecordsManager";
 import { MasterDataManager } from "@/features/master-data/components/MasterDataManager";
 import { SchoolCalendarManager } from "@/features/school-calendar/components/SchoolCalendarManager";
 import type { MasterType } from "@/lib/services/masterDataService";
@@ -70,7 +71,7 @@ export function AdminConsole({
   initialSuperadmin: boolean;
   initialTab?: Tab;
   initialSubmissionType?: string;
-  initialAcademicSection?: "teachers" | "subjects" | "classes" | "timetables";
+  initialAcademicSection?: "teachers" | "subjects" | "classes" | "timetables" | "curriculum" | "syllabus";
   initialTimetableSection?: "weekly" | "exam";
   initialMasterDataType?: MasterType;
 }) {
@@ -469,6 +470,8 @@ export function AdminConsole({
                         ["Classes", "classes"],
                         ["Class timetable", "timetables/class"],
                         ["Exam timetable", "timetables/exam"],
+                        ["CBSE Curriculum", "curriculum"],
+                        ["CBSE Syllabus", "syllabus"],
                       ] as const).map(([label, section]) => (
                         <Link key={section} href={`/admin/academics/${section}`} onClick={() => setMobileNavOpen(false)} aria-current={(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
                           {label}
@@ -811,7 +814,7 @@ export function AdminConsole({
               )}
             {tab === "academics" &&
               (initialSuperadmin || initialPermissions.includes("academics")) && (
-                  <AcademicsManager initialSection={initialAcademicSection} initialTimetableSection={initialTimetableSection} />
+                  initialAcademicSection === "curriculum" || initialAcademicSection === "syllabus" ? <CbseRecordsManager kind={initialAcademicSection} /> : <AcademicsManager initialSection={initialAcademicSection as "teachers" | "subjects" | "classes" | "timetables" | undefined} initialTimetableSection={initialTimetableSection} />
               )}
             {tab === "masterData" &&
               (initialSuperadmin || initialPermissions.includes("academics")) && (

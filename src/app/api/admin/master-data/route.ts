@@ -37,6 +37,7 @@ function revalidateMasterData(type: string) {
   if (["classes", "classGroups", "streams", "sessions", "subjects"].includes(type)) {
     revalidateTag("cbse-curriculum");
     revalidatePath("/school-info/cbse-curriculum");
+    revalidatePath("/school-info/cbse-syllabus");
   }
 }
 

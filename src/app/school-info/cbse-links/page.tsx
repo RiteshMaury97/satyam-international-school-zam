@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { GraduationCap } from "@phosphor-icons/react/dist/ssr";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Important CBSE Resources | Satyam International School",
@@ -51,6 +52,10 @@ export default function CbseLinksPage() {
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
+        <section aria-label="Academic documents" className="flex flex-wrap gap-3">
+          <Link href="/school-info/cbse-curriculum" className="rounded-lg bg-brand-deep px-5 py-3 text-sm font-semibold text-white">CBSE Curriculum</Link>
+          <Link href="/school-info/cbse-syllabus" className="rounded-lg bg-brand-deep px-5 py-3 text-sm font-semibold text-white">Class-wise Syllabus</Link>
+        </section>
         <section aria-labelledby="resource-list-title">
           <div className="mb-4 flex items-center gap-3">
             <GraduationCap

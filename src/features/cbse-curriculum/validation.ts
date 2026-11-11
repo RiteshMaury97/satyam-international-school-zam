@@ -120,6 +120,11 @@ export function resolveClassGroupForClass(
   };
 }
 
+export function isSyllabusClassAllowed(className: string) {
+  const normalized = normalizeDuplicatePart(className).replace(/\s+/g, " ");
+  return /^(nursery|lkg|ukg|class (?:[1-9]|1[0-2]))$/.test(normalized);
+}
+
 export function isStreamAllowedForClass(
   className: string,
   streamId: string | null,
@@ -239,6 +244,17 @@ export function omitUntouchedBulkSyllabusRows(rows: unknown[]) {
         value !== undefined && value !== null && String(value).trim() !== "",
     );
   });
+}
+
+export function isPublicCbseRecord(
+  record: Record<string, unknown>,
+  activeSessionIds: Set<string>,
+) {
+  return (
+    record.isPublished === true &&
+    record.isActive !== false &&
+    activeSessionIds.has(String(record.sessionId))
+  );
 }
 
 export type CbseResourceType = (typeof CBSE_RESOURCE_TYPES)[number]["id"];

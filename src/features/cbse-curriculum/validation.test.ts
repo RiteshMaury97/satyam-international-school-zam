@@ -8,6 +8,7 @@ import {
 import {
   activeGroupForClass,
   isCurriculumDuplicate,
+  isPublicCbseRecord,
   isStreamAllowedForClass,
   isSyllabusDuplicate,
   makeSessionDraftCopy,
@@ -191,6 +192,23 @@ test("copy-to-session makes an unpublished draft and retains the shared file ref
   assert.equal(copy.sessionId, "2027-2028");
   assert.equal(copy.isPublished, false);
   assert.equal(copy.file, validFile);
+});
+
+test("public record filter excludes drafts, inactive records and inactive sessions", () => {
+  const activeSessions = new Set(["2026-2027"]);
+  assert.equal(isPublicCbseRecord({ ...curriculum }, activeSessions), false);
+  assert.equal(
+    isPublicCbseRecord({ ...curriculum, isPublished: true }, activeSessions),
+    true,
+  );
+  assert.equal(
+    isPublicCbseRecord({ ...curriculum, isPublished: true, isActive: false }, activeSessions),
+    false,
+  );
+  assert.equal(
+    isPublicCbseRecord({ ...curriculum, isPublished: true, sessionId: "old" }, activeSessions),
+    false,
+  );
 });
 
 test("bulk syllabus validation reports row errors and commits no partial rows", () => {

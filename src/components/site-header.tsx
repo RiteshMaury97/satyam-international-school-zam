@@ -81,6 +81,8 @@ const schoolInfoGroups: MenuGroup[] = [
   {
     title: "CBSE Curriculum",
     links: [
+      ["CBSE Curriculum", "/school-info/cbse-curriculum"],
+      ["CBSE Syllabus by Class", "/school-info/cbse-syllabus"],
       ["CBSE Class 9 Curriculum", "/school-info/cbse-class-9-curriculum"],
       ["CBSE Class 10 Curriculum", "/school-info/cbse-class-10-curriculum"],
     ],

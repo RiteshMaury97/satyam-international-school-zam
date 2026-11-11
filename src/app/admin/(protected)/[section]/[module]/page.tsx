@@ -8,6 +8,8 @@ const academicSections = [
   "subjects",
   "classes",
   "timetables",
+  "curriculum",
+  "syllabus",
 ] as const;
 const masterDataTypes = {
   "class-groups": "classGroups",

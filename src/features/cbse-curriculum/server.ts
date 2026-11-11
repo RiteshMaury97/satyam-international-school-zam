@@ -11,6 +11,8 @@ import {
 } from "@/features/academics/schema";
 import {
   isCurriculumDuplicate,
+  isPublicCbseRecord,
+  isSyllabusClassAllowed,
   isStreamAllowedForClass,
   isSyllabusDuplicate,
   makeSessionDraftCopy,
@@ -156,8 +158,8 @@ async function validateRecord(kind: Kind, value: unknown, id?: string) {
       db.collection("classGroups").get(),
     ]);
     const classData = classDoc.data();
-    if (!classDoc.exists || classData?.isActive === false)
-      throw new CbseDataError("Select an existing active Class 9 to 12.");
+    if (!classDoc.exists || classData?.isActive === false || !isSyllabusClassAllowed(String(classData?.name || "")))
+      throw new CbseDataError("Select an existing active class from Nursery through Class 12.");
     if (!subjectDoc.exists || subjectDoc.data()?.isActive === false)
       throw new CbseDataError("Select an existing active subject.");
     const groups = groupsSnapshot.docs.map((doc) => ({
@@ -168,16 +170,10 @@ async function validateRecord(kind: Kind, value: unknown, id?: string) {
         : [],
       isActive: doc.data().isActive !== false,
     }));
-    const resolved = resolveClassGroupForClass(
-      data.classId!,
-      String(classData?.name || ""),
-      groups,
-    );
-    if (!resolved)
-      throw new CbseDataError(
-        "Only active Classes 9 to 12 in an active Class Group are allowed.",
-      );
-    data.classGroupId = resolved.classGroupId;
+    const resolved = resolveClassGroupForClass(data.classId!, String(classData?.name || ""), groups);
+    if (resolved) data.classGroupId = resolved.classGroupId;
+    else if (/^class\s+(9|10|11|12)$/i.test(String(classData?.name || "")))
+      throw new CbseDataError("Classes 9 to 12 must belong to an active Class Group.");
     if (data.streamId) {
       const stream = await db.collection("streams").doc(data.streamId).get();
       if (!stream.exists || stream.data()?.isActive === false)
@@ -212,6 +208,7 @@ async function validateRecord(kind: Kind, value: unknown, id?: string) {
 function revalidateCbsePublic() {
   revalidateTag("cbse-curriculum");
   revalidatePath("/school-info/cbse-curriculum");
+  revalidatePath("/school-info/cbse-syllabus");
 }
 
 async function trackFileCleanup(file: CbseDocumentFile, cause: unknown) {
@@ -447,6 +444,7 @@ export async function bulkCreateCbseSyllabi(
   input: {
     sessionId: string;
     classId: string;
+    classIds?: string[];
     streamId: string | null;
     rows: unknown[];
   },
@@ -458,24 +456,27 @@ export async function bulkCreateCbseSyllabi(
     throw new CbseDataError("Add between 1 and 100 syllabus rows.");
   const candidates: Array<{ row: number; data?: AnyRecord; error?: string }> =
     [];
-  for (const [index, row] of rows.entries()) {
-    const merged = {
-      ...(typeof row === "object" && row !== null ? row : {}),
-      sessionId: input.sessionId,
-      classId: input.classId,
-      streamId: input.streamId,
-      isPublished: false,
-    };
-    try {
-      candidates.push({
-        row: index + 1,
-        data: await validateRecord("syllabus", merged),
-      });
-    } catch (error) {
-      candidates.push({
-        row: index + 1,
-        error: error instanceof Error ? error.message : "Invalid syllabus row.",
-      });
+  const classIds = [...new Set(input.classIds?.length ? input.classIds : [input.classId])];
+  for (const classId of classIds) {
+    for (const [index, row] of rows.entries()) {
+      const merged = {
+        ...(typeof row === "object" && row !== null ? row : {}),
+        sessionId: input.sessionId,
+        classId,
+        streamId: input.streamId,
+        isPublished: false,
+      };
+      try {
+        candidates.push({
+          row: index + 1,
+          data: await validateRecord("syllabus", merged),
+        });
+      } catch (error) {
+        candidates.push({
+          row: index + 1,
+          error: `${classId}: ${error instanceof Error ? error.message : "Invalid syllabus row."}`,
+        });
+      }
     }
   }
   const db = getFirebaseAdminFirestore();
@@ -544,22 +545,16 @@ export const getPublicCbseCurriculum = unstable_cache(
     );
     const publicCurricula: Array<Record<string, unknown>> = curricula.docs
       .filter(
-        (doc) =>
-          doc.data().isPublished === true && doc.data().isActive !== false && activeSessionIds.has(String(doc.data().sessionId)),
+        (doc) => isPublicCbseRecord(doc.data(), activeSessionIds),
       )
       .map((doc) => ({ id: doc.id, ...doc.data() }));
     const publicSyllabi: Array<Record<string, unknown>> = syllabi.docs
       .filter(
-        (doc) =>
-          doc.data().isPublished === true && doc.data().isActive !== false && activeSessionIds.has(String(doc.data().sessionId)),
+        (doc) => isPublicCbseRecord(doc.data(), activeSessionIds),
       )
       .map((doc) => ({ id: doc.id, ...doc.data() }));
-    const sessionIds = new Set([
-      ...publicCurricula.map((record) => String(record.sessionId)),
-      ...publicSyllabi.map((record) => String(record.sessionId)),
-    ]);
     const publicSessions: Array<Record<string, unknown>> = sessions.docs
-      .filter((doc) => doc.data().isActive !== false && sessionIds.has(doc.id))
+      .filter((doc) => doc.data().isActive !== false)
       .map((doc) => ({ id: doc.id, ...doc.data() }) as Record<string, unknown>)
       .sort((a, b) =>
         String(b.name || "").localeCompare(String(a.name || "")),

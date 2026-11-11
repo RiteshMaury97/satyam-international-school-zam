@@ -105,9 +105,13 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
       const parsed = z
         .object({
           sessionId: z.string().min(1),
-          classId: z.string().min(1),
+          classId: z.string().min(1).optional(),
+          classIds: z.array(z.string().min(1)).min(1).max(15).optional(),
           streamId: z.string().nullable().default(null),
           rows: z.array(z.unknown()).max(100),
+        })
+        .refine((value) => value.classId || value.classIds?.length, {
+          message: "Choose at least one class.",
         })
         .safeParse(body);
       if (!parsed.success)
@@ -115,7 +119,11 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
           "Choose a session and class and add syllabus rows.",
         );
       const result = await bulkCreateCbseSyllabi(
-        parsed.data,
+        {
+          ...parsed.data,
+          classId: parsed.data.classId || parsed.data.classIds![0],
+          classIds: parsed.data.classIds || [parsed.data.classId!],
+        },
         auth.admin!.email || auth.admin!.uid,
       );
       return NextResponse.json(result, {
