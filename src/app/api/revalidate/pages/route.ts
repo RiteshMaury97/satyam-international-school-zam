@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isAboutPageSlug, isInfoPageSlug } from "@/lib/page-content";
 import { safeEqual } from "@/lib/api-security";
-import { z } from "zod";
+import { revalidatePageRequestSchema } from "@/lib/validation/api-inputs";
 
 export const runtime = "nodejs";
 
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = z.object({ slug: z.string().trim().min(1).max(120) }).strict().safeParse(body);
+  const parsed = revalidatePageRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Provide a page slug." },

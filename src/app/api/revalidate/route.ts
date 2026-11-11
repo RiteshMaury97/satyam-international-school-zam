@@ -1,20 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
-import { z } from "zod";
 import { isAboutPageSlug, isInfoPageSlug } from "@/lib/page-content";
+import { revalidateRequestSchema } from "@/lib/validation/api-inputs";
 
 export const runtime = "nodejs";
-
-const validTypes = [
-  "page",
-  "settings",
-  "news",
-  "calendar",
-  "gallery",
-  "staff",
-  "disclosure",
-] as const;
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -27,10 +17,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = z.object({
-    type: z.enum(validTypes),
-    slug: z.string().trim().min(1).max(120).optional(),
-  }).strict().safeParse(body);
+  const parsed = revalidateRequestSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "A supported content type is required." },

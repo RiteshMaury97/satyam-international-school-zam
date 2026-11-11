@@ -7,6 +7,7 @@ import { ADMIN_SESSION_COOKIE, getAdminSessionMaxAge, verifyAdminSession } from 
 import { consumeAdminAuthAttempt, readBoundedJson } from "@/lib/api-security";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { getClientIp } from "@/lib/server/request";
+import { adminSessionRequestSchema } from "@/lib/validation/api-inputs";
 
 export const runtime = "nodejs";
 
@@ -72,22 +73,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (
-    typeof body !== "object" ||
-    body === null ||
-    !("idToken" in body) ||
-    typeof body.idToken !== "string" ||
-    !("turnstileToken" in body) ||
-    typeof body.turnstileToken !== "string"
-  ) {
+  const parsedBody = adminSessionRequestSchema.safeParse(body);
+  if (!parsedBody.success) {
     return NextResponse.json(
       { error: "Complete the sign in form and security check." },
       { status: 400 },
     );
   }
+  const { idToken, turnstileToken } = parsedBody.data;
 
   try {
-    if (!(await verifyTurnstile(body.turnstileToken, getClientIp(request)))) {
+    if (!(await verifyTurnstile(turnstileToken, getClientIp(request)))) {
       return NextResponse.json(
         {
           error:
@@ -98,7 +94,7 @@ export async function POST(request: NextRequest) {
     }
 
     const auth = getFirebaseAdminAuth();
-    const decoded = await auth.verifyIdToken(body.idToken, true);
+    const decoded = await auth.verifyIdToken(idToken, true);
     const currentUser = await auth.getUser(decoded.uid);
     if (currentUser.customClaims?.admin !== true && currentUser.customClaims?.superadmin !== true) {
       return NextResponse.json(
@@ -107,7 +103,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const sessionCookie = await auth.createSessionCookie(body.idToken, {
+    const sessionCookie = await auth.createSessionCookie(idToken, {
       expiresIn: getAdminSessionMaxAge(),
     });
     const db = getFirebaseAdminFirestore();

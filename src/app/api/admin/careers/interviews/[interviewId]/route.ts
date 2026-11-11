@@ -3,7 +3,8 @@ import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
-import { careerInterviewUpdateSchema } from "@/lib/validation/admin-careers";
+import { careerEntityRouteIdSchema, careerInterviewUpdateSchema } from "@/lib/validation/admin-careers";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function PATCH(
@@ -13,7 +14,9 @@ export async function PATCH(
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const { interviewId } = await context.params;
+  const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).interviewId });
+  if (!params.success) return validationErrorResponse(params.error, "Invalid interview ID.", 400);
+  const { id: interviewId } = params.data;
   try {
     const parsed = careerInterviewUpdateSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the interview update." }, { status: 400 });

@@ -255,6 +255,31 @@ for (const file of sourceFiles) {
 }
 
 const registry = fs.readFileSync(registryPath, "utf8");
+const discoveryPattern = /<(?:input|textarea|select)\b|type\s*=\s*["']file["']|\bformData\.(?:get|getAll|entries)\s*\(|\b(?:request|req)\.(?:json|formData)\s*\(|\breadBoundedJson\s*\(|\bsearchParams\b|\b(?:context\.)?params\b/;
+const registryPaths = new Map<string, Array<{ line: number; id: string }>>();
+for (const [lineIndex, line] of registry.split(/\r?\n/).entries()) {
+  const match = line.match(/^\|\s*([A-Z][A-Z0-9-]*)\s*\|.*?`([^`]+)`/);
+  if (!match) continue;
+  const location = match[2].match(/^(.+?):(\d+)/);
+  if (!location) continue;
+  const file = location[1].replaceAll("\\", "/");
+  const source = path.join(root, file);
+  const sourceLine = Number(location[2]);
+  const references = registryPaths.get(file) ?? [];
+  references.push({ line: sourceLine, id: match[1] });
+  registryPaths.set(file, references);
+  if (!fs.existsSync(source)) {
+    findings.push({ file: relative(registryPath), line: lineIndex + 1, rule: "registry-file", detail: `${match[1]} points to missing file ${file}` });
+  } else {
+    const count = fs.readFileSync(source, "utf8").split(/\r?\n/).length;
+    if (sourceLine < 1 || sourceLine > count)
+      findings.push({ file: relative(registryPath), line: lineIndex + 1, rule: "registry-line", detail: `${match[1]} points to missing source line ${file}:${sourceLine}` });
+  }
+}
+const discoveredFiles = sourceFiles.filter((file) => discoveryPattern.test(codeByPath.get(relative(file)) ?? ""));
+const uncoveredFiles = discoveredFiles.filter((file) => !registryPaths.has(relative(file)));
+for (const file of uncoveredFiles)
+  findings.push({ file: relative(file), line: 1, rule: "registry-coverage", detail: "discovery found inputs or request reads but no registry row references this file" });
 const statusRows = [
   ...registry.matchAll(
     /^\| ([A-Z][A-Z0-9-]+) \|.*\| (OK|MISSING_FRONTEND|MISSING_BACKEND|NO_REQUIRED_MARK|NATIVE_VALIDATION|NEEDS_DECISION) \|\s*$/gm,
@@ -267,13 +292,29 @@ for (const row of registryRows) {
   const required = cells[6] ?? "";
   const inputType = cells[5] ?? "";
   const requiredMark = cells[10] ?? "";
-  if (!/json body|url query|route param|request body|third-party|server action/i.test(inputType) && /^(yes|conditional|mixed)/i.test(required) && !/yes|conditional/i.test(requiredMark)) {
+  if (!/json|url query|route param|request body|multipart|header|cookie|third-party|server action/i.test(inputType) && /^(yes|conditional|mixed)/i.test(required) && !/yes|conditional/i.test(requiredMark)) {
     findings.push({ file: relative(registryPath), line: 1, rule: "required-mark-registry", detail: `${id} is required but has no verified required mark` });
   }
 }
 const badRows = statusRows.filter(
   (match) => match[2] !== "OK" && match[2] !== "NEEDS_DECISION",
 );
+const invalidStatusRows = registry.split(/\r?\n/).flatMap((line, index) => {
+  if (!/^\| [A-Z][A-Z0-9-]+ \|/.test(line)) return [];
+  const cells = line.split("|").map((cell) => cell.trim());
+  if (cells.length !== 14 || cells[1] === "ID") return [];
+  const status = cells.at(-2) ?? "";
+  return status === "OK" || status === "NEEDS_DECISION"
+    ? []
+    : [{ line: index + 1, id: cells[1] ?? "unknown", status }];
+});
+if (invalidStatusRows.length)
+  findings.push({
+    file: relative(registryPath),
+    line: invalidStatusRows[0].line,
+    rule: "registry-status",
+    detail: `rows must be OK or NEEDS_DECISION: ${invalidStatusRows.map((row) => `${row.id}=${row.status}`).join(", ")}`,
+  });
 const rowIds = statusRows.map((match) => match[0].split("|")[1]?.trim());
 const duplicateIds = rowIds.filter((id, index) => rowIds.indexOf(id) !== index);
 if (duplicateIds.length)
@@ -304,7 +345,10 @@ if (findings.length) {
     console.error(`- ${item.file}:${item.line} [${item.rule}] ${item.detail}`);
   process.exitCode = 1;
 } else {
-  console.log(
-    `Validation coverage passed: ${sourceFiles.length} source files checked; ${statusRows.length} registry field rows verified.`,
-  );
+  const statuses = statusRows.reduce<Record<string, number>>((counts, match) => {
+    const status = match[2];
+    counts[status] = (counts[status] ?? 0) + 1;
+    return counts;
+  }, {});
+  console.log(`Validation coverage passed: files scanned=${sourceFiles.length}; files with inputs=${discoveredFiles.length}; files with registry coverage=${discoveredFiles.length - uncoveredFiles.length}; registry rows=${statusRows.length}; rows per status=${JSON.stringify(statuses)}.`);
 }

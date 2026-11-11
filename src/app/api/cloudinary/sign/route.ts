@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getCloudinary } from "@/lib/cloudinary";
-import { z } from "zod";
+import { cloudinarySigningRequestSchema } from "@/lib/validation/api-inputs";
 
 export const runtime = "nodejs";
-const uploadRequestSchema = z.object({
-  folder: z.enum(["sis-school/images", "sis-school/notices", "sis-school/staff"]),
-}).strict();
-
 export async function POST(request: NextRequest) {
   let body: unknown;
   try {
@@ -19,7 +15,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = uploadRequestSchema.safeParse(body);
+  const parsed = cloudinarySigningRequestSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Choose a supported upload folder." }, { status: 400 });
   const { folder } = parsed.data;
 

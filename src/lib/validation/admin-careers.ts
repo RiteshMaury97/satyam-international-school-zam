@@ -11,6 +11,7 @@ export const careerApplicationSearchSchema = z.object({
 export const careerJobSearchSchema = z.object({ status: z.enum(["draft", "published", "closed"]).optional() }).strict();
 
 const id = z.string().trim().min(1).max(128);
+export const careerEntityRouteIdSchema = z.object({ id }).strict();
 const shortText = (max: number) => z.string().trim().max(max);
 
 export const careerEvaluationRequestSchema = z.object({

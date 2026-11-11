@@ -399,13 +399,14 @@ export function ContactEnquiriesPanel({
 
   async function saveNewEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setAddSaving(true);
     setAddError("");
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
     try {
       await onAddEnquiry(Object.fromEntries(form.entries()));
+      formElement.reset();
       setShowAdd(false);
-      event.currentTarget.reset();
     } catch (error) {
       setAddError(
         error instanceof Error

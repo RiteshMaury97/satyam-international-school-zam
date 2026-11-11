@@ -3,7 +3,9 @@ import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
-import { careerJobSchema } from "@/features/careers/schemas";
+import { careerJobUpdateSchema } from "@/features/careers/schemas";
+import { careerEntityRouteIdSchema } from "@/lib/validation/admin-careers";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function PATCH(
@@ -13,9 +15,11 @@ export async function PATCH(
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const { jobId } = await context.params;
+  const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).jobId });
+  if (!params.success) return validationErrorResponse(params.error, "Invalid vacancy ID.", 400);
+  const { id: jobId } = params.data;
   try {
-    const parsed = careerJobSchema.partial().safeParse(await request.json());
+    const parsed = careerJobUpdateSchema.safeParse(await request.json());
     if (!parsed.success || !Object.keys(parsed.data).length)
       return NextResponse.json(
         {
@@ -58,7 +62,9 @@ export async function DELETE(
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const { jobId } = await context.params;
+  const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).jobId });
+  if (!params.success) return validationErrorResponse(params.error, "Invalid vacancy ID.", 400);
+  const { id: jobId } = params.data;
   try {
     const ref = getFirebaseAdminFirestore().collection("careerJobs").doc(jobId);
     const applications = await getFirebaseAdminFirestore()

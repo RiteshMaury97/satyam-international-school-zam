@@ -23,7 +23,8 @@ export function InterviewForm({ application, onSave }: { application: CareerAppl
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    const formData = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
     const raw = Object.fromEntries(formData.entries());
     const parsed = careerInterviewCreateSchema.safeParse({ ...raw, applicationId: application.id });
     if (!parsed.success) {
@@ -44,7 +45,7 @@ export function InterviewForm({ application, onSave }: { application: CareerAppl
         return;
       }
       setMessage("Interview scheduled.");
-      event.currentTarget.reset();
+      formElement.reset();
       onSave();
     } catch {
       setMessage("Interview could not be scheduled. Check your connection and try again.");
@@ -76,7 +77,8 @@ export function EvaluationForm({ applicationId }: { applicationId: string }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setMessage("");
-    const formData = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
     const rawScores = Object.fromEntries(scoreNames.map((name) => [name, Number(formData.get(name))]));
     const parsed = careerEvaluationRequestSchema.safeParse({ applicationId, scores: rawScores, comments: formData.get("comments") ?? "" });
     if (!parsed.success) {
@@ -96,7 +98,7 @@ export function EvaluationForm({ applicationId }: { applicationId: string }) {
         setMessage(failure.message ?? "Please correct the highlighted fields.");
         return;
       }
-      event.currentTarget.reset();
+      formElement.reset();
       setMessage("Evaluation saved.");
     } catch {
       setMessage("Evaluation could not be saved. Check your connection and try again.");

@@ -7,6 +7,7 @@ import { auditAdminAction } from "@/lib/admin-audit";
 import { generalEnquirySchema } from "@/lib/contact-form-schemas";
 import { adminCalendarEventSchema, adminDeleteContentQuerySchema, adminDisclosureSchema, adminGalleryAlbumSchema, adminGalleryPhotoRecordSchema, adminGalleryPhotoSchema, adminGallerySchema, adminMediaAssetSchema, adminNewsSchema, adminNoticeArchiveSchema, adminPageSchema, adminSchoolNoticeSchema, adminSiteSettingsSchema, adminStaffSchema, adminSubmissionQuerySchema, adminSubmissionStatusSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { adminResourceParamsSchema } from "@/lib/validation/api-inputs";
 
 export const runtime = "nodejs";
 
@@ -113,7 +114,9 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const { resource } = await context.params;
+  const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
+  if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const { resource } = resourceResult.data;
   const permission = permissionForResource(resource, "read");
   if (!permission)
     return NextResponse.json(
@@ -298,7 +301,9 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const { resource } = await context.params;
+  const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
+  if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const { resource } = resourceResult.data;
   const permission = permissionForResource(resource, "write");
   if (!permission)
     return NextResponse.json(
@@ -506,7 +511,9 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const { resource } = await context.params;
+  const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
+  if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const { resource } = resourceResult.data;
   const permission = permissionForResource(resource, "write");
   if (!permission)
     return NextResponse.json(

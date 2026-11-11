@@ -92,6 +92,8 @@ export function InterviewsTab() {
               <textarea
                 defaultValue={item.feedback || ""}
                 id={`feedback-${item.id}`}
+                maxLength={5000}
+                aria-label={`Internal feedback for ${item.applicationId}`}
                 className="mt-1 w-full rounded-lg border p-2"
                 rows={2}
               />
@@ -101,6 +103,8 @@ export function InterviewsTab() {
               <textarea
                 defaultValue={item.result || ""}
                 id={`result-${item.id}`}
+                maxLength={1000}
+                aria-label={`Interview result for ${item.applicationId}`}
                 className="mt-1 w-full rounded-lg border p-2"
                 rows={2}
               />

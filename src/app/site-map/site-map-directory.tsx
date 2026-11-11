@@ -135,7 +135,8 @@ export default function SiteMapDirectory({
             />
             <input
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => setQuery(event.target.value.slice(0, 100))}
+              maxLength={100}
               placeholder="Search a page (e.g. Admission, Uniform, Calendar...)"
               className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
               aria-label="Search sitemap pages"

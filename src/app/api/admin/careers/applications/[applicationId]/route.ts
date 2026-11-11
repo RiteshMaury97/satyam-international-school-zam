@@ -4,7 +4,8 @@ import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { deliverCareerMail } from "@/lib/email/career-notifications";
-import { careerApplicationUpdateSchema } from "@/lib/validation/admin-careers";
+import { careerApplicationUpdateSchema, careerEntityRouteIdSchema } from "@/lib/validation/admin-careers";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function GET(
@@ -14,7 +15,9 @@ export async function GET(
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const { applicationId } = await context.params;
+  const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).applicationId });
+  if (!params.success) return validationErrorResponse(params.error, "Invalid application ID.", 400);
+  const { id: applicationId } = params.data;
   try {
     const db = getFirebaseAdminFirestore();
     const doc = await db
@@ -73,7 +76,9 @@ export async function PATCH(
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const { applicationId } = await context.params;
+  const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).applicationId });
+  if (!params.success) return validationErrorResponse(params.error, "Invalid application ID.", 400);
+  const { id: applicationId } = params.data;
   try {
     const parsed = careerApplicationUpdateSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the application update." }, { status: 400 });

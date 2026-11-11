@@ -45,7 +45,6 @@ export async function listPublishedJobs(): Promise<CareerJob[]> {
     .map((doc) => publicJob(serializeJob(doc.id, doc.data())))
     .filter(
       (job) =>
-        (!job.startDate || job.startDate <= now) &&
         (!job.closingDate || job.closingDate >= now),
     )
     .sort((a, b) => b.createdAt!.localeCompare(a.createdAt!));

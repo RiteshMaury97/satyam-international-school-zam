@@ -3,8 +3,7 @@ import { CAREER_MAX_AGE, CAREER_MIN_AGE, dateOfBirthAgeSchema, emailSchema, indi
 
 const text = (max = 4000) => z.string().trim().max(max);
 const isoDate = text(10).refine((value) => !value || z.iso.date().safeParse(value).success, "Enter a valid date.");
-export const careerJobSchema = z
-  .object({
+const careerJobFields = z.object({
     title: text(120).min(2),
     slug: text(140)
       .min(2)
@@ -33,7 +32,9 @@ export const careerJobSchema = z
     startDate: isoDate,
     closingDate: isoDate,
     status: z.enum(["draft", "published", "closed"]),
-  })
+  });
+
+export const careerJobSchema = careerJobFields
   .refine(
     (job) =>
       !job.startDate || !job.closingDate || job.startDate <= job.closingDate,
@@ -43,6 +44,18 @@ export const careerJobSchema = z
     },
   )
   .strict();
+
+export const careerJobUpdateSchema = careerJobFields
+  .partial()
+  .strict()
+  .refine(
+    (job) =>
+      !job.startDate || !job.closingDate || job.startDate <= job.closingDate,
+    {
+      message: "Closing date must be on or after the opening date.",
+      path: ["closingDate"],
+    },
+  );
 
 const qualification = z.object({
   qualification: text(120).min(2),

@@ -1,6 +1,6 @@
 import { isIP } from "node:net";
 import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
+import { analyticsVisitSchema } from "@/lib/validation/api-inputs";
 import {
   browserFamily,
   normalizeTrackedPath,
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
         { status: 400, headers: responseHeaders },
       );
     }
-    const parsed = z.object({ path: z.string().max(500) }).strict().safeParse(body);
+    const parsed = analyticsVisitSchema.safeParse(body);
     if (!parsed.success)
       return NextResponse.json({ error: "Invalid analytics event." }, { status: 400, headers: responseHeaders });
     const path = normalizeTrackedPath(parsed.data.path);

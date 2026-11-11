@@ -33,9 +33,10 @@ export function VacanciesTab() {
   }, []);
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setBusy(true);
     setError("");
-    const raw = Object.fromEntries(new FormData(event.currentTarget));
+    const raw = Object.fromEntries(new FormData(formElement));
     const questions = String(raw.questions || "")
       .split("\n")
       .map((line, i) =>
@@ -78,8 +79,8 @@ export function VacanciesTab() {
         throw new Error(failure.message);
       }
       setFieldErrors({});
+      formElement.reset();
       setEditing(null);
-      (event.currentTarget as HTMLFormElement).reset();
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Vacancy could not be saved.");
