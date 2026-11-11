@@ -9,8 +9,6 @@ import {
   isInfoPageSlug,
   type InfoPageSlug,
 } from "@/lib/page-content";
-import { getStaffMembers } from "@/lib/staff-data";
-import { StaffDirectory } from "@/components/staff/staff-directory";
 import { PublicDisclosurePage } from "@/components/disclosure/public-disclosure-page";
 import { getPublicDisclosure } from "@/lib/disclosure-data";
 import { pageMetadata } from "@/lib/seo";
@@ -30,12 +28,9 @@ const pageTitles: Record<InfoPageSlug, string> = {
   "school-uniform": "School Uniform",
 };
 
-const staffPageTitle = "Staff Detail";
-
 export async function generateStaticParams() {
   return [
     ...Object.keys(pageTitles),
-    "staff-detail",
     "mandatory-public-disclosure",
     ...Object.keys(DOCUMENT_PAGE_CONFIG),
   ].map((slug) => ({ slug }));
@@ -53,13 +48,6 @@ export async function generateMetadata({
       "Mandatory Public Disclosure",
       "Public disclosure information and supporting documents from Satyam International School.",
       "/mandatory-public-disclosure",
-    );
-  }
-  if (slug === "staff-detail") {
-    return pageMetadata(
-      staffPageTitle,
-      "Meet the staff of Satyam International School, Lodipur, Zamania.",
-      "/school-info/staff-detail",
     );
   }
   if (documentPage) {
@@ -94,28 +82,6 @@ export default async function SchoolInfoPage({
     const disclosure = await getPublicDisclosure();
     return <PublicDisclosurePage data={disclosure} />;
   }
-  if (slug === "staff-detail") {
-    const members = await getStaffMembers();
-    return (
-      <main
-        id="main-content"
-        className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8"
-      >
-        <header className="mb-9 max-w-3xl">
-          <p className="text-sm font-medium leading-5 text-brand-deep">
-            Satyam International School
-          </p>
-          <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight text-text-primary sm:text-5xl">
-            Staff Detail
-          </h1>
-          <p className="text-base font-normal leading-6 mt-4 text-text-secondary">
-            Meet the people who support teaching and learning at our school.
-          </p>
-        </header>
-        <StaffDirectory members={members} />
-      </main>
-    );
-  }
   if (documentPage) {
     const documents = await getDocumentsForPage(documentPage);
     return <DocumentListPage config={documentPage} documents={documents} />;
@@ -123,7 +89,8 @@ export default async function SchoolInfoPage({
   if (!isInfoPageSlug(slug)) notFound();
   if (slug === "admission-procedure") return <AdmissionProcedurePage />;
   if (slug === "academic-system") return <AcademicSystemPage />;
-  if (slug === "co-curricular-activities") return <CoCurricularActivitiesPage />;
+  if (slug === "co-curricular-activities")
+    return <CoCurricularActivitiesPage />;
   if (slug === "mode-of-admission") return <ModeOfAdmissionPage />;
   if (slug === "school-uniform") return <SchoolUniformPage />;
   const page = await getSchoolPage(slug);

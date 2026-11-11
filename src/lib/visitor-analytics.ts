@@ -37,15 +37,12 @@ const SCHOOL_INFO_SLUGS = new Set([
   "school-uniform",
   "transport-facility",
   "school-awards",
-  "staff-detail",
   "mandatory-public-disclosure",
   "class-time-table",
   "model-paper",
   "annual-exam-time-table",
   "half-yearly-time-table",
   "sis-syllabus-2025-26",
-  "cbse-class-9-curriculum",
-  "cbse-class-10-curriculum",
 ]);
 
 export type VisitorStats = {

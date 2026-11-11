@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { PublicCbseDocuments } from "@/features/cbse-curriculum/components/PublicCbseDocuments";
 
 export const metadata: Metadata = {
-  title: "CBSE Syllabus by Class | Satyam International School",
+  title: "SIS Syllabus | Satyam International School",
   description:
-    "Browse published class-wise syllabus documents by academic session.",
+    "Browse published SIS syllabus documents by academic session and class.",
   alternates: { canonical: "/school-info/cbse-syllabus" },
 };
 

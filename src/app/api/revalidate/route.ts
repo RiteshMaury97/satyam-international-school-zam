@@ -26,8 +26,16 @@ export async function POST(request: NextRequest) {
   }
 
   const { type, slug } = parsed.data;
-  if (type === "page" && slug && !isAboutPageSlug(slug) && !isInfoPageSlug(slug)) {
-    return NextResponse.json({ error: "This page slug cannot be revalidated." }, { status: 400 });
+  if (
+    type === "page" &&
+    slug &&
+    !isAboutPageSlug(slug) &&
+    !isInfoPageSlug(slug)
+  ) {
+    return NextResponse.json(
+      { error: "This page slug cannot be revalidated." },
+      { status: 400 },
+    );
   }
   const permissionByType = {
     page: "pages",
@@ -40,7 +48,10 @@ export async function POST(request: NextRequest) {
   } as const;
   const authorization = await authorizeAdminPermission(permissionByType[type]);
   if ("status" in authorization) {
-    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
+    return NextResponse.json(
+      { error: authorization.error },
+      { status: authorization.status },
+    );
   }
 
   if (type === "page" && slug) {
@@ -63,7 +74,6 @@ export async function POST(request: NextRequest) {
       revalidatePath("/school-info/academic-calendar");
     }
     if (type === "staff") {
-      revalidatePath("/school-info/staff-detail");
       revalidateTag("school-staff");
       revalidatePath("/school-info/mandatory-public-disclosure");
       revalidateTag("school-disclosure");

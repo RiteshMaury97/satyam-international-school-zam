@@ -52,9 +52,22 @@ export default function CbseLinksPage() {
       </header>
 
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
-        <section aria-label="Academic documents" className="flex flex-wrap gap-3">
-          <Link href="/school-info/cbse-curriculum" className="rounded-lg bg-brand-deep px-5 py-3 text-sm font-semibold text-white">CBSE Curriculum</Link>
-          <Link href="/school-info/cbse-syllabus" className="rounded-lg bg-brand-deep px-5 py-3 text-sm font-semibold text-white">Class-wise Syllabus</Link>
+        <section
+          aria-label="Academic documents"
+          className="flex flex-wrap gap-3"
+        >
+          <Link
+            href="/school-info/cbse-curriculum"
+            className="rounded-lg bg-brand-deep px-5 py-3 text-sm font-semibold text-white"
+          >
+            CBSE Curriculum
+          </Link>
+          <Link
+            href="/school-info/cbse-syllabus"
+            className="rounded-lg bg-brand-deep px-5 py-3 text-sm font-semibold text-white"
+          >
+            SIS Syllabus
+          </Link>
         </section>
         <section aria-labelledby="resource-list-title">
           <div className="mb-4 flex items-center gap-3">
@@ -77,9 +90,7 @@ export default function CbseLinksPage() {
                 key={group.title}
                 className="h-full rounded-2xl border border-border-default bg-white p-5 shadow-sm"
               >
-                <h3 className="m-0 font-bold text-brand-deep">
-                  {group.title}
-                </h3>
+                <h3 className="m-0 font-bold text-brand-deep">{group.title}</h3>
                 <p className="mb-0 mt-2 text-sm leading-6 text-text-secondary">
                   {group.description}
                 </p>

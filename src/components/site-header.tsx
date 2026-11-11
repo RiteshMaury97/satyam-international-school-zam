@@ -71,7 +71,6 @@ const schoolInfoGroups: MenuGroup[] = [
       ["School Notices", "/notices"],
       ["CBSE Notice Board", "/cbse-notices"],
       ["Important CBSE Links", "/school-info/cbse-links"],
-      ["Staff Detail", "/school-info/staff-detail"],
       ["Teachers", "/teachers"],
     ],
   },
@@ -83,9 +82,7 @@ const schoolInfoGroups: MenuGroup[] = [
     title: "CBSE Curriculum",
     links: [
       ["CBSE Curriculum", "/school-info/cbse-curriculum"],
-      ["CBSE Syllabus by Class", "/school-info/cbse-syllabus"],
-      ["CBSE Class 9 Curriculum", "/school-info/cbse-class-9-curriculum"],
-      ["CBSE Class 10 Curriculum", "/school-info/cbse-class-10-curriculum"],
+      ["SIS Syllabus", "/school-info/cbse-syllabus"],
     ],
   },
 ];
@@ -436,7 +433,9 @@ export function SiteHeader() {
         ))}
         <Link
           href={feePaymentLink[1]}
-          aria-current={isActivePath(pathname, feePaymentLink[1]) ? "page" : undefined}
+          aria-current={
+            isActivePath(pathname, feePaymentLink[1]) ? "page" : undefined
+          }
           className={`${navLinkClass} ${isActivePath(pathname, feePaymentLink[1]) ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
         >
           {feePaymentLink[0]}
@@ -464,7 +463,15 @@ export function SiteHeader() {
         >
           {directLinks[2][0]}
         </Link>
-        <Link href={careersLink[1]} aria-current={isActivePath(pathname, careersLink[1]) ? "page" : undefined} className={`${navLinkClass} ${isActivePath(pathname, careersLink[1]) ? "bg-nav-hover-bg text-nav-active-text" : ""}`}>{careersLink[0]}</Link>
+        <Link
+          href={careersLink[1]}
+          aria-current={
+            isActivePath(pathname, careersLink[1]) ? "page" : undefined
+          }
+          className={`${navLinkClass} ${isActivePath(pathname, careersLink[1]) ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
+        >
+          {careersLink[0]}
+        </Link>
         <DropdownMenu
           key="contact"
           id="contact"
@@ -572,7 +579,9 @@ export function SiteHeader() {
           <Link
             href={feePaymentLink[1]}
             onClick={closeMenus}
-            aria-current={isActivePath(pathname, feePaymentLink[1]) ? "page" : undefined}
+            aria-current={
+              isActivePath(pathname, feePaymentLink[1]) ? "page" : undefined
+            }
             className={`${dropdownLinkClass} ${isActivePath(pathname, feePaymentLink[1]) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
           >
             {feePaymentLink[0]}
@@ -601,7 +610,16 @@ export function SiteHeader() {
           >
             {directLinks[2][0]}
           </Link>
-          <Link href={careersLink[1]} onClick={closeMenus} aria-current={isActivePath(pathname, careersLink[1]) ? "page" : undefined} className={`${dropdownLinkClass} ${isActivePath(pathname, careersLink[1]) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}>{careersLink[0]}</Link>
+          <Link
+            href={careersLink[1]}
+            onClick={closeMenus}
+            aria-current={
+              isActivePath(pathname, careersLink[1]) ? "page" : undefined
+            }
+            className={`${dropdownLinkClass} ${isActivePath(pathname, careersLink[1]) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
+          >
+            {careersLink[0]}
+          </Link>
           <DropdownMenu
             id="mobile-contact"
             label="Contact"

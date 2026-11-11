@@ -56,20 +56,6 @@ export const DOCUMENT_PAGE_CONFIG: Record<string, DocumentPageConfig> = {
     academicYear: "2025-26",
     classFilter: true,
   },
-  "cbse-class-9-curriculum": {
-    slug: "cbse-class-9-curriculum",
-    title: "CBSE Class 9 Curriculum",
-    category: "cbse-curriculum",
-    classFilter: false,
-    fixedClass: "9",
-  },
-  "cbse-class-10-curriculum": {
-    slug: "cbse-class-10-curriculum",
-    title: "CBSE Class 10 Curriculum",
-    category: "cbse-curriculum",
-    classFilter: false,
-    fixedClass: "10",
-  },
 };
 
 function normalize(value: unknown): string {
