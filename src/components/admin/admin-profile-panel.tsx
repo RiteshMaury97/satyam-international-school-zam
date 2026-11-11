@@ -28,6 +28,11 @@ import { api } from "./console/shared";
 import { StatusBadge } from "@/components/shared/ui/StatusBadge";
 import { formatSchoolDate } from "@/lib/format/date";
 import { ActiveAdminSessions, ChangeAdminPassword } from "@/components/admin/account-security-actions";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { FormErrorSummary } from "@/components/shared/form/FormErrorSummary";
+import { adminProfileUpdateSchema } from "@/lib/validation/admin";
+import { zodFieldErrors } from "@/lib/validation/api-errors";
+import { readValidationFailure } from "@/lib/validation/client-errors";
 
 type Profile = {
   uid: string;
@@ -79,6 +84,7 @@ export function AdminProfilePanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [auditEntries, setAuditEntries] = useState<AuditEntry[]>([]);
   const [auditLoading, setAuditLoading] = useState(false);
 
@@ -106,9 +112,25 @@ export function AdminProfilePanel() {
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaving(true); setError(""); setNotice("");
+    setError(""); setNotice("");
+    const parsed = adminProfileUpdateSchema.safeParse({ displayName, photoURL });
+    if (!parsed.success) {
+      const nextErrors = zodFieldErrors(parsed.error);
+      setFieldErrors(nextErrors);
+      const first = Object.keys(nextErrors)[0];
+      if (first) document.getElementById(first)?.focus();
+      setError("Check the highlighted profile fields.");
+      return;
+    }
+    setFieldErrors({});
+    setSaving(true);
     try {
-      await api("/api/admin/profile", { method: "PATCH", body: JSON.stringify({ displayName, photoURL }) });
+      const response = await fetch("/api/admin/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parsed.data) });
+      if (!response.ok) {
+        const failure = await readValidationFailure(response);
+        setFieldErrors(failure.errors ?? {});
+        throw new Error(failure.message);
+      }
       setNotice("Your profile was updated.");
       await load();
     } catch (cause) {
@@ -145,7 +167,7 @@ export function AdminProfilePanel() {
           <Panel title="Security Status" icon={ShieldCheck}><div className="space-y-3">{[{ label: "Two-factor authentication", detail: "Multi-factor authentication status", ok: Boolean(profile?.mfaEnabled), yes: "Enabled", no: "Not enabled" }, { label: "Email verification", detail: "Administrator email address", ok: Boolean(profile?.emailVerified), yes: "Verified", no: "Unverified" }, { label: "Account status", detail: "Firebase account availability", ok: !profile?.disabled, yes: "Active", no: "Disabled" }].map((item) => <div key={item.label} className="flex items-center gap-3 border-b border-slate-100 pb-3 last:border-0 last:pb-0"><span className={item.ok ? "text-green-600" : "text-amber-600"}>{item.ok ? <CheckCircle size={23} weight="fill" /> : <XCircle size={23} weight="fill" />}</span><span className="min-w-0 flex-1"><strong className="block text-sm text-[#142456]">{item.label}</strong><span className="text-xs text-slate-500">{item.detail}</span></span><BooleanStatusBadge ok={item.ok} yes={item.yes} no={item.no} /></div>)}</div></Panel>
         </div>}
 
-        {activeTab === "personal" && <Panel title="Personal Details" icon={User} className="max-w-3xl"><form onSubmit={save} className="space-y-5">{profile?.photoURL && <div className="flex items-center gap-4"><Image src={profile.photoURL} alt="Profile photo preview" width={72} height={72} unoptimized className="size-[72px] rounded-full object-cover" /><span className="text-sm text-slate-600">Profile photo preview</span></div>}<label className="block text-sm font-semibold text-slate-800">Display name<input required minLength={2} maxLength={80} value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" /></label><label className="block text-sm font-semibold text-slate-800">Email address<input readOnly value={profile?.email ?? ""} className="mt-1.5 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500" /></label><label className="block text-sm font-semibold text-slate-800">Profile photo URL <span className="font-normal text-slate-500">(optional, HTTPS)</span><input type="url" value={photoURL} onChange={(event) => setPhotoURL(event.target.value)} placeholder="https://example.com/photo.jpg" className="mt-1.5 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm" /></label><div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5"><p className="m-0 text-xs text-slate-500">UID: <code>{profile?.uid}</code></p><button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-600 px-5 text-sm font-bold text-white transition hover:bg-orange-700 disabled:opacity-60"><FloppyDisk size={18} />{saving ? "Saving…" : "Save profile"}</button></div></form></Panel>}
+        {activeTab === "personal" && <Panel title="Personal Details" icon={User} className="max-w-3xl"><form noValidate onSubmit={save} className="space-y-5">{profile?.photoURL && <div className="flex items-center gap-4"><Image src={profile.photoURL} alt="Profile photo preview" width={72} height={72} unoptimized className="size-[72px] rounded-full object-cover" /><span className="text-sm text-slate-600">Profile photo preview</span></div>}<FormErrorSummary errors={Object.entries(fieldErrors).map(([id, message]) => ({ id, label: id === "displayName" ? "Display name" : "Profile photo URL", message }))} /><FormField label="Display name" htmlFor="displayName" required error={fieldErrors.displayName}><input id="displayName" value={displayName} onChange={(event) => setDisplayName(event.target.value)} className={inputClassName} /></FormField><label className="block text-sm font-semibold text-slate-800">Email address<input readOnly value={profile?.email ?? ""} className="mt-1.5 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-500" /></label><FormField label="Profile photo URL (optional, HTTPS)" htmlFor="photoURL" error={fieldErrors.photoURL}><input id="photoURL" type="url" value={photoURL} onChange={(event) => setPhotoURL(event.target.value)} placeholder="https://example.com/photo.jpg" className={inputClassName} /></FormField>{error && <p role="alert" className="text-sm text-red-700">{error}</p>}<div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5"><p className="m-0 text-xs text-slate-500">UID: <code>{profile?.uid}</code></p><button type="submit" disabled={saving} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-600 px-5 text-sm font-bold text-white transition hover:bg-orange-700 disabled:opacity-60"><FloppyDisk size={18} />{saving ? "Saving…" : "Save profile"}</button></div></form></Panel>}
 
         {activeTab === "security" && <div className="space-y-5"><div className="grid gap-5 lg:grid-cols-2"><Panel title="Account & Security" icon={ShieldCheck}><dl className="m-0 divide-y divide-slate-100">{[["Account status", <BooleanStatusBadge key="status" ok={!profile?.disabled} yes="Active" no="Disabled" />], ["Email verified", <BooleanStatusBadge key="verified" ok={Boolean(profile?.emailVerified)} yes="Verified" no="Unverified" />], ["Multi-factor authentication", <BooleanStatusBadge key="mfa" ok={Boolean(profile?.mfaEnabled)} yes="Enabled" no="Not enabled" />], ["Created", dateLabel(profile?.createdAt ?? "")], ["Last sign in", dateLabel(profile?.lastSignInAt ?? "")]].map(([label, value]) => <div key={String(label)} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"><dt className="text-sm text-slate-600">{label}</dt><dd className="m-0 text-right text-sm font-semibold text-[#142456]">{value}</dd></div>)}</dl></Panel><Panel title="Sign-in security" icon={ShieldCheck}><p className="m-0 text-sm leading-6 text-slate-600">Your password is managed by Firebase Authentication. Multi-factor authentication can be enabled in your Google account or by an administrator where available.</p><p className="mb-0 mt-4 rounded-xl bg-orange-50 p-4 text-xs leading-5 text-orange-950">Never share password reset links or verification codes. The school will not ask for your password.</p></Panel></div><ChangeAdminPassword email={profile?.email ?? ""} /><ActiveAdminSessions /></div>}
 

@@ -7,6 +7,8 @@ import { verifyAdminSession } from "@/lib/admin-auth";
 import { getAdminAccess } from "@/lib/admin-rbac";
 import { ADMIN_PERMISSION_CATALOG } from "@/lib/admin-permissions";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { adminProfileUpdateSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 
@@ -80,26 +82,9 @@ export async function PATCH(request: NextRequest) {
       { status: 400 },
     );
   }
-  if (typeof body !== "object" || body === null || Array.isArray(body))
-    return NextResponse.json(
-      { error: "Provide valid profile details." },
-      { status: 400 },
-    );
-  const data = body as Record<string, unknown>;
-  const displayName =
-    typeof data.displayName === "string" ? data.displayName.trim() : "";
-  const photoURL =
-    typeof data.photoURL === "string" ? data.photoURL.trim() : "";
-  if (displayName.length < 2 || displayName.length > 80)
-    return NextResponse.json(
-      { error: "Name must be between 2 and 80 characters." },
-      { status: 400 },
-    );
-  if (photoURL && (photoURL.length > 2048 || !/^https:\/\//i.test(photoURL)))
-    return NextResponse.json(
-      { error: "Profile image must use a secure HTTPS URL." },
-      { status: 400 },
-    );
+  const parsed = adminProfileUpdateSchema.safeParse(body);
+  if (!parsed.success) return validationErrorResponse(parsed.error, "Check your profile details.", 400);
+  const { displayName, photoURL } = parsed.data;
   try {
     await getFirebaseAdminAuth().updateUser(session.uid, {
       displayName,

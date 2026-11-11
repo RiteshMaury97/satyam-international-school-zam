@@ -1,5 +1,15 @@
 import { z } from "zod";
 
+export const careerSettingsSchema = z.object({
+  notificationEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  retentionMonths: z.number().int().min(1).max(120),
+}).strict();
+export const careerApplicationSearchSchema = z.object({
+  status: z.enum(["all", "submitted", "under_review", "shortlisted", "interview_scheduled", "demo_scheduled", "on_hold", "selected", "rejected"]).optional(),
+  search: z.string().trim().max(100).optional(),
+}).strict();
+export const careerJobSearchSchema = z.object({ status: z.enum(["draft", "published", "closed"]).optional() }).strict();
+
 const id = z.string().trim().min(1).max(128);
 const shortText = (max: number) => z.string().trim().max(max);
 

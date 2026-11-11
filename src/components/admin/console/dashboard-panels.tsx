@@ -32,6 +32,7 @@ import { Button } from "@/components/shared/ui/Button";
 import { Dialog } from "@/components/shared/ui/Dialog";
 import { Pagination } from "@/components/shared/ui/Pagination";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
+import { FieldError } from "@/components/shared/form/FieldError";
 
 type CountCard = readonly [string, number, number, number, number];
 
@@ -297,6 +298,7 @@ export function ContactEnquiriesPanel({
   const [expanded, setExpanded] = useState<string | null>(null);
   const [noteRow, setNoteRow] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [noteError, setNoteError] = useState("");
   const [showAdd, setShowAdd] = useState(false);
   const [addSaving, setAddSaving] = useState(false);
   const [addError, setAddError] = useState("");
@@ -959,18 +961,30 @@ export function ContactEnquiriesPanel({
                               </div>
                               {noteRow === row.id && (
                                 <form
+                                  noValidate
                                   onSubmit={async (event) => {
                                     event.preventDefault();
-                                    if (!note.trim()) return;
-                                    await onAddNote(row, note);
-                                    setNote("");
-                                    setNoteRow(null);
+                                    if (!note.trim()) { setNoteError("Enter a note."); return; }
+                                    setNoteError("");
+                                    try {
+                                      await onAddNote(row, note);
+                                      setNote("");
+                                      setNoteRow(null);
+                                    } catch (cause) {
+                                      setNoteError(cause instanceof Error ? cause.message : "The note could not be saved.");
+                                    }
                                   }}
                                   className="mt-3 space-y-2"
                                 >
+                                  <label htmlFor="internal-note" className="block text-xs font-semibold text-slate-700">Internal note <span aria-hidden="true" className="text-red-600">*</span></label>
                                   <textarea
+                                    id="internal-note"
                                     required
                                     maxLength={1000}
+                                    aria-label="Internal note"
+                                    aria-required="true"
+                                    aria-invalid={noteError ? "true" : undefined}
+                                    aria-describedby={noteError ? "internal-note-error" : undefined}
                                     value={note}
                                     onChange={(event) =>
                                       setNote(event.target.value)
@@ -979,6 +993,7 @@ export function ContactEnquiriesPanel({
                                     className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none focus:border-orange-500"
                                     rows={3}
                                   />
+                                  <FieldError id="internal-note-error" message={noteError} />
                                   <button
                                     type="submit"
                                     className="w-full rounded-lg bg-[#142456] px-3 py-2 text-sm font-bold text-white hover:bg-slate-800"
@@ -1030,6 +1045,7 @@ export function ContactEnquiriesPanel({
         size="md"
       >
           <form
+            noValidate
             onSubmit={(event) => void saveNewEnquiry(event)}
             className="max-h-[calc(94vh-5rem)] space-y-4 overflow-y-auto p-5"
           >
@@ -1054,20 +1070,22 @@ export function ContactEnquiriesPanel({
                   key={name}
                   className="text-sm font-semibold text-slate-700"
                 >
-                  {label}
+                  {label} <span aria-hidden="true" className="text-red-600">*</span>
                   <input
                     name={name}
                     type={inputType}
                     required
+                    aria-required="true"
                     className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-orange-500"
                   />
                 </label>
               ))}
               <label className="text-sm font-semibold text-slate-700">
-                Subject
+                Subject <span aria-hidden="true" className="text-red-600">*</span>
                 <select
                   name="subject"
                   required
+                  aria-required="true"
                   defaultValue=""
                   className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal"
                 >
@@ -1085,10 +1103,11 @@ export function ContactEnquiriesPanel({
                 </select>
               </label>
               <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
-                Message
+                Message <span aria-hidden="true" className="text-red-600">*</span>
                 <textarea
                   name="message"
                   required
+                  aria-required="true"
                   minLength={10}
                   maxLength={500}
                   rows={4}

@@ -13,7 +13,6 @@ import {
   Scales,
   Shield,
   UsersThree,
-  WarningCircle,
 } from "@phosphor-icons/react/dist/ssr";
 
 export function generateMetadata(): Metadata {

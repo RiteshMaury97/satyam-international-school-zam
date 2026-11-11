@@ -703,6 +703,7 @@ export function CbseNoticesManager() {
         size="lg"
       >
           <form
+            noValidate
             onSubmit={(event) => void save(event)}
             className="max-h-[calc(94vh-5rem)] space-y-4 overflow-y-auto p-5 sm:p-7"
           >

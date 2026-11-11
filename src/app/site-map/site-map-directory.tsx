@@ -6,7 +6,6 @@ import {
   ArrowRight,
   BookOpen,
   Buildings,
-  CalendarBlank,
   ClipboardText,
   EnvelopeSimple,
   GraduationCap,

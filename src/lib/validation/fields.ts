@@ -42,6 +42,16 @@ export const emailSchema = z
   .max(254, "Email address must be 254 characters or fewer")
   .pipe(z.email({ error: "Enter a valid email address" }));
 
+export const adminLoginSchema = z.object({
+  email: z.string().trim().toLowerCase().min(1, "Enter your email address").max(254, "Email address must be 254 characters or fewer").pipe(z.email({ error: "Enter a valid email address" })),
+  password: z.string().min(1, "Enter your password").max(1024, "Password is too long"),
+}).strict();
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Enter your current password").max(1024, "Password is too long"),
+  newPassword: z.string().min(8, "Use at least 8 characters for your new password").max(128, "New password must be 128 characters or fewer"),
+}).strict();
+
 export const optionalEmailSchema = z
   .string()
   .trim()

@@ -51,7 +51,7 @@ export const cbseAttachmentSchema = z.object({
       "Attachment URLs must use HTTPS.",
     ),
   fileSize: z.string().trim().max(40).nullable(),
-});
+}).strict();
 
 export const cbseNoticeEditableSchema = z.object({
   title: z.string().trim().min(3).max(800),
@@ -70,7 +70,7 @@ export const cbseNoticeEditableSchema = z.object({
   status: z.enum(CBSE_NOTICE_STATUSES),
   isFeatured: z.boolean(),
   isPinned: z.boolean(),
-});
+}).strict();
 
 export type CbseNoticeEditable = z.infer<typeof cbseNoticeEditableSchema>;
 

@@ -11,6 +11,10 @@ import {
 } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase-client";
 import { formatSchoolDate } from "@/lib/format/date";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { FormErrorSummary } from "@/components/shared/form/FormErrorSummary";
+import { changePasswordSchema } from "@/lib/validation/fields";
+import { zodFieldErrors } from "@/lib/validation/api-errors";
 
 type Session = {
   id: string;
@@ -23,9 +27,9 @@ type Session = {
 function dateLabel(value: string) {
   return (
     formatSchoolDate(value, {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }) || "Date unavailable"
+      dateStyle: "medium",
+      timeStyle: "short",
+    }) || "Date unavailable"
   );
 }
 
@@ -97,7 +101,8 @@ export function ActiveAdminSessions() {
             unfamiliar.
           </p>
         </div>
-        <Button variant="custom"
+        <Button
+          variant="custom"
           type="button"
           disabled={working || loading || !sessions.length}
           onClick={() => void revokeAll()}
@@ -112,7 +117,9 @@ export function ActiveAdminSessions() {
         </p>
       )}
       {loading ? (
-        <p role="status" className="mb-0 mt-4 text-sm text-slate-500">Loading sessions…</p>
+        <p role="status" className="mb-0 mt-4 text-sm text-slate-500">
+          Loading sessions…
+        </p>
       ) : sessions.length ? (
         <ul className="mb-0 mt-4 space-y-2 p-0">
           {sessions.map((session) => (
@@ -149,10 +156,23 @@ export function ChangeAdminPassword({ email }: { email: string }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
+    const parsed = changePasswordSchema.safeParse({
+      currentPassword,
+      newPassword,
+    });
+    if (!parsed.success) {
+      const nextErrors = zodFieldErrors(parsed.error);
+      setFieldErrors(nextErrors);
+      const first = Object.keys(nextErrors)[0];
+      if (first) document.getElementById(first)?.focus();
+      return;
+    }
+    setFieldErrors({});
     const user = getFirebaseAuth().currentUser;
     if (!user || !email) {
       setError("Sign in again before changing your password.");
@@ -160,9 +180,12 @@ export function ChangeAdminPassword({ email }: { email: string }) {
     }
     setSaving(true);
     try {
-      const credential = EmailAuthProvider.credential(email, currentPassword);
+      const credential = EmailAuthProvider.credential(
+        email,
+        parsed.data.currentPassword,
+      );
       await reauthenticateWithCredential(user, credential);
-      await updatePassword(user, newPassword);
+      await updatePassword(user, parsed.data.newPassword);
       setCurrentPassword("");
       setNewPassword("");
       setNotice(
@@ -194,31 +217,50 @@ export function ChangeAdminPassword({ email }: { email: string }) {
       <p className="mt-1 text-sm text-slate-600">
         Confirm your current password before saving a new one.
       </p>
-      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm font-semibold">
-          Current password
+      <form noValidate onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+        <FormErrorSummary
+          errors={Object.entries(fieldErrors).map(([id, message]) => ({
+            id,
+            label:
+              id === "currentPassword" ? "Current password" : "New password",
+            message,
+          }))}
+        />
+        <FormField
+          label="Current password"
+          htmlFor="currentPassword"
+          required
+          error={fieldErrors.currentPassword}
+          labelClassName="text-sm font-semibold"
+        >
           <input
-            required
+            id="currentPassword"
             type="password"
             autoComplete="current-password"
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
-            className="mt-1 block min-h-10 w-full rounded-lg border border-slate-300 px-3"
+            className={inputClassName}
           />
-        </label>
-        <label className="text-sm font-semibold">
-          New password
+        </FormField>
+        <FormField
+          label="New password"
+          htmlFor="newPassword"
+          required
+          error={fieldErrors.newPassword}
+          labelClassName="text-sm font-semibold"
+        >
           <input
-            required
-            minLength={8}
+            id="newPassword"
             type="password"
             autoComplete="new-password"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
-            className="mt-1 block min-h-10 w-full rounded-lg border border-slate-300 px-3"
+            className={inputClassName}
           />
-        </label>
-        <Button variant="custom"
+        </FormField>
+        <Button
+          variant="custom"
+          type="submit"
           disabled={saving}
           className="min-h-10 w-fit rounded-lg bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-50"
         >

@@ -7,7 +7,11 @@ import {
   ADMIN_PERMISSION_CATALOG,
   type AdminPermission,
 } from "@/lib/admin-permissions";
-import { api } from "./shared";
+import { api, ApiRequestError } from "./shared";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { FormErrorSummary } from "@/components/shared/form/FormErrorSummary";
+import { adminRoleAssignmentSchema, adminRoleInputSchema, adminUserCreateSchema } from "@/lib/validation/admin";
+import { zodFieldErrors } from "@/lib/validation/api-errors";
 
 type ManagedRole = {
   id: string;
@@ -44,6 +48,7 @@ export function RoleManagementPanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -58,6 +63,7 @@ export function RoleManagementPanel() {
         ),
       );
     } catch (cause) {
+      if (cause instanceof ApiRequestError) setFieldErrors(cause.errors);
       setError(
         cause instanceof Error
           ? cause.message
@@ -102,17 +108,26 @@ export function RoleManagementPanel() {
 
   async function saveRole(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSaving(true);
     setError("");
     setNotice("");
+    const roleData = { name, description, permissions };
+    const parsed = adminRoleInputSchema.safeParse(roleData);
+    if (!parsed.success) {
+      const nextErrors = zodFieldErrors(parsed.error);
+      setFieldErrors(nextErrors);
+      const first = Object.keys(nextErrors)[0];
+      if (first) document.getElementById(first)?.focus();
+      setError("Check the highlighted role fields.");
+      return;
+    }
+    setFieldErrors({});
+    setSaving(true);
     try {
       await api("/api/admin/roles", {
         method: selectedId ? "PUT" : "POST",
         body: JSON.stringify({
           id: selectedId || undefined,
-          name,
-          description,
-          permissions,
+          ...parsed.data,
         }),
       });
       const message = selectedId ? "Role updated." : "Role created.";
@@ -120,6 +135,7 @@ export function RoleManagementPanel() {
       await load();
       setNotice(message);
     } catch (cause) {
+      if (cause instanceof ApiRequestError) setFieldErrors(cause.errors);
       setError(
         cause instanceof Error ? cause.message : "Role could not be saved.",
       );
@@ -153,11 +169,21 @@ export function RoleManagementPanel() {
   async function assignRole(targetUid: string, roleId: string | null) {
     setError("");
     setNotice("");
+    const parsed = adminRoleAssignmentSchema.safeParse({ uid: targetUid, roleId });
+    if (!parsed.success) {
+      const nextErrors = zodFieldErrors(parsed.error);
+      setFieldErrors(nextErrors);
+      const first = Object.keys(nextErrors)[0];
+      if (first) document.getElementById(first)?.focus();
+      setError("Check the highlighted assignment fields.");
+      return;
+    }
+    setFieldErrors({});
     setSaving(true);
     try {
       await api("/api/admin/roles/assign", {
         method: "POST",
-        body: JSON.stringify({ uid: targetUid, roleId }),
+        body: JSON.stringify(parsed.data),
       });
       setUid("");
       setNotice(
@@ -175,13 +201,23 @@ export function RoleManagementPanel() {
 
   async function createAdministrator(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(""); setNotice(""); setSaving(true);
+    setError(""); setNotice("");
+    const parsed = adminUserCreateSchema.safeParse({ displayName: newUserName, email: newUserEmail, roleId: createUserRoleId });
+    if (!parsed.success) {
+      const nextErrors = zodFieldErrors(parsed.error);
+      setFieldErrors(nextErrors);
+      const first = Object.keys(nextErrors)[0];
+      if (first) document.getElementById(first)?.focus();
+      setError("Check the highlighted administrator fields.");
+      return;
+    }
+    setFieldErrors({}); setSaving(true);
     try {
-      await api("/api/admin/users", { method: "POST", body: JSON.stringify({ displayName: newUserName, email: newUserEmail, roleId: createUserRoleId }) });
+      await api("/api/admin/users", { method: "POST", body: JSON.stringify(parsed.data) });
       setNewUserName(""); setNewUserEmail(""); setCreateUserRoleId("");
       setNotice("Administrator account created. A password setup invitation was sent by email.");
       await load();
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Administrator account could not be created."); }
+    } catch (cause) { if (cause instanceof ApiRequestError) setFieldErrors(cause.errors); setError(cause instanceof Error ? cause.message : "Administrator account could not be created."); }
     finally { setSaving(false); }
   }
 
@@ -254,29 +290,10 @@ export function RoleManagementPanel() {
             </div>
           )}
 
-          <form onSubmit={saveRole} className="space-y-4">
-            <label className="block text-sm font-semibold text-text-primary">
-              Role name
-              <input
-                required
-                minLength={2}
-                maxLength={60}
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="For example, Content editor"
-                className="mt-1.5 w-full rounded-lg border border-border px-3 py-2.5 text-sm"
-              />
-            </label>
-            <label className="block text-sm font-semibold text-text-primary">
-              Description
-              <input
-                maxLength={240}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder="Describe what this role is responsible for"
-                className="mt-1.5 w-full rounded-lg border border-border px-3 py-2.5 text-sm"
-              />
-            </label>
+          <form noValidate onSubmit={saveRole} className="space-y-4">
+            <FormErrorSummary errors={Object.entries(fieldErrors).map(([id, message]) => ({ id, label: id, message }))} />
+            <FormField label="Role name" htmlFor="name" required error={fieldErrors.name}><input id="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="For example, Content editor" className={inputClassName} /></FormField>
+            <FormField label="Description" htmlFor="description" error={fieldErrors.description}><input id="description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe what this role is responsible for" className={inputClassName} /></FormField>
 
             <fieldset className="grid gap-3 sm:grid-cols-2">
               <legend className="mb-2 text-sm font-semibold text-text-primary">
@@ -337,10 +354,11 @@ export function RoleManagementPanel() {
             </p>
           </div>
 
-          <form onSubmit={createAdministrator} className="space-y-3 rounded-xl bg-background-secondary p-4">
-            <label className="block text-sm font-semibold text-text-primary">Full name<input required minLength={2} maxLength={80} value={newUserName} onChange={(event) => setNewUserName(event.target.value)} placeholder="Administrator name" className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal" /></label>
-            <label className="block text-sm font-semibold text-text-primary">Email address<input required type="email" maxLength={254} value={newUserEmail} onChange={(event) => setNewUserEmail(event.target.value)} placeholder="name@school.in" className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal" /></label>
-            <label className="block text-sm font-semibold text-text-primary">Role<select required value={createUserRoleId} onChange={(event) => setCreateUserRoleId(event.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal"><option value="">Choose a role</option>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
+          <form noValidate onSubmit={createAdministrator} className="space-y-3 rounded-xl bg-background-secondary p-4">
+            <FormErrorSummary errors={Object.entries(fieldErrors).map(([id, message]) => ({ id, label: id, message }))} />
+            <FormField label="Full name" htmlFor="displayName" required error={fieldErrors.displayName}><input id="displayName" value={newUserName} onChange={(event) => setNewUserName(event.target.value)} placeholder="Administrator name" className={inputClassName} /></FormField>
+            <FormField label="Email address" htmlFor="email" required error={fieldErrors.email}><input id="email" type="email" value={newUserEmail} onChange={(event) => setNewUserEmail(event.target.value)} placeholder="name@school.in" className={inputClassName} /></FormField>
+            <FormField label="Role" htmlFor="createUserRoleId" required error={fieldErrors.roleId}><select id="createUserRoleId" value={createUserRoleId} onChange={(event) => setCreateUserRoleId(event.target.value)} className={inputClassName}><option value="">Choose a role</option>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></FormField>
             <Button variant="custom" type="submit" disabled={saving || !roles.length} className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Creating…" : "Create & send invitation"}</Button>
           </form>
 
@@ -350,30 +368,19 @@ export function RoleManagementPanel() {
           </div>
 
           <form
+            noValidate
             onSubmit={(event) => {
               event.preventDefault();
               if (newUserRoleId) void assignRole(uid.trim(), newUserRoleId);
             }}
             className="space-y-3 rounded-xl bg-background-secondary p-4"
           >
-            <label className="block text-sm font-semibold text-text-primary">
-              Firebase user UID
-              <input
-                required
-                value={uid}
-                onChange={(event) => setUid(event.target.value)}
-                placeholder="Paste the user's UID"
-                className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal"
-              />
-            </label>
-            <label className="block text-sm font-semibold text-text-primary">
-              Role to assign
-              <select
-                required
-                value={newUserRoleId}
-                onChange={(event) => setNewUserRoleId(event.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal"
-              >
+            <FormErrorSummary errors={Object.entries(fieldErrors).map(([id, message]) => ({ id, label: id, message }))} />
+            <FormField label="Firebase user UID" htmlFor="uid" required error={fieldErrors.uid}>
+              <input id="uid" value={uid} onChange={(event) => setUid(event.target.value)} placeholder="Paste the user's UID" className={inputClassName} />
+            </FormField>
+            <FormField label="Role to assign" htmlFor="newUserRoleId" required error={fieldErrors.roleId}>
+              <select id="newUserRoleId" value={newUserRoleId} onChange={(event) => setNewUserRoleId(event.target.value)} className={inputClassName}>
                 <option value="">Choose a role</option>
                 {roles.map((role) => (
                   <option key={role.id} value={role.id}>
@@ -381,7 +388,7 @@ export function RoleManagementPanel() {
                   </option>
                 ))}
               </select>
-            </label>
+            </FormField>
             <Button variant="custom"
               type="submit"
               disabled={saving || !uid.trim() || !newUserRoleId}

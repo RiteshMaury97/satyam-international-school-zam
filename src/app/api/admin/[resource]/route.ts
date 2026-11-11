@@ -5,6 +5,8 @@ import type { AdminPermission } from "@/lib/admin-permissions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { generalEnquirySchema } from "@/lib/contact-form-schemas";
+import { adminCalendarEventSchema, adminDeleteContentQuerySchema, adminDisclosureSchema, adminGalleryAlbumSchema, adminGalleryPhotoRecordSchema, adminGalleryPhotoSchema, adminGallerySchema, adminMediaAssetSchema, adminNewsSchema, adminNoticeArchiveSchema, adminPageSchema, adminSchoolNoticeSchema, adminSiteSettingsSchema, adminStaffSchema, adminSubmissionQuerySchema, adminSubmissionStatusSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 
@@ -218,23 +220,10 @@ export async function GET(
     }
 
     if (resource === "submissions") {
-      const search = (url.searchParams.get("search") || "")
-        .toLowerCase()
-        .trim();
-      const status = url.searchParams.get("status") || "all";
-      const type = url.searchParams.get("type");
-      if (
-        type &&
-        type !== "contactEnquiries" &&
-        !submissionCollections.includes(
-          type as (typeof submissionCollections)[number],
-        )
-      ) {
-        return NextResponse.json(
-          { error: "Unknown submission type." },
-          { status: 400 },
-        );
-      }
+      const parsedQuery = adminSubmissionQuerySchema.safeParse(Object.fromEntries(url.searchParams.entries()));
+      if (!parsedQuery.success) return validationErrorResponse(parsedQuery.error);
+      const { search: rawSearch, status, type } = parsedQuery.data;
+      const search = rawSearch.toLowerCase();
       const selectedCollections = type
         ? type === "contactEnquiries"
           ? (["generalEnquiries", "admissionEnquiries"] as const)
@@ -332,7 +321,27 @@ export async function POST(
     );
   }
 
-  const data = body as Record<string, unknown>;
+  let data = body as Record<string, unknown>;
+  const validationSchemas = {
+    settings: adminSiteSettingsSchema,
+    "submission-status": adminSubmissionStatusSchema,
+    calendarEvents: adminCalendarEventSchema,
+    gallery: adminGallerySchema,
+    galleryAlbums: adminGalleryAlbumSchema,
+    galleryPhotos: adminGalleryPhotoRecordSchema,
+    staff: adminStaffSchema,
+    mediaAssets: adminMediaAssetSchema,
+    disclosure: adminDisclosureSchema,
+    notices: adminSchoolNoticeSchema.or(adminNoticeArchiveSchema),
+    pages: adminPageSchema,
+    news: adminNewsSchema,
+  } as const;
+  if (resource in validationSchemas) {
+    const schema = validationSchemas[resource as keyof typeof validationSchemas];
+    const parsed = schema.safeParse(data);
+    if (!parsed.success) return validationErrorResponse(parsed.error);
+    data = parsed.data as Record<string, unknown>;
+  }
   const effectivePermission = resource === "mediaAssets" && data.folder === "sis-school/notices"
     ? "calendar"
     : permission;
@@ -403,20 +412,7 @@ export async function POST(
         );
         return NextResponse.json({ saved: true });
       }
-      if (
-        typeof id !== "string" ||
-        !submissionCollections.includes(
-          collection as (typeof submissionCollections)[number],
-        ) ||
-        !["new", "contacted", "closed"].includes(String(status))
-      ) {
-        return NextResponse.json(
-          {
-            error: "A valid submission ID, collection and status are required.",
-          },
-          { status: 400 },
-        );
-      }
+      if (typeof id !== "string" || typeof collection !== "string" || typeof status !== "string") return NextResponse.json({ error: "A valid submission ID, collection and status are required." }, { status: 400 });
       await db
         .collection(collection as string)
         .doc(id)
@@ -472,6 +468,10 @@ export async function POST(
             { status: 400 },
           );
         }
+        for (const photo of photos) {
+          const parsedPhoto = adminGalleryPhotoSchema.safeParse(photo);
+          if (!parsedPhoto.success) return validationErrorResponse(parsedPhoto.error);
+        }
         fields.photos = photos;
       }
       await db
@@ -523,12 +523,9 @@ export async function DELETE(
     );
   }
 
-  const id = new URL(request.url).searchParams.get("id");
-  if (!id)
-    return NextResponse.json(
-      { error: "An item ID is required." },
-      { status: 400 },
-    );
+  const parsedQuery = adminDeleteContentQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams.entries()));
+  if (!parsedQuery.success) return validationErrorResponse(parsedQuery.error);
+  const { id } = parsedQuery.data;
 
   try {
     await getFirebaseAdminFirestore()

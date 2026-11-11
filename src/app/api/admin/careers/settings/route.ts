@@ -1,15 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { z } from "zod";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { careerSettingsSchema } from "@/lib/validation/admin-careers";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
-const schema = z.object({
-  notificationEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-  retentionMonths: z.number().int().min(1).max(120),
-}).strict();
 export async function GET() {
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
@@ -25,18 +22,16 @@ export async function GET() {
         data?.notificationEmail || process.env.CAREER_NOTIFICATION_EMAIL || "",
       retentionMonths: data?.retentionMonths || 24,
     },
-  });
+});
 }
 export async function PATCH(request: NextRequest) {
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const parsed = schema.safeParse(await request.json());
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "Enter a valid recruitment email and retention period." },
-      { status: 400 },
-    );
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ ok: false, message: "Provide valid JSON settings.", errors: {} }, { status: 400 }); }
+  const parsed = careerSettingsSchema.safeParse(body);
+  if (!parsed.success) return validationErrorResponse(parsed.error);
   await getFirebaseAdminFirestore()
     .collection("careerSettings")
     .doc("recruitment")

@@ -4,22 +4,12 @@ import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { ADMIN_PERMISSION_CATALOG, isAdminPermission, type AdminPermission } from "@/lib/admin-permissions";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { adminRoleIdSchema, adminRoleInputSchema, adminRoleUpdateSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 
 type RoleInput = { name: string; description: string; permissions: AdminPermission[] };
-
-function parseRoleInput(value: unknown): RoleInput | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  const data = value as Record<string, unknown>;
-  if (typeof data.name !== "string" || typeof data.description !== "string" || !Array.isArray(data.permissions)) return null;
-  const name = data.name.trim();
-  const description = data.description.trim();
-  if (name.length < 2 || name.length > 60 || description.length > 240) return null;
-  const permissions = data.permissions.filter(isAdminPermission);
-  if (permissions.length !== data.permissions.length) return null;
-  return { name, description, permissions: [...new Set(permissions)] };
-}
 
 async function listAdminUsers() {
   const auth = getFirebaseAdminAuth();
@@ -81,8 +71,9 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Provide valid role data." }, { status: 400 });
   }
-  const role = parseRoleInput(body);
-  if (!role) return NextResponse.json({ error: "Role name, description or permissions are invalid." }, { status: 400 });
+  const parsed = adminRoleInputSchema.safeParse(body);
+  if (!parsed.success) return validationErrorResponse(parsed.error, "Role name, description or permissions are invalid.", 400);
+  const role: RoleInput = { ...parsed.data, permissions: [...new Set(parsed.data.permissions)] };
 
   try {
     const ref = getFirebaseAdminFirestore().collection("adminRoles").doc();
@@ -107,15 +98,12 @@ export async function PUT(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Provide valid role data." }, { status: 400 });
   }
-  if (typeof body !== "object" || body === null || Array.isArray(body) || typeof (body as Record<string, unknown>).id !== "string") {
-    return NextResponse.json({ error: "A role ID is required." }, { status: 400 });
-  }
-  const data = body as Record<string, unknown>;
-  const role = parseRoleInput(data);
-  if (!role) return NextResponse.json({ error: "Role name, description or permissions are invalid." }, { status: 400 });
+  const parsed = adminRoleUpdateSchema.safeParse(body);
+  if (!parsed.success) return validationErrorResponse(parsed.error, "Role name, description or permissions are invalid.", 400);
+  const { id, ...role } = parsed.data;
 
   try {
-    const ref = getFirebaseAdminFirestore().collection("adminRoles").doc(data.id as string);
+    const ref = getFirebaseAdminFirestore().collection("adminRoles").doc(id);
     const snapshot = await ref.get();
     if (!snapshot.exists) return NextResponse.json({ error: "That role was not found." }, { status: 404 });
     await ref.update({ ...role, updatedAt: FieldValue.serverTimestamp(), updatedBy: authorization.admin.uid });
@@ -132,8 +120,9 @@ export async function DELETE(request: NextRequest) {
   if ("status" in authorization) {
     return NextResponse.json({ error: authorization.error }, { status: authorization.status });
   }
-  const roleId = new URL(request.url).searchParams.get("id");
-  if (!roleId) return NextResponse.json({ error: "A role ID is required." }, { status: 400 });
+  const parsed = adminRoleIdSchema.safeParse({ id: request.nextUrl.searchParams.get("id") });
+  if (!parsed.success) return validationErrorResponse(parsed.error, "A valid role ID is required.", 400);
+  const roleId = parsed.data.id;
 
   try {
     const db = getFirebaseAdminFirestore();

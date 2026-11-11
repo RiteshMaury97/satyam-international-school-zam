@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPublicJob } from "@/features/careers/services/jobs";
+import { careerJobSlugSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function GET(
@@ -7,7 +9,9 @@ export async function GET(
   context: { params: Promise<{ slug: string }> },
 ) {
   try {
-    const { slug } = await context.params;
+    const parsed = careerJobSlugSchema.safeParse(await context.params);
+    if (!parsed.success) return validationErrorResponse(parsed.error, "A valid vacancy slug is required.", 400);
+    const { slug } = parsed.data;
     const job = await getPublicJob(slug);
     return job
       ? NextResponse.json({ job })

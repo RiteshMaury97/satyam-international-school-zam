@@ -10,7 +10,6 @@ import {
   Plant,
   Rocket,
   ShieldCheck,
-  Star,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";
 

@@ -40,8 +40,9 @@ export function SearchInput({
           type="search"
           data-has-icon={icon ? "true" : undefined}
           aria-label={label}
+          maxLength={100}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => onChange(event.target.value.slice(0, 100))}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           className={`${controlClassName} ${icon ? "pl-10" : ""}`}

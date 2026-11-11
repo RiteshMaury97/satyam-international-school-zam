@@ -8,11 +8,13 @@ import {
   getCbseFavoriteVisitor,
   hashCbseFavoriteVisitor,
 } from "@/lib/cbse-notice-favorites";
+import { noticeRouteParamsSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const inputSchema = z.object({ favorite: z.boolean() });
+const inputSchema = z.object({ favorite: z.boolean() }).strict();
 
 export async function PATCH(
   request: NextRequest,
@@ -31,9 +33,9 @@ export async function PATCH(
       { status: 403 },
     );
 
-  const { noticeId } = await context.params;
-  if (!/^[a-f0-9]{64}$/.test(noticeId))
-    return NextResponse.json({ error: "Invalid notice ID." }, { status: 400 });
+  const params = noticeRouteParamsSchema.safeParse(await context.params);
+  if (!params.success) return validationErrorResponse(params.error, "Invalid notice ID.", 400);
+  const { noticeId } = params.data;
 
   let body: unknown;
   try {
@@ -45,11 +47,7 @@ export async function PATCH(
     );
   }
   const parsed = inputSchema.safeParse(body);
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "Invalid favorite request." },
-      { status: 400 },
-    );
+  if (!parsed.success) return validationErrorResponse(parsed.error, "Invalid favorite request.", 400);
 
   try {
     const visitor = await getCbseFavoriteVisitor();

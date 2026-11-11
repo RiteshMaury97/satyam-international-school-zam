@@ -1,0 +1,338 @@
+import { z } from "zod";
+import { personNameSchema } from "@/lib/validation/fields";
+import {
+  isAdminPermission,
+  type AdminPermission,
+} from "@/lib/admin-permissions";
+
+const boundedId = z.string().trim().min(1).max(128);
+const permissionSchema = z
+  .string()
+  .refine(isAdminPermission, "Select a valid permission")
+  .transform((value) => value as AdminPermission);
+
+export const adminProfileUpdateSchema = z
+  .object({
+    displayName: personNameSchema,
+    photoURL: z
+      .string()
+      .trim()
+      .max(2048)
+      .refine(
+        (value) => !value || /^https:\/\//i.test(value),
+        "Profile image must use a secure HTTPS URL.",
+      ),
+  })
+  .strict();
+
+export const adminRoleInputSchema = z
+  .object({
+    name: z.string().trim().min(2).max(60),
+    description: z.string().trim().max(240),
+    permissions: z.array(permissionSchema).max(100),
+  })
+  .strict();
+
+export const adminRoleUpdateSchema = adminRoleInputSchema
+  .extend({ id: boundedId })
+  .strict();
+export const adminRoleIdSchema = z.object({ id: boundedId }).strict();
+
+export const adminUserCreateSchema = z
+  .object({
+    email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+    displayName: personNameSchema,
+    roleId: boundedId,
+  })
+  .strict();
+
+export const adminRoleAssignmentSchema = z
+  .object({
+    uid: boundedId,
+    roleId: boundedId.nullable(),
+  })
+  .strict();
+
+export const submissionAttachmentQuerySchema = z
+  .object({
+    id: boundedId,
+    collection: z.enum(["studentComplaints", "admissionEnquiries"]),
+    kind: z.string().trim().min(1).max(80).optional(),
+  })
+  .strict();
+
+export const careerDocumentRouteParamsSchema = z
+  .object({
+    applicationId: boundedId,
+    documentId: boundedId,
+  })
+  .strict();
+
+export const careerApplicationRouteParamsSchema = z
+  .object({ applicationId: boundedId })
+  .strict();
+export const careerJobSlugSchema = z
+  .object({
+    slug: z
+      .string()
+      .trim()
+      .min(1)
+      .max(140)
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  })
+  .strict();
+export const careerApplicationQuerySchema = z.object({ job: z.string().trim().max(128).optional().default("") }).strict();
+export const noticeRouteParamsSchema = z
+  .object({ noticeId: z.string().regex(/^[a-f0-9]{64}$/) })
+  .strict();
+export const noticeCursorSchema = z
+  .object({
+    cursor: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/)
+      .optional(),
+  })
+  .strict();
+
+const boundedText = (max: number) => z.string().trim().max(max);
+const optionalText = (max: number) => boundedText(max).optional().default("");
+const optionalOrder = z.coerce.number().int().min(0).max(100000).optional();
+const recordBase = {
+  id: z.string().trim().max(128).optional(),
+  status: z.enum(["draft", "published"]).optional(),
+  published: z.boolean().optional(),
+};
+export const adminGalleryPhotoSchema = z
+  .object({
+    title: boundedText(160).min(1),
+    public_id: boundedText(240).optional(),
+    secure_url: z.url().optional(),
+    alt: boundedText(200).optional(),
+  })
+  .strict()
+  .refine(
+    (photo) => Boolean(photo.public_id || photo.secure_url),
+    "Provide a photo ID or secure URL.",
+  );
+
+export const adminSiteSettingsSchema = z
+  .object({
+    feeStructure: boundedText(10000),
+    admissionOpen: z.boolean(),
+    heroTitle: boundedText(200),
+    heroDescription: boundedText(2000),
+    contactPhonePrimary: boundedText(40),
+    contactPhoneSecondary: boundedText(40),
+    contactEmail: z.email().max(254),
+    contactAddress: boundedText(500),
+    officeHours: boundedText(200),
+  })
+  .strict();
+
+export const adminCalendarEventSchema = z
+  .object({
+    ...recordBase,
+    title: boundedText(200).min(1),
+    date: z.iso.date(),
+    type: boundedText(80).min(1),
+    description: boundedText(2000),
+    academicYear: boundedText(20),
+    order: optionalOrder,
+  })
+  .strict();
+
+export const adminGallerySchema = z
+  .object({
+    ...recordBase,
+    title: boundedText(200).min(1),
+    date: optionalText(40),
+    coverTitle: optionalText(200),
+    coverPublicId: optionalText(240),
+    coverUrl: z
+      .union([z.literal(""), z.url()])
+      .optional()
+      .default(""),
+    photosJson: boundedText(30000),
+  })
+  .strict();
+
+export const adminStaffSchema = z
+  .object({
+    ...recordBase,
+    name: boundedText(120).min(1),
+    role: boundedText(120),
+    department: boundedText(120),
+    qualification: boundedText(300),
+    experience: boundedText(120),
+    photoAlt: boundedText(200),
+    photoUrl: z
+      .union([z.literal(""), z.url()])
+      .optional()
+      .default(""),
+    photoPublicId: boundedText(240),
+    order: optionalOrder,
+  })
+  .strict();
+
+export const adminPageSchema = z
+  .object({
+    id: boundedId.optional(),
+    slug: z
+      .string()
+      .trim()
+      .min(1)
+      .max(120)
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+    title: boundedText(200).min(1),
+    blocks: z.array(z.record(z.string(), z.unknown())).max(100),
+    content: z.record(z.string(), z.unknown()),
+    portraitImagePublicId: boundedText(240).optional(),
+    status: z.enum(["draft", "published"]),
+  })
+  .strict();
+
+export const adminNewsSchema = z
+  .object({
+    ...recordBase,
+    title: boundedText(200).min(1),
+    date: z.iso.date(),
+    className: boundedText(40),
+    session: z.string().regex(/^\d{4}-\d{2}$/),
+    category: z.enum([
+      "General",
+      "Academic",
+      "Events",
+      "Circular",
+      "Admission",
+      "Others",
+    ]),
+    summary: boundedText(200),
+    body: boundedText(12000).min(1),
+    documentUrl: z.union([z.literal(""), z.url()]),
+    documentName: boundedText(200),
+    documentMode: z.enum(["upload", "link"]),
+    published: z.boolean(),
+    pinned: z.boolean(),
+    archived: z.boolean(),
+    status: z.enum(["draft", "published", "scheduled", "archived"]).optional(),
+  })
+  .strict();
+
+export const adminDisclosureSchema = z
+  .object({
+    ...recordBase,
+    section: z.enum([
+      "general-information",
+      "documents-and-information",
+      "results-and-academics",
+      "staff-teaching",
+      "school-infrastructure",
+    ]),
+    key: boundedText(120).min(1),
+    label: boundedText(200).min(1),
+    value: boundedText(5000),
+    order: optionalOrder,
+  })
+  .strict();
+
+export const adminGalleryAlbumSchema = z.object({
+  ...recordBase, title: boundedText(200).min(1), date: optionalText(40),
+  coverTitle: optionalText(200), coverPublicId: optionalText(240),
+  coverUrl: z.union([z.literal(""), z.url()]).optional().default(""),
+}).strict();
+export const adminGalleryPhotoRecordSchema = z.object({
+  ...recordBase, albumId: boundedId, ...adminGalleryPhotoSchema.shape,
+}).strict();
+export const adminMediaAssetSchema = z.object({
+  secure_url: z.url().max(2048), public_id: boundedText(240).min(1),
+  format: boundedText(40), resource_type: z.enum(["image", "video", "raw"]),
+  bytes: z.number().int().min(1).max(50 * 1024 * 1024),
+  folder: z.enum(["sis-school/images", "sis-school/staff", "sis-school/notices"]),
+}).strict();
+
+const noticeCategories = [
+  "General",
+  "Academic",
+  "Events",
+  "Circular",
+  "Admission",
+  "Others",
+] as const;
+export const adminSchoolNoticeSchema = z
+  .object({
+    ...recordBase,
+    type: z.literal("School"),
+    title: boundedText(200).min(1),
+    date: z.iso.date(),
+    category: z.enum(noticeCategories),
+    className: boundedText(40),
+    session: z.string().regex(/^\d{4}-\d{2}$/),
+    summary: boundedText(200),
+    body: boundedText(12000).min(1),
+    documentUrl: z.union([z.literal(""), z.url()]),
+    documentName: boundedText(200),
+    documentMode: z.enum(["upload", "link"]),
+    published: z.boolean(),
+    pinned: z.boolean(),
+    archived: z.boolean(),
+    status: z.enum(["draft", "published", "scheduled", "archived"]).optional(),
+  })
+  .strict();
+
+export const adminNoticeArchiveSchema = z.object({
+  id: boundedId,
+  type: z.literal("School"),
+  archived: z.boolean(),
+}).strict();
+
+export const adminDeleteContentQuerySchema = z
+  .object({ id: boundedId })
+  .strict();
+export const adminSubmissionQuerySchema = z
+  .object({
+    search: z.string().trim().max(100).optional().default(""),
+    status: z
+      .enum(["all", "new", "contacted", "closed"])
+      .optional()
+      .default("all"),
+    type: z
+      .enum([
+        "contactEnquiries",
+        "admissionEnquiries",
+        "generalEnquiries",
+        "parentComplaints",
+        "studentComplaints",
+        "privacyRequests",
+      ])
+      .optional(),
+  })
+  .strict();
+export const adminSubmissionStatusSchema = z.union([
+  z
+    .object({
+      action: z.literal("add-note"),
+      id: boundedId,
+      collection: z.enum([
+        "admissionEnquiries",
+        "generalEnquiries",
+        "parentComplaints",
+        "studentComplaints",
+        "privacyRequests",
+      ]),
+      note: z.string().trim().min(1).max(1000),
+    })
+    .strict(),
+  z
+    .object({
+      id: boundedId,
+      collection: z.enum([
+        "admissionEnquiries",
+        "generalEnquiries",
+        "parentComplaints",
+        "studentComplaints",
+        "privacyRequests",
+      ]),
+      status: z.enum(["new", "contacted", "closed"]),
+    })
+    .strict(),
+]);

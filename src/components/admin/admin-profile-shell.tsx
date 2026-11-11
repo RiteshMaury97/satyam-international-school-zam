@@ -242,6 +242,7 @@ export function AdminProfileShell({
               <MagnifyingGlass size={18} />
               <input
                 aria-label="Search admin"
+                maxLength={100}
                 placeholder="Search students and admissions..."
                 className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
               />

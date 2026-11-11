@@ -146,6 +146,7 @@ export function FileUpload({
       )}
       <input
         id={`upload-${folder}`}
+        aria-label="Upload file"
         type="file"
         accept={accept}
         disabled={loading}

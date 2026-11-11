@@ -12,6 +12,8 @@ import { auditAdminAction } from "@/lib/admin-audit";
 import { readBoundedJson } from "@/lib/api-security";
 import { cbseNoticeEditableSchema } from "@/lib/cbse-notice-types";
 import { serializeCbseNotice } from "@/lib/cbse-notice-data";
+import { noticeCursorSchema, noticeRouteParamsSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 const COLLECTION = "cbse_notices";
@@ -33,7 +35,9 @@ export async function GET(request: NextRequest) {
   try {
     const db = getFirebaseAdminFirestore();
     const collection = db.collection(COLLECTION);
-    const cursor = request.nextUrl.searchParams.get("cursor");
+    const parsedCursor = noticeCursorSchema.safeParse({ cursor: request.nextUrl.searchParams.get("cursor") || undefined });
+    if (!parsedCursor.success) return validationErrorResponse(parsedCursor.error, "Invalid page cursor.", 400);
+    const cursor = parsedCursor.data.cursor;
     const snapshotCursor =
       cursor && /^[a-f0-9]{64}$/.test(cursor)
         ? await collection.doc(cursor).get()
@@ -232,12 +236,9 @@ export async function DELETE(request: NextRequest) {
       { error: authorization.error },
       { status: authorization.status },
     );
-  const id = request.nextUrl.searchParams.get("id");
-  if (!id || !/^[a-f0-9]{64}$/.test(id))
-    return NextResponse.json(
-      { error: "A valid notice ID is required." },
-      { status: 400 },
-    );
+  const parsedId = noticeRouteParamsSchema.safeParse({ noticeId: request.nextUrl.searchParams.get("id") });
+  if (!parsedId.success) return validationErrorResponse(parsedId.error, "A valid notice ID is required.", 400);
+  const id = parsedId.data.noticeId;
   try {
     const db = getFirebaseAdminFirestore();
     const ref = db.collection(COLLECTION).doc(id);

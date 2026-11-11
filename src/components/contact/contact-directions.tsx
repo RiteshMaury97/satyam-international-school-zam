@@ -38,6 +38,10 @@ export function ContactDirections() {
   function submitOrigin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = origin.trim();
+    if (value.length > 200) {
+      setError("Starting location must be 200 characters or fewer.");
+      return;
+    }
     if (!value) {
       setMapOrigin("");
       setError("Enter a starting place or use your current location.");
@@ -119,6 +123,7 @@ export function ContactDirections() {
       </div>
 
       <form
+        noValidate
         onSubmit={submitOrigin}
         className="mt-5 flex flex-col gap-2 sm:flex-row"
       >

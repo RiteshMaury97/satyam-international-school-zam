@@ -6,6 +6,8 @@ import {
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { sendAdminInvitationEmail } from "@/lib/admin-email-notifications";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { adminUserCreateSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 
@@ -25,32 +27,14 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
-  if (typeof body !== "object" || body === null || Array.isArray(body))
-    return NextResponse.json(
-      { error: "Provide valid administrator details." },
-      { status: 400 },
+  const parsed = adminUserCreateSchema.safeParse(body);
+  if (!parsed.success)
+    return validationErrorResponse(
+      parsed.error,
+      "Check administrator details.",
+      400,
     );
-  const data = body as Record<string, unknown>;
-  const email =
-    typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
-  const displayName =
-    typeof data.displayName === "string" ? data.displayName.trim() : "";
-  const roleId = typeof data.roleId === "string" ? data.roleId.trim() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
-    return NextResponse.json(
-      { error: "Enter a valid email address." },
-      { status: 400 },
-    );
-  if (displayName.length < 2 || displayName.length > 80)
-    return NextResponse.json(
-      { error: "Name must be between 2 and 80 characters." },
-      { status: 400 },
-    );
-  if (!roleId)
-    return NextResponse.json(
-      { error: "Choose an administrator role." },
-      { status: 400 },
-    );
+  const { email, displayName, roleId } = parsed.data;
 
   const auth = getFirebaseAdminAuth();
   const roleRef = getFirebaseAdminFirestore()
@@ -85,7 +69,11 @@ export async function POST(request: NextRequest) {
       role: roleName,
       resetLink,
     });
-    await auditAdminAction(authorization.admin, "user.created", uid, { email, roleId, roleName });
+    await auditAdminAction(authorization.admin, "user.created", uid, {
+      email,
+      roleId,
+      roleName,
+    });
     return NextResponse.json(
       {
         created: true,

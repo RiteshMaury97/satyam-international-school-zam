@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { careerApplicationRouteParamsSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function GET(
@@ -7,7 +9,16 @@ export async function GET(
   context: { params: Promise<{ applicationId: string }> },
 ) {
   try {
-    const { applicationId } = await context.params;
+    const parsed = careerApplicationRouteParamsSchema.safeParse(
+      await context.params,
+    );
+    if (!parsed.success)
+      return validationErrorResponse(
+        parsed.error,
+        "A valid application ID is required.",
+        400,
+      );
+    const { applicationId } = parsed.data;
     const snapshot = await getFirebaseAdminFirestore()
       .collection("careerApplications")
       .where("applicationId", "==", applicationId)

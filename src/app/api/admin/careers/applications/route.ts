@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { z } from "zod";
+import { careerApplicationSearchSchema } from "@/lib/validation/admin-careers";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 function iso(value: unknown): string {
@@ -21,11 +22,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const params = new URL(request.url).searchParams;
-    const parsed = z.object({
-      status: z.enum(["all", "submitted", "under_review", "shortlisted", "interview_scheduled", "demo_scheduled", "on_hold", "selected", "rejected"]).optional(),
-      search: z.string().trim().max(100).optional(),
-    }).safeParse({ status: params.get("status") ?? undefined, search: params.get("search") ?? undefined });
-    if (!parsed.success) return NextResponse.json({ error: "Search or status filter is invalid." }, { status: 400 });
+    const parsed = careerApplicationSearchSchema.safeParse(Object.fromEntries(params.entries()));
+    if (!parsed.success) return validationErrorResponse(parsed.error, "Search or status filter is invalid.");
     const { status, search: rawSearch = "" } = parsed.data;
     let query = getFirebaseAdminFirestore()
       .collection("careerApplications")

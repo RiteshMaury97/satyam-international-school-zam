@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { adminRoleAssignmentSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 
@@ -17,16 +19,9 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Provide a user UID and role." }, { status: 400 });
   }
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    return NextResponse.json({ error: "Provide a user UID and role." }, { status: 400 });
-  }
-
-  const data = body as Record<string, unknown>;
-  const uid = typeof data.uid === "string" ? data.uid.trim() : "";
-  const roleId = data.roleId === null ? null : typeof data.roleId === "string" ? data.roleId.trim() : undefined;
-  if (!uid || uid.length > 128 || roleId === undefined || (roleId !== null && !roleId)) {
-    return NextResponse.json({ error: "Provide a valid user UID and role selection." }, { status: 400 });
-  }
+  const parsed = adminRoleAssignmentSchema.safeParse(body);
+  if (!parsed.success) return validationErrorResponse(parsed.error, "Provide a valid user UID and role selection.", 400);
+  const { uid, roleId } = parsed.data;
 
   try {
     const auth = getFirebaseAdminAuth();

@@ -1,12 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  BookOpen,
   CheckCircle,
   Medal,
   Plant,
   Rocket,
-  ShieldCheck,
   Star,
   UsersThree,
 } from "@phosphor-icons/react/dist/ssr";

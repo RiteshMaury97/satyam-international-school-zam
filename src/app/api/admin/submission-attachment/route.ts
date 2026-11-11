@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { getCloudinary } from "@/lib/cloudinary";
+import { submissionAttachmentQuerySchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
-
-const allowedCollections = ["studentComplaints", "admissionEnquiries"] as const;
 
 export async function GET(request: NextRequest) {
   const authorization = await authorizeAdminPermission("submissions");
@@ -16,17 +16,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const url = new URL(request.url);
-  const id = url.searchParams.get("id");
-  const collection = url.searchParams.get("collection");
-  const kind = url.searchParams.get("kind");
-  const collectionName = allowedCollections.find((candidate) => candidate === collection);
-  if (!id || !collectionName) {
-    return NextResponse.json(
-      { error: "A valid submission attachment is required." },
-      { status: 400 },
-    );
-  }
+  const parsed = submissionAttachmentQuerySchema.safeParse({
+    id: request.nextUrl.searchParams.get("id"),
+    collection: request.nextUrl.searchParams.get("collection"),
+    kind: request.nextUrl.searchParams.get("kind") ?? undefined,
+  });
+  if (!parsed.success) return validationErrorResponse(parsed.error, "A valid submission attachment is required.", 400);
+  const { id, collection: collectionName, kind } = parsed.data;
 
   try {
     const snapshot = await getFirebaseAdminFirestore()

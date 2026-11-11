@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { getCloudinary } from "@/lib/cloudinary";
+import { careerDocumentRouteParamsSchema } from "@/lib/validation/admin";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function GET(
@@ -11,7 +13,9 @@ export async function GET(
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const { applicationId, documentId } = await context.params;
+  const parsed = careerDocumentRouteParamsSchema.safeParse(await context.params);
+  if (!parsed.success) return validationErrorResponse(parsed.error, "A valid application document is required.", 400);
+  const { applicationId, documentId } = parsed.data;
   try {
     const doc = await getFirebaseAdminFirestore()
       .collection("careerApplications")

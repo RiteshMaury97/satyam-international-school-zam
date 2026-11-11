@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { LoadingRows } from "@/components/shared/ui/Skeleton";
 import { StatusBadge } from "@/components/shared/ui/StatusBadge";
 import { formatSchoolDate } from "@/lib/format/date";
+import { readValidationFailure } from "@/lib/validation/client-errors";
 
 export type Tab =
   | "overview"
@@ -162,15 +163,24 @@ export function formatDate(value: string): string {
   return formatSchoolDate(value) || "Date unavailable";
 }
 
+export class ApiRequestError extends Error {
+  errors: Record<string, string>;
+  constructor(message: string, errors: Record<string, string> = {}) {
+    super(message);
+    this.errors = errors;
+  }
+}
+
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...init,
     headers: { "Content-Type": "application/json", ...init?.headers },
   });
-  const result = (await response.json()) as T & { error?: string };
-  if (!response.ok)
-    throw new Error(result.error || "The request could not be completed.");
-  return result;
+  if (!response.ok) {
+    const failure = await readValidationFailure(response);
+    throw new ApiRequestError(failure.message || "The request could not be completed.", failure.errors);
+  }
+  return (await response.json()) as T;
 }
 
 export { EmptyState, LoadingRows };
@@ -361,6 +371,7 @@ export function BlockEditor({
           </div>
           {block.type === "list" ? (
             <textarea
+              aria-label={`List block ${index + 1} items, one per line`}
               rows={4}
               value={
                 Array.isArray(block.items)
@@ -375,6 +386,7 @@ export function BlockEditor({
             />
           ) : (
             <textarea
+              aria-label={`${String(block.type)} block ${index + 1} text`}
               rows={block.type === "heading" ? 2 : 5}
               value={String(block.text ?? "")}
               onChange={(event) => update(index, { text: event.target.value })}
