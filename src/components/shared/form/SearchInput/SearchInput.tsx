@@ -1,6 +1,7 @@
 "use client";
 
 import type { KeyboardEventHandler, ReactNode } from "react";
+import { controlClassName } from "../FormField";
 
 type SearchInputProps = {
   value: string;
@@ -37,12 +38,13 @@ export function SearchInput({
         )}
         <input
           type="search"
+          data-has-icon={icon ? "true" : undefined}
           aria-label={label}
           value={value}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
-          className={`w-full rounded-lg border border-border-default bg-white px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40 ${icon ? "pl-10" : ""}`}
+          className={`${controlClassName} ${icon ? "pl-10" : ""}`}
         />
       </label>
     </div>

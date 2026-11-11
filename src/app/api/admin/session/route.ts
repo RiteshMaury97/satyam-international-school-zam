@@ -6,6 +6,7 @@ import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-
 import { ADMIN_SESSION_COOKIE, getAdminSessionMaxAge, verifyAdminSession } from "@/lib/admin-auth";
 import { consumeAdminAuthAttempt, readBoundedJson } from "@/lib/api-security";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { getClientIp } from "@/lib/server/request";
 
 export const runtime = "nodejs";
 
@@ -22,14 +23,6 @@ function deviceLabel(userAgent: string): string {
   const device = /ipad|tablet/i.test(userAgent) ? "Tablet" : /mobile|android|iphone/i.test(userAgent) ? "Mobile device" : "Desktop";
   const browser = /edg\//i.test(userAgent) ? "Edge" : /firefox\//i.test(userAgent) ? "Firefox" : /chrome\//i.test(userAgent) ? "Chrome" : /safari\//i.test(userAgent) ? "Safari" : "Browser";
   return `${browser} on ${device}`;
-}
-
-function getClientIp(request: NextRequest): string {
-  return (
-    request.headers.get("x-real-ip")?.trim() ||
-    request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
-    "unknown"
-  );
 }
 
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {

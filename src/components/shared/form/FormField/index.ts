@@ -1,1 +1,1 @@
-export { FormField, inputClassName } from "./FormField";
+export { FormField, controlClassName, inputClassName } from "./FormField";

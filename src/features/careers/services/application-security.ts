@@ -1,6 +1,6 @@
 import "server-only";
-import { createHash, randomUUID } from "node:crypto";
-import type { NextRequest } from "next/server";
+import { randomUUID } from "node:crypto";
+import { sha256Hex } from "@/lib/server/request";
 import { FieldValue } from "firebase-admin/firestore";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { getCloudinary } from "@/lib/cloudinary";
@@ -17,14 +17,7 @@ export type UploadedCareerFile = {
 function careerRateLimitRef(ip: string) {
   return getFirebaseAdminFirestore()
     .collection("careerRateLimits")
-    .doc(createHash("sha256").update(ip).digest("hex"));
-}
-export function clientIp(request: NextRequest): string {
-  return (
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown"
-  );
+    .doc(sha256Hex(ip));
 }
 export async function verifyCareerTurnstile(
   token: string,

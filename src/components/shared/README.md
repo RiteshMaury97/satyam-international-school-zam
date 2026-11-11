@@ -1,0 +1,60 @@
+# Shared components
+
+Before writing a new UI piece, check `shared/` first.
+
+These components provide reusable presentation and interaction patterns. Keep page data, validation schemas, and domain-specific behavior in their owning feature.
+
+## Folder tree
+
+```text
+shared/
+|-- content/
+|   `-- PageBlocks/
+|-- form/
+|   |-- FieldError/
+|   |-- FileUpload/
+|   |-- FilterBar/
+|   |-- FilterSelect/
+|   |-- FormField/
+|   |-- FormSection/
+|   `-- SearchInput/
+|-- layout/
+|   `-- Breadcrumb/
+`-- ui/
+    |-- Badge/
+    |-- Button/
+    |-- Dialog/
+    |-- EmptyState/
+    |-- InfoItem/
+    |-- Pagination/
+    |-- PrintButton/
+    |-- Skeleton/
+    |-- StatCard/
+    `-- StatusBadge/
+```
+
+## Component API
+
+| Component               | Props and purpose                                                                                                                                                                                                             |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PageBlocks`            | `blocks: PageBlock[]`, optional `className`; renders school content blocks with safe rich text links and emphasis.                                                                                                            |
+| `FieldError`            | `message?: string`, `className?: string`; accessible field-level error.                                                                                                                                                       |
+| `FileUpload`            | `folder`, `accept?`, `maxBytes?`, `compact?`, `onUploaded`; signed upload control with progress and errors.                                                                                                                   |
+| `FilterBar`             | `children`, optional `className`; layout wrapper for search and filters.                                                                                                                                                      |
+| `FilterSelect`          | `label`, `value`, `options`, `onChange`; optional `className`, `icon`, `srOnly`, `allLabel`.                                                                                                                                  |
+| `FormField`             | `label`, `htmlFor`, `children`; optional `error`, `required`, `labelClassName`, `className`. Exports `controlClassName` and `inputClassName` for consistent controls.                                                         |
+| `FormSection`           | `title`, `children`; optional `icon`, `className`, `headingClassName`; form section heading and grouping.                                                                                                                     |
+| `SearchInput`           | `value`, `onChange`, `label`; optional `placeholder`, `className`, `icon`, `visibleLabel`, `onKeyDown`.                                                                                                                       |
+| `Breadcrumb` primitives | `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`; composable accessible breadcrumb. `SiteBreadcrumb` adds the home item and accepts `items`. |
+| `Badge`                 | `tone`, `children`; optional `icon`, `className`; small semantic label.                                                                                                                                                       |
+| `Button`                | Native button props and `children`; optional `variant`, `size`, `loading`. `iconOnly` requires an `aria-label`.                                                                                                               |
+| `Dialog`                | `open`, `onClose`, `title`, `children`; optional `size`; accessible modal with focus handling and Escape support.                                                                                                             |
+| `EmptyState`            | `title`; optional `description`, `icon`, `action`; shared empty-result layout.                                                                                                                                                |
+| `InfoItem`              | `label`, `value`; optional `icon`; compact label/value display.                                                                                                                                                               |
+| `Pagination`            | `page`, `pageCount`, `onPageChange`, `ariaLabel`; optional `className`; numbered page navigation.                                                                                                                             |
+| `PrintButton`           | No props; triggers browser printing.                                                                                                                                                                                          |
+| `Skeleton`              | Optional `className`; presentational loading placeholder. `LoadingRows` accepts optional `rows` (default 4).                                                                                                                  |
+| `StatCard`              | `label`, `value`, `icon`; optional `tone`; summary metric card.                                                                                                                                                               |
+| `StatusBadge`           | `tone`, `children`; status-specific wrapper around `Badge`.                                                                                                                                                                   |
+
+Import components from their feature folder's `index.ts` barrel, for example `@/components/shared/ui/Button`.

@@ -112,7 +112,7 @@ export function ActiveAdminSessions() {
         </p>
       )}
       {loading ? (
-        <p className="mb-0 mt-4 text-sm text-slate-500">Loading sessions…</p>
+        <p role="status" className="mb-0 mt-4 text-sm text-slate-500">Loading sessions…</p>
       ) : sessions.length ? (
         <ul className="mb-0 mt-4 space-y-2 p-0">
           {sessions.map((session) => (

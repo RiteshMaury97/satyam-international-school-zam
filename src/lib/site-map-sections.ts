@@ -24,6 +24,7 @@ const schoolInfoLinks: SiteMapLink[] = [
   ["Mode of Admission", "/school-info/mode-of-admission"],
   ["School Uniform", "/school-info/school-uniform"],
   ["Academic Calendar & Holidays", "/school-info/academic-calendar"],
+  ["Important CBSE Links", "/school-info/cbse-links"],
   ["Staff Directory", "/school-info/staff-detail"],
   [
     "Public Disclosure (School Info)",

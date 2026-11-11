@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
 import type { UploadApiResponse } from "cloudinary";
@@ -10,6 +10,7 @@ import {
 import { getCloudinary } from "@/lib/cloudinary";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
+import { getClientIp, sha256Hex } from "@/lib/server/request";
 
 export const runtime = "nodejs";
 
@@ -110,16 +111,6 @@ async function uploadComplaintAttachment(
   };
 }
 
-function getClientIp(request: NextRequest): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const realIp = request.headers.get("x-real-ip");
-  return forwardedFor?.split(",")[0]?.trim() || realIp?.trim() || "unknown";
-}
-
-function hash(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
-}
-
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) throw new Error("Turnstile server secret is not configured.");
@@ -192,7 +183,7 @@ export async function POST(
   const formType = type as FormType;
   const config = formConfig[formType];
   const ip = getClientIp(request);
-  const ipHash = hash(ip);
+  const ipHash = sha256Hex(ip);
 
   let body: unknown;
   let attachmentFile: File | null = null;

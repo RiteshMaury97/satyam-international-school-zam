@@ -5,6 +5,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteChrome } from "@/components/site-chrome";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
+import { FirebaseAnalytics } from "@/components/analytics/firebase-analytics";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -48,7 +49,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} ${montserrat.variable} ${noto.variable}`}>
-      <body><a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-[180%] rounded-lg bg-white px-4 py-3 text-text-primary focus:translate-y-0">Skip to content</a><SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>{children}</SiteChrome><CookieConsentBanner /></body>
+      <body><a href="#main-content" className="fixed left-4 top-4 z-[100] -translate-y-[180%] rounded-lg bg-white px-4 py-3 text-text-primary focus:translate-y-0">Skip to content</a><SiteChrome header={<SiteHeader />} footer={<SiteFooter />}>{children}</SiteChrome><CookieConsentBanner /><FirebaseAnalytics /></body>
     </html>
   );
 }

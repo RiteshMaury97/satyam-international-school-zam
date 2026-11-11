@@ -37,7 +37,7 @@ export function ReportsTab() {
         {error}
       </p>
     );
-  if (!report) return <p>Loading recruitment reports…</p>;
+  if (!report) return <p role="status">Loading recruitment reports…</p>;
   return (
     <div className="space-y-6">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

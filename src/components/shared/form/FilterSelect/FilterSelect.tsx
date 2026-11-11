@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { controlClassName } from "../FormField";
 
 type FilterOption = { value: string; label: string } | string;
 type FilterSelectProps = {
@@ -42,7 +43,7 @@ export function FilterSelect({
           aria-label={label}
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className={`w-full rounded-lg border border-border-default bg-white px-3 py-2 text-sm text-text-primary outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40 ${icon ? "pl-9" : ""}`}
+          className={`${controlClassName} ${icon ? "pl-9" : ""}`}
         >
           <option value="all">{allLabel ?? `All ${label.toLowerCase()}`}</option>
           {options.map((item) => {

@@ -1,19 +1,11 @@
-import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { privacyRequestSchema } from "@/lib/contact-form-schemas";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
+import { getClientIp, sha256Hex } from "@/lib/server/request";
 
 export const runtime = "nodejs";
-
-function clientIp(request: NextRequest) {
-  return (
-    request.headers.get("x-real-ip")?.trim() ||
-    request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
-    "unknown"
-  );
-}
 
 async function verifyCaptcha(token: string, ip: string) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
@@ -34,7 +26,7 @@ async function verifyCaptcha(token: string, ip: string) {
 
 async function allowed(ip: string) {
   const db = getFirebaseAdminFirestore();
-  const key = createHash("sha256").update(ip).digest("hex");
+  const key = sha256Hex(ip);
   const ref = db.collection("privacyRequestRateLimits").doc(key);
   const now = Date.now();
   return db.runTransaction(async (transaction) => {
@@ -53,7 +45,7 @@ async function allowed(ip: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const ip = clientIp(request);
+  const ip = getClientIp(request);
   try {
     if (!(await allowed(ip)))
       return NextResponse.json(

@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { FieldError } from "../FieldError";
 
-export const inputClassName =
-  "mt-2 w-full rounded-xl border border-border-default bg-white px-4 py-3 text-base text-text-primary outline-none transition-colors duration-300 placeholder:text-text-muted hover:border-border-strong focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40";
+export const controlClassName =
+  "min-h-11 w-full rounded-lg border border-border-default bg-white px-3 py-2 text-sm text-text-primary outline-none transition-colors duration-200 placeholder:text-text-muted hover:border-border-strong focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40";
+
+export const inputClassName = `mt-2 ${controlClassName}`;
 
 type FormFieldProps = {
   label: ReactNode;

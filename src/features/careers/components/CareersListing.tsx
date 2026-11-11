@@ -73,7 +73,7 @@ export function CareersListing() {
           </p>
         </div>
         {loading ? (
-          <p className="mt-6 rounded-xl bg-white p-8 text-slate-600">
+          <p role="status" className="mt-6 rounded-xl bg-white p-8 text-slate-600">
             Loading vacancies…
           </p>
         ) : error ? (

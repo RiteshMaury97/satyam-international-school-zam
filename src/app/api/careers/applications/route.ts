@@ -9,10 +9,10 @@ import {
   getCareerNotificationEmail,
 } from "@/lib/email/career-notifications";
 import { privateDigest } from "@/features/careers/services/ids";
+import { getClientIp } from "@/lib/server/request";
 import {
   allowCareerSubmission,
   CareerDocumentStorageError,
-  clientIp,
   releaseCareerSubmission,
   uploadCareerDocument,
   verifyCareerTurnstile,
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
   let ip = "";
   let rateLimitReserved = false;
   try {
-    ip = clientIp(request);
+    ip = getClientIp(request);
     const form = await request.formData();
     const raw = form.get("application");
     if (typeof raw !== "string")

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { sha256Hex } from "@/lib/server/request";
 import { load } from "cheerio";
 import {
   FieldPath,
@@ -104,7 +105,7 @@ function text(value: string): string {
 }
 
 function sha256(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
+  return sha256Hex(value);
 }
 
 function officialUrl(rawUrl: string, base: string): string | null {

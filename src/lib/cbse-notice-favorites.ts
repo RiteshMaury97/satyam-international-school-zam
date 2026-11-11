@@ -1,7 +1,8 @@
 import "server-only";
 
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
+import { sha256Hex } from "@/lib/server/request";
 
 const COOKIE_NAME = "__sis_cbse_favorites";
 
@@ -22,12 +23,12 @@ export async function getCbseFavoriteVisitor(): Promise<string> {
 }
 
 export function hashCbseFavoriteVisitor(visitorId: string): string {
-  return createHash("sha256").update(visitorId).digest("hex");
+  return sha256Hex(visitorId);
 }
 
 export function cbseFavoriteDocumentId(
   visitorId: string,
   noticeId: string,
 ): string {
-  return createHash("sha256").update(`${visitorId}:${noticeId}`).digest("hex");
+  return sha256Hex(`${visitorId}:${noticeId}`);
 }

@@ -1,8 +1,9 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { admissionEnquirySchema } from "@/lib/admission-schema";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
+import { getClientIp, sha256Hex } from "@/lib/server/request";
 
 export const runtime = "nodejs";
 
@@ -59,16 +60,6 @@ async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionA
     throw new CloudinaryUploadError(response.status, message);
   }
   return { kind, publicId: result.public_id, resourceType, format: result.format || format, originalName: file.name.slice(0, 180), contentType: file.type, size: file.size };
-}
-
-function getClientIp(request: NextRequest): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  const realIp = request.headers.get("x-real-ip");
-  return forwardedFor?.split(",")[0]?.trim() || realIp?.trim() || "unknown";
-}
-
-function sha256(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
@@ -150,7 +141,7 @@ async function sendNotification(enquiry: Record<string, string>, attachmentNames
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const ipHash = sha256(ip);
+  const ipHash = sha256Hex(ip);
   let rateLimitReserved = false;
 
   let body: unknown;

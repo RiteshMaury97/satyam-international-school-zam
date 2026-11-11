@@ -177,25 +177,43 @@
   :focus-visible {
     @apply outline outline-2 outline-offset-[3px] outline-brand-sky;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
   textarea,
   select {
     background-color: var(--input-bg) !important;
     border-color: var(--input-border) !important;
+    border-radius: var(--radius-lg) !important;
     color: var(--text-primary) !important;
+    font-size: 0.875rem !important;
+    line-height: 1.25rem !important;
+    padding: 0.5rem 0.75rem !important;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  select {
+    min-height: 2.75rem;
+  }
+  input[type="search"][data-has-icon="true"] {
+    padding-left: 2.5rem !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):hover,
   textarea:hover,
   select:hover {
     border-color: var(--input-hover-border) !important;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not(
-      [type="range"]
-    ):focus-visible,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):focus-visible,
   textarea:focus-visible,
   select:focus-visible {
     border-color: var(--input-focus-border) !important;
     box-shadow: 0 0 0 3px var(--input-focus-ring) !important;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):disabled,
+  textarea:disabled,
+  select:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
   }
 }
 
