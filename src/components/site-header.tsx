@@ -57,11 +57,10 @@ const schoolInfoGroups: MenuGroup[] = [
   {
     title: "Assessment & Timetable",
     links: [
-      ["Class Time Table", "/school-info/class-time-table"],
+      ["Class Time Table", "/timetable"],
+      ["Exam Time Table", "/exam-timetable"],
       ["Model Paper", "/school-info/model-paper"],
       ["CBSE Sample Papers", "/school-info/cbse-sample-papers"],
-      ["Annual Exam Time Table", "/school-info/annual-exam-time-table"],
-      ["Half Yearly Time Table", "/school-info/half-yearly-time-table"],
     ],
   },
   {
@@ -72,6 +71,7 @@ const schoolInfoGroups: MenuGroup[] = [
       ["CBSE Notice Board", "/cbse-notices"],
       ["Important CBSE Links", "/school-info/cbse-links"],
       ["Staff Detail", "/school-info/staff-detail"],
+      ["Teachers", "/teachers"],
     ],
   },
   {

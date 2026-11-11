@@ -18,6 +18,7 @@ export type Tab =
   | "uploads"
   | "gallery"
   | "staff"
+  | "academics"
   | "disclosure"
   | "roles";
 export type RecordData = Record<string, unknown>;
@@ -55,6 +56,7 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "uploads", label: "Uploads" },
   { id: "gallery", label: "Gallery" },
   { id: "staff", label: "Staff" },
+  { id: "academics", label: "Academics" },
   { id: "roles", label: "Users & roles" },
 ];
 

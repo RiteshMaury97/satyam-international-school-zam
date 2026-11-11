@@ -8,6 +8,7 @@ const allowedFolders = new Set([
   "sis-school/images",
   "sis-school/staff",
   "sis-school/notices",
+  "sis-school/teachers",
 ]);
 
 function hasValidFileSignature(type: string, data: Buffer) {
@@ -55,7 +56,11 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
 
-  const permission = folder === "sis-school/notices" ? "calendar" : "uploads";
+  const permission = folder === "sis-school/notices"
+    ? "calendar"
+    : folder === "sis-school/teachers"
+      ? "academics"
+      : "uploads";
   const authorization = await authorizeAdminPermission(permission);
   if ("status" in authorization)
     return NextResponse.json(

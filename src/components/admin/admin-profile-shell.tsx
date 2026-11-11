@@ -31,6 +31,7 @@ import { tabs, type Tab } from "./console/shared";
 
 const icons = {
   careers: Briefcase,
+  academics: CalendarBlank,
   overview: House,
   submissions: ClipboardText,
   cbseNotices: BellRinging,
@@ -57,6 +58,7 @@ const permissionByTab: Partial<Record<Tab, AdminPermission>> = {
   uploads: "uploads",
   gallery: "gallery",
   staff: "staff",
+  academics: "academics",
   disclosure: "disclosure",
 };
 
@@ -95,6 +97,7 @@ export function AdminProfileShell({
     uploads: "/admin/uploads",
     gallery: "/admin/gallery",
     staff: "/admin/staff",
+    academics: "/admin/academics/teachers",
     disclosure: "/admin/disclosure",
     roles: "/admin/users",
   };
@@ -181,6 +184,22 @@ export function AdminProfileShell({
                           onClick={() => setMobileOpen(false)}
                           className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
                         >
+                          {label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                {item.id === "academics" &&
+                  (superadmin || permissions.includes("academics")) && (
+                    <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                      {([
+                        ["Teachers", "teachers"],
+                        ["Subjects", "subjects"],
+                        ["Classes", "classes"],
+                        ["Class timetable", "timetables/class"],
+                        ["Exam timetable", "timetables/exam"],
+                      ] as const).map(([label, section]) => (
+                        <Link key={section} href={`/admin/academics/${section}`} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
                           {label}
                         </Link>
                       ))}

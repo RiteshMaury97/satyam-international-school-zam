@@ -248,7 +248,7 @@ export const adminMediaAssetSchema = z.object({
   file_id: boundedText(128).optional(),
   format: boundedText(40), resource_type: z.enum(["image", "video", "raw"]),
   bytes: z.number().int().min(1).max(50 * 1024 * 1024),
-  folder: z.enum(["sis-school/images", "sis-school/staff", "sis-school/notices"]),
+  folder: z.enum(["sis-school/images", "sis-school/staff", "sis-school/notices", "sis-school/teachers"]),
 }).strict();
 
 const noticeCategories = [

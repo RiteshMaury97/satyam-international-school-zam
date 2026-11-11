@@ -82,6 +82,9 @@ export const SITE_MAP_SECTIONS: SiteMapSection[] = [
         label: "Academic Calendar & Holidays",
         href: "/school-info/academic-calendar",
       },
+      { label: "Class Timetable", href: "/timetable" },
+      { label: "Exam Timetable", href: "/exam-timetable" },
+      { label: "Teachers", href: "/teachers" },
     ],
   },
   {

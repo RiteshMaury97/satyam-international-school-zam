@@ -52,6 +52,11 @@ export const ADMIN_PERMISSION_CATALOG = [
     description: "Manage staff directory entries.",
   },
   {
+    id: "academics",
+    label: "Academics",
+    description: "Manage teachers, subjects, classes and timetables.",
+  },
+  {
     id: "disclosure",
     label: "Disclosure",
     description: "Manage mandatory public disclosure details.",

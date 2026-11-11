@@ -28,6 +28,7 @@ import {
 import { RoleManagementPanel } from "./role-management";
 import { CbseNoticesManager } from "./cbse-notices-manager";
 import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
+import { AcademicsManager } from "@/features/academics/components/AcademicsManager";
 import type { AdminPermission } from "@/lib/admin-permissions";
 import Image from "next/image";
 import {
@@ -57,14 +58,19 @@ export function AdminConsole({
   initialSuperadmin,
   initialTab = "overview",
   initialSubmissionType,
+  initialAcademicSection,
+  initialTimetableSection,
 }: {
   initialAdminEmail: string;
   initialPermissions: AdminPermission[];
   initialSuperadmin: boolean;
   initialTab?: Tab;
   initialSubmissionType?: string;
+  initialAcademicSection?: "teachers" | "subjects" | "classes" | "timetables";
+  initialTimetableSection?: "weekly" | "exam";
 }) {
   const tabPermission: Partial<Record<Tab, AdminPermission>> = {
+    academics: "academics",
     careers: "careers",
     overview: "overview",
     submissions: "submissions",
@@ -111,6 +117,7 @@ export function AdminConsole({
     uploads: Folder,
     gallery: ImageIcon,
     staff: UsersThree,
+    academics: CalendarBlank,
     disclosure: BookOpen,
     roles: Shield,
   };
@@ -377,6 +384,7 @@ export function AdminConsole({
               uploads: "/admin/uploads",
               gallery: "/admin/gallery",
               staff: "/admin/staff",
+              academics: "/admin/academics/teachers",
               disclosure: "/admin/disclosure",
               roles: "/admin/users",
             };
@@ -439,6 +447,22 @@ export function AdminConsole({
                           onClick={() => setMobileNavOpen(false)}
                           className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialSubmissionType === type ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
                         >
+                          {label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                {item.id === "academics" &&
+                  (initialSuperadmin || initialPermissions.includes("academics")) && (
+                    <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                      {([
+                        ["Teachers", "teachers"],
+                        ["Subjects", "subjects"],
+                        ["Classes", "classes"],
+                        ["Class timetable", "timetables/class"],
+                        ["Exam timetable", "timetables/exam"],
+                      ] as const).map(([label, section]) => (
+                        <Link key={section} href={`/admin/academics/${section}`} onClick={() => setMobileNavOpen(false)} aria-current={(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
                           {label}
                         </Link>
                       ))}
@@ -782,6 +806,10 @@ export function AdminConsole({
                   ]}
                   onSaved={revalidate}
                 />
+              )}
+            {tab === "academics" &&
+              (initialSuperadmin || initialPermissions.includes("academics")) && (
+                  <AcademicsManager initialSection={initialAcademicSection} initialTimetableSection={initialTimetableSection} />
               )}
             {tab === "disclosure" &&
               (initialSuperadmin ||

@@ -18,6 +18,7 @@ const sections: Record<
   uploads: { tab: "uploads", permission: "uploads" },
   gallery: { tab: "gallery", permission: "gallery" },
   staff: { tab: "staff", permission: "staff" },
+  academics: { tab: "academics", permission: "academics" },
   roles: { tab: "roles", superadmin: true },
 };
 
@@ -47,6 +48,7 @@ export default async function AdminSectionPage({
       initialPermissions={access.permissions}
       initialSuperadmin={access.superadmin}
       initialTab={config.tab}
+      initialAcademicSection={section === "academics" ? "teachers" : undefined}
     />
   );
 }

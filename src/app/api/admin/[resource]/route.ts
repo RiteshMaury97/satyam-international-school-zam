@@ -349,7 +349,9 @@ export async function POST(
   }
   const effectivePermission = resource === "mediaAssets" && data.folder === "sis-school/notices"
     ? "calendar"
-    : permission;
+    : resource === "mediaAssets" && data.folder === "sis-school/teachers"
+      ? "academics"
+      : permission;
   const auth = await requireAdmin(effectivePermission);
   if ("response" in auth) return auth.response;
   const db = getFirebaseAdminFirestore();

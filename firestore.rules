@@ -81,6 +81,34 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Academic directory and timetables are publicly readable; only signed-in
+    // administrators may write these records. Application APIs also enforce
+    // the dedicated academics role permission before using the Admin SDK.
+    match /teachers/{teacherId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /subjects/{subjectId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /classes/{classId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /timetables/{timetableId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /examTimetables/{examTimetableId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /disclosure/{disclosureId} {
       allow read: if isPublished();
       allow write: if false;

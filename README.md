@@ -127,6 +127,7 @@ Replace test keys with production keys before launch. A missing or invalid token
 - **Pages** manages Firestore `pages` records used by About Us and School Info content pages.
 - **Documents** manages ImageKit PDFs and metadata for timetables, model papers, syllabus and CBSE curriculum pages.
 - **Staff** manages staff name, role, department, ImageKit photo, alt text and display order.
+- **Timetables & Teachers** manages teacher profiles, subject and class references, weekly class schedules and exam schedules. Teacher photos use ImageKit; schedules store only Firestore IDs for linked teachers and subjects.
 - **Disclosure** manages structured mandatory public disclosure records. Supporting PDFs are managed under Documents.
 - **Gallery** manages published SIS Memories albums and photo metadata.
 - Public content is filtered to published records and cached for up to one hour. The admin save flow calls the revalidation endpoint for the relevant content type.
@@ -138,6 +139,20 @@ npm run seed:pages
 ```
 
 The seed script is intended for initial page records. Review its output in Firestore before publishing the pages.
+
+### Academic timetable system
+
+The `teachers`, `subjects`, `classes`, `timetables` and `examTimetables` collections are the source of truth. Weekly periods reference teacher and subject document IDs; exam entries contain no teacher field. The public pages are `/timetable`, `/exam-timetable`, `/teachers` and `/teachers/[id]`. Admin access is granted through the **Academics** role permission. Firestore reads are public for these collections and direct writes require the Firebase `admin` claim; application writes additionally pass the server-side permission check. No composite indexes are required by the current collection reads and clash checks.
+
+Teacher spreadsheet imports accept `.xlsx`, `.xls` and `.csv` files, with columns `name`, `email`, `phone`, `designation`, `qualification`, `experience` and `subjects`. Subject values are matched against existing subject names/codes or added when missing. Duplicate email/phone rows are flagged/skipped.
+
+Manual verification checklist:
+
+1. Add a teacher with an ImageKit photo, edit the profile, and confirm replacing the photo removes the previous ImageKit file.
+2. Download the teacher template, import a spreadsheet with valid and invalid rows, and confirm row errors and duplicate handling before import.
+3. Add subjects/classes, build a weekly timetable, and verify a teacher clash in another class/day/period is rejected; copy a day and confirm the target schedules.
+4. Create, edit, delete, and duplicate half-yearly and annual exam schedules; confirm weekdays follow the selected dates and no teacher field appears.
+5. Open `/timetable`, `/exam-timetable`, `/teachers`, and a teacher profile on desktop/mobile; verify linked names/subjects, empty states, responsive tables, and teacher-specific weekly periods.
 
 ## Forms and email notifications
 
