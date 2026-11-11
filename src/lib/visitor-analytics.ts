@@ -17,6 +17,8 @@ const VISITABLE_PATHS = new Set([
   "/notices",
   "/online-admission-form",
   "/privacy-policy",
+  "/fee-payment",
+  "/fee-structure",
 ]);
 const ABOUT_SLUGS = new Set([
   "about-school",
@@ -33,6 +35,8 @@ const SCHOOL_INFO_SLUGS = new Set([
   "co-curricular-activities",
   "mode-of-admission",
   "school-uniform",
+  "transport-facility",
+  "school-awards",
   "staff-detail",
   "mandatory-public-disclosure",
   "class-time-table",

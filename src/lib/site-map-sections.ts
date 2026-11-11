@@ -23,6 +23,8 @@ const schoolInfoLinks: SiteMapLink[] = [
   ["Co-Curricular Activities", "/school-info/co-curricular-activities"],
   ["Mode of Admission", "/school-info/mode-of-admission"],
   ["School Uniform", "/school-info/school-uniform"],
+  ["Transport Facility", "/school-info/transport-facility"],
+  ["School Awards", "/school-info/school-awards"],
   ["Academic Calendar & Holidays", "/school-info/academic-calendar"],
   ["Important CBSE Links", "/school-info/cbse-links"],
   ["Staff Directory", "/school-info/staff-detail"],
@@ -43,6 +45,11 @@ const contactLinks: SiteMapLink[] = [
   ["Parent Complaint Box", "/contact/parent-complaint-box"],
   ["Student Complaint Box", "/contact/students-complaint-box"],
 ].map(([label, href]) => ({ label, href }));
+
+const feeLinks: SiteMapLink[] = [
+  { label: "Fee Payment", href: "/fee-payment" },
+  { label: "Fee Structure", href: "/fee-structure" },
+];
 
 const leadershipLinks: SiteMapLink[] = [
   ["Founder’s Desk", "/leadership/founder"],
@@ -101,6 +108,11 @@ export const SITE_MAP_SECTIONS: SiteMapSection[] = [
     title: "Contact & Support",
     description: "Reach the school or send a message to the relevant team.",
     links: contactLinks,
+  },
+  {
+    title: "Fees & Payments",
+    description: "Fee payment information and verified payment instructions.",
+    links: feeLinks,
   },
   {
     title: "Policies",

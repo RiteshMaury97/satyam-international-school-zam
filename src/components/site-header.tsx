@@ -43,6 +43,18 @@ const schoolInfoGroups: MenuGroup[] = [
     ],
   },
   {
+    title: "Campus & Facilities",
+    links: [["Transport Facility", "/school-info/transport-facility"]],
+  },
+  {
+    title: "Achievements & Recognition",
+    links: [["School Awards", "/school-info/school-awards"]],
+  },
+  {
+    title: "Fees & Payments",
+    links: [["Fee Structure", "/fee-structure"]],
+  },
+  {
     title: "Assessment & Timetable",
     links: [
       ["Class Time Table", "/school-info/class-time-table"],
@@ -90,6 +102,7 @@ const directLinks = [
   ["SIS Memories", "/sis-memories"],
   ["Mandatory Public Disclosure", "/mandatory-public-disclosure"],
 ] as const;
+const feePaymentLink = ["Fee Payment", "/fee-payment"] as const;
 const careersLink = ["Careers", "/careers"] as const;
 
 const navLinkClass =
@@ -417,6 +430,13 @@ export function SiteHeader() {
             {label}
           </Link>
         ))}
+        <Link
+          href={feePaymentLink[1]}
+          aria-current={isActivePath(pathname, feePaymentLink[1]) ? "page" : undefined}
+          className={`${navLinkClass} ${isActivePath(pathname, feePaymentLink[1]) ? "bg-nav-hover-bg text-nav-active-text" : ""}`}
+        >
+          {feePaymentLink[0]}
+        </Link>
         <DropdownMenu
           key="school-info"
           id="school-info"
@@ -545,6 +565,14 @@ export function SiteHeader() {
               {label}
             </Link>
           ))}
+          <Link
+            href={feePaymentLink[1]}
+            onClick={closeMenus}
+            aria-current={isActivePath(pathname, feePaymentLink[1]) ? "page" : undefined}
+            className={`${dropdownLinkClass} ${isActivePath(pathname, feePaymentLink[1]) ? "bg-nav-hover-bg font-semibold text-nav-active-text" : ""}`}
+          >
+            {feePaymentLink[0]}
+          </Link>
           <DropdownMenu
             id="mobile-school-info"
             label="School Info"

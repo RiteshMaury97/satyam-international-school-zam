@@ -261,6 +261,14 @@ export function SpecialFeaturesPage() {
                   <p className="mt-2 text-sm leading-5 text-[#38415b]">
                     {description}
                   </p>
+                  {title === "School Transport" && (
+                    <Link
+                      href="/school-info/transport-facility"
+                      className="mt-3 inline-flex text-sm font-semibold text-[#c94a00] underline underline-offset-4 hover:text-[#a73b00]"
+                    >
+                      Transport routes and contact
+                    </Link>
+                  )}
                 </div>
               </article>
             ))}
