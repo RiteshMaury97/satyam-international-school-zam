@@ -25,6 +25,7 @@ import {
   XCircle,
 } from "@phosphor-icons/react";
 import { api } from "./console/shared";
+import { StatusBadge } from "@/components/shared/ui/StatusBadge";
 import { ActiveAdminSessions, ChangeAdminPassword } from "@/components/admin/account-security-actions";
 
 type Profile = {
@@ -62,7 +63,7 @@ function dateLabel(value: string) {
 }
 
 function StatusPill({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
-  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${ok ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-900"}`}><span className={`size-1.5 rounded-full ${ok ? "bg-green-600" : "bg-amber-600"}`} />{ok ? yes : no}</span>;
+  return <StatusBadge tone={ok ? "active" : "inactive"}><span className={`size-1.5 rounded-full ${ok ? "bg-green-600" : "bg-amber-600"}`} />{ok ? yes : no}</StatusBadge>;
 }
 
 function Panel({ title, icon: Icon, action, children, className = "" }: { title: string; icon: typeof User; action?: React.ReactNode; children: React.ReactNode; className?: string }) {

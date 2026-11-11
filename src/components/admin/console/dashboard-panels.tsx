@@ -30,6 +30,7 @@ import {
   type Submission,
   type RecordData,
 } from "./shared";
+import { Button } from "@/components/shared/ui/Button";
 
 type CountCard = readonly [string, number, number, number, number];
 
@@ -245,17 +246,17 @@ export function SubmissionsPanel({
           <option value="contacted">Contacted</option>
           <option value="closed">Closed</option>
         </select>
-        <button type="button" onClick={onSearch} className="btn btn-outline">
+        <Button type="button" onClick={onSearch} variant="outline">
           Search
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={onExport}
           disabled={!submissions.length}
-          className="btn btn-primary disabled:opacity-70"
+          className="disabled:opacity-70"
         >
           Export CSV
-        </button>
+        </Button>
       </div>
       {loading ? (
         <LoadingRows />

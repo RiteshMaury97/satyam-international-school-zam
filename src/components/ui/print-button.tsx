@@ -1,13 +1,15 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+
 export function PrintButton() {
   return (
-    <button
+    <Button
       type="button"
       onClick={() => window.print()}
-      className="btn btn-primary w-fit print:hidden"
+      className="w-fit print:hidden"
     >
       Print this page
-    </button>
+    </Button>
   );
 }

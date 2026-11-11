@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/shared/ui/Button";
 import { CloudinaryUpload } from "@/components/admin/cloudinary-upload";
 import { api, type RecordData } from "./shared";
 
@@ -147,6 +149,8 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
 
   async function deleteNotice(item: RecordData) {
     const noticeId = String(item.id ?? "");
+    // Keep the existing native confirmation before deleting a notice.
+    // eslint-disable-next-line no-alert
     if (!noticeId || !window.confirm(`Permanently delete “${String(item.title ?? "this notice")}” from the database? This cannot be undone.`)) return;
     setDeletingId(noticeId); setError("");
     try {
@@ -168,7 +172,7 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
 
   return (
     <div className="mx-auto max-w-5xl pb-8">
-      <div className="mb-6 flex items-center gap-2 text-sm text-slate-500"><a href="/admin" className="font-semibold text-orange-700 hover:underline">Admin</a><span>/</span><span>School Information</span><span>/</span><span className="font-semibold text-orange-700">School Notices</span></div>
+      <div className="mb-6 flex items-center gap-2 text-sm text-slate-500"><Link href="/admin" className="font-semibold text-orange-700 hover:underline">Admin</Link><span>/</span><span>School Information</span><span>/</span><span className="font-semibold text-orange-700">School Notices</span></div>
       <header className="mb-7 flex items-center gap-4">
         <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-2xl text-orange-700" aria-hidden="true">📣</span>
         <div><h1 className="m-0 text-3xl font-bold tracking-tight text-[#111b46]">School Notices</h1><p className="mb-0 mt-1 text-sm text-slate-600">Manage school notices, circulars and important announcements for students, parents and staff.</p></div>
@@ -204,10 +208,10 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
           <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-orange-50 p-4 text-sm"><input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Pin as an important notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">Pinned notices are highlighted and appear before other notices.</span></span></label>
           {error && <p role="alert" className="m-0 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}{notice && <p role="status" className="m-0 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</p>}
           {showPreview && <article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">School</span>{category && <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">{category}</span>}<time className="text-xs text-slate-500">{date}</time></div><h3 className="mt-3 text-xl font-bold text-[#111b46]">{title || "Notice title preview"}</h3>{summary && <p className="mt-2 text-sm text-slate-600">{summary}</p>}<p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{body || "Notice details preview"}</p>{documentUrl && <p className="mt-3 text-sm font-semibold text-orange-700">Document: {documentName || "Open document"}</p>}</article>}
-          <div className="flex flex-wrap gap-3"><button type="button" disabled={saving} onClick={() => void save()} className="btn btn-primary min-h-12 px-6">{saving ? "Saving…" : id ? "Update School Notice" : "Create School Notice"}</button><button type="button" onClick={() => setShowPreview((shown) => !shown)} className="min-h-12 rounded-xl border border-orange-500 px-5 font-bold text-orange-700 hover:bg-orange-50">{showPreview ? "Hide Preview" : "Preview"}</button>{id && <button type="button" onClick={resetForm} className="min-h-12 rounded-xl px-4 text-sm font-semibold text-slate-600 underline">Cancel edit</button>}</div>
+          <div className="flex flex-wrap gap-3"><Button type="button" disabled={saving} onClick={() => void save()} className="min-h-12 px-6">{saving ? "Saving…" : id ? "Update School Notice" : "Create School Notice"}</Button><button type="button" onClick={() => setShowPreview((shown) => !shown)} className="min-h-12 rounded-xl border border-orange-500 px-5 font-bold text-orange-700 hover:bg-orange-50">{showPreview ? "Hide Preview" : "Preview"}</button>{id && <button type="button" onClick={resetForm} className="min-h-12 rounded-xl px-4 text-sm font-semibold text-slate-600 underline">Cancel edit</button>}</div>
         </div>
       </section> : <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="m-0 text-2xl font-bold text-[#111b46]">{tabs.find((tab) => tab.id === view)?.label}</h2><p className="mb-0 mt-1 text-sm text-slate-600">Browse and manage school published notices.</p></div><button type="button" onClick={() => { resetForm(); setView("create"); }} className="btn btn-primary">Create Notice</button></div>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="m-0 text-2xl font-bold text-[#111b46]">{tabs.find((tab) => tab.id === view)?.label}</h2><p className="mb-0 mt-1 text-sm text-slate-600">Browse and manage school published notices.</p></div><Button type="button" onClick={() => { resetForm(); setView("create"); }}>Create Notice</Button></div>
         <div className="mb-5 rounded-xl border border-orange-200 p-3">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             <input aria-label="Search notices" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search title, notice, keyword or tag" className="rounded-lg border border-orange-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-orange-100 lg:col-span-1" />

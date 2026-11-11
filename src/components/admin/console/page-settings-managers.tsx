@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { BlockEditor, LoadingRows, api, pageContentTemplate, pageLabels, type RecordData } from "./shared";
+import { Button } from "@/components/shared/ui/Button";
 
 export function PagesManager({
   onSaved,
@@ -189,14 +190,14 @@ export function PagesManager({
               {notice}
             </p>
           )}
-          <button
+          <Button
             type="button"
             onClick={() => void save()}
             disabled={saving}
-            className="btn btn-primary disabled:opacity-70"
+            className="disabled:opacity-70"
           >
             {saving ? "Saving..." : "Save page"}
-          </button>
+          </Button>
         </>
       )}
     </section>
@@ -342,14 +343,14 @@ export function SettingsManager({
         </p>
       )}
       <div className="lg:col-span-2">
-        <button
+        <Button
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="btn btn-primary disabled:opacity-70"
+          className="disabled:opacity-70"
         >
           {saving ? "Saving..." : "Save settings"}
-        </button>
+        </Button>
       </div>
     </div>
   );

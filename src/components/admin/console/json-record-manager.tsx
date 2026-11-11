@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { CloudinaryUpload } from "@/components/admin/cloudinary-upload";
 import { EmptyState, LoadingRows, api, type RecordData } from "./shared";
+import { Button } from "@/components/shared/ui/Button";
 
 export function JsonRecordManager({
   resource,
@@ -186,23 +187,24 @@ export function JsonRecordManager({
           </p>
         )}
         <div className="flex gap-2">
-          <button
+          <Button
             type="button"
             onClick={() => void save()}
             disabled={saving}
-            className="btn btn-primary"
+            className=""
           >
             {saving ? "Saving..." : id ? "Update record" : "Create record"}
-          </button>
+          </Button>
           {id && (
-            <button
+            <Button
               type="button"
               onClick={() => void remove()}
               disabled={saving}
-              className="btn btn-outline border-status-danger text-status-danger"
+              variant="outline"
+              className="border-status-danger text-status-danger"
             >
               Delete
-            </button>
+            </Button>
           )}
         </div>
       </div>

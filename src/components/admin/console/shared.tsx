@@ -1,5 +1,9 @@
 "use client";
 
+import { EmptyState } from "@/components/shared/ui/EmptyState";
+import { LoadingRows } from "@/components/shared/ui/Skeleton";
+import { StatusBadge } from "@/components/shared/ui/StatusBadge";
+
 export type Tab =
   | "overview"
   | "submissions"
@@ -172,56 +176,10 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return result;
 }
 
+export { EmptyState, LoadingRows };
 export function StatusPill({ status }: { status: string }) {
-  const style =
-    status === "new"
-      ? "bg-status-info-bg text-brand-french"
-      : status === "contacted"
-        ? "bg-status-warning-bg text-status-warning"
-        : "bg-status-success-bg text-status-success";
-  return (
-    <span
-      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${style}`}
-    >
-      {status}
-    </span>
-  );
-}
-
-export function EmptyState({
-  title,
-  description,
-}: {
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-dashed border-border bg-white px-6 py-12 text-center">
-      <div
-        className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-background-secondary text-lg text-text-muted"
-        aria-hidden="true"
-      >
-        &bull;
-      </div>
-      <h3 className="font-semibold text-text-primary">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-text-muted">
-        {description}
-      </p>
-    </div>
-  );
-}
-
-export function LoadingRows() {
-  return (
-    <div className="space-y-3" aria-label="Loading content">
-      {[1, 2, 3, 4].map((item) => (
-        <div
-          key={item}
-          className="h-14 animate-pulse rounded-xl bg-background-tertiary"
-        />
-      ))}
-    </div>
-  );
+  const tone = status === "new" ? "info" : status === "contacted" ? "warning" : "success";
+  return <StatusBadge tone={tone}>{status}</StatusBadge>;
 }
 
 export function SubmissionTable({

@@ -4,6 +4,8 @@ import { Turnstile } from "@marsidev/react-turnstile";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
+import { FieldError } from "@/components/shared/form/FieldError";
+import { Button } from "@/components/shared/ui/Button";
 import {
   complaintSchema,
   generalEnquirySchema,
@@ -27,17 +29,6 @@ const inputClass =
   "mt-2 w-full rounded-xl border border-border-default bg-white px-4 py-3 text-base text-text-primary outline-none transition-colors duration-300 placeholder:text-text-muted hover:border-border-strong focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40";
 const enquiryInputClass =
   "mt-2 min-h-11 w-full rounded-lg border border-[#c8cbd7] bg-white px-4 py-2.5 text-sm text-[#252b4e] outline-none transition placeholder:text-[#777487] focus:border-[#e36005] focus:ring-2 focus:ring-[#e3600533]";
-
-function FieldError({ message }: { message?: string }) {
-  return message ? (
-    <p
-      className="text-sm font-normal leading-5 mt-2 text-status-danger"
-      role="alert"
-    >
-      {message}
-    </p>
-  ) : null;
-}
 
 export function ContactForm({ type, title, description }: ContactFormProps) {
   const [token, setToken] = useState<string | null>(null);
@@ -151,16 +142,16 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           </a>
           .
         </p>
-        <button
+        <Button
           type="button"
           onClick={() => {
             setSuccess(false);
             setWidgetKey((current) => current + 1);
           }}
-          className="btn btn-primary mt-6"
+          className="mt-6"
         >
           Send another message
-        </button>
+        </Button>
       </section>
     );
   }
@@ -404,17 +395,18 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         </div>
       )}
 
-      <button
+      <Button
+        variant={isEnquiry ? "custom" : "primary"}
         type="submit"
         disabled={!token || isSubmitting}
-        className={`${isEnquiry ? "min-h-12 w-full rounded-xl bg-gradient-to-r from-[#d43604] via-[#e36005] to-[#f48819] px-5 font-semibold text-white hover:brightness-95" : "btn btn-primary w-full sm:w-auto"} disabled:cursor-not-allowed disabled:opacity-70`}
+        className={`${isEnquiry ? "min-h-12 w-full rounded-xl bg-gradient-to-r from-[#d43604] via-[#e36005] to-[#f48819] px-5 font-semibold text-white hover:brightness-95" : "w-full sm:w-auto"} disabled:cursor-not-allowed disabled:opacity-70`}
       >
         {isSubmitting
           ? "Sending enquiry…"
           : isEnquiry
             ? "➤  Submit Enquiry"
             : "Send message"}
-      </button>
+      </Button>
     </form>
   );
 }
