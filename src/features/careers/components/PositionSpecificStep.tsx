@@ -5,7 +5,7 @@ import {
 } from "./ApplicationFields";
 import { inputClassName as careerInput } from "@/components/shared/form/FormField";
 
-export function PositionSpecificStep({ job }: { job?: CareerJob }) {
+export function PositionSpecificStep({ job, errors = {} }: { job?: CareerJob; errors?: Record<string, string> }) {
   return (
     <div className="space-y-5">
       <h2 className="text-xl font-bold text-[#142456]">
@@ -16,20 +16,27 @@ export function PositionSpecificStep({ job }: { job?: CareerJob }) {
           {question.label}
           {question.required && " *"}
           <textarea
+            id={`question-${question.id}`}
             name={`question-${question.id}`}
             required={question.required}
+            aria-required={question.required || undefined}
+            aria-invalid={Boolean(errors[`question-${question.id}`] ?? errors[`answers.${question.id}`])}
+            aria-describedby={errors[`question-${question.id}`] || errors[`answers.${question.id}`] ? `question-${question.id}-error` : undefined}
             rows={3}
             className={careerInput}
           />
+          {(errors[`question-${question.id}`] || errors[`answers.${question.id}`]) && <span id={`question-${question.id}-error`} className="mt-1 block text-sm text-red-700" role="alert">{errors[`question-${question.id}`] ?? errors[`answers.${question.id}`]}</span>}
         </label>
       ))}
       <CareerField
         label="Professional reference (name, role and contact)"
         name="referenceOne"
+        error={errors.referenceOne}
       />
       <label className="block text-sm font-semibold">
         Additional skills, comma separated
-        <textarea name="skillsText" rows={3} className={careerInput} />
+        <textarea id="skillsText" name="skillsText" rows={3} className={careerInput} aria-invalid={Boolean(errors.skills)} aria-describedby={errors.skills ? "skillsText-error" : undefined} />
+        {errors.skills && <span id="skillsText-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.skills}</span>}
       </label>
     </div>
   );

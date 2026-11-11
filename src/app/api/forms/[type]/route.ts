@@ -11,6 +11,7 @@ import { getCloudinary } from "@/lib/cloudinary";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 
@@ -56,7 +57,10 @@ async function uploadComplaintAttachment(
     ["image/png", "png"],
   ]);
   const extension = allowedTypes.get(file.type);
-  if (!extension || file.size === 0 || file.size > 5 * 1024 * 1024) {
+  const originalExtension = file.name.split(".").pop()?.toLowerCase();
+  const extensionMatches = originalExtension === extension || (extension === "jpg" && originalExtension === "jpeg");
+  const safeName = file.name.length > 0 && file.name.length <= 180 && !(/[\\/\u0000-\u001f\u007f]/.test(file.name)) && file.name !== "." && file.name !== "..";
+  if (!extension || !extensionMatches || !safeName || file.size === 0 || file.size > 5 * 1024 * 1024) {
     throw new InvalidComplaintAttachment(
       "Upload a PDF, JPG or PNG file no larger than 5 MB.",
     );
@@ -184,6 +188,10 @@ export async function POST(
   const config = formConfig[formType];
   const ip = getClientIp(request);
   const ipHash = sha256Hex(ip);
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  const multipart = request.headers.get("content-type")?.includes("multipart/form-data") ?? false;
+  if (contentLength > (multipart ? 6 : 1) * 1024 * 1024)
+    return NextResponse.json({ ok: false, message: "Submitted form data exceeds the allowed size." }, { status: 413 });
 
   let body: unknown;
   let attachmentFile: File | null = null;
@@ -192,7 +200,9 @@ export async function POST(
       const formData = await request.formData();
       const payload: Record<string, unknown> = {};
       for (const [key, value] of formData.entries()) {
-        if (key === "attachment" && value instanceof File && value.size > 0) {
+        if (value instanceof File) {
+          if (key !== "attachment" || attachmentFile)
+            return NextResponse.json({ ok: false, message: "Only one complaint attachment is allowed." }, { status: 400 });
           attachmentFile = value;
         } else if (typeof value === "string") {
           payload[key] = value;
@@ -219,17 +229,13 @@ export async function POST(
   const payload = body as Record<string, unknown>;
   const token =
     typeof payload.turnstileToken === "string" ? payload.turnstileToken : "";
-  const parsed = config.schema.safeParse(payload);
+  const formPayload = Object.fromEntries(
+    Object.entries(payload).filter(([key]) => key !== "turnstileToken"),
+  );
+  const parsed = config.schema.safeParse(formPayload);
 
   if (!parsed.success) {
-    return NextResponse.json(
-      {
-        error:
-          parsed.error.issues[0]?.message ??
-          "Check the form fields and try again.",
-      },
-      { status: 400 },
-    );
+    return validationErrorResponse(parsed.error, "Check the form fields and try again.", 400);
   }
 
   if (parsed.data.website !== "") {

@@ -104,7 +104,7 @@ export async function uploadCareerDocument(
   validatedBuffer?: Buffer,
 ): Promise<UploadedCareerFile> {
   const buffer = validatedBuffer || Buffer.from(await file.arrayBuffer());
-  const extension = validateCareerFile(file.type, file.size, buffer, kind);
+  const extension = validateCareerFile(file.type, file.size, buffer, kind, file.name);
   const publicId = `${randomUUID()}.${extension}`;
   try {
     const cloudinary = getCloudinary();

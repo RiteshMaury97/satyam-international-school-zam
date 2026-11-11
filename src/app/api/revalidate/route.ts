@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { z } from "zod";
+import { isAboutPageSlug, isInfoPageSlug } from "@/lib/page-content";
 
 export const runtime = "nodejs";
 
@@ -25,20 +27,21 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (
-    typeof body !== "object" ||
-    body === null ||
-    !("type" in body) ||
-    typeof body.type !== "string" ||
-    !validTypes.includes(body.type as (typeof validTypes)[number])
-  ) {
+  const parsed = z.object({
+    type: z.enum(validTypes),
+    slug: z.string().trim().min(1).max(120).optional(),
+  }).strict().safeParse(body);
+  if (!parsed.success) {
     return NextResponse.json(
       { error: "A supported content type is required." },
       { status: 400 },
     );
   }
 
-  const type = body.type as (typeof validTypes)[number];
+  const { type, slug } = parsed.data;
+  if (type === "page" && slug && !isAboutPageSlug(slug) && !isInfoPageSlug(slug)) {
+    return NextResponse.json({ error: "This page slug cannot be revalidated." }, { status: 400 });
+  }
   const permissionByType = {
     page: "pages",
     settings: "settings",
@@ -53,9 +56,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: authorization.error }, { status: authorization.status });
   }
 
-  if (type === "page" && "slug" in body && typeof body.slug === "string") {
-    revalidatePath(`/about/${body.slug}`);
-    revalidatePath(`/school-info/${body.slug}`);
+  if (type === "page" && slug) {
+    revalidatePath(`/about/${slug}`);
+    revalidatePath(`/school-info/${slug}`);
     revalidateTag("school-pages");
   } else {
     revalidatePath("/");

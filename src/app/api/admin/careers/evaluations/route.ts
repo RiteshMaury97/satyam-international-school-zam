@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { careerEvaluationRequestSchema } from "@/lib/validation/admin-careers";
 
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
@@ -9,34 +10,18 @@ export async function POST(request: NextRequest) {
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
-    const body = (await request.json()) as Record<string, unknown>;
-    if (
-      typeof body.applicationId !== "string" ||
-      typeof body.scores !== "object" ||
-      body.scores === null
-    )
-      return NextResponse.json(
-        { error: "Application and evaluation scores are required." },
-        { status: 400 },
-      );
-    const scores = body.scores as Record<string, unknown>;
-    if (
-      Object.values(scores).some(
-        (score) => typeof score !== "number" || score < 0 || score > 5,
-      )
-    )
-      return NextResponse.json(
-        { error: "Evaluation scores must be between 0 and 5." },
-        { status: 400 },
-      );
+    const parsed = careerEvaluationRequestSchema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the evaluation scores." }, { status: 400 });
+    const { applicationId, scores, comments } = parsed.data;
+    const application = await getFirebaseAdminFirestore().collection("careerApplications").doc(applicationId).get();
+    if (!application.exists) return NextResponse.json({ error: "Application was not found." }, { status: 404 });
     const ref = getFirebaseAdminFirestore()
       .collection("careerEvaluations")
       .doc();
     await ref.create({
-      applicationId: body.applicationId,
+      applicationId,
       scores,
-      comments:
-        typeof body.comments === "string" ? body.comments.slice(0, 5000) : "",
+      comments,
       evaluator: auth.admin.uid,
       createdAt: new Date(),
     });

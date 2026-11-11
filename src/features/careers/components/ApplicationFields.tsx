@@ -6,13 +6,15 @@ export function CareerField({
   name,
   required = false,
   type = "text",
+  error,
 }: {
   label: string;
   name: string;
   required?: boolean;
   type?: string;
+  error?: string;
 }) {
-  return <FormField label={label} htmlFor={name} required={required} labelClassName="block text-sm font-semibold text-text-primary">
+  return <FormField label={label} htmlFor={name} required={required} error={error} labelClassName="block text-sm font-semibold text-text-primary">
     <input id={name} className={inputClassName} name={name} type={type} required={required} />
   </FormField>;
 }

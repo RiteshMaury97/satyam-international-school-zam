@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { z } from "zod";
 
 export const runtime = "nodejs";
 function iso(value: unknown): string {
@@ -20,7 +21,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const params = new URL(request.url).searchParams;
-    const status = params.get("status");
+    const parsed = z.object({
+      status: z.enum(["all", "submitted", "under_review", "shortlisted", "interview_scheduled", "demo_scheduled", "on_hold", "selected", "rejected"]).optional(),
+      search: z.string().trim().max(100).optional(),
+    }).safeParse({ status: params.get("status") ?? undefined, search: params.get("search") ?? undefined });
+    if (!parsed.success) return NextResponse.json({ error: "Search or status filter is invalid." }, { status: 400 });
+    const { status, search: rawSearch = "" } = parsed.data;
     let query = getFirebaseAdminFirestore()
       .collection("careerApplications")
       .orderBy("submittedAt", "desc")
@@ -28,7 +34,7 @@ export async function GET(request: NextRequest) {
     if (status && status !== "all")
       query = query.where("status", "==", status) as typeof query;
     const snapshot = await query.get();
-    const search = (params.get("search") || "").toLowerCase();
+    const search = rawSearch.toLowerCase();
     const applications = snapshot.docs
       .map(
         (

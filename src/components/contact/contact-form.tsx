@@ -7,6 +7,7 @@ import { useForm, type FieldErrors } from "react-hook-form";
 import { FieldError } from "@/components/shared/form/FieldError";
 import { Button } from "@/components/shared/ui/Button";
 import { inputClassName } from "@/components/shared/form/FormField";
+import { readValidationFailure } from "@/lib/validation/client-errors";
 import {
   complaintSchema,
   generalEnquirySchema,
@@ -23,8 +24,6 @@ type ContactFormProps = {
   title: string;
   description: string;
 };
-
-type ApiResponse = { error?: string; message?: string };
 
 const inputClass = inputClassName;
 const enquiryInputClass = inputClassName;
@@ -44,6 +43,8 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
     GeneralEnquiryOutput | ComplaintOutput
   >({
     resolver: zodResolver(schema),
+    mode: "onTouched",
+    reValidateMode: "onChange",
     defaultValues: isEnquiry
       ? {
           name: "",
@@ -69,8 +70,10 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
     formState: { errors },
     reset,
     watch,
+    setError,
   } = form;
   const messageLength = String(watch("message") ?? "").length;
+  const noContactMethodError = !isEnquiry && errors.phone?.message === "Enter a phone number or email address so the school can respond";
 
   async function submit(values: GeneralEnquiryOutput | ComplaintOutput) {
     if (!token) {
@@ -87,13 +90,13 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, turnstileToken: token }),
       });
-      const result = (await response.json()) as ApiResponse;
-
       if (!response.ok) {
-        setFormError(
-          result.error ??
-            "Your message could not be submitted. Please try again.",
-        );
+        const failure = await readValidationFailure(response);
+        setFormError(failure.message ?? "Your message could not be submitted. Please try again.");
+        for (const key of ["name", "phone", "email", "subject", "category", "message"] as const) {
+          const message = failure.errors?.[key];
+          if (message) setError(key, { type: "server", message });
+        }
         return;
       }
 
@@ -157,7 +160,13 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit(submit)}
+      onSubmit={handleSubmit(submit, (invalid) => {
+        const first = Object.keys(invalid)[0];
+        if (!first) return;
+        const fieldName = first as "name" | "phone" | "email" | "subject" | "category" | "message";
+        form.setFocus(fieldName);
+        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[name="${fieldName}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+      })}
       noValidate
       className={`space-y-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-8 ${isEnquiry ? "h-full rounded-3xl border border-[#f3d8ca]" : ""}`}
     >
@@ -200,12 +209,16 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             {isEnquiry && " *"}
           </span>
           <input
+            id="name"
             {...register("name")}
+            aria-required={isEnquiry || undefined}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "name-error" : undefined}
             autoComplete="name"
             className={isEnquiry ? enquiryInputClass : inputClass}
             placeholder={isEnquiry ? "Enter your full name" : "Enter your name"}
           />
-          <FieldError message={errors.name?.message} />
+          <FieldError id="name-error" message={errors.name?.message} />
         </label>
 
         <label className={`block ${isEnquiry ? "order-3" : ""}`}>
@@ -221,7 +234,11 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             {isEnquiry && " *"}
           </span>
           <input
+            id="phone"
             {...register("phone")}
+            aria-required={isEnquiry || undefined}
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone && !noContactMethodError ? "phone-error" : undefined}
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -232,7 +249,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
                 : "10 digit mobile number"
             }
           />
-          <FieldError message={errors.phone?.message} />
+          <FieldError id="phone-error" message={noContactMethodError ? undefined : errors.phone?.message} />
         </label>
 
         <label className={`block ${isEnquiry ? "order-2" : "sm:col-span-2"}`}>
@@ -246,7 +263,11 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             {isEnquiry && " *"}
           </span>
           <input
+            id="email"
             {...register("email")}
+            aria-required={isEnquiry || undefined}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "email-error" : undefined}
             type="email"
             autoComplete="email"
             className={isEnquiry ? enquiryInputClass : inputClass}
@@ -254,7 +275,8 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               isEnquiry ? "Enter your email address" : "name@example.com"
             }
           />
-          <FieldError message={errors.email?.message} />
+          <FieldError id="email-error" message={errors.email?.message} />
+          {noContactMethodError && <FieldError id="contact-method-error" message={errors.phone?.message} />}
         </label>
 
         {isEnquiry ? (
@@ -263,7 +285,11 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               Enquiry Type *
             </span>
             <select
+              id="subject"
               {...register("subject")}
+              aria-required="true"
+              aria-invalid={Boolean((errors as FieldErrors<GeneralEnquiryInput>).subject)}
+              aria-describedby={(errors as FieldErrors<GeneralEnquiryInput>).subject ? "subject-error" : undefined}
               className={enquiryInputClass}
               defaultValue=""
             >
@@ -276,6 +302,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               <option>General Enquiry</option>
             </select>
             <FieldError
+              id="subject-error"
               message={
                 (errors as FieldErrors<GeneralEnquiryInput>).subject?.message
               }
@@ -287,7 +314,11 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               Category *
             </span>
             <select
+              id="category"
               {...register("category")}
+              aria-required="true"
+              aria-invalid={Boolean((errors as FieldErrors<ComplaintInput>).category)}
+              aria-describedby={(errors as FieldErrors<ComplaintInput>).category ? "category-error" : undefined}
               className={inputClass}
               defaultValue=""
             >
@@ -301,6 +332,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               <option value="Other">Other</option>
             </select>
             <FieldError
+              id="category-error"
               message={
                 (errors as FieldErrors<ComplaintInput>).category?.message
               }
@@ -315,7 +347,11 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             Message *
           </span>
           <textarea
+            id="message"
             {...register("message")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? "message-error" : undefined}
             rows={isEnquiry ? 4 : 5}
             maxLength={isEnquiry ? 500 : 1500}
             className={
@@ -327,7 +363,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
                 : "Write your message"
             }
           />
-          <FieldError message={errors.message?.message} />
+          <FieldError id="message-error" message={errors.message?.message} />
           {isEnquiry && (
             <p className="mt-1 text-right text-xs text-[#4f4e67]">
               {messageLength} / 500

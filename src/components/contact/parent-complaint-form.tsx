@@ -6,13 +6,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FieldError } from "@/components/shared/form/FieldError";
 import { inputClassName } from "@/components/shared/form/FormField";
+import { readValidationFailure } from "@/lib/validation/client-errors";
 import {
   parentComplaintSchema,
   type ParentComplaintInput,
   type ParentComplaintOutput,
 } from "@/lib/contact-form-schemas";
-
-type ApiResponse = { error?: string; message?: string };
 
 const fieldClass = inputClassName;
 
@@ -24,6 +23,8 @@ export function ParentComplaintForm() {
   const [submitting, setSubmitting] = useState(false);
   const form = useForm<ParentComplaintInput, unknown, ParentComplaintOutput>({
     resolver: zodResolver(parentComplaintSchema),
+    mode: "onTouched",
+    reValidateMode: "onChange",
     defaultValues: {
       parentName: "",
       phone: "",
@@ -41,6 +42,7 @@ export function ParentComplaintForm() {
     reset,
     watch,
     formState: { errors },
+    setError,
   } = form;
   const messageLength = watch("message").length;
 
@@ -57,12 +59,13 @@ export function ParentComplaintForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, turnstileToken: token }),
       });
-      const result = (await response.json()) as ApiResponse;
       if (!response.ok) {
-        setRequestError(
-          result.error ??
-            "Your complaint could not be submitted. Please try again.",
-        );
+        const failure = await readValidationFailure(response);
+        setRequestError(failure.message ?? "Your complaint could not be submitted. Please try again.");
+        for (const key of ["parentName", "phone", "studentName", "classSection", "category", "incidentDate", "message"] as const) {
+          const message = failure.errors?.[key];
+          if (message) setError(key, { type: "server", message });
+        }
         return;
       }
       setComplete(true);
@@ -111,7 +114,12 @@ export function ParentComplaintForm() {
 
   return (
     <form
-      onSubmit={handleSubmit(submit)}
+      onSubmit={handleSubmit(submit, (invalid) => {
+        const first = Object.keys(invalid)[0] as "parentName" | "phone" | "studentName" | "classSection" | "category" | "incidentDate" | "message" | undefined;
+        if (!first) return;
+        form.setFocus(first);
+        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[name="${first}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+      })}
       noValidate
       className="h-full space-y-4 rounded-3xl border border-[#f3d8ca] bg-white p-5 shadow-sm sm:p-7 lg:p-8"
     >
@@ -135,47 +143,67 @@ export function ParentComplaintForm() {
         <label className="block text-sm font-semibold text-[#101f50]">
           Parent&apos;s Name *
           <input
+            id="parentName"
             {...register("parentName")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.parentName)}
+            aria-describedby={errors.parentName ? "parentName-error" : undefined}
             autoComplete="name"
             className={fieldClass}
             placeholder="Enter parent or guardian name"
           />
-          <FieldError message={errors.parentName?.message} />
+          <FieldError id="parentName-error" message={errors.parentName?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Mobile Number *
           <input
+            id="phone"
             {...register("phone")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={errors.phone ? "phone-error" : undefined}
             type="tel"
             inputMode="tel"
             autoComplete="tel"
             className={fieldClass}
             placeholder="Enter 10-digit mobile number"
           />
-          <FieldError message={errors.phone?.message} />
+          <FieldError id="phone-error" message={errors.phone?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Student&apos;s Name *
           <input
+            id="studentName"
             {...register("studentName")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.studentName)}
+            aria-describedby={errors.studentName ? "studentName-error" : undefined}
             className={fieldClass}
             placeholder="Enter student's name"
           />
-          <FieldError message={errors.studentName?.message} />
+          <FieldError id="studentName-error" message={errors.studentName?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Class / Section *
           <input
+            id="classSection"
             {...register("classSection")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.classSection)}
+            aria-describedby={errors.classSection ? "classSection-error" : undefined}
             className={fieldClass}
             placeholder="e.g. Class 8 - A"
           />
-          <FieldError message={errors.classSection?.message} />
+          <FieldError id="classSection-error" message={errors.classSection?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Complaint Category *
           <select
+            id="category"
             {...register("category")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.category)}
+            aria-describedby={errors.category ? "category-error" : undefined}
             defaultValue=""
             className={fieldClass}
           >
@@ -190,21 +218,28 @@ export function ParentComplaintForm() {
             <option>Staff concern</option>
             <option>Other</option>
           </select>
-          <FieldError message={errors.category?.message} />
+          <FieldError id="category-error" message={errors.category?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Date of Incident (if any)
           <input
+            id="incidentDate"
             {...register("incidentDate")}
             type="date"
+            aria-invalid={Boolean(errors.incidentDate)}
+            aria-describedby={errors.incidentDate ? "incidentDate-error" : undefined}
             className={fieldClass}
           />
-          <FieldError message={errors.incidentDate?.message} />
+          <FieldError id="incidentDate-error" message={errors.incidentDate?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
           Your Complaint / Concern *
           <textarea
+            id="message"
             {...register("message")}
+            aria-required="true"
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? "message-error" : undefined}
             rows={4}
             maxLength={1000}
             className={`${fieldClass} min-h-24 resize-y`}
@@ -213,7 +248,7 @@ export function ParentComplaintForm() {
           <span className="mt-1 block text-right text-xs font-normal text-[#4f4e67]">
             {messageLength} / 1000
           </span>
-          <FieldError message={errors.message?.message} />
+          <FieldError id="message-error" message={errors.message?.message} />
         </label>
       </div>
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { isAboutPageSlug, isInfoPageSlug } from "@/lib/page-content";
 import { safeEqual } from "@/lib/api-security";
+import { z } from "zod";
 
 export const runtime = "nodejs";
 
@@ -29,28 +30,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (
-    typeof body !== "object" ||
-    body === null ||
-    !("slug" in body) ||
-    typeof body.slug !== "string"
-  ) {
+  const parsed = z.object({ slug: z.string().trim().min(1).max(120) }).strict().safeParse(body);
+  if (!parsed.success) {
     return NextResponse.json(
       { error: "Provide a page slug." },
       { status: 400 },
     );
   }
 
-  if (!isAboutPageSlug(body.slug) && !isInfoPageSlug(body.slug)) {
+  if (!isAboutPageSlug(parsed.data.slug) && !isInfoPageSlug(parsed.data.slug)) {
     return NextResponse.json(
       { error: "This page slug cannot be revalidated." },
       { status: 400 },
     );
   }
 
-  const path = isAboutPageSlug(body.slug)
-    ? `/about/${body.slug}`
-    : `/school-info/${body.slug}`;
+  const path = isAboutPageSlug(parsed.data.slug)
+    ? `/about/${parsed.data.slug}`
+    : `/school-info/${parsed.data.slug}`;
   revalidateTag("school-pages");
   revalidatePath(path);
 

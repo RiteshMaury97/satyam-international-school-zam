@@ -4,9 +4,11 @@ import { CareerField } from "./ApplicationFields";
 export function ExperienceStep({
   count,
   onAdd,
+  errors,
 }: {
   count: number;
   onAdd: () => void;
+  errors: Record<string, string>;
 }) {
   return (
     <section className="space-y-3">
@@ -28,21 +30,23 @@ export function ExperienceStep({
           <legend className="px-2 text-sm font-semibold">
             Previous position {i + 1}
           </legend>
-          <CareerField label="Organisation" name={`work-${i}-organization`} />
-          <CareerField label="Designation" name={`work-${i}-designation`} />
-          <CareerField label="Department" name={`work-${i}-department`} />
+          <CareerField label="Organisation" name={`work-${i}-organization`} error={errors[`employmentHistory.${i}.organization`]} />
+          <CareerField label="Designation" name={`work-${i}-designation`} error={errors[`employmentHistory.${i}.designation`]} />
+          <CareerField label="Department" name={`work-${i}-department`} error={errors[`employmentHistory.${i}.department`]} />
           <CareerField
             label="Start date"
             name={`work-${i}-startDate`}
             type="date"
+            error={errors[`employmentHistory.${i}.startDate`]}
           />
           <CareerField
             label="End date"
             name={`work-${i}-endDate`}
             type="date"
+            error={errors[`employmentHistory.${i}.endDate`]}
           />
-          <CareerField label="Total experience" name={`work-${i}-experience`} />
-          <CareerField label="Reason for leaving" name={`work-${i}-reason`} />
+          <CareerField label="Total experience" name={`work-${i}-experience`} error={errors[`employmentHistory.${i}.experience`]} />
+          <CareerField label="Reason for leaving" name={`work-${i}-reason`} error={errors[`employmentHistory.${i}.reason`]} />
           <label className="text-sm font-semibold">
             Responsibilities
             <textarea

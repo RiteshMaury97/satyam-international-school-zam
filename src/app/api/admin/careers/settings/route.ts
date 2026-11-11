@@ -7,9 +7,9 @@ import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
 const schema = z.object({
-  notificationEmail: z.email().max(254),
+  notificationEmail: z.string().trim().toLowerCase().pipe(z.email().max(254)),
   retentionMonths: z.number().int().min(1).max(120),
-});
+}).strict();
 export async function GET() {
   const auth = await authorizeAdminPermission("careers");
   if ("status" in auth)

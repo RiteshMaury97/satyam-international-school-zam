@@ -1,64 +1,27 @@
 import { z } from "zod";
+import { ADMISSION_BOARDS, ADMISSION_CLASSES, ADMISSION_GENDERS, GUARDIAN_RELATIONS } from "@/lib/admission-options";
+import { ADMISSION_MAX_AGE, ADMISSION_MIN_AGE, aadhaarSchema, dateOfBirthAgeSchema, optionalEmailSchema, optionalIndiaPhoneSchema, panSchema, personNameSchema, scoreSchema } from "@/lib/validation/fields";
 
 const optionalText = (max: number, message: string) =>
   z.string().trim().max(max, message).optional().default("");
-const optionalEmail = z
-  .string()
-  .trim()
-  .max(254, "Email address is too long")
-  .refine(
-    (value) => value === "" || z.email().safeParse(value).success,
-    "Enter a valid email address",
-  )
-  .optional()
-  .default("");
+const optionalEmail = optionalEmailSchema.optional().default("");
+const optionalName = z.string().trim().max(80, "Name must be 80 characters or fewer").optional().default("");
 
 export const admissionEnquirySchema = z
   .object({
-    studentName: z
-      .string()
-      .trim()
-      .min(2, "Enter the student's full name")
-      .max(100, "Student name is too long"),
-    gender: z.enum(["Male", "Female", "Other"], { message: "Select a gender" }),
-    aadhaarNumber: z
-      .string()
-      .trim()
-      .regex(/^\d{12}$/, "Enter a valid 12 digit Aadhaar number"),
-    panNumber: optionalText(10, "PAN number is too long").refine(
-      (value) => value === "" || /^[A-Z]{5}\d{4}[A-Z]$/.test(value),
-      "Enter a valid PAN number",
-    ),
-    fatherName: optionalText(100, "Father's name is too long"),
-    motherName: optionalText(100, "Mother's name is too long"),
-    guardianName: optionalText(100, "Guardian name is too long"),
-    guardianRelation: optionalText(60, "Guardian relationship is too long"),
+    studentName: personNameSchema,
+    gender: z.enum(ADMISSION_GENDERS, { message: "Select a gender" }),
+    aadhaarNumber: aadhaarSchema,
+    panNumber: z.string().trim().toUpperCase().refine((value) => value === "" || panSchema.safeParse(value).success, "Enter a valid PAN number").optional().default(""),
+    fatherName: optionalName,
+    motherName: optionalName,
+    guardianName: optionalName,
+    guardianRelation: z.union([z.literal(""), z.enum(GUARDIAN_RELATIONS)]).optional().default(""),
     guardianIsParent: z.boolean().optional().default(false),
-    phone: z
-      .string()
-      .trim()
-      .regex(
-        /^(?:\+91[\s]?)?[6-9]\d{9}$/,
-        "Enter a valid 10 digit mobile number",
-      ),
+    phone: optionalIndiaPhoneSchema.pipe(z.string().min(1, "Enter a 10-digit mobile number starting with 6-9")),
     email: optionalEmail,
-    dateOfBirth: z
-      .string()
-      .min(1, "Select the student's date of birth")
-      .refine(
-        (value) =>
-          /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)),
-        "Enter a valid date of birth",
-      )
-      .refine(
-        (value) => value <= new Date().toISOString().slice(0, 10),
-        "Date of birth cannot be in the future",
-      ),
-    classApplyingFor: z
-      .string()
-      .trim()
-      .min(1, "Select the class applying for")
-      .max(50),
+    dateOfBirth: z.string().min(1, "Select the student's date of birth").pipe(dateOfBirthAgeSchema(ADMISSION_MIN_AGE, ADMISSION_MAX_AGE, "Student")),
+    classApplyingFor: z.enum(ADMISSION_CLASSES, { message: "Select a valid class" }),
     previousSchool: z
       .string()
       .trim()
@@ -68,18 +31,10 @@ export const admissionEnquirySchema = z
       300,
       "Previous school address is too long",
     ),
-    lastClassPassed: z
-      .string()
-      .trim()
-      .min(1, "Select the last class passed")
-      .max(50),
-    board: optionalText(100, "Board name is too long"),
+    lastClassPassed: z.enum(ADMISSION_CLASSES, { message: "Select a valid last class passed" }),
+    board: z.union([z.literal(""), z.enum(ADMISSION_BOARDS)]).optional().default(""),
     previousRollNumber: optionalText(50, "Roll number is too long"),
-    previousResult: z
-      .string()
-      .trim()
-      .min(1, "Enter the previous result")
-      .max(30),
+    previousResult: scoreSchema,
     address: optionalText(500, "Address is too long"),
     message: optionalText(1000, "Message is too long"),
     consent: z
@@ -89,7 +44,7 @@ export const admissionEnquirySchema = z
         "Please agree to the Privacy policy before submitting",
       ),
     website: z.string().max(0, "Invalid submission").optional().default(""),
-  })
+  }).strict()
   .superRefine((data, context) => {
     if (data.guardianIsParent) {
       if (!data.guardianName || data.guardianName.length < 2)

@@ -11,9 +11,13 @@ export function validateCareerFile(
   size: number,
   bytes: Buffer,
   kind: CareerFileKind,
+  fileName = "",
 ): string {
   const extension = extensions[type];
-  if (!extension || size <= 0 || size > 5 * 1024 * 1024)
+  const originalExtension = fileName.split(".").pop()?.toLowerCase();
+  const extensionMatches = !fileName || originalExtension === extension || (extension === "jpg" && originalExtension === "jpeg");
+  const safeName = !fileName || (fileName.length <= 180 && !(/[\\/\u0000-\u001f\u007f]/.test(fileName)) && fileName !== "." && fileName !== "..");
+  if (!extension || !extensionMatches || !safeName || size <= 0 || size > 5 * 1024 * 1024)
     throw new Error(
       "Each document must be a PDF, JPG or PNG no larger than 5 MB.",
     );

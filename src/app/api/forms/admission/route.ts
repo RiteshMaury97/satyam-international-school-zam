@@ -4,6 +4,7 @@ import { admissionEnquirySchema } from "@/lib/admission-schema";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 
@@ -25,7 +26,10 @@ async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionA
   const formats: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
   const format = formats[file.type];
   const photo = kind === "studentPhoto";
-  if (!format || file.size <= 0 || file.size > 5 * 1024 * 1024 || (photo && !file.type.startsWith("image/"))) {
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  const matchingExtension = extension === format || (format === "jpg" && extension === "jpeg");
+  const safeName = file.name.length > 0 && file.name.length <= 180 && !/[\\/\u0000-\u001f\u007f]/.test(file.name) && file.name !== "." && file.name !== "..";
+  if (!format || !matchingExtension || !safeName || file.size <= 0 || file.size > 5 * 1024 * 1024 || (photo && !file.type.startsWith("image/"))) {
     throw new InvalidAdmissionAttachment(`${kind} must be a clear JPG, PNG${photo ? " image" : " or PDF"} no larger than 5 MB.`);
   }
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -146,12 +150,23 @@ export async function POST(request: NextRequest) {
 
   let body: unknown;
   const files = new Map<string, File>();
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 36 * 1024 * 1024)
+    return NextResponse.json({ error: "The application upload must be 35 MB or smaller." }, { status: 413 });
   try {
     if (request.headers.get("content-type")?.includes("multipart/form-data")) {
       const formData = await request.formData();
       const payload: Record<string, unknown> = {};
       for (const [key, value] of formData.entries()) {
-        if (key.startsWith("document_") && value instanceof File && value.size > 0) files.set(key.slice("document_".length), value);
+        if (value instanceof File) {
+          if (!key.startsWith("document_"))
+            return NextResponse.json({ error: "An unsupported file field was submitted." }, { status: 400 });
+          const kind = key.slice("document_".length);
+          if (!documentFields.includes(kind as (typeof documentFields)[number]))
+            return NextResponse.json({ error: "An unsupported document field was submitted." }, { status: 400 });
+          if (files.has(kind)) return NextResponse.json({ error: "Only one file per document field is allowed." }, { status: 400 });
+          files.set(kind, value);
+        }
         else if (typeof value === "string") payload[key] = value;
       }
       body = payload;
@@ -168,6 +183,8 @@ export async function POST(request: NextRequest) {
 
   const unsupportedFile = [...files.keys()].find((key) => !documentFields.includes(key as (typeof documentFields)[number]));
   if (unsupportedFile) return NextResponse.json({ error: "An unsupported document field was submitted." }, { status: 400 });
+  if (files.size > documentFields.length || [...files.values()].reduce((total, file) => total + file.size, 0) > 35 * 1024 * 1024)
+    return NextResponse.json({ error: "Upload no more than seven documents totaling 35 MB." }, { status: 413 });
 
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return NextResponse.json(
@@ -183,17 +200,11 @@ export async function POST(request: NextRequest) {
   }
   const turnstileToken =
     typeof payload.turnstileToken === "string" ? payload.turnstileToken : "";
-  const parsed = admissionEnquirySchema.safeParse(payload);
+  const formPayload = Object.fromEntries(Object.entries(payload).filter(([key]) => key !== "turnstileToken"));
+  const parsed = admissionEnquirySchema.safeParse(formPayload);
 
   if (!parsed.success) {
-    const firstIssue = parsed.error.issues[0];
-    return NextResponse.json(
-      {
-        error:
-          firstIssue?.message ?? "Check the required fields and try again.",
-      },
-      { status: 400 },
-    );
+    return validationErrorResponse(parsed.error, "Check the required fields and try again.", 400);
   }
 
   if (parsed.data.website !== "") {

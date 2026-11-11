@@ -1,31 +1,19 @@
 import { z } from "zod";
+import {
+  emailSchema,
+  indiaPhoneSchema,
+  optionalEmailSchema as sharedOptionalEmailSchema,
+  optionalIndiaPhoneSchema,
+  personNameSchema,
+} from "@/lib/validation/fields";
 
-const phoneSchema = z
-  .string()
-  .trim()
-  .regex(
-    /^(?:\+91[\s]?)?[6-9]\d{9}$/,
-    "Enter a valid phone number with 10 digits",
-  );
+const phoneSchema = indiaPhoneSchema;
 
-const optionalEmailSchema = z
-  .string()
-  .trim()
-  .max(254, "Email address is too long")
-  .refine((value) => value === "" || z.email().safeParse(value).success, {
-    message: "Enter a valid email address",
-  })
+const optionalEmailSchema = sharedOptionalEmailSchema
   .optional()
   .default("");
 
-const requiredEmailSchema = z
-  .string()
-  .trim()
-  .min(1, "Enter your email address")
-  .max(254, "Email address is too long")
-  .refine((value) => z.email().safeParse(value).success, {
-    message: "Enter a valid email address",
-  });
+const requiredEmailSchema = emailSchema;
 
 const honeypotSchema = z
   .string()
@@ -34,20 +22,16 @@ const honeypotSchema = z
   .default("");
 
 export const privacyRequestSchema = z.object({
-  name: z.string().trim().min(2).max(100),
+  name: personNameSchema,
   email: requiredEmailSchema,
   requestType: z.enum(["access", "correction", "deletion"]),
   details: z.string().trim().max(1000).optional().default(""),
   website: honeypotSchema,
   turnstileToken: z.string().trim().min(1).max(4096),
-});
+}).strict();
 
 export const generalEnquirySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Enter your name")
-    .max(100, "Name must be 100 characters or fewer"),
+  name: personNameSchema,
   phone: phoneSchema,
   email: requiredEmailSchema,
   subject: z.enum(
@@ -60,25 +44,17 @@ export const generalEnquirySchema = z.object({
     .min(10, "Enter a message with at least 10 characters")
     .max(500, "Message must be 500 characters or fewer"),
   website: honeypotSchema,
-});
+}).strict();
 
 export const complaintSchema = z
   .object({
-    name: z
-      .string()
-      .trim()
-      .max(100, "Name must be 100 characters or fewer")
-      .optional()
-      .default(""),
+    name: z.string().trim().max(80, "Name must be 80 characters or fewer").optional().default(""),
     phone: z
       .string()
       .trim()
       .optional()
       .default("")
-      .refine(
-        (value) => value === "" || phoneSchema.safeParse(value).success,
-        "Enter a valid phone number with 10 digits",
-      ),
+      .pipe(optionalIndiaPhoneSchema),
     email: optionalEmailSchema,
     category: z
       .string()
@@ -92,10 +68,15 @@ export const complaintSchema = z
       .max(1500, "Message must be 1500 characters or fewer"),
     website: honeypotSchema,
   })
-  .refine((value) => value.phone !== "" || value.email !== "", {
-    message: "Enter a phone number or email address so the school can respond",
-    path: ["phone"],
-  });
+  .superRefine((value, context) => {
+    if (value.phone === "" && value.email === "")
+      context.addIssue({
+        code: "custom",
+        message: "Enter a phone number or email address so the school can respond",
+        path: ["phone"],
+      });
+  })
+  .strict();
 
 const complaintCategories = [
   "Academic concern",
@@ -108,17 +89,9 @@ const complaintCategories = [
 ] as const;
 
 export const parentComplaintSchema = z.object({
-  parentName: z
-    .string()
-    .trim()
-    .min(2, "Enter the parent or guardian name")
-    .max(100, "Name must be 100 characters or fewer"),
+  parentName: personNameSchema,
   phone: phoneSchema,
-  studentName: z
-    .string()
-    .trim()
-    .min(2, "Enter the student's name")
-    .max(100, "Name must be 100 characters or fewer"),
+  studentName: personNameSchema,
   classSection: z
     .string()
     .trim()
@@ -146,7 +119,12 @@ export const parentComplaintSchema = z.object({
     .min(10, "Describe the concern in at least 10 characters")
     .max(1000, "The complaint must be 1000 characters or fewer"),
   website: honeypotSchema,
-});
+})
+  .strict()
+  .superRefine((data, context) => {
+    if (data.incidentDate && data.incidentDate >= new Date().toISOString().slice(0, 10))
+      context.addIssue({ code: "custom", path: ["incidentDate"], message: "Incident date cannot be today or in the future" });
+  });
 
 const studentComplaintCategories = [
   "Academic concern",
@@ -160,11 +138,7 @@ const studentComplaintCategories = [
 ] as const;
 
 export const studentComplaintSchema = z.object({
-  studentName: z
-    .string()
-    .trim()
-    .min(2, "Enter your name")
-    .max(100, "Name must be 100 characters or fewer"),
+  studentName: personNameSchema,
   classSection: z
     .string()
     .trim()
@@ -191,7 +165,7 @@ export const studentComplaintSchema = z.object({
     .min(10, "Describe your concern in at least 10 characters")
     .max(1000, "Your complaint must be 1000 characters or fewer"),
   website: honeypotSchema,
-});
+}).strict();
 
 export type GeneralEnquiryInput = z.input<typeof generalEnquirySchema>;
 export type GeneralEnquiryOutput = z.output<typeof generalEnquirySchema>;

@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
+import { careerInterviewUpdateSchema } from "@/lib/validation/admin-careers";
 
 export const runtime = "nodejs";
 export async function PATCH(
@@ -14,26 +15,9 @@ export async function PATCH(
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { interviewId } = await context.params;
   try {
-    const body = (await request.json()) as Record<string, unknown>;
-    const allowed = [
-      "date",
-      "time",
-      "mode",
-      "venue",
-      "meetingLink",
-      "instructions",
-      "interviewers",
-      "feedback",
-      "result",
-    ];
-    const patch = Object.fromEntries(
-      Object.entries(body).filter(([key]) => allowed.includes(key)),
-    );
-    if (!Object.keys(patch).length)
-      return NextResponse.json(
-        { error: "Provide interview fields to update." },
-        { status: 400 },
-      );
+    const parsed = careerInterviewUpdateSchema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the interview update." }, { status: 400 });
+    const patch = parsed.data;
     await getFirebaseAdminFirestore()
       .collection("careerInterviews")
       .doc(interviewId)

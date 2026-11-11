@@ -6,10 +6,12 @@ export function PersonalInfoStep({
   jobs,
   jobId,
   onJobChange,
+  errors,
 }: {
   jobs: CareerJob[];
   jobId: string;
   onJobChange: (value: string) => void;
+  errors: Record<string, string>;
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -21,6 +23,8 @@ export function PersonalInfoStep({
           value={jobId}
           onChange={(e) => onJobChange(e.target.value)}
           className={careerInput}
+          aria-required="true"
+          aria-invalid={Boolean(errors.jobId)}
         >
           <option value="">Select a vacancy</option>
           {jobs.map((job) => (
@@ -29,25 +33,26 @@ export function PersonalInfoStep({
             </option>
           ))}
         </select>
+        {errors.jobId && <span className="mt-1 block text-sm text-red-700" role="alert">{errors.jobId}</span>}
       </label>
-      <CareerField label="Full name" name="fullName" required />
-      <CareerField label="Father / spouse name" name="parentName" />
-      <CareerField label="Date of birth" name="dob" type="date" />
+      <CareerField label="Full name" name="fullName" required error={errors.fullName} />
+      <CareerField label="Father / spouse name" name="parentName" error={errors.parentName} />
+      <CareerField label="Date of birth" name="dob" type="date" error={errors.dob} />
       <label className="text-sm font-semibold">
         Gender
-        <select className={careerInput} name="gender">
+        <select className={careerInput} name="gender" aria-invalid={Boolean(errors.gender)}>
           <option value="">Select</option>
           {["Female", "Male", "Non-binary", "Prefer not to say"].map((x) => (
             <option key={x}>{x}</option>
           ))}
         </select>
       </label>
-      <CareerField label="Mobile number" name="phone" required />
-      <CareerField label="Email address" name="email" type="email" required />
-      <CareerField label="Current address" name="address" />
-      <CareerField label="City" name="city" />
-      <CareerField label="State" name="state" />
-      <CareerField label="PIN code" name="pin" />
+      <CareerField label="Mobile number" name="phone" required error={errors.phone} />
+      <CareerField label="Email address" name="email" type="email" required error={errors.email} />
+      <CareerField label="Current address" name="address" error={errors.address} />
+      <CareerField label="City" name="city" error={errors.city} />
+      <CareerField label="State" name="state" error={errors.state} />
+      <CareerField label="PIN code" name="pin" error={errors.pin} />
     </div>
   );
 }

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getCloudinary } from "@/lib/cloudinary";
+import { z } from "zod";
 
 export const runtime = "nodejs";
+const uploadRequestSchema = z.object({
+  folder: z.enum(["sis-school/images", "sis-school/notices", "sis-school/staff"]),
+}).strict();
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -15,14 +19,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const folder =
-    typeof body === "object" &&
-    body !== null &&
-    "folder" in body &&
-    typeof body.folder === "string" &&
-    /^[a-zA-Z0-9/_-]{1,100}$/.test(body.folder)
-      ? body.folder
-      : "sis-school";
+  const parsed = uploadRequestSchema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Choose a supported upload folder." }, { status: 400 });
+  const { folder } = parsed.data;
 
   const authorization = await authorizeAdminPermission(
     folder === "sis-school/notices" ? "calendar" : "uploads",

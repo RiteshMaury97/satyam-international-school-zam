@@ -4,19 +4,9 @@ import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { deliverCareerMail } from "@/lib/email/career-notifications";
-import type { CareerStatus } from "@/features/careers/types";
+import { careerApplicationUpdateSchema } from "@/lib/validation/admin-careers";
 
 export const runtime = "nodejs";
-const statuses: CareerStatus[] = [
-  "submitted",
-  "under_review",
-  "shortlisted",
-  "interview_scheduled",
-  "demo_scheduled",
-  "on_hold",
-  "selected",
-  "rejected",
-];
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ applicationId: string }> },
@@ -85,7 +75,9 @@ export async function PATCH(
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { applicationId } = await context.params;
   try {
-    const body = (await request.json()) as Record<string, unknown>;
+    const parsed = careerApplicationUpdateSchema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the application update." }, { status: 400 });
+    const body = parsed.data;
     const ref = getFirebaseAdminFirestore()
       .collection("careerApplications")
       .doc(applicationId);
@@ -99,10 +91,7 @@ export async function PATCH(
     const update: Record<string, unknown> = {
       updatedAt: FieldValue.serverTimestamp(),
     };
-    if (
-      typeof body.status === "string" &&
-      statuses.includes(body.status as CareerStatus)
-    ) {
+    if (body.status) {
       update.status = body.status;
       update.statusHistory = FieldValue.arrayUnion({
         status: body.status,
@@ -110,13 +99,12 @@ export async function PATCH(
         by: auth.admin.email || auth.admin.uid,
       });
     }
-    if (typeof body.notes === "string")
-      update.notes = body.notes.slice(0, 10000);
+    if (body.notes !== undefined) update.notes = body.notes;
     if (body.interview && typeof body.interview === "object")
       update.interview = body.interview;
     if (
-      typeof body.status !== "string" &&
-      typeof body.notes !== "string" &&
+      body.status === undefined &&
+      body.notes === undefined &&
       !body.interview
     )
       return NextResponse.json(
@@ -130,8 +118,7 @@ export async function PATCH(
       applicationId,
     );
     if (
-      typeof body.status === "string" &&
-      statuses.includes(body.status as CareerStatus)
+      body.status
     ) {
       const applicant = current.applicant as Record<string, unknown>;
       if (typeof applicant.email === "string") {

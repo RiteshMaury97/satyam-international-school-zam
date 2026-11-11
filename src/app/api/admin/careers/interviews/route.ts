@@ -4,6 +4,7 @@ import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { deliverCareerMail } from "@/lib/email/career-notifications";
+import { careerInterviewCreateSchema } from "@/lib/validation/admin-careers";
 
 export const runtime = "nodejs";
 export async function GET() {
@@ -32,18 +33,9 @@ export async function POST(request: NextRequest) {
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
-    const body = (await request.json()) as Record<string, unknown>;
-    const applicationId =
-      typeof body.applicationId === "string" ? body.applicationId : "";
-    const date = typeof body.date === "string" ? body.date : "";
-    const time = typeof body.time === "string" ? body.time : "";
-    const mode =
-      body.mode === "online" || body.mode === "offline" ? body.mode : "";
-    if (!applicationId || !date || !time || !mode)
-      return NextResponse.json(
-        { error: "Application, date, time and interview mode are required." },
-        { status: 400 },
-      );
+    const parsed = careerInterviewCreateSchema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the interview details." }, { status: 400 });
+    const { applicationId, date, time, mode, type, venue, meetingLink, instructions, interviewers } = parsed.data;
     const db = getFirebaseAdminFirestore();
     const appRef = db.collection("careerApplications").doc(applicationId);
     const snap = await appRef.get();
@@ -56,18 +48,10 @@ export async function POST(request: NextRequest) {
       date,
       time,
       mode,
-      venue: typeof body.venue === "string" ? body.venue.slice(0, 500) : "",
-      meetingLink:
-        typeof body.meetingLink === "string"
-          ? body.meetingLink.slice(0, 1000)
-          : "",
-      instructions:
-        typeof body.instructions === "string"
-          ? body.instructions.slice(0, 2000)
-          : "",
-      interviewers: Array.isArray(body.interviewers)
-        ? body.interviewers.slice(0, 10)
-        : [],
+      venue,
+      meetingLink,
+      instructions,
+      interviewers,
       createdBy: auth.admin.uid,
       createdAt: new Date().toISOString(),
     };
@@ -75,13 +59,13 @@ export async function POST(request: NextRequest) {
     await ref.create({
       ...interview,
       applicationId,
-      type: body.type === "demo" ? "demo" : "interview",
+      type,
     });
     await appRef.update({
       interview,
-      status: body.type === "demo" ? "demo_scheduled" : "interview_scheduled",
+      status: type === "demo" ? "demo_scheduled" : "interview_scheduled",
       statusHistory: FieldValue.arrayUnion({
-        status: body.type === "demo" ? "demo_scheduled" : "interview_scheduled",
+        status: type === "demo" ? "demo_scheduled" : "interview_scheduled",
         changedAt: new Date().toISOString(),
         by: auth.admin.uid,
       }),
@@ -95,7 +79,7 @@ export async function POST(request: NextRequest) {
         "interview_schedule",
         applicant.email,
         `Interview scheduled – ${app.jobTitle}`,
-        `Dear ${String(applicant.fullName)},\n\nYour ${body.type === "demo" ? "demo class" : "interview"} is scheduled.\nDate: ${date}\nTime: ${time}\nMode: ${mode}\n${interview.venue ? `Venue: ${interview.venue}\n` : ""}${interview.meetingLink ? `Meeting link: ${interview.meetingLink}\n` : ""}${interview.instructions ? `Instructions: ${interview.instructions}\n` : ""}\nSatyam International School Recruitment Team`,
+        `Dear ${String(applicant.fullName)},\n\nYour ${type === "demo" ? "demo class" : "interview"} is scheduled.\nDate: ${date}\nTime: ${time}\nMode: ${mode}\n${interview.venue ? `Venue: ${interview.venue}\n` : ""}${interview.meetingLink ? `Meeting link: ${interview.meetingLink}\n` : ""}${interview.instructions ? `Instructions: ${interview.instructions}\n` : ""}\nSatyam International School Recruitment Team`,
       );
     await auditAdminAction(auth.admin, "career.interview.created", ref.id);
     return NextResponse.json(
