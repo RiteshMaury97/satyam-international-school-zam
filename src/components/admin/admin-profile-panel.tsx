@@ -26,6 +26,7 @@ import {
 } from "@phosphor-icons/react";
 import { api } from "./console/shared";
 import { StatusBadge } from "@/components/shared/ui/StatusBadge";
+import { formatSchoolDate } from "@/lib/format/date";
 import { ActiveAdminSessions, ChangeAdminPassword } from "@/components/admin/account-security-actions";
 
 type Profile = {
@@ -55,11 +56,10 @@ const tabs: { id: ProfileTab; label: string; icon: typeof User }[] = [
 ];
 
 function dateLabel(value: string) {
-  if (!value) return "Not available";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Not available"
-    : new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return (
+    formatSchoolDate(value, { dateStyle: "medium", timeStyle: "short" }) ||
+    "Not available"
+  );
 }
 
 function BooleanStatusBadge({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {

@@ -5,7 +5,6 @@ import { Button } from "@/components/shared/ui/Button";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -24,6 +23,8 @@ import { SearchInput } from "@/components/shared/form/SearchInput";
 import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { FilterBar } from "@/components/shared/form/FilterBar";
 import { Pagination } from "@/components/shared/ui/Pagination";
+import { StatCard } from "@/components/shared/ui/StatCard";
+import { formatSchoolDate } from "@/lib/format/date";
 
 const pageSize = 6;
 const categoryStyles: Record<string, string> = {
@@ -43,14 +44,14 @@ function localToday() {
 
 function formatDate(value: string) {
   const parsed = new Date(`${value}T00:00:00+05:30`);
-  return Number.isNaN(parsed.getTime())
-    ? value
-    : new Intl.DateTimeFormat("en-IN", {
+  return (
+    formatSchoolDate(parsed, {
         day: "2-digit",
         month: "long",
         year: "numeric",
         timeZone: "Asia/Kolkata",
-      }).format(parsed);
+      }) || value
+  );
 }
 
 function monthMatches(value: string) {
@@ -412,36 +413,3 @@ export function SchoolNoticeBoard({
   );
 }
 
-function StatCard({
-  value,
-  label,
-  tone,
-  icon,
-}: {
-  value: number;
-  label: string;
-  tone: "orange" | "blue" | "amber" | "green";
-  icon: ReactNode;
-}) {
-  const styles = {
-    orange: "bg-orange-50 text-orange-700",
-    blue: "bg-blue-50 text-blue-700",
-    amber: "bg-amber-50 text-amber-700",
-    green: "bg-emerald-50 text-emerald-700",
-  };
-  return (
-    <div
-      className={`flex min-h-[76px] items-center gap-4 rounded-2xl px-4 py-3 ${styles[tone]}`}
-    >
-      <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/75">
-        {icon}
-      </span>
-      <div>
-        <strong className="block text-2xl font-extrabold leading-7 text-[#111b46]">
-          {value}
-        </strong>
-        <span className="text-sm font-medium text-[#111b46]">{label}</span>
-      </div>
-    </div>
-  );
-}

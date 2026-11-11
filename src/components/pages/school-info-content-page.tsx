@@ -4,9 +4,9 @@ import { CldImage } from "next-cloudinary";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 import type {
   InfoPageSlug,
-  PageBlock,
   SchoolPageDocument,
 } from "@/lib/page-content";
+import { PageBlocks } from "@/components/shared/content/PageBlocks";
 
 type Item = {
   title?: string;
@@ -24,40 +24,6 @@ type SchoolInfoContentPageProps = {
 
 function text(value: unknown, fallback = "{{School to confirm}}") {
   return typeof value === "string" && value.trim() ? value : fallback;
-}
-
-function ContentBlocks({ blocks }: { blocks: PageBlock[] }) {
-  return (
-    <div className="mt-7 max-w-3xl space-y-4">
-      {blocks.map((block, index) => {
-        if (block.type === "heading")
-          return (
-            <h2 key={index} className="text-2xl font-semibold leading-8 pt-4">
-              {block.text}
-            </h2>
-          );
-        if (block.type === "list")
-          return (
-            <ul
-              key={index}
-              className="text-base font-normal leading-6 list-disc space-y-2 pl-6 text-text-secondary"
-            >
-              {block.items.map((item, itemIndex) => (
-                <li key={itemIndex}>{item}</li>
-              ))}
-            </ul>
-          );
-        return (
-          <p
-            key={index}
-            className="text-base font-normal leading-6 whitespace-pre-line text-text-secondary"
-          >
-            {block.text}
-          </p>
-        );
-      })}
-    </div>
-  );
 }
 
 function PageShell({
@@ -113,7 +79,7 @@ function AdmissionProcedure({ page }: { page: SchoolPageDocument }) {
     : [];
   return (
     <>
-      <ContentBlocks blocks={page.blocks} />
+      <PageBlocks blocks={page.blocks} className="mt-7 max-w-3xl" />
       <section className="mt-10 max-w-3xl">
         <h2 className="text-3xl font-semibold leading-9">Admission steps</h2>
         <ol className="mt-5 space-y-4">
@@ -199,7 +165,7 @@ function ModeOfAdmission({ page }: { page: SchoolPageDocument }) {
         ];
   return (
     <>
-      <ContentBlocks blocks={page.blocks} />
+      <PageBlocks blocks={page.blocks} className="mt-7 max-w-3xl" />
       <div className="mt-10 grid gap-6 lg:grid-cols-2">
         {[
           {
@@ -272,7 +238,7 @@ function SchoolUniform({ page }: { page: SchoolPageDocument }) {
   ];
   return (
     <>
-      <ContentBlocks blocks={page.blocks} />
+      <PageBlocks blocks={page.blocks} className="mt-7 max-w-3xl" />
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {sections.map((section) => {
           const data =
@@ -325,7 +291,7 @@ function Activities({ page }: { page: SchoolPageDocument }) {
       ];
   return (
     <>
-      <ContentBlocks blocks={page.blocks} />
+      <PageBlocks blocks={page.blocks} className="mt-7 max-w-3xl" />
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((activity, index) => (
           <article
@@ -360,7 +326,7 @@ export function SchoolInfoContentPage({
       {slug === "mode-of-admission" && <ModeOfAdmission page={page} />}
       {slug === "school-uniform" && <SchoolUniform page={page} />}
       {slug === "co-curricular-activities" && <Activities page={page} />}
-      {slug === "academic-system" && <ContentBlocks blocks={page.blocks} />}
+      {slug === "academic-system" && <PageBlocks blocks={page.blocks} className="mt-7 max-w-3xl" />}
     </PageShell>
   );
 }

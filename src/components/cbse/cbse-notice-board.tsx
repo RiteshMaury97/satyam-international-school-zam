@@ -5,7 +5,6 @@ import { Button } from "@/components/shared/ui/Button";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import type { ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -30,6 +29,10 @@ import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { FilterBar } from "@/components/shared/form/FilterBar";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { Pagination } from "@/components/shared/ui/Pagination";
+import { StatCard } from "@/components/shared/ui/StatCard";
+import { Badge } from "@/components/shared/ui/Badge";
+import { InfoItem } from "@/components/shared/ui/InfoItem";
+import { formatSchoolDate } from "@/lib/format/date";
 
 type Props = {
   initialNotices: PublicCbseNotice[];
@@ -41,14 +44,14 @@ const pageSize = 4;
 function dateLabel(value: string | null) {
   if (!value) return "Date not listed by CBSE";
   const date = new Date(`${value.slice(0, 10)}T00:00:00+05:30`);
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleDateString("en-IN", {
+  return (
+    formatSchoolDate(date, {
         day: "numeric",
         month: "long",
         year: "numeric",
         timeZone: "Asia/Kolkata",
-      });
+      }) || value
+  );
 }
 
 function isNew(value: string | null) {
@@ -287,10 +290,10 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
 
       <section className="mx-auto max-w-[1440px] px-5 pb-20 sm:px-8 lg:px-10" aria-label="CBSE notices">
         <div className="grid grid-cols-2 gap-3 py-5 lg:grid-cols-4 lg:py-6">
-          <SummaryCard value={notices.length} label="Notices Loaded" tone="orange" icon={<FileText size={26} weight="bold" />} />
-          <SummaryCard value={currentMonthCount} label="This Month" tone="blue" icon={<CalendarBlank size={26} weight="bold" />} />
-          <SummaryCard value={importantCount} label="Important / Recent" tone="amber" icon={<Star size={26} weight="bold" />} />
-          <SummaryCard value={withDocumentsCount} label="With Documents" tone="green" icon={<ArrowDown size={26} weight="bold" />} />
+          <StatCard value={notices.length} label="Notices Loaded" tone="orange" icon={<FileText size={26} weight="bold" />} />
+          <StatCard value={currentMonthCount} label="This Month" tone="blue" icon={<CalendarBlank size={26} weight="bold" />} />
+          <StatCard value={importantCount} label="Important / Recent" tone="amber" icon={<Star size={26} weight="bold" />} />
+          <StatCard value={withDocumentsCount} label="With Documents" tone="green" icon={<ArrowDown size={26} weight="bold" />} />
         </div>
 
         <div id="cbse-latest" className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -323,11 +326,11 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
             {pageNotices.map((notice) => (
               <article key={notice.id} className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_7px_22px_-17px_rgba(17,27,70,.55)] transition hover:-translate-y-0.5 hover:border-orange-200 hover:shadow-md sm:p-5">
                 <div className="flex flex-wrap items-start gap-1.5">
-                  <Badge text={notice.sourceName} style="bg-slate-100 text-[#111b46]" />
-                  {isNew(notice.publicationDate) && <Badge text="New" style="bg-emerald-100 text-emerald-800" />}
-                  {notice.isPinned && <Badge icon={<PushPin size={13} weight="fill" />} text="Pinned" style="bg-amber-100 text-amber-800" />}
-                  {notice.isFeatured && <Badge icon={<Star size={13} weight="fill" />} text="Important" style="bg-purple-100 text-purple-800" />}
-                  {notice.categories.slice(0, 2).map((item) => <Badge key={item} text={item} style="bg-orange-100 text-orange-800" />)}
+                  <Badge tone="neutral">{notice.sourceName}</Badge>
+                  {isNew(notice.publicationDate) && <Badge tone="new">New</Badge>}
+                  {notice.isPinned && <Badge tone="pinned" icon={<PushPin size={13} weight="fill" />}>Pinned</Badge>}
+                  {notice.isFeatured && <Badge tone="featured" icon={<Star size={13} weight="fill" />}>Important</Badge>}
+                  {notice.categories.slice(0, 2).map((item) => <Badge key={item} tone="category">{item}</Badge>)}
                   <Button variant="custom" type="button" onClick={() => void toggleFavorite(notice.id)} disabled={favoriteBusy.has(notice.id)} aria-label={favoriteIds.has(notice.id) ? "Remove from favorites" : "Add to favorites"} aria-pressed={favoriteIds.has(notice.id)} title={favoriteIds.has(notice.id) ? "Remove from favorites" : "Keep this notice for longer"} className="ml-auto grid size-9 shrink-0 place-items-center rounded-full border border-orange-100 bg-orange-50 text-orange-600 transition hover:bg-orange-100 disabled:opacity-50">
                     <Heart size={18} weight={favoriteIds.has(notice.id) ? "fill" : "regular"} />
                   </Button>
@@ -341,9 +344,9 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
                   </div>
                 </div>
                 <dl className="mb-0 mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-[11px] sm:gap-3 sm:text-xs">
-                  <Info icon={<CalendarBlank size={15} />} label="Published on" value={dateLabel(notice.publicationDate)} />
-                  <Info icon={<CalendarBlank size={15} />} label="Academic session" value={notice.academicSession || "Not specified"} />
-                  <Info icon={<UsersThree size={15} />} label="Target audience" value={notice.targetAudience.join(", ") || notice.classes.join(", ") || "Not specified"} />
+                  <InfoItem icon={<CalendarBlank size={15} />} label="Published on" value={dateLabel(notice.publicationDate)} />
+                  <InfoItem icon={<CalendarBlank size={15} />} label="Academic session" value={notice.academicSession || "Not specified"} />
+                  <InfoItem icon={<UsersThree size={15} />} label="Target audience" value={notice.targetAudience.join(", ") || notice.classes.join(", ") || "Not specified"} />
                 </dl>
                 {notice.languages.length > 0 && <p className="mb-0 mt-2 text-xs text-slate-500">Languages: {notice.languages.join(", ")}</p>}
                 <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
@@ -368,40 +371,3 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
   );
 }
 
-function Badge({
-  text,
-  style,
-  icon,
-}: {
-  text: string;
-  style: string;
-  icon?: ReactNode;
-}) {
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${style}`}
-    >
-      {icon}
-      {text}
-    </span>
-  );
-}
-
-function Info({ label, value, icon }: { label: string; value: string; icon?: ReactNode }) {
-  return (
-    <div>
-      <dt className="flex items-center gap-1 font-semibold text-text-muted">{icon && <span className="text-orange-600">{icon}</span>}{label}</dt>
-      <dd className="mb-0 mt-0.5 font-medium text-text-secondary">{value}</dd>
-    </div>
-  );
-}
-
-function SummaryCard({ value, label, tone, icon }: { value: number; label: string; tone: "orange" | "blue" | "amber" | "green"; icon: ReactNode }) {
-  const styles = {
-    orange: "bg-orange-50 text-orange-700",
-    blue: "bg-blue-50 text-blue-700",
-    amber: "bg-amber-50 text-amber-700",
-    green: "bg-emerald-50 text-emerald-700",
-  };
-  return <div className={`flex min-h-[76px] items-center gap-3 rounded-2xl px-4 py-3 ${styles[tone]}`}><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/75">{icon}</span><div><strong className="block text-2xl font-extrabold leading-7 text-[#111b46]">{value}</strong><span className="text-sm font-medium text-[#111b46]">{label}</span></div></div>;
-}

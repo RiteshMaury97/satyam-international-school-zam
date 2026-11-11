@@ -14,7 +14,6 @@ import {
   Phone,
   Plus,
   Tag,
-  X,
 } from "@phosphor-icons/react";
 
 import {
@@ -30,6 +29,7 @@ import {
   type RecordData,
 } from "./shared";
 import { Button } from "@/components/shared/ui/Button";
+import { Dialog } from "@/components/shared/ui/Dialog";
 import { Pagination } from "@/components/shared/ui/Pagination";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
 
@@ -1023,36 +1023,19 @@ export function ContactEnquiriesPanel({
         </div>
       </div>
 
-      {showAdd && (
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-4"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowAdd(false);
-          }}
-        >
+      <Dialog
+        open={showAdd}
+        onClose={() => setShowAdd(false)}
+        title={allSubmissionsMode ? "Add Submission" : "Add Enquiry"}
+        size="md"
+      >
           <form
             onSubmit={(event) => void saveNewEnquiry(event)}
-            className="max-h-[90vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl"
+            className="max-h-[calc(94vh-5rem)] space-y-4 overflow-y-auto p-5"
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-orange-700">
-                  {allSubmissionsMode ? "Form submissions" : "Communications"}
-                </p>
-                <h2 className="text-xl font-bold text-[#142456]">
-                  {allSubmissionsMode ? "Add Submission" : "Add Enquiry"}
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => setShowAdd(false)}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-              >
-                <X size={20} />
-              </button>
-            </div>
+            <p className="text-xs font-bold uppercase tracking-wider text-orange-700">
+              {allSubmissionsMode ? "Form submissions" : "Communications"}
+            </p>
             {addError && (
               <p
                 role="alert"
@@ -1130,8 +1113,7 @@ export function ContactEnquiriesPanel({
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </Dialog>
     </section>
   );
 }

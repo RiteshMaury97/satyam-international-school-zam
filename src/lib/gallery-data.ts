@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { formatSchoolDate } from "@/lib/format/date";
 
 export type GalleryPhoto = {
   id: string;
@@ -135,13 +136,9 @@ export async function getGalleryAlbum(
 }
 
 export function formatGalleryDate(value: string): string {
-  if (!value) return "";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? ""
-    : new Intl.DateTimeFormat("en-IN", {
+  return formatSchoolDate(value, {
         day: "numeric",
         month: "long",
         year: "numeric",
-      }).format(date);
+      });
 }

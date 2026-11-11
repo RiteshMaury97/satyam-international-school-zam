@@ -10,6 +10,7 @@ import {
   updatePassword,
 } from "firebase/auth";
 import { getFirebaseAuth } from "@/lib/firebase-client";
+import { formatSchoolDate } from "@/lib/format/date";
 
 type Session = {
   id: string;
@@ -20,13 +21,12 @@ type Session = {
 };
 
 function dateLabel(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Date unavailable"
-    : new Intl.DateTimeFormat("en-IN", {
+  return (
+    formatSchoolDate(value, {
         dateStyle: "medium",
         timeStyle: "short",
-      }).format(date);
+      }) || "Date unavailable"
+  );
 }
 
 export function ActiveAdminSessions() {

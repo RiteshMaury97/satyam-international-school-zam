@@ -10,19 +10,20 @@ import {
   Star,
 } from "@phosphor-icons/react/dist/ssr";
 import { getPublishedCbseNoticeById } from "@/lib/cbse-notice-data";
+import { formatSchoolDate } from "@/lib/format/date";
 
 export const revalidate = 300;
 
 function dateLabel(value: string | null) {
   if (!value) return "Not listed by CBSE";
   const date = new Date(`${value.slice(0, 10)}T00:00:00`);
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleDateString("en-IN", {
+  return (
+    formatSchoolDate(date, {
         day: "numeric",
         month: "long",
         year: "numeric",
-      });
+      }) || value
+  );
 }
 
 export async function generateMetadata({

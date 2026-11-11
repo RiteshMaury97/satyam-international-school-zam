@@ -5,6 +5,7 @@ import { SearchInput } from "@/components/shared/form/SearchInput";
 import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { FilterBar } from "@/components/shared/form/FilterBar";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { Dialog } from "@/components/shared/ui/Dialog";
 
 import {
   useCallback,
@@ -23,7 +24,6 @@ import {
   ArrowsClockwise,
   Star,
   Trash,
-  X,
 } from "@phosphor-icons/react";
 import type { CbseNotice, CbseNoticeEditable } from "@/lib/cbse-notice-types";
 import { compareCbseNoticesNewestFirst } from "@/lib/cbse-notice-sort";
@@ -693,43 +693,24 @@ export function CbseNoticesManager() {
       </div>
 
       {selected && form && (
-        <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/55 p-3 sm:p-6"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelected(null);
-              setForm(null);
-            }
-          }}
-        >
+      <Dialog
+        open
+        onClose={() => {
+          setSelected(null);
+          setForm(null);
+        }}
+        title="Edit CBSE notice"
+        size="lg"
+      >
           <form
             onSubmit={(event) => void save(event)}
-            className="max-h-[94vh] w-full max-w-4xl space-y-4 overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+            className="max-h-[calc(94vh-5rem)] space-y-4 overflow-y-auto p-5 sm:p-7"
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="m-0 text-xs font-bold uppercase tracking-wider text-orange-700">
-                  {selected.isAutomatic
-                    ? "Automatic CBSE import"
-                    : "Manual notice"}
-                </p>
-                <h2 className="mb-0 mt-1 text-xl font-bold text-[#142456]">
-                  Edit CBSE notice
-                </h2>
-              </div>
-              <Button variant="custom"
-                type="button"
-                aria-label="Close"
-                onClick={() => {
-                  setSelected(null);
-                  setForm(null);
-                }}
-                className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-              >
-                <X size={20} />
-              </Button>
-            </div>
+            <p className="m-0 text-xs font-bold uppercase tracking-wider text-orange-700">
+              {selected?.isAutomatic
+                ? "Automatic CBSE import"
+                : "Manual notice"}
+            </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field
                 label="Notice title"
@@ -940,7 +921,7 @@ export function CbseNoticesManager() {
               </Button>
             </div>
           </form>
-        </div>
+      </Dialog>
       )}
     </section>
   );

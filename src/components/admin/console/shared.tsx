@@ -3,6 +3,7 @@
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { LoadingRows } from "@/components/shared/ui/Skeleton";
 import { StatusBadge } from "@/components/shared/ui/StatusBadge";
+import { formatSchoolDate } from "@/lib/format/date";
 
 export type Tab =
   | "overview"
@@ -158,11 +159,7 @@ function submissionFieldLabel(key: string): string {
 }
 
 export function formatDate(value: string): string {
-  if (!value) return "Date unavailable";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? "Date unavailable"
-    : date.toLocaleString("en-IN");
+  return formatSchoolDate(value) || "Date unavailable";
 }
 
 export async function api<T>(url: string, init?: RequestInit): Promise<T> {

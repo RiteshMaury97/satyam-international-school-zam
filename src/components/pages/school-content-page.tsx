@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { CldImage } from "next-cloudinary";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
-import type { PageBlock, SchoolPageDocument } from "@/lib/page-content";
+import type { SchoolPageDocument } from "@/lib/page-content";
 import type { LeadershipProfile } from "@/lib/leadership-profiles";
+import { PageBlocks } from "@/components/shared/content/PageBlocks";
 
 type SchoolContentPageProps = {
   page: SchoolPageDocument;
@@ -10,61 +11,6 @@ type SchoolContentPageProps = {
   showPortrait: boolean;
   leadershipProfile?: LeadershipProfile;
 };
-
-function RichText({ value }: { value: string }) {
-  const pattern = /(\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
-  const parts = value.split(pattern);
-  return (
-    <>
-      {parts.map((part, index) => {
-        if (part.startsWith("**") && part.endsWith("**")) {
-          return <strong key={index}>{part.slice(2, -2)}</strong>;
-        }
-        const linkMatch = /^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/.exec(part);
-        if (linkMatch) {
-          return (
-            <a
-              key={index}
-              href={linkMatch[2]}
-              target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-brand-deep underline"
-            >
-              {linkMatch[1]}
-            </a>
-          );
-        }
-        return <span key={index}>{part}</span>;
-      })}
-    </>
-  );
-}
-
-function ContentBlock({ block }: { block: PageBlock }) {
-  if (block.type === "heading") {
-    return (
-      <h2 className="text-2xl font-semibold leading-8 mt-8 first:mt-0">
-        {block.text}
-      </h2>
-    );
-  }
-
-  if (block.type === "list") {
-    return (
-      <ul className="text-base font-normal leading-6 mt-4 list-disc space-y-2 pl-6 text-text-secondary">
-        {block.items.map((item, index) => (
-          <li key={`${index}-${item}`}>{item}</li>
-        ))}
-      </ul>
-    );
-  }
-
-  return (
-    <p className="text-base font-normal leading-6 mt-4 whitespace-pre-line text-text-secondary">
-      {block.type === "richText" ? <RichText value={block.text} /> : block.text}
-    </p>
-  );
-}
 
 export function SchoolContentPage({
   page,
@@ -111,9 +57,7 @@ export function SchoolContentPage({
           )}
 
           <div className="mt-8 max-w-3xl">
-            {page.blocks.map((block, index) => (
-              <ContentBlock key={`${block.type}-${index}`} block={block} />
-            ))}
+            <PageBlocks blocks={page.blocks} />
             {page.blocks.length === 0 && (
               <p className="text-base font-normal leading-6 text-text-muted">
                 This page is coming soon. We are preparing it and will publish

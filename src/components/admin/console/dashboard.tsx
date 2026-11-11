@@ -6,6 +6,7 @@ import Link from "next/link";
 import { getFirebaseAuth } from "@/lib/firebase-client";
 import { FileUpload } from "@/components/shared/form/FileUpload";
 import { SearchInput } from "@/components/shared/form/SearchInput";
+import { Button } from "@/components/shared/ui/Button";
 import {
   JsonRecordManager,
   NewsManager,
@@ -348,13 +349,16 @@ export function AdminConsole({
             </p>
             <p className="mt-1 text-xs text-slate-300">Admin Console</p>
           </div>
-          <button
+          <Button
+            variant="custom"
+            type="button"
+            iconOnly
             className="rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden"
             aria-label="Close menu"
             onClick={() => setMobileNavOpen(false)}
           >
             <X size={20} />
-          </button>
+          </Button>
         </div>
         <nav
           aria-label="Admin sections"
@@ -469,14 +473,17 @@ export function AdminConsole({
                   : "Administrator · Profile"}
               </span>
             </Link>
-            <button
+            <Button
+              variant="custom"
+              type="button"
+              iconOnly
               onClick={() => void logout()}
               aria-label="Sign out"
               title="Sign out"
               className="rounded-lg p-2 text-slate-300 hover:bg-white/10 hover:text-white"
             >
               <SignOut size={19} />
-            </button>
+            </Button>
           </div>
         </div>
       </aside>
@@ -484,14 +491,16 @@ export function AdminConsole({
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
           <div className="flex h-[76px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-            <button
+            <Button
+              variant="custom"
               type="button"
+              iconOnly
               aria-label="Open navigation"
               onClick={() => setMobileNavOpen(true)}
               className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
             >
               <List size={23} />
-            </button>
+            </Button>
             <div className="hidden min-w-0 sm:block">
               <p className="truncate text-sm font-semibold text-slate-900">
                 Satyam International School
@@ -527,13 +536,16 @@ export function AdminConsole({
             >
               <UserCircle size={22} />
             </Link>
-            <button
+            <Button
+              variant="custom"
+              type="button"
+              iconOnly
               aria-label="Notifications"
               className="relative hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 sm:block"
             >
               <Bell size={21} />
               <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500" />
-            </button>
+            </Button>
             <div className="hidden items-center gap-3 border-l border-slate-200 pl-4 md:flex">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-orange-500 text-lg font-semibold text-white">
                 {(adminEmail[0] || "A").toUpperCase()}
@@ -546,13 +558,14 @@ export function AdminConsole({
                   {initialSuperadmin ? "Super Admin" : "Administrator"}
                 </span>
               </span>
-              <button
+              <Button
+                variant="custom"
                 type="button"
                 onClick={() => void logout()}
                 className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
               >
                 Sign out
-              </button>
+              </Button>
             </div>
           </div>
         </header>
