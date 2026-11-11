@@ -1,20 +1,6 @@
 {
-  "forms": [
-    {
-      "file": "src/components/contact/contact-directions.tsx",
-      "reason": "This form selects a travel mode and builds a Google Maps destination URL; it does not submit form data to an API."
-    }
-  ],
-  "controls": [
-    {
-      "file": "src/components/analytics/google-tag-manager.tsx",
-      "reason": "Third-party analytics script owns its internal controls; no school form input is rendered here."
-    },
-    {
-      "file": "src/components/analytics/firebase-analytics.tsx",
-      "reason": "Firebase analytics SDK integration has no user form controls."
-    }
-  ],
+  "forms": [],
+  "controls": [],
   "requests": [],
   "schemas": []
 }
