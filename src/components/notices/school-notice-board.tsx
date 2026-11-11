@@ -1,12 +1,13 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ArrowDown,
-  ArrowLeft,
   ArrowRight,
   BellRinging,
   BookOpen,
@@ -18,6 +19,11 @@ import {
   PushPin as Pin,
 } from "@phosphor-icons/react";
 import type { SchoolCalendarItem } from "@/lib/school-calendar-data";
+import { EmptyState } from "@/components/shared/ui/EmptyState";
+import { SearchInput } from "@/components/shared/form/SearchInput";
+import { FilterSelect } from "@/components/shared/form/FilterSelect";
+import { FilterBar } from "@/components/shared/form/FilterBar";
+import { Pagination } from "@/components/shared/ui/Pagination";
 
 const pageSize = 6;
 const categoryStyles: Record<string, string> = {
@@ -186,14 +192,14 @@ export function SchoolNoticeBoard({
                 <BellRinging size={19} weight="fill" /> View Latest Notices{" "}
                 <ArrowRight size={17} />
               </a>
-              <button
+              <Button variant="custom"
                 type="button"
                 title="Open print options and choose Save as PDF"
                 onClick={downloadAll}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 bg-white px-5 text-sm font-bold text-[#111b46] hover:border-orange-400 hover:text-orange-700"
               >
                 <ArrowDown size={18} /> Download All Notices (PDF)
-              </button>
+              </Button>
             </div>
             <Link
               href="/cbse-notices"
@@ -256,79 +262,12 @@ export function SchoolNoticeBoard({
         className="mx-auto max-w-[1440px] px-5 pb-14 sm:px-8 lg:px-10"
         aria-label="Published school notices"
       >
-        <div className="mb-7 grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(150px,.32fr))]">
-          <label className="relative block">
-            <span className="sr-only">Search notices</span>
-            <MagnifyingGlass
-              size={19}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-            />
-            <input
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-              placeholder="Search notices by title, keyword or category..."
-              className="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-            />
-          </label>
-          <label className="relative">
-            <span className="sr-only">Filter category</span>
-            <Funnel
-              size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-orange-600"
-            />
-            <select
-              value={category}
-              onChange={(event) => {
-                setCategory(event.target.value);
-                setPage(1);
-              }}
-              className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-sm font-semibold"
-            >
-              <option value="all">All Categories</option>
-              {categories.map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
-          <label className="relative">
-            <span className="sr-only">Filter by date</span>
-            <CalendarBlank
-              size={17}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-orange-600"
-            />
-            <select
-              value={dateRange}
-              onChange={(event) => {
-                setDateRange(event.target.value);
-                setPage(1);
-              }}
-              className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-sm font-semibold"
-            >
-              <option value="all">All Dates</option>
-              <option value="month">This Month</option>
-              <option value="30days">Last 30 Days</option>
-              <option value="year">This Year</option>
-            </select>
-          </label>
-          <label className="relative">
-            <span className="sr-only">Sort notices</span>
-            <select
-              value={sort}
-              onChange={(event) => {
-                setSort(event.target.value);
-                setPage(1);
-              }}
-              className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 pr-8 text-sm font-semibold"
-            >
-              <option value="newest">Newest First</option>
-              <option value="oldest">Oldest First</option>
-              <option value="title">Title A–Z</option>
-            </select>
-          </label>
-        </div>
+        <FilterBar className="mb-7 grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(150px,.32fr))]">
+          <SearchInput className="relative block" label="Search notices" value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search notices by title, keyword or category..." icon={<MagnifyingGlass size={19} />} />
+          <FilterSelect label="Filter category" srOnly value={category} allLabel="All Categories" options={categories} icon={<Funnel size={16} />} onChange={(value) => { setCategory(value); setPage(1); }} />
+          <FilterSelect label="Filter by date" srOnly value={dateRange} allLabel="All Dates" options={[{ value: "month", label: "This Month" }, { value: "30days", label: "Last 30 Days" }, { value: "year", label: "This Year" }]} icon={<CalendarBlank size={17} />} onChange={(value) => { setDateRange(value); setPage(1); }} />
+          <FilterSelect label="Sort notices" srOnly value={sort} options={[{ value: "newest", label: "Newest First" }, { value: "oldest", label: "Oldest First" }, { value: "title", label: "Title A\u2013Z" }]} onChange={(value) => { setSort(value); setPage(1); }} />
+        </FilterBar>
 
         {filtered.length ? (
           <div id="print-notices">
@@ -423,14 +362,14 @@ export function SchoolNoticeBoard({
                       ) : (
                         <span />
                       )}
-                      <button
+                      <Button variant="custom"
                         type="button"
                         onClick={() => setExpanded(isOpen ? null : notice.id)}
                         className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-orange-700 hover:text-orange-800"
                       >
                         {isOpen ? "Hide Details" : "View Details"}
                         <ArrowRight size={17} />
-                      </button>
+                      </Button>
                     </div>
                   </article>
                 );
@@ -443,63 +382,17 @@ export function SchoolNoticeBoard({
                 {filtered.length} notices
               </p>
               {pageCount > 1 && (
-                <nav
-                  aria-label="Notice pages"
-                  className="flex items-center gap-2"
-                >
-                  <button
-                    type="button"
-                    aria-label="Previous page"
-                    disabled={currentPage === 1}
-                    onClick={() => setPage((value) => value - 1)}
-                    className="grid size-10 place-items-center rounded-xl border border-slate-200 bg-white disabled:opacity-40"
-                  >
-                    <ArrowLeft size={17} />
-                  </button>
-                  {Array.from(
-                    { length: pageCount },
-                    (_, index) => index + 1,
-                  ).map((number) => (
-                    <button
-                      key={number}
-                      type="button"
-                      aria-current={currentPage === number ? "page" : undefined}
-                      onClick={() => setPage(number)}
-                      className={`grid size-10 place-items-center rounded-xl border text-sm font-bold ${currentPage === number ? "border-orange-600 bg-orange-600 text-white" : "border-slate-200 bg-white text-[#111b46] hover:border-orange-400"}`}
-                    >
-                      {number}
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    aria-label="Next page"
-                    disabled={currentPage === pageCount}
-                    onClick={() => setPage((value) => value + 1)}
-                    className="grid size-10 place-items-center rounded-xl border border-slate-200 bg-white disabled:opacity-40"
-                  >
-                    <ArrowRight size={17} />
-                  </button>
-                </nav>
+                <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} ariaLabel="Notice pages" />
               )}
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
-            <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-orange-50 text-orange-600">
-              <BellRinging size={27} />
-            </span>
-            <h2 className="mt-4 text-xl font-bold">
-              {notices.length
-                ? "No notices match your filters"
-                : "No notices have been published yet"}
-            </h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600">
-              {notices.length
-                ? "Try another search or choose a different category or date range."
-                : "New school announcements will appear here when published."}
-            </p>
-            {notices.length > 0 && (
-              <button
+          <EmptyState
+            icon={<BellRinging size={27} />}
+            title={notices.length ? "No notices match your filters" : "No notices have been published yet"}
+            description={notices.length ? "Try another search or choose a different category or date range." : "New school announcements will appear here when published."}
+            action={notices.length > 0 ? (
+              <Button variant="custom"
                 type="button"
                 onClick={() => {
                   setSearch("");
@@ -510,9 +403,9 @@ export function SchoolNoticeBoard({
                 className="mt-3 text-sm font-bold text-orange-700 underline"
               >
                 Clear filters
-              </button>
-            )}
-          </div>
+              </Button>
+            ) : undefined}
+          />
         )}
       </section>
     </main>

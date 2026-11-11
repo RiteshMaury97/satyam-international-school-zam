@@ -10,8 +10,8 @@ const tones: Record<StatusBadgeProps["tone"], string> = {
   warning: "bg-status-warning-bg text-status-warning",
   success: "bg-status-success-bg text-status-success",
   danger: "bg-status-danger-bg text-status-danger",
-  active: "bg-green-100 text-green-800",
-  inactive: "bg-amber-100 text-amber-900",
+  active: "bg-status-success-bg text-status-success",
+  inactive: "bg-status-warning-bg text-status-warning",
 };
 
 export function StatusBadge({ tone, children }: StatusBadgeProps) {

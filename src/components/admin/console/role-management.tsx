@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+
 import { useCallback, useEffect, useState } from "react";
 import {
   ADMIN_PERMISSION_CATALOG,
@@ -227,19 +229,19 @@ export function RoleManagementPanel() {
                 Select the admin sections this role can use.
               </p>
             </div>
-            <button
+            <Button variant="custom"
               type="button"
               onClick={resetRoleForm}
               className="rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-background-secondary"
             >
               New role
-            </button>
+            </Button>
           </div>
 
           {roles.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {roles.map((role) => (
-                <button
+                <Button variant="custom"
                   key={role.id}
                   type="button"
                   onClick={() => editRole(role)}
@@ -247,7 +249,7 @@ export function RoleManagementPanel() {
                   className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${selectedId === role.id ? "border-brand-deep bg-brand-deep text-white" : "border-border bg-white text-text-secondary hover:bg-background-secondary"}`}
                 >
                   {role.name}
-                </button>
+                </Button>
               ))}
             </div>
           )}
@@ -304,22 +306,22 @@ export function RoleManagementPanel() {
             </fieldset>
 
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button variant="custom"
                 type="submit"
                 disabled={saving}
                 className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {saving ? "Saving…" : selectedId ? "Save role" : "Create role"}
-              </button>
+              </Button>
               {selectedRole && (
-                <button
+                <Button variant="custom"
                   type="button"
                   disabled={saving}
                   onClick={() => void deleteRole(selectedRole)}
                   className="rounded-lg border border-status-danger px-4 py-2.5 text-sm font-semibold text-status-danger disabled:opacity-60"
                 >
                   Delete role
-                </button>
+                </Button>
               )}
             </div>
           </form>
@@ -339,7 +341,7 @@ export function RoleManagementPanel() {
             <label className="block text-sm font-semibold text-text-primary">Full name<input required minLength={2} maxLength={80} value={newUserName} onChange={(event) => setNewUserName(event.target.value)} placeholder="Administrator name" className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal" /></label>
             <label className="block text-sm font-semibold text-text-primary">Email address<input required type="email" maxLength={254} value={newUserEmail} onChange={(event) => setNewUserEmail(event.target.value)} placeholder="name@school.in" className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal" /></label>
             <label className="block text-sm font-semibold text-text-primary">Role<select required value={createUserRoleId} onChange={(event) => setCreateUserRoleId(event.target.value)} className="mt-1.5 w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm font-normal"><option value="">Choose a role</option>{roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}</select></label>
-            <button type="submit" disabled={saving || !roles.length} className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Creating…" : "Create & send invitation"}</button>
+            <Button variant="custom" type="submit" disabled={saving || !roles.length} className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Creating…" : "Create & send invitation"}</Button>
           </form>
 
           <div className="border-t border-border pt-5">
@@ -380,13 +382,13 @@ export function RoleManagementPanel() {
                 ))}
               </select>
             </label>
-            <button
+            <Button variant="custom"
               type="submit"
               disabled={saving || !uid.trim() || !newUserRoleId}
               className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
             >
               Assign role
-            </button>
+            </Button>
           </form>
 
           <div className="space-y-3">
@@ -443,7 +445,7 @@ export function RoleManagementPanel() {
                           </option>
                         ))}
                       </select>
-                      <button
+                      <Button variant="custom"
                         type="button"
                         disabled={
                           saving ||
@@ -458,7 +460,7 @@ export function RoleManagementPanel() {
                         className="rounded-lg border border-border px-3 py-2 text-xs font-semibold hover:bg-background-secondary disabled:opacity-50"
                       >
                         Save access
-                      </button>
+                      </Button>
                     </div>
                   )}
                 </div>

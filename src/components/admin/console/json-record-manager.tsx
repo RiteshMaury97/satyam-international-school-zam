@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CloudinaryUpload } from "@/components/admin/cloudinary-upload";
+import { FileUpload } from "@/components/shared/form/FileUpload";
 import { EmptyState, LoadingRows, api, type RecordData } from "./shared";
 import { Button } from "@/components/shared/ui/Button";
 
@@ -126,7 +126,7 @@ export function JsonRecordManager({
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
       <div className="space-y-4">
         {resource === "staff" && (
-          <CloudinaryUpload
+          <FileUpload
             folder="sis-school/staff"
             accept="image/*"
             onUploaded={(asset) =>
@@ -240,3 +240,4 @@ export function JsonRecordManager({
     </div>
   );
 }
+

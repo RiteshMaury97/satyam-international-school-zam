@@ -2,6 +2,12 @@
 import { useCallback, useEffect, useState } from "react";
 import type { CareerApplication } from "@/features/careers/types";
 import { ApplicantProfile } from "./ApplicantProfile";
+import { SearchInput } from "@/components/shared/form/SearchInput";
+import { FilterSelect } from "@/components/shared/form/FilterSelect";
+import { FilterBar } from "@/components/shared/form/FilterBar";
+import { Pagination } from "@/components/shared/ui/Pagination";
+import { EmptyState } from "@/components/shared/ui/EmptyState";
+import { Button } from "@/components/shared/ui/Button";
 
 export function ApplicationsTab() {
   const [apps, setApps] = useState<CareerApplication[]>([]);
@@ -27,6 +33,7 @@ export function ApplicationsTab() {
   }, [load]);
   const start = (page - 1) * pageSize;
   const shown = apps.slice(start, start + pageSize);
+  const pageCount = Math.max(1, Math.ceil(apps.length / pageSize));
   function exportCsv() {
     const rows = [
       [
@@ -68,47 +75,16 @@ export function ApplicationsTab() {
   }
   return (
     <section className="space-y-4">
-      <div className="flex flex-wrap gap-3 rounded-xl border bg-white p-4">
-        <input
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-          placeholder="Search name, ID, phone, email, or position"
-          className="min-w-64 flex-1 rounded-lg border px-3 py-2"
-        />
-        <select
-          value={status}
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
-          className="rounded-lg border px-3 py-2"
-        >
-          {[
-            "all",
-            "submitted",
-            "under_review",
-            "shortlisted",
-            "interview_scheduled",
-            "demo_scheduled",
-            "on_hold",
-            "selected",
-            "rejected",
-          ].map((x) => (
-            <option key={x} value={x}>
-              {x.replaceAll("_", " ")}
-            </option>
-          ))}
-        </select>
-        <button
+      <FilterBar className="flex flex-wrap gap-3 rounded-xl border bg-white p-4">
+        <SearchInput className="min-w-64 flex-1" label="Search applications" value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search name, ID, phone, email, or position" />
+        <FilterSelect className="min-w-44" label="Filter by status" value={status} allLabel="All statuses" options={["submitted", "under_review", "shortlisted", "interview_scheduled", "demo_scheduled", "on_hold", "selected", "rejected"].map((x) => ({ value: x, label: x.replaceAll("_", " ") }))} onChange={(value) => { setStatus(value); setPage(1); }} />
+        <Button
+          type="button"
           onClick={exportCsv}
-          className="rounded-lg border px-4 py-2 font-bold"
         >
           Export CSV
-        </button>
-      </div>
+        </Button>
+      </FilterBar>
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">
           {error}
@@ -126,27 +102,10 @@ export function ApplicationsTab() {
           />
         ))}
         {apps.length === 0 && (
-          <p className="rounded-xl border border-dashed p-8 text-center text-slate-500">
-            No applications found.
-          </p>
+          <EmptyState title="No applications found." />
         )}
       </div>
-      <div className="flex justify-end gap-2">
-        <button
-          disabled={page <= 1}
-          onClick={() => setPage(page - 1)}
-          className="rounded-lg border px-3 py-2 disabled:opacity-40"
-        >
-          Previous
-        </button>
-        <button
-          disabled={start + pageSize >= apps.length}
-          onClick={() => setPage(page + 1)}
-          className="rounded-lg border px-3 py-2 disabled:opacity-40"
-        >
-          Next
-        </button>
-      </div>
+      <Pagination page={page} pageCount={pageCount} onPageChange={setPage} ariaLabel="Career applications pages" className="justify-end" />
     </section>
   );
 }

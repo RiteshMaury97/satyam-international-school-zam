@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CldImage } from "next-cloudinary";
-import { SiteBreadcrumb } from "@/components/ui/breadcrumb";
+import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 import type {
   InfoPageSlug,
   PageBlock,

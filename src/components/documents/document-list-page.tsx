@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { DocumentPageConfig, SchoolDocument } from "@/lib/document-data";
-import { SiteBreadcrumb } from "@/components/ui/breadcrumb";
+import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 
 type Props = { config: DocumentPageConfig; documents: SchoolDocument[] };
 

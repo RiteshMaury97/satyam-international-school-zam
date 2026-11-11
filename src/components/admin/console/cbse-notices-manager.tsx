@@ -1,9 +1,16 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+import { SearchInput } from "@/components/shared/form/SearchInput";
+import { FilterSelect } from "@/components/shared/form/FilterSelect";
+import { FilterBar } from "@/components/shared/form/FilterBar";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+
 import {
   useCallback,
   useEffect,
   useMemo,
+  useId,
   useState,
   type FormEvent,
 } from "react";
@@ -381,7 +388,7 @@ export function CbseNoticesManager() {
             board.
           </p>
         </div>
-        <button
+        <Button variant="custom"
           type="button"
           onClick={() => void syncNow()}
           disabled={syncing || sync.running || !syncWindowOpen}
@@ -396,7 +403,7 @@ export function CbseNoticesManager() {
             : syncWindowOpen
               ? "Sync now"
               : "Available after 7 PM IST"}
-        </button>
+        </Button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([label, value, style]) => (
@@ -460,35 +467,27 @@ export function CbseNoticesManager() {
         </p>
       )}
 
-      <div className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2 xl:grid-cols-6">
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 xl:col-span-2">
-          <MagnifyingGlass size={18} className="text-slate-500" />
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search title, notice no., keyword or tag"
-            className="min-w-0 flex-1 text-sm outline-none"
-          />
-        </label>
-        <Filter
+      <FilterBar className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2 xl:grid-cols-6">
+        <SearchInput className="xl:col-span-2" value={search} onChange={setSearch} label="Search CBSE notices" placeholder="Search title, notice no., keyword or tag" icon={<MagnifyingGlass size={18} />} />
+        <FilterSelect
           label="Status"
           value={status}
           onChange={setStatus}
           options={["draft", "pending", "published", "unpublished"]}
         />
-        <Filter
+        <FilterSelect
           label="Category"
           value={category}
           onChange={setCategory}
           options={categories}
         />
-        <Filter
+        <FilterSelect
           label="Class"
           value={schoolClass}
           onChange={setSchoolClass}
           options={classes}
         />
-        <Filter
+        <FilterSelect
           label="Session"
           value={session}
           onChange={setSession}
@@ -514,7 +513,7 @@ export function CbseNoticesManager() {
             className="mt-1 block w-full rounded-lg border border-slate-200 px-2 py-2 text-xs"
           />
         </label>
-      </div>
+      </FilterBar>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
@@ -543,13 +542,13 @@ export function CbseNoticesManager() {
               {filtered.map((notice) => (
                 <tr key={notice.id} className="align-top hover:bg-orange-50/20">
                   <td className="max-w-[280px] px-3 py-3">
-                    <button
+                    <Button variant="custom"
                       type="button"
                       onClick={() => openEditor(notice)}
                       className="text-left font-semibold text-[#142456] hover:text-orange-700"
                     >
                       {notice.title}
-                    </button>
+                    </Button>
                     <span className="mt-1 block text-[11px] text-slate-500">
                       {notice.isPinned ? "Pinned · " : ""}
                       {notice.isFeatured ? "Featured · " : ""}
@@ -597,7 +596,7 @@ export function CbseNoticesManager() {
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex gap-1">
-                      <button
+                      <Button variant="custom"
                         type="button"
                         title="Edit notice"
                         aria-label={`Edit ${notice.title}`}
@@ -605,8 +604,8 @@ export function CbseNoticesManager() {
                         className="rounded-lg p-2 text-slate-600 hover:bg-orange-50 hover:text-orange-700"
                       >
                         <PencilSimple size={17} />
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="custom"
                         type="button"
                         title={notice.isPinned ? "Unpin notice" : "Pin notice"}
                         aria-label={
@@ -623,8 +622,8 @@ export function CbseNoticesManager() {
                           size={17}
                           weight={notice.isPinned ? "fill" : "regular"}
                         />
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="custom"
                         type="button"
                         title={
                           notice.isFeatured
@@ -648,8 +647,8 @@ export function CbseNoticesManager() {
                           size={17}
                           weight={notice.isFeatured ? "fill" : "regular"}
                         />
-                      </button>
-                      <button
+                      </Button>
+                      <Button variant="custom"
                         type="button"
                         title="Delete notice"
                         aria-label={`Delete ${notice.title}`}
@@ -657,7 +656,7 @@ export function CbseNoticesManager() {
                         className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-700"
                       >
                         <Trash size={17} />
-                      </button>
+                      </Button>
                     </div>
                   </td>
                 </tr>
@@ -681,14 +680,14 @@ export function CbseNoticesManager() {
             {counts.total} total
           </span>
           {cursor && (
-            <button
+            <Button variant="custom"
               type="button"
               disabled={loading}
               onClick={() => void load(cursor, true)}
               className="rounded-lg border border-slate-200 px-3 py-2 font-bold text-[#142456] disabled:opacity-50"
             >
               {loading ? "Loading…" : "Load more notices"}
-            </button>
+            </Button>
           )}
         </div>
       </div>
@@ -719,7 +718,7 @@ export function CbseNoticesManager() {
                   Edit CBSE notice
                 </h2>
               </div>
-              <button
+              <Button variant="custom"
                 type="button"
                 aria-label="Close"
                 onClick={() => {
@@ -729,7 +728,7 @@ export function CbseNoticesManager() {
                 className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
               >
                 <X size={20} />
-              </button>
+              </Button>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field
@@ -922,7 +921,7 @@ export function CbseNoticesManager() {
               </details>
             )}
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-              <button
+              <Button variant="custom"
                 type="button"
                 onClick={() => {
                   setSelected(null);
@@ -931,49 +930,19 @@ export function CbseNoticesManager() {
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button variant="custom"
                 type="submit"
                 disabled={saving}
                 className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save notice"}
-              </button>
+              </Button>
             </div>
           </form>
         </div>
       )}
     </section>
-  );
-}
-
-function Filter({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  options: string[];
-}) {
-  return (
-    <label className="text-[11px] font-semibold text-slate-600">
-      {label}
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-1 block w-full rounded-lg border border-slate-200 bg-white px-2 py-2 text-xs"
-      >
-        <option value="all">All {label.toLowerCase()}</option>
-        {options.map((item) => (
-          <option key={item} value={item}>
-            {item}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 
@@ -986,14 +955,15 @@ function Field({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const inputId = useId();
   return (
-    <label className="text-sm font-semibold text-slate-700">
-      {label}
+    <FormField htmlFor={inputId} label={label} labelClassName="block text-sm font-semibold text-text-primary">
       <input
+        id={inputId}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"
+        className={inputClassName}
       />
-    </label>
+    </FormField>
   );
 }

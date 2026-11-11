@@ -1,4 +1,6 @@
 "use client";
+
+import { Button } from "@/components/shared/ui/Button";
 import { useEffect, useState } from "react";
 
 type Interview = {
@@ -104,7 +106,7 @@ export function InterviewsTab() {
               />
             </label>
             <div className="flex gap-2">
-              <button
+              <Button variant="custom"
                 onClick={() => {
                   const el = document.getElementById(
                     `feedback-${item.id}`,
@@ -114,8 +116,8 @@ export function InterviewsTab() {
                 className="rounded-lg border px-3 py-2 text-xs font-bold"
               >
                 Save feedback
-              </button>
-              <button
+              </Button>
+              <Button variant="custom"
                 onClick={() => {
                   const el = document.getElementById(
                     `result-${item.id}`,
@@ -125,7 +127,7 @@ export function InterviewsTab() {
                 className="rounded-lg border px-3 py-2 text-xs font-bold"
               >
                 Save result
-              </button>
+              </Button>
             </div>
           </div>
         </article>

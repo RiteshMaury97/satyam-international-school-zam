@@ -1,7 +1,9 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+
 import { Turnstile } from "@marsidev/react-turnstile";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   CalendarBlank,
   CheckCircle,
@@ -15,6 +17,8 @@ import {
   admissionEnquirySchema,
   type AdmissionEnquiryInput,
 } from "@/lib/admission-schema";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { FormSection } from "@/components/shared/form/FormSection";
 
 const steps = [
   "Student Details",
@@ -33,9 +37,6 @@ const uploadFields = [
   ["transferCertificate", "Transfer / School Leaving Certificate", false],
 ] as const;
 
-const inputClass =
-  "mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
-const labelClass = "block text-sm font-semibold text-slate-800";
 const draftKey = "sis-admission-draft-v1";
 const emptyValues: Record<string, string | boolean> = {
   studentName: "",
@@ -80,35 +81,6 @@ function isAllowedUpload(key: string, file: File): boolean {
     (!file.type || file.type === "application/octet-stream" || allowedMimeTypes.includes(file.type));
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className={labelClass}>
-      {label}
-      {children}
-    </label>
-  );
-}
-
-function Section({
-  title,
-  icon,
-  children,
-}: {
-  title: string;
-  icon: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <section className="space-y-4 border-b border-slate-200 pb-6 last:border-0">
-      <h2 className="flex items-center gap-3 rounded-xl border-b-2 border-orange-400 bg-orange-50 px-4 py-3 text-lg font-bold text-[#142456]">
-        {icon}
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 function TextField({
   name,
   label,
@@ -127,16 +99,17 @@ function TextField({
   placeholder?: string;
 }) {
   return (
-    <Field label={`${label}${required ? " *" : ""}`}>
+    <FormField label={label} required={required} htmlFor={name} labelClassName="block text-sm font-semibold text-text-primary">
       <input
-        className={inputClass}
+        id={name}
+        className={inputClassName}
         type={type}
         required={required}
         value={String(values[name] ?? "")}
         onChange={(e) => setValues(name, e.target.value)}
         placeholder={placeholder}
       />
-    </Field>
+    </FormField>
   );
 }
 
@@ -423,7 +396,7 @@ export function AdmissionForm() {
         <div className="space-y-6">
           {step === 0 && (
             <div data-admission-step="0" className="space-y-5">
-              <Section
+              <FormSection
                 title="Student Details"
                 icon={<UsersThree className="text-orange-600" size={26} />}
               >
@@ -443,10 +416,11 @@ export function AdmissionForm() {
                     values={values}
                     setValues={update}
                   />
-                  <Field label="Gender *">
+                  <FormField label="Gender" required htmlFor="gender" labelClassName="block text-sm font-semibold text-text-primary">
                     <select
+                      id="gender"
                       required
-                      className={inputClass}
+                      className={inputClassName}
                       value={String(values.gender)}
                       onChange={(e) => update("gender", e.target.value)}
                     >
@@ -455,7 +429,7 @@ export function AdmissionForm() {
                       <option>Female</option>
                       <option>Other</option>
                     </select>
-                  </Field>
+                  </FormField>
                   <TextField
                     name="aadhaarNumber"
                     label="Aadhaar Number (Student)"
@@ -471,10 +445,11 @@ export function AdmissionForm() {
                     setValues={update}
                     placeholder="Enter PAN number"
                   />
-                  <Field label="Class Applying For *">
+                  <FormField label="Class Applying For" required htmlFor="classApplyingFor" labelClassName="block text-sm font-semibold text-text-primary">
                     <select
+                      id="classApplyingFor"
                       required
-                      className={inputClass}
+                      className={inputClassName}
                       value={String(values.classApplyingFor)}
                       onChange={(e) =>
                         update("classApplyingFor", e.target.value)
@@ -493,14 +468,14 @@ export function AdmissionForm() {
                         <option key={c}>{c}</option>
                       ))}
                     </select>
-                  </Field>
+                  </FormField>
                 </div>
-              </Section>
+              </FormSection>
             </div>
           )}
           {step === 1 && (
             <div data-admission-step="1" className="space-y-5">
-              <Section
+              <FormSection
                 title="Parent / Guardian Details"
                 icon={<UsersThree className="text-orange-600" size={26} />}
               >
@@ -536,12 +511,11 @@ export function AdmissionForm() {
                     values={values}
                     setValues={update}
                   />
-                  <Field
-                    label={`Relation with Student${values.guardianIsParent ? " *" : ""}`}
-                  >
+                  <FormField label="Relation with Student" required={Boolean(values.guardianIsParent)} htmlFor="guardianRelation" labelClassName="block text-sm font-semibold text-text-primary">
                     <select
+                      id="guardianRelation"
                       required={Boolean(values.guardianIsParent)}
-                      className={inputClass}
+                      className={inputClassName}
                       value={String(values.guardianRelation)}
                       onChange={(e) =>
                         update("guardianRelation", e.target.value)
@@ -557,7 +531,7 @@ export function AdmissionForm() {
                         <option key={x}>{x}</option>
                       ))}
                     </select>
-                  </Field>
+                  </FormField>
                   <TextField
                     name="phone"
                     label="Contact Number"
@@ -579,12 +553,12 @@ export function AdmissionForm() {
                     included in notification emails.
                   </p>
                 </div>
-              </Section>
+              </FormSection>
             </div>
           )}
           {step === 2 && (
             <div data-admission-step="2" className="space-y-5">
-              <Section
+              <FormSection
                 title="Previous School Details"
                 icon={<CalendarBlank className="text-orange-600" size={26} />}
               >
@@ -602,10 +576,11 @@ export function AdmissionForm() {
                     values={values}
                     setValues={update}
                   />
-                  <Field label="Last Class Passed *">
+                  <FormField label="Last Class Passed" required htmlFor="lastClassPassed" labelClassName="block text-sm font-semibold text-text-primary">
                     <select
+                      id="lastClassPassed"
                       required
-                      className={inputClass}
+                      className={inputClassName}
                       value={String(values.lastClassPassed)}
                       onChange={(e) =>
                         update("lastClassPassed", e.target.value)
@@ -624,10 +599,11 @@ export function AdmissionForm() {
                         <option key={c}>{c}</option>
                       ))}
                     </select>
-                  </Field>
-                  <Field label="Board / Affiliation">
+                  </FormField>
+                  <FormField label="Board / Affiliation" htmlFor="board" labelClassName="block text-sm font-semibold text-text-primary">
                     <select
-                      className={inputClass}
+                      id="board"
+                      className={inputClassName}
                       value={String(values.board)}
                       onChange={(e) => update("board", e.target.value)}
                     >
@@ -636,7 +612,7 @@ export function AdmissionForm() {
                         <option key={x}>{x}</option>
                       ))}
                     </select>
-                  </Field>
+                  </FormField>
                   <TextField
                     name="previousRollNumber"
                     label="Admission / Roll Number"
@@ -651,22 +627,22 @@ export function AdmissionForm() {
                     setValues={update}
                     placeholder="e.g. 85.50"
                   />
-                  <label className="md:col-span-3">
-                    Residential Address
+                  <FormField className="md:col-span-3" label="Residential Address" htmlFor="address" labelClassName="block text-sm font-semibold text-text-primary">
                     <textarea
-                      className={inputClass}
+                      id="address"
+                      className={inputClassName}
                       rows={2}
                       value={String(values.address)}
                       onChange={(e) => update("address", e.target.value)}
                     />
-                  </label>
+                  </FormField>
                 </div>
-              </Section>
+              </FormSection>
             </div>
           )}
           {step === 3 && (
             <div data-admission-step="3">
-              <Section
+              <FormSection
                 title="Document Uploads"
                 icon={<FileArrowUp className="text-orange-600" size={26} />}
               >
@@ -711,12 +687,12 @@ export function AdmissionForm() {
                     </label>
                   ))}
                 </div>
-              </Section>
+              </FormSection>
             </div>
           )}
           {step === 4 && (
             <div data-admission-step="4" className="space-y-5">
-              <Section
+              <FormSection
                 title="Review & Submit"
                 icon={<CheckCircle className="text-orange-600" size={26} />}
               >
@@ -789,7 +765,7 @@ export function AdmissionForm() {
                   aria-hidden="true"
                   className="absolute -left-[10000px] h-px w-px"
                 />
-              </Section>
+              </FormSection>
             </div>
           )}
         </div>
@@ -802,7 +778,7 @@ export function AdmissionForm() {
           </p>
         )}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <button
+          <Button variant="custom"
             type="button"
             onClick={() => {
               setError("");
@@ -812,33 +788,33 @@ export function AdmissionForm() {
             className="rounded-lg border border-orange-500 px-4 py-2.5 text-sm font-semibold text-[#142456] disabled:opacity-40"
           >
             ← Back
-          </button>
+          </Button>
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2">
-            <button
+            <Button variant="custom"
               type="button"
               onClick={saveDraft}
               className="rounded-lg border border-orange-500 px-4 py-2.5 text-sm font-semibold text-orange-800 transition hover:bg-orange-50"
             >
               Save Draft
-            </button>
+            </Button>
             <span aria-live="polite" className="text-xs text-slate-500">{draftStatus}</span>
           </div>
           {step < 4 ? (
-            <button
+            <Button variant="custom"
               type="button"
               onClick={nextStep}
               className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700"
             >
               Next: {steps[step + 1]} →
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button variant="custom"
               type="submit"
               disabled={saving || !token}
               className="rounded-lg bg-orange-600 px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50"
             >
               {saving ? "Submitting…" : "Submit Application →"}
-            </button>
+            </Button>
           )}
         </div>
       </div>

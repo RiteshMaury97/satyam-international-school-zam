@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+
 import { useEffect, useState } from "react";
 import {
   EmailAuthProvider,
@@ -95,14 +97,14 @@ export function ActiveAdminSessions() {
             unfamiliar.
           </p>
         </div>
-        <button
+        <Button variant="custom"
           type="button"
           disabled={working || loading || !sessions.length}
           onClick={() => void revokeAll()}
           className="min-h-10 rounded-lg border border-red-200 px-3 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
         >
           {working ? "Signing out…" : "Sign out everywhere"}
-        </button>
+        </Button>
       </div>
       {error && (
         <p role="alert" className="mt-3 text-sm text-red-700">
@@ -216,12 +218,12 @@ export function ChangeAdminPassword({ email }: { email: string }) {
             className="mt-1 block min-h-10 w-full rounded-lg border border-slate-300 px-3"
           />
         </label>
-        <button
+        <Button variant="custom"
           disabled={saving}
           className="min-h-10 w-fit rounded-lg bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-50"
         >
           {saving ? "Updating…" : "Update password"}
-        </button>
+        </Button>
       </form>
       {error && (
         <p role="alert" className="mb-0 mt-3 text-sm text-red-700">

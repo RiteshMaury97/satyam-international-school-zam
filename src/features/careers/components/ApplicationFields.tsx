@@ -1,7 +1,6 @@
 import type { CareerJob } from "@/features/careers/types";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
 
-export const careerInput =
-  "mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
 export function CareerField({
   label,
   name,
@@ -13,18 +12,9 @@ export function CareerField({
   required?: boolean;
   type?: string;
 }) {
-  return (
-    <label className="block text-sm font-semibold text-slate-700">
-      {label}
-      {required && <span className="text-red-600"> *</span>}
-      <input
-        className={careerInput}
-        name={name}
-        type={type}
-        required={required}
-      />
-    </label>
-  );
+  return <FormField label={label} htmlFor={name} required={required} labelClassName="block text-sm font-semibold text-text-primary">
+    <input id={name} className={inputClassName} name={name} type={type} required={required} />
+  </FormField>;
 }
 export function positionQuestions(job?: CareerJob) {
   if (!job) return [];

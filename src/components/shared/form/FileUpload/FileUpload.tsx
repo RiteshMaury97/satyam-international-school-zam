@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+
 import { useState } from "react";
 import Image from "next/image";
 
@@ -12,7 +14,7 @@ type UploadedAsset = {
   original_filename?: string;
 };
 
-type CloudinaryUploadProps = {
+type FileUploadProps = {
   folder: string;
   accept?: string;
   maxBytes?: number;
@@ -30,13 +32,13 @@ type SignResponse = {
   error?: string;
 };
 
-export function CloudinaryUpload({
+export function FileUpload({
   folder,
   accept = "image/*,application/pdf",
   maxBytes,
   compact = false,
   onUploaded,
-}: CloudinaryUploadProps) {
+}: FileUploadProps) {
   const [progress, setProgress] = useState(0);
   const [asset, setAsset] = useState<UploadedAsset | null>(null);
   const [error, setError] = useState("");
@@ -47,7 +49,9 @@ export function CloudinaryUpload({
     setAsset(null);
     setProgress(0);
     if (maxBytes && file.size > maxBytes) {
-      setError(`Choose a file smaller than ${Math.floor(maxBytes / (1024 * 1024))} MB.`);
+      setError(
+        `Choose a file smaller than ${Math.floor(maxBytes / (1024 * 1024))} MB.`,
+      );
       return;
     }
     setLoading(true);
@@ -127,8 +131,19 @@ export function CloudinaryUpload({
   }
 
   return (
-    <section className={compact ? "min-w-0" : "rounded-2xl border border-border bg-white p-5"}>
-      {!compact && <label className="text-sm font-medium leading-5 mb-3 block" htmlFor={`upload-${folder}`}>Upload file</label>}
+    <section
+      className={
+        compact ? "min-w-0" : "rounded-2xl border border-border bg-white p-5"
+      }
+    >
+      {!compact && (
+        <label
+          className="text-sm font-medium leading-5 mb-3 block"
+          htmlFor={`upload-${folder}`}
+        >
+          Upload file
+        </label>
+      )}
       <input
         id={`upload-${folder}`}
         type="file"
@@ -138,7 +153,11 @@ export function CloudinaryUpload({
           const file = event.target.files?.[0];
           if (file) void upload(file);
         }}
-        className={compact ? "block w-full text-sm text-text-secondary file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-brand-action/50 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-action" : "block w-full text-sm text-text-secondary file:mr-4 file:rounded-lg file:border-0 file:bg-background-secondary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-text-secondary"}
+        className={
+          compact
+            ? "block w-full text-sm text-text-secondary file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-brand-action/50 file:bg-white file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-action"
+            : "block w-full text-sm text-text-secondary file:mr-4 file:rounded-lg file:border-0 file:bg-background-secondary file:px-4 file:py-2 file:text-sm file:font-semibold file:text-text-secondary"
+        }
       />
       {loading && (
         <div className="mt-4" aria-live="polite">
@@ -177,7 +196,7 @@ export function CloudinaryUpload({
           <div className="min-w-0 text-sm">
             <p className="font-semibold text-status-success">Upload complete</p>
             <p className="mt-1 break-all text-text-muted">{asset.public_id}</p>
-            <button
+            <Button variant="custom"
               type="button"
               onClick={() =>
                 void navigator.clipboard.writeText(asset.secure_url)
@@ -185,7 +204,7 @@ export function CloudinaryUpload({
               className="mt-2 text-brand-deep underline"
             >
               Copy secure URL
-            </button>
+            </Button>
           </div>
         </div>
       )}

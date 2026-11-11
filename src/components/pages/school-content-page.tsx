@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CldImage } from "next-cloudinary";
-import { SiteBreadcrumb } from "@/components/ui/breadcrumb";
+import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 import type { PageBlock, SchoolPageDocument } from "@/lib/page-content";
 import type { LeadershipProfile } from "@/lib/leadership-profiles";
 

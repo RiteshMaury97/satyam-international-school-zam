@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { FieldError } from "@/components/shared/form/FieldError";
 import { Button } from "@/components/shared/ui/Button";
+import { inputClassName } from "@/components/shared/form/FormField";
 import {
   complaintSchema,
   generalEnquirySchema,
@@ -25,10 +26,8 @@ type ContactFormProps = {
 
 type ApiResponse = { error?: string; message?: string };
 
-const inputClass =
-  "mt-2 w-full rounded-xl border border-border-default bg-white px-4 py-3 text-base text-text-primary outline-none transition-colors duration-300 placeholder:text-text-muted hover:border-border-strong focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40";
-const enquiryInputClass =
-  "mt-2 min-h-11 w-full rounded-lg border border-[#c8cbd7] bg-white px-4 py-2.5 text-sm text-[#252b4e] outline-none transition placeholder:text-[#777487] focus:border-[#e36005] focus:ring-2 focus:ring-[#e3600533]";
+const inputClass = inputClassName;
+const enquiryInputClass = inputClassName;
 
 export function ContactForm({ type, title, description }: ContactFormProps) {
   const [token, setToken] = useState<string | null>(null);

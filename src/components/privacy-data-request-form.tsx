@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+
 import { useState } from "react";
 import { Turnstile } from "@marsidev/react-turnstile";
 
@@ -52,49 +55,49 @@ export function PrivacyDataRequestForm() {
     );
   return (
     <form onSubmit={submit} className="mt-6 space-y-4">
-      <label className="block text-sm font-semibold">
-        Your name
+      <FormField label="Your name" htmlFor="privacy-name" required labelClassName="block text-sm font-semibold text-text-primary">
         <input
+          id="privacy-name"
           name="name"
           required
           minLength={2}
           maxLength={100}
           autoComplete="name"
-          className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3"
+          className={inputClassName}
         />
-      </label>
-      <label className="block text-sm font-semibold">
-        Email address
+      </FormField>
+      <FormField label="Email address" htmlFor="privacy-email" required labelClassName="block text-sm font-semibold text-text-primary">
         <input
+          id="privacy-email"
           name="email"
           type="email"
           required
           maxLength={254}
           autoComplete="email"
-          className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 px-3"
+          className={inputClassName}
         />
-      </label>
-      <label className="block text-sm font-semibold">
-        Request type
+      </FormField>
+      <FormField label="Request type" htmlFor="privacy-request-type" required labelClassName="block text-sm font-semibold text-text-primary">
         <select
+          id="privacy-request-type"
           name="requestType"
           required
-          className="mt-1 block min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3"
+          className={inputClassName}
         >
           <option value="access">Request access to my information</option>
           <option value="correction">Request a correction</option>
           <option value="deletion">Request deletion</option>
         </select>
-      </label>
-      <label className="block text-sm font-semibold">
-        Details (optional)
+      </FormField>
+      <FormField label="Details (optional)" htmlFor="privacy-details" labelClassName="block text-sm font-semibold text-text-primary">
         <textarea
+          id="privacy-details"
           name="details"
           maxLength={1000}
           rows={4}
-          className="mt-1 block w-full rounded-lg border border-slate-300 p-3"
+          className={inputClassName}
         />
-      </label>
+      </FormField>
       <label aria-hidden="true" className="hidden">
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
@@ -110,12 +113,12 @@ export function PrivacyDataRequestForm() {
           {error}
         </p>
       )}
-      <button
+      <Button variant="custom"
         disabled={busy || !token}
         className="min-h-11 rounded-xl bg-orange-600 px-5 font-bold text-white hover:bg-orange-700 disabled:opacity-50"
       >
         {busy ? "Sending…" : "Submit request"}
-      </button>
+      </Button>
     </form>
   );
 }

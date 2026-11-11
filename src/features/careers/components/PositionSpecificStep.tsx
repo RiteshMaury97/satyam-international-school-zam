@@ -1,9 +1,9 @@
 import type { CareerJob } from "@/features/careers/types";
 import {
   CareerField,
-  careerInput,
   positionQuestions,
 } from "./ApplicationFields";
+import { inputClassName as careerInput } from "@/components/shared/form/FormField";
 
 export function PositionSpecificStep({ job }: { job?: CareerJob }) {
   return (

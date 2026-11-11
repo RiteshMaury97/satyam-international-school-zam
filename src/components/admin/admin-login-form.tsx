@@ -1,5 +1,8 @@
 "use client";
 
+import { Button } from "@/components/shared/ui/Button";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+
 import { useState } from "react";
 import { GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut, type UserCredential } from "firebase/auth";
 import { ArrowRight, EnvelopeSimple, Eye, EyeSlash, LockKey } from "@phosphor-icons/react/dist/ssr";
@@ -106,25 +109,27 @@ export function AdminLoginForm() {
     <div>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label htmlFor="admin-email" className="mb-1.5 block text-sm font-semibold text-slate-800">Email address</label>
+          <FormField htmlFor="admin-email" label="Email address" labelClassName="mb-1.5 block text-sm font-semibold text-text-primary">
           <div className="relative">
             <EnvelopeSimple size={19} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input id="admin-email" type="email" autoComplete="username" placeholder="Enter your official email" required value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
+              className={`${inputClassName} py-3 pl-11 pr-4 text-sm`} />
           </div>
+          </FormField>
         </div>
         <div>
-          <label htmlFor="admin-password" className="mb-1.5 block text-sm font-semibold text-slate-800">Password</label>
+          <FormField htmlFor="admin-password" label="Password" labelClassName="mb-1.5 block text-sm font-semibold text-text-primary">
           <div className="relative">
             <LockKey size={19} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
             <input id="admin-password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" required value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
-            <button type="button" onClick={() => setShowPassword((shown) => !shown)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100">
+              className={`${inputClassName} py-3 pl-11 pr-12 text-sm`} />
+            <Button variant="custom" type="button" onClick={() => setShowPassword((shown) => !shown)} aria-label={showPassword ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100">
               {showPassword ? <EyeSlash size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}
-            </button>
+            </Button>
           </div>
+          </FormField>
         </div>
 
         <Turnstile
@@ -134,17 +139,17 @@ export function AdminLoginForm() {
           onError={() => setToken("")}
         />
         {error && <p role="alert" className="rounded-xl bg-status-danger-bg px-4 py-3 text-sm text-status-danger">{error}</p>}
-        <button type="submit" disabled={loading || !token}
+        <Button variant="custom" type="submit" disabled={loading || !token}
           className="flex w-full min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 font-semibold text-white shadow-md shadow-orange-500/20 transition hover:from-orange-600 hover:to-orange-700 disabled:cursor-not-allowed disabled:opacity-60">
           {loading ? "Signing in…" : <>Sign In <ArrowRight size={20} weight="bold" aria-hidden="true" /></>}
-        </button>
+        </Button>
       </form>
 
       <div className="my-5 flex items-center gap-3 text-sm font-medium text-slate-500"><span className="h-px flex-1 bg-slate-200" />or<span className="h-px flex-1 bg-slate-200" /></div>
-      <button type="button" onClick={signInWithGoogle} disabled={loading || !token}
+      <Button variant="custom" type="button" onClick={signInWithGoogle} disabled={loading || !token}
         className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60">
         <GoogleMark /> Continue with Google
-      </button>
+      </Button>
       <p className="mt-3 text-center text-xs leading-5 text-slate-500">Use your authorised school account. Google sign in requires an administrator-enabled account.</p>
     </div>
   );

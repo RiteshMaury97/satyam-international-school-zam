@@ -1,4 +1,5 @@
-import { CareerField, careerInput } from "./ApplicationFields";
+import { inputClassName as careerInput } from "@/components/shared/form/FormField";
+import { CareerField } from "./ApplicationFields";
 
 export function ExperienceStep({
   count,

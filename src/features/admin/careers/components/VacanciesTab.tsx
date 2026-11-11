@@ -1,4 +1,6 @@
 "use client";
+
+import { Button } from "@/components/shared/ui/Button";
 import { useEffect, useState } from "react";
 import type { CareerJob } from "@/features/careers/types";
 import {
@@ -96,18 +98,18 @@ export function VacanciesTab() {
                 </p>
               </div>
               <div className="flex gap-2">
-                <button
+                <Button variant="custom"
                   onClick={() => setEditing(job)}
                   className="rounded border px-3 py-1 text-sm"
                 >
                   Edit
-                </button>
-                <button
+                </Button>
+                <Button variant="custom"
                   onClick={() => void remove(job)}
                   className="rounded border px-3 py-1 text-sm text-red-700"
                 >
                   Delete / archive
-                </button>
+                </Button>
               </div>
             </div>
           </article>
@@ -268,20 +270,20 @@ export function VacanciesTab() {
             {error}
           </p>
         )}
-        <button
+        <Button variant="custom"
           disabled={busy}
           className="rounded-lg bg-orange-600 px-4 py-2 font-bold text-white"
         >
           {busy ? "Saving…" : editing ? "Save changes" : "Create vacancy"}
-        </button>
+        </Button>
         {editing && (
-          <button
+          <Button variant="custom"
             type="button"
             onClick={() => setEditing(null)}
             className="ml-2 rounded-lg border px-4 py-2"
           >
             Cancel
-          </button>
+          </Button>
         )}
       </form>
     </div>

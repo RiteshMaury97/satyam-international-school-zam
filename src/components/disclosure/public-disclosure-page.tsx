@@ -5,7 +5,7 @@ import type {
   PublicDisclosureData,
 } from "@/lib/disclosure-data";
 import Link from "next/link";
-import { PrintButton } from "@/components/ui/print-button";
+import { PrintButton } from "@/components/shared/ui/PrintButton";
 
 type Props = { data: PublicDisclosureData };
 

@@ -5,6 +5,7 @@ import { Turnstile } from "@marsidev/react-turnstile";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FieldError } from "@/components/shared/form/FieldError";
+import { inputClassName } from "@/components/shared/form/FormField";
 import {
   parentComplaintSchema,
   type ParentComplaintInput,
@@ -13,8 +14,7 @@ import {
 
 type ApiResponse = { error?: string; message?: string };
 
-const fieldClass =
-  "mt-2 min-h-11 w-full rounded-lg border border-[#c8cbd7] bg-white px-4 py-2.5 text-sm text-[#252b4e] outline-none transition placeholder:text-[#777487] focus:border-[#e36005] focus:ring-2 focus:ring-[#e3600533]";
+const fieldClass = inputClassName;
 
 export function ParentComplaintForm() {
   const [token, setToken] = useState<string | null>(null);
@@ -140,7 +140,7 @@ export function ParentComplaintForm() {
             className={fieldClass}
             placeholder="Enter parent or guardian name"
           />
-          <FieldError message={errors.parentName?.message} className="mt-1 text-xs text-red-700" />
+          <FieldError message={errors.parentName?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Mobile Number *
@@ -152,7 +152,7 @@ export function ParentComplaintForm() {
             className={fieldClass}
             placeholder="Enter 10-digit mobile number"
           />
-          <FieldError message={errors.phone?.message} className="mt-1 text-xs text-red-700" />
+          <FieldError message={errors.phone?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Student&apos;s Name *
@@ -161,7 +161,7 @@ export function ParentComplaintForm() {
             className={fieldClass}
             placeholder="Enter student's name"
           />
-          <FieldError message={errors.studentName?.message} className="mt-1 text-xs text-red-700" />
+          <FieldError message={errors.studentName?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Class / Section *
@@ -170,7 +170,7 @@ export function ParentComplaintForm() {
             className={fieldClass}
             placeholder="e.g. Class 8 - A"
           />
-          <FieldError message={errors.classSection?.message} className="mt-1 text-xs text-red-700" />
+          <FieldError message={errors.classSection?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Complaint Category *
@@ -190,7 +190,7 @@ export function ParentComplaintForm() {
             <option>Staff concern</option>
             <option>Other</option>
           </select>
-          <FieldError message={errors.category?.message} className="mt-1 text-xs text-red-700" />
+          <FieldError message={errors.category?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50]">
           Date of Incident (if any)
@@ -199,7 +199,7 @@ export function ParentComplaintForm() {
             type="date"
             className={fieldClass}
           />
-          <FieldError message={errors.incidentDate?.message} className="mt-1 text-xs text-red-700" />
+          <FieldError message={errors.incidentDate?.message} />
         </label>
         <label className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
           Your Complaint / Concern *
@@ -213,7 +213,7 @@ export function ParentComplaintForm() {
           <span className="mt-1 block text-right text-xs font-normal text-[#4f4e67]">
             {messageLength} / 1000
           </span>
-          <FieldError message={errors.message?.message} className="mt-1 text-xs text-red-700" />
+          <FieldError message={errors.message?.message} />
         </label>
       </div>
 

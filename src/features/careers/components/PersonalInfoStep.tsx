@@ -1,5 +1,6 @@
 import type { CareerJob } from "@/features/careers/types";
-import { CareerField, careerInput } from "./ApplicationFields";
+import { inputClassName as careerInput } from "@/components/shared/form/FormField";
+import { CareerField } from "./ApplicationFields";
 
 export function PersonalInfoStep({
   jobs,

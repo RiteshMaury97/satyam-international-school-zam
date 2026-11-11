@@ -1,6 +1,6 @@
 import { Turnstile } from "@marsidev/react-turnstile";
 import Link from "next/link";
-import { careerInput } from "./ApplicationFields";
+import { inputClassName as careerInput } from "@/components/shared/form/FormField";
 
 export function DocumentUploadStep({
   setToken,

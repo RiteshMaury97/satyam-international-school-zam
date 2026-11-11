@@ -3,7 +3,6 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
   CalendarBlank,
   CheckCircle,
   DownloadSimple,
@@ -21,7 +20,7 @@ import {
 import {
   EmptyState,
   LoadingRows,
-  StatusPill,
+  SubmissionStatusBadge,
   SubmissionTable,
   displayContact,
   displayName,
@@ -31,6 +30,8 @@ import {
   type RecordData,
 } from "./shared";
 import { Button } from "@/components/shared/ui/Button";
+import { Pagination } from "@/components/shared/ui/Pagination";
+import { Skeleton } from "@/components/shared/ui/Skeleton";
 
 type CountCard = readonly [string, number, number, number, number];
 
@@ -51,12 +52,7 @@ export function OverviewPanel({
     <section className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
         {loading && !dashboard
-          ? [1, 2, 3, 4, 5, 6].map((item) => (
-              <div
-                key={item}
-                className="h-28 animate-pulse rounded-2xl bg-background-tertiary"
-              />
-            ))
+          ? <div role="status" aria-label="Loading dashboard metrics" className="contents">{[1, 2, 3, 4, 5, 6].map((item) => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div>
           : countCards.map(
               ([label, count, newCount, contactedCount, closedCount]) => (
                 <div
@@ -160,7 +156,7 @@ export function OverviewPanel({
                         {formatDate(row.createdAt)}
                       </td>
                       <td className="px-4 py-4">
-                        <StatusPill status={row.status || "new"} />
+                        <SubmissionStatusBadge status={row.status || "new"} />
                       </td>
                     </tr>
                   ))}
@@ -774,7 +770,7 @@ export function ContactEnquiriesPanel({
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <StatusPill status={row.status || "new"} />
+                        <SubmissionStatusBadge status={row.status || "new"} />
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -1023,28 +1019,7 @@ export function ContactEnquiriesPanel({
             {Math.min(page * pageSize, filtered.length)} of {filtered.length}{" "}
             {privacyMode ? "requests" : allSubmissionsMode ? "submissions" : "enquiries"}
           </span>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((n) => Math.max(1, n - 1))}
-              className="grid size-9 place-items-center rounded-full border border-slate-200 disabled:opacity-40"
-            >
-              <ArrowLeft size={16} />
-            </button>
-            <span className="min-w-9 rounded-full bg-orange-600 px-3 py-2 text-center font-bold text-white">
-              {page}
-            </span>
-            <span className="px-1">of {pageCount}</span>
-            <button
-              type="button"
-              disabled={page >= pageCount}
-              onClick={() => setPage((n) => Math.min(pageCount, n + 1))}
-              className="grid size-9 place-items-center rounded-full border border-slate-200 disabled:opacity-40"
-            >
-              <ArrowRight size={16} />
-            </button>
-          </div>
+          <Pagination page={page} pageCount={pageCount} onPageChange={setPage} ariaLabel="Submission pages" />
         </div>
       </div>
 
@@ -1164,3 +1139,4 @@ export function ContactEnquiriesPanel({
 function FragmentRow({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
+

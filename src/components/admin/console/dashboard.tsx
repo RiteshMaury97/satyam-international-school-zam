@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { signOut } from "firebase/auth";
 import Link from "next/link";
 import { getFirebaseAuth } from "@/lib/firebase-client";
-import { CloudinaryUpload } from "@/components/admin/cloudinary-upload";
+import { FileUpload } from "@/components/shared/form/FileUpload";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import {
   JsonRecordManager,
   NewsManager,
@@ -91,6 +92,7 @@ export function AdminConsole({
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [search, setSearch] = useState("");
+  const [sectionSearch, setSectionSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -496,12 +498,7 @@ export function AdminConsole({
               </p>
               <p className="text-xs text-slate-500">Admin Console</p>
             </div>
-            <label className="ml-auto flex w-full max-w-[520px] items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-slate-500 focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
-              <MagnifyingGlass size={20} />
-              <input
-                aria-label="Search admin sections"
-                placeholder="Search students, admissions..."
-                className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400"
+            <SearchInput className="ml-auto w-full max-w-[520px]" label="Search admin sections" value={sectionSearch} onChange={setSectionSearch} placeholder="Search students, admissions..." icon={<MagnifyingGlass size={20} />}
                 onKeyDown={(event) => {
                   if (event.key === "Enter") {
                     const match = visibleTabs.find((item) =>
@@ -513,7 +510,6 @@ export function AdminConsole({
                   }
                 }}
               />
-            </label>
             {initialSuperadmin && (
               <Link
                 href="/admin/users"
@@ -715,7 +711,7 @@ export function AdminConsole({
             {tab === "uploads" &&
               (initialSuperadmin || initialPermissions.includes("uploads")) && (
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <CloudinaryUpload folder="sis-school/images" />
+                  <FileUpload folder="sis-school/images" />
                   <p className="text-sm font-normal leading-5 text-text-muted lg:col-span-2">
                     Uploads are signed on the server. The resulting secure URL
                     and public ID are saved to the mediaAssets collection.
@@ -821,3 +817,4 @@ export function AdminConsole({
     </div>
   );
 }
+

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SiteBreadcrumb } from "@/components/ui/breadcrumb";
+import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 
 type ComingSoonPageProps = {
   title: string;

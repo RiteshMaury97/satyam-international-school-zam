@@ -1,3 +1,5 @@
+"use client";
+
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 
 type BaseProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> & {
@@ -19,7 +21,11 @@ const variants = {
   ghost: "btn-ghost",
   custom: "",
 } as const;
-const sizes = { sm: "", md: "", lg: "" } as const;
+const sizes = {
+  sm: "min-h-9 px-3 py-1.5 text-xs",
+  md: "",
+  lg: "min-h-12 px-6 text-base",
+} as const;
 
 export function Button({
   variant = "primary",

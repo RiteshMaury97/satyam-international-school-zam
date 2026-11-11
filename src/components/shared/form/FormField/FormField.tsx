@@ -10,6 +10,8 @@ type FormFieldProps = {
   error?: string;
   children: ReactNode;
   required?: boolean;
+  labelClassName?: string;
+  className?: string;
 };
 
 export function FormField({
@@ -18,10 +20,12 @@ export function FormField({
   error,
   children,
   required = false,
+  labelClassName = "block",
+  className = "",
 }: FormFieldProps) {
   return (
-    <div>
-      <label htmlFor={htmlFor} className="block">
+    <div className={className}>
+      <label htmlFor={htmlFor} className={labelClassName}>
         {label}
         {required && <span aria-hidden="true"> *</span>}
       </label>

@@ -177,7 +177,7 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export { EmptyState, LoadingRows };
-export function StatusPill({ status }: { status: string }) {
+export function SubmissionStatusBadge({ status }: { status: string }) {
   const tone = status === "new" ? "info" : status === "contacted" ? "warning" : "success";
   return <StatusBadge tone={tone}>{status}</StatusBadge>;
 }
@@ -287,7 +287,7 @@ export function SubmissionTable({
                 {formatDate(row.createdAt)}
               </td>
               <td className="px-4 py-4">
-                <StatusPill status={row.status || "new"} />
+                <SubmissionStatusBadge status={row.status || "new"} />
               </td>
               <td className="px-4 py-4">
                 <select
@@ -426,3 +426,4 @@ export function BlockEditor({
     </div>
   );
 }
+

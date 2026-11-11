@@ -4,6 +4,8 @@ import Image from "next/image";
 import { CldImage } from "next-cloudinary";
 import { useMemo, useState } from "react";
 import type { StaffMember } from "@/lib/staff-data";
+import { SearchInput } from "@/components/shared/form/SearchInput";
+import { FilterSelect } from "@/components/shared/form/FilterSelect";
 
 const BLUR_PLACEHOLDER =
   "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAzMiAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMjQiIGZpbGw9IiNlNWU3ZWIiLz48L3N2Zz4=";
@@ -81,35 +83,8 @@ export function StaffDirectory({ members }: { members: StaffMember[] }) {
   return (
     <>
       <div className="mb-9 grid gap-3 rounded-2xl border border-border bg-white p-4 sm:grid-cols-[minmax(0,1fr)_240px] sm:p-5">
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-text-secondary">
-            Search staff
-          </span>
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by name, role or department"
-            className="w-full rounded-xl border border-border px-4 py-3 text-sm text-text-primary outline-none transition-colors placeholder:text-text-disabled focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40"
-          />
-        </label>
-        <label className="block">
-          <span className="mb-2 block text-sm font-semibold text-text-secondary">
-            Department
-          </span>
-          <select
-            value={department}
-            onChange={(event) => setDepartment(event.target.value)}
-            className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-primary outline-none focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40"
-          >
-            <option value="all">All departments</option>
-            {departments.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SearchInput value={search} onChange={setSearch} label="Search staff" visibleLabel placeholder="Search by name, role or department" />
+        <FilterSelect label="Department" value={department} allLabel="All departments" options={departments} onChange={setDepartment} />
       </div>
 
       {grouped.length === 0 ? (
