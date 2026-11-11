@@ -11,7 +11,7 @@ export default function CookiePolicyPage() {
   return (
     <LegalPage
       title="Cookie & Analytics Policy"
-      intro="This website uses only limited browser storage and optional, cookieless visit analytics. Last reviewed: 9 November 2026."
+      intro="This website uses limited browser storage and optional analytics. Last reviewed: 9 November 2026."
       sections={[
         {
           title: "Essential storage",
@@ -23,14 +23,14 @@ export default function CookiePolicyPage() {
         {
           title: "Optional analytics",
           paragraphs: [
-            "If you choose Allow analytics, the site sends page paths to its own analytics endpoint. It counts views and estimates daily visitors using a keyed, rotating daily hash; the full IP address is not stored in analytics records. This feature does not set an analytics cookie or create an advertising profile.",
-            "Choose Reject analytics in the banner to keep the counter from recording visits. Use the Cookie settings button at the bottom of the page to change your choice later. Rejecting analytics does not block forms or school information.",
+            "If you choose Allow analytics, Firebase Analytics (Google Analytics for Firebase) receives page views and page paths, Google Tag Manager loads the configured tag container, and the site's own endpoint counts views and estimates daily visitors using a keyed, rotating daily hash. Tags enabled in that container may process data according to their providers' terms and privacy policies. The school does not store full IP addresses in its visitor records. Google may process data under its own service terms and privacy policy.",
+            "Choose Reject analytics to prevent both analytics services from recording page views. Use the Cookie settings button at the bottom of the page to change your choice later. Rejecting analytics does not block forms or school information.",
           ],
         },
         {
           title: "Third-party services",
           paragraphs: [
-            "Admission and complaint forms may load Cloudflare Turnstile to prevent automated abuse. Administrator login may use Firebase Authentication and Google sign-in. Those providers may set or access necessary storage under their own policies when you use the relevant feature.",
+            "Google Firebase Analytics and Google Tag Manager load only after you allow analytics. Admission and complaint forms may load Cloudflare Turnstile to prevent automated abuse. Administrator login may use Firebase Authentication and Google sign-in. Those providers may process data under their own policies when you use the relevant feature.",
           ],
         },
       ]}

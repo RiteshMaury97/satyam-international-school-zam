@@ -30,8 +30,9 @@ export function CookieConsentBanner() {
         <div>
           <h2 className="m-0 text-base font-bold">Your privacy choices</h2>
           <p className="mb-0 mt-1 max-w-xl text-sm leading-5 text-slate-600">
-            We use essential storage to keep this choice and optional,
-            cookieless visit analytics to understand which pages are useful.
+            We use essential storage to keep this choice. If you allow
+            analytics, we use Google Analytics and our visitor counter to
+            understand which pages are useful.
             Read our{" "}
             <Link
               href="/cookie-policy"
