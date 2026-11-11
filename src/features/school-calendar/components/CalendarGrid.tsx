@@ -6,6 +6,9 @@ import {
   type CalendarEvent,
 } from "@/features/school-calendar/calendar-utils";
 import { CALENDAR_EVENT_TYPE_CONFIG } from "@/features/school-calendar/calendar-config";
+import { CalendarBlank, ChalkboardTeacher, ClipboardText, Confetti, Leaf, UsersThree } from "@phosphor-icons/react";
+
+const icons = { calendar: CalendarBlank, school: ChalkboardTeacher, celebrate: Confetti, exam: ClipboardText, vacation: Leaf, meeting: UsersThree };
 
 const tone: Record<string, string> = {
   red: "border-red-300 bg-red-100 text-red-950",
@@ -24,7 +27,7 @@ export function EventBadge({
   compact?: boolean;
 }) {
   const config = CALENDAR_EVENT_TYPE_CONFIG[type];
-  const Icon = config.icon;
+  const Icon = icons[config.icon];
   return (
     <span
       className={`inline-flex min-w-0 items-center gap-1 rounded-md border px-1.5 py-0.5 font-medium ${tone[config.color]} ${compact ? "text-[10px]" : "text-xs"}`}
@@ -51,14 +54,18 @@ export function CalendarGrid({
   events,
   today,
   selectedDate,
+  focusedDate,
   onSelectDate,
+  onKeyNavigate,
 }: {
   year: number;
   monthIndex: number;
   events: CalendarEvent[];
   today?: string;
   selectedDate?: string;
+  focusedDate?: string;
   onSelectDate?: (date: string) => void;
+  onKeyNavigate?: (date: string, key: string) => void;
 }) {
   const weeks = monthMatrix(year, monthIndex);
   const monthPrefix = `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
@@ -95,7 +102,7 @@ export function CalendarGrid({
         return (
           <div key={weekIndex} className="border-b last:border-b-0">
             <div className="grid grid-cols-7">
-              {week.map((date) => {
+              {week.map((date, column) => {
                 const insideMonth = date.startsWith(monthPrefix);
                 const dayEvents = events.filter(
                   (event) => event.startDate <= date && event.endDate >= date,
@@ -104,12 +111,20 @@ export function CalendarGrid({
                 return (
                   <button
                     key={date}
+                    data-calendar-date={date}
                     type="button"
+                    tabIndex={focusedDate ? (focusedDate === date ? 0 : -1) : undefined}
+                    onKeyDown={(event) => {
+                      if (!onKeyNavigate) return;
+                      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+                      event.preventDefault();
+                      onKeyNavigate?.(date, event.key);
+                    }}
                     onClick={() => onSelectDate?.(date)}
                     disabled={!onSelectDate}
                     aria-label={`${date}, ${dayEvents.length} events`}
                     aria-pressed={selectedDate === date}
-                    className={`min-h-12 border-r p-2 text-left text-sm last:border-r-0 ${dateNum % 7 === 0 || dateNum % 7 === 1 ? "bg-slate-50/70" : ""} ${insideMonth ? "text-slate-900" : "text-slate-300"} ${today === date ? "font-bold text-blue-800 ring-2 ring-inset ring-blue-500" : ""} ${selectedDate === date ? "bg-blue-50" : ""} ${onSelectDate ? "hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600" : "cursor-default"}`}
+                    className={`min-h-12 border-r p-2 text-left text-sm last:border-r-0 ${column === 0 || column === 6 ? "bg-slate-50/70" : ""} ${insideMonth ? "text-slate-900" : "text-slate-300"} ${today === date ? "font-bold text-blue-800 ring-2 ring-inset ring-blue-500" : ""} ${selectedDate === date ? "bg-blue-50" : ""} ${onSelectDate ? "hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600" : "cursor-default"}`}
                   >
                     <span>{dateNum}</span>
                   </button>

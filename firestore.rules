@@ -40,6 +40,12 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // School calendar data is read through the cached server loader and
+    // managed through permission-checked API routes using Firebase Admin.
+    match /calendarEvents/{eventId} {
+      allow read, write: if false;
+    }
+
     match /cbse_notices/{noticeId} {
       allow read: if resource.data.isPublished == true
         && resource.data.status == "published"

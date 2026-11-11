@@ -744,6 +744,7 @@ export function AdminConsole({
                 initialPermissions.includes("calendar")) && (
                 <div className="space-y-10">
                   <SchoolCalendarManager />
+                </div>
               )}
             {tab === "uploads" &&
               (initialSuperadmin || initialPermissions.includes("uploads")) && (

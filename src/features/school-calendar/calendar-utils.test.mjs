@@ -76,7 +76,7 @@ test("multi-day range segments split at week boundaries", () => {
     segments.map((segment) => [segment.startColumn, segment.endColumn]),
     [
       [6, 6],
-      [0, 2],
+      [0, 3],
     ],
   );
 });

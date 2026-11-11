@@ -1,7 +1,7 @@
 import {
   CALENDAR_EVENT_TYPES,
   type CalendarEventType,
-} from "./calendar-config";
+} from "./calendar-config.ts";
 
 export type CalendarSession = { id: string; name: string };
 export type CalendarEvent = {
@@ -195,7 +195,7 @@ export function normalizeCalendarEvent(
   let sessionName =
     sessions.find((session) => session.id === sessionId)?.name || "";
   let legacySessionText = "";
-  if (!sessionId && academicYear) {
+  if (!sessionName && academicYear) {
     const key = normalizeSessionKey(academicYear);
     const matches = key
       ? sessions.filter((session) => normalizeSessionKey(session.name) === key)
@@ -207,6 +207,10 @@ export function normalizeCalendarEvent(
       sessionName = "Legacy / unassigned session";
       legacySessionText = academicYear;
     }
+  }
+  if (legacy && !sessionId && !sessionName) {
+    sessionName = "Legacy / unassigned session";
+    legacySessionText = academicYear;
   }
   return {
     id: String(raw.id ?? ""),

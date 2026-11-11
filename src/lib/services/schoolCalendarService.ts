@@ -1,4 +1,5 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { FieldValue, type DocumentData } from "firebase-admin/firestore";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { listMasterData } from "@/lib/services/masterDataService";
@@ -56,10 +57,9 @@ export async function saveCalendarEvent(
   admin: { uid: string; email?: string },
 ) {
   const db = getFirebaseAdminFirestore();
-  const id =
-    typeof input.id === "string" && input.id
-      ? input.id
-      : db.collection("calendarEvents").doc().id;
+  const editing = typeof input.id === "string" && input.id.length > 0;
+  const signature = [String(input.sessionId), String(input.title).normalize("NFKC").trim().toLocaleLowerCase(), String(input.startDate), String(input.endDate)].join("|");
+  const id = editing ? String(input.id) : `calendar-${createHash("sha256").update(signature).digest("hex").slice(0, 48)}`;
   const [sessions, events, existing] = await Promise.all([
     sessionsForNormalization(),
     listCalendarEvents(),
@@ -71,7 +71,7 @@ export async function saveCalendarEvent(
     { ...input, id, sessionName: session.name },
     sessions,
   );
-  if (isDuplicateCalendarEvent(event, events, id))
+  if (isDuplicateCalendarEvent(event, events, editing ? id : undefined))
     throw new Error(
       "An event with this title and date range already exists in this session.",
     );

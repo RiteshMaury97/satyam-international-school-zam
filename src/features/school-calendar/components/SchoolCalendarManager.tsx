@@ -242,7 +242,6 @@ export function SchoolCalendarManager() {
   );
   const overlappingHoliday =
     !editingId &&
-    draft.type !== "holiday" &&
     holidayOptions.some(
       (event) =>
         event.sessionId === draft.sessionId &&
@@ -265,12 +264,13 @@ export function SchoolCalendarManager() {
     }
     setSaving(true);
     try {
+      const { singleDay, ...eventFields } = draft;
       const response = await fetch("/api/admin/school-calendar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...draft,
-          endDate: draft.singleDay ? draft.startDate : draft.endDate,
+          ...eventFields,
+          endDate: singleDay ? draft.startDate : draft.endDate,
           id: editingId || undefined,
         }),
       });
