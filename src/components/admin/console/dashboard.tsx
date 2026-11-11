@@ -480,12 +480,13 @@ export function AdminConsole({
                   (initialSuperadmin || initialPermissions.includes("academics")) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {([
+                        ["Class groups", "class-groups"], ["Streams", "streams"],
                         ["Classes", "classes"], ["Sections", "sections"],
                         ["Sessions", "sessions"], ["Subjects", "subjects"],
                         ["Designations", "designations"], ["Exam types", "exam-types"],
                         ["Weekdays", "weekdays"], ["Period slots", "period-slots"],
                       ] as const).map(([label, slug]) => (
-                        <Link key={slug} href={`/admin/master-data/${slug}`} onClick={() => setMobileNavOpen(false)} aria-current={initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
+                        <Link key={slug} href={`/admin/master-data/${slug}`} onClick={() => setMobileNavOpen(false)} aria-current={initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
                           {label}
                         </Link>
                       ))}

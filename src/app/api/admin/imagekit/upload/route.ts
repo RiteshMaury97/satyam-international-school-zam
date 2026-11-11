@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { uploadImageKitFile } from "@/lib/imagekit";
+import {
+  CBSE_DOCUMENT_MAX_BYTES,
+  validateCbseDocumentSignature,
+} from "@/features/cbse-curriculum/validation";
 
 export const runtime = "nodejs";
 
@@ -9,7 +13,9 @@ const allowedFolders = new Set([
   "sis-school/staff",
   "sis-school/notices",
   "sis-school/teachers",
+  "sis-school/cbse-curriculum",
 ]);
+const CBSE_FOLDER = "sis-school/cbse-curriculum";
 
 function hasValidFileSignature(type: string, data: Buffer) {
   if (type === "application/pdf")
@@ -45,9 +51,11 @@ export async function POST(request: NextRequest) {
       { error: "Choose a supported upload folder." },
       { status: 400 },
     );
-  if (!(file instanceof File) || file.size <= 0 || file.size > 50 * 1024 * 1024)
+  const isCbseDocument = folder === CBSE_FOLDER;
+  const maxBytes = isCbseDocument ? CBSE_DOCUMENT_MAX_BYTES : 50 * 1024 * 1024;
+  if (!(file instanceof File) || file.size <= 0 || file.size > maxBytes)
     return NextResponse.json(
-      { error: "Choose a non-empty file no larger than 50 MB." },
+      { error: `Choose a non-empty file no larger than ${isCbseDocument ? "20" : "50"} MB.` },
       { status: 400 },
     );
   if (file.name.length > 180 || /[\\/\u0000-\u001f\u007f]/.test(file.name))
@@ -60,6 +68,8 @@ export async function POST(request: NextRequest) {
     ? "calendar"
     : folder === "sis-school/teachers"
       ? "academics"
+      : isCbseDocument
+        ? "academics"
       : "uploads";
   const authorization = await authorizeAdminPermission(permission);
   if ("status" in authorization)
@@ -69,16 +79,30 @@ export async function POST(request: NextRequest) {
     );
 
   const buffer = Buffer.from(await file.arrayBuffer());
-  if (!hasValidFileSignature(file.type, buffer))
+  const sanitizedFileName = file.name
+    .normalize("NFKC")
+    .replace(/[\\/\u0000-\u001f\u007f]/g, "_")
+    .replace(/[^\p{L}\p{N} ._()-]/gu, "_")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^\.+/, "")
+    .slice(0, 150);
+  const cbseFileError = isCbseDocument
+    ? validateCbseDocumentSignature(sanitizedFileName, file.type, buffer)
+    : null;
+  if (
+    (isCbseDocument && cbseFileError) ||
+    (!isCbseDocument && !hasValidFileSignature(file.type, buffer))
+  )
     return NextResponse.json(
-      { error: "The selected file content does not match its file type." },
+      { error: cbseFileError || "The selected file content does not match its file type." },
       { status: 400 },
     );
 
   try {
     const asset = await uploadImageKitFile(
       buffer,
-      file.name,
+      sanitizedFileName,
       folder,
       false,
     );
@@ -89,7 +113,8 @@ export async function POST(request: NextRequest) {
       format: asset.format,
       resource_type: asset.fileType === "image" ? "image" : "raw",
       bytes: asset.size,
-      original_filename: file.name,
+      original_filename: sanitizedFileName,
+      mime_type: file.type,
     });
   } catch (error) {
     console.error("ImageKit admin upload failed:", error);

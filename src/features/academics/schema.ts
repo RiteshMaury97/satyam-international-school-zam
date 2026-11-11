@@ -79,6 +79,21 @@ export const masterDesignationSchema = z.object({
   createdAt: z.string().optional(),
 });
 
+export const masterClassGroupSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  classIds: z.array(z.string().trim().min(1).max(128)).min(1).max(12),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+});
+
+export const masterStreamSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+});
+
 export const masterExamTypeSchema = z.object({
   name: z.string().trim().min(1).max(80),
   isActive: z.boolean().default(true),
@@ -108,6 +123,121 @@ export const masterPeriodSlotSchema = z
     message: "End time must be after start time.",
     path: ["endTime"],
   });
+
+const cbseHttpsUrlSchema = z
+  .string()
+  .trim()
+  .max(2048)
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return (
+        url.protocol === "https:" && !url.username && !url.password
+      );
+    } catch {
+      return false;
+    }
+  }, "Enter a valid HTTPS link without username or password credentials.");
+
+export const CBSE_RESOURCE_TYPE_IDS = [
+  "curriculum",
+  "syllabus",
+  "course-structure",
+  "scheme-of-assessment",
+  "other",
+] as const;
+
+export const CBSE_RESOURCE_TYPES = [
+  { id: "curriculum", label: "Curriculum", icon: "book-open" },
+  { id: "syllabus", label: "Syllabus", icon: "list-checks" },
+  { id: "course-structure", label: "Course Structure", icon: "layout" },
+  { id: "scheme-of-assessment", label: "Scheme of Assessment", icon: "clipboard-check" },
+  { id: "other", label: "Other", icon: "file-text" },
+] as const;
+
+export const cbseDocumentFileSchema = z
+  .object({
+    url: z.string().url().max(2048),
+    fileId: z.string().trim().min(1).max(200),
+    filePath: z.string().trim().min(1).max(500),
+    fileName: z.string().trim().min(1).max(180),
+    size: z.number().int().positive().max(20 * 1024 * 1024),
+    mimeType: z.enum([
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ]),
+  })
+  .strict();
+export type CbseDocumentFile = z.infer<typeof cbseDocumentFileSchema>;
+
+const cbseSourceFieldsSchema = z.object({
+  source: z.enum(["file", "link"]),
+  file: cbseDocumentFileSchema.nullable().default(null),
+  externalUrl: z.string().trim().max(2048).default(""),
+});
+
+function refineCbseSource<T extends z.ZodType>(schema: T) {
+  return schema.superRefine((value, context) => {
+    const source = value as {
+      source: "file" | "link";
+      file: unknown;
+      externalUrl: string;
+    };
+    if (source.source === "file") {
+      if (!source.file)
+        context.addIssue({ code: "custom", path: ["file"], message: "Upload a document." });
+      if (source.externalUrl)
+        context.addIssue({ code: "custom", path: ["externalUrl"], message: "Remove the link when using an uploaded file." });
+    } else {
+      if (source.file)
+        context.addIssue({ code: "custom", path: ["file"], message: "Remove the uploaded document when using a link." });
+      if (!cbseHttpsUrlSchema.safeParse(source.externalUrl).success)
+        context.addIssue({ code: "custom", path: ["externalUrl"], message: "Enter a valid HTTPS link without username or password credentials." });
+    }
+  });
+}
+
+const cbseRecordFieldsSchema = z.object({
+  title: z.string().trim().min(1).max(240),
+  description: z.string().trim().max(5000).default(""),
+  sessionId: z.string().trim().min(1).max(128),
+  streamId: z.string().trim().max(128).nullable().default(null),
+  resourceType: z.enum(CBSE_RESOURCE_TYPE_IDS).default("curriculum"),
+  isPublished: z.boolean().default(false),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+});
+
+const cbseCurriculumBaseSchema = cbseRecordFieldsSchema
+  .extend({ classGroupId: z.string().trim().min(1).max(128) })
+  .extend(cbseSourceFieldsSchema.shape)
+  .strict();
+export const cbseCurriculumSchema = refineCbseSource(cbseCurriculumBaseSchema);
+
+const cbseSyllabusBaseSchema = cbseRecordFieldsSchema
+  .extend({
+    classId: z.string().trim().min(1).max(128),
+    subjectId: z.string().trim().min(1).max(128),
+  })
+  .extend(cbseSourceFieldsSchema.shape)
+  .strict();
+export const cbseSyllabusSchema = refineCbseSource(cbseSyllabusBaseSchema);
+
+export const cbseCurriculumRecordSchema = refineCbseSource(cbseCurriculumBaseSchema.extend({
+  id: z.string().min(1).max(200),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  createdBy: z.string().max(200).default(""),
+}));
+
+export const cbseSyllabusRecordSchema = refineCbseSource(cbseSyllabusBaseSchema.extend({
+  id: z.string().min(1).max(200),
+  classGroupId: z.string().trim().min(1).max(128),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  createdBy: z.string().max(200).default(""),
+}));
 
 export const periodSchema = z
   .object({

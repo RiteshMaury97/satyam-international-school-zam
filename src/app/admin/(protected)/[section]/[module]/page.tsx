@@ -10,6 +10,8 @@ const academicSections = [
   "timetables",
 ] as const;
 const masterDataTypes = {
+  "class-groups": "classGroups",
+  streams: "streams",
   classes: "classes",
   sections: "sections",
   sessions: "sessions",

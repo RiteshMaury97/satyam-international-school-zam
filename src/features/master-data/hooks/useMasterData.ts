@@ -7,12 +7,21 @@ type Store = {
   items: MasterItem[];
   loading: boolean;
   error: string;
+  warning: string;
+  seedReport: string;
   loaded: boolean;
 };
 type DataSource = "admin" | "public";
 const store = new Map<string, Store>();
 const listeners = new Map<string, Set<() => void>>();
-const empty: Store = { items: [], loading: false, error: "", loaded: false };
+const empty: Store = {
+  items: [],
+  loading: false,
+  error: "",
+  warning: "",
+  seedReport: "",
+  loaded: false,
+};
 
 function cacheKey(type: MasterType, source: DataSource) {
   return `${source}:${type}`;
@@ -45,6 +54,8 @@ export async function refreshMasterData(
             .filter((key) => key.startsWith(`${source}:`))
             .map((key) => key.slice(source.length + 1)),
           "classes",
+          "classGroups",
+          "streams",
           "sections",
           "sessions",
           "subjects",
@@ -67,13 +78,29 @@ export async function refreshMasterData(
         const response = await fetch(`${endpoint}?type=${kind}`, {
           cache: source === "admin" ? "no-store" : "force-cache",
         });
-        const result = await response.json();
+        const result = (await response.json()) as {
+          items?: MasterItem[];
+          error?: string;
+          seedWarnings?: string[];
+          seeded?: {
+            classGroups?: Array<{ id: string; name: string; classIds: string[] }>;
+            streamIds?: string[];
+          };
+        };
         if (!response.ok)
           throw new Error(result.error || "Master data could not be loaded.");
         publish(kind, source, {
           items: result.items || [],
           loading: false,
           error: "",
+          warning: (result.seedWarnings || []).join(" "),
+          seedReport:
+            result.seeded &&
+            ((result.seeded.classGroups?.length || 0) +
+              (result.seeded.streamIds?.length || 0) >
+              0)
+              ? `Seeded Class Groups: ${(result.seeded.classGroups || []).map((group) => `${group.name} (${group.id}; classes: ${group.classIds.join(", ")})`).join("; ")}. Streams: ${(result.seeded.streamIds || []).join(", ")}.`
+              : "",
           loaded: true,
         });
       } catch (cause) {
@@ -84,6 +111,8 @@ export async function refreshMasterData(
             cause instanceof Error
               ? cause.message
               : "Master data could not be loaded.",
+          warning: "",
+          seedReport: "",
           loaded: true,
         });
       }

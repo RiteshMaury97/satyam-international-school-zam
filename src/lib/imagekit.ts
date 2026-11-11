@@ -32,6 +32,15 @@ type ImageKitUploadResponse = {
   message?: string;
 };
 
+type ImageKitFileDetails = {
+  fileId?: string;
+  filePath?: string;
+  url?: string;
+  name?: string;
+  size?: number;
+  fileTypeExtension?: string;
+};
+
 function privateKey() {
   const key = process.env.IMAGEKIT_PRIVATE_KEY?.trim();
   if (!key) throw new Error("ImageKit private key is not configured.");
@@ -109,6 +118,24 @@ export async function deleteImageKitFile(fileId: string): Promise<void> {
   );
   if (!response.ok && response.status !== 404)
     throw new Error(`ImageKit file deletion failed (${response.status}).`);
+}
+
+export async function getImageKitFileDetails(
+  fileId: string,
+): Promise<ImageKitFileDetails> {
+  const response = await fetch(
+    `https://api.imagekit.io/v1/files/${encodeURIComponent(fileId)}`,
+    {
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${privateKey()}:`).toString("base64")}`,
+      },
+      cache: "no-store",
+    },
+  );
+  const payload = (await response.json().catch(() => ({}))) as ImageKitFileDetails & { message?: string };
+  if (!response.ok)
+    throw new Error(payload.message || `ImageKit file lookup failed (${response.status}).`);
+  return payload;
 }
 
 export function createImageKitSignedUrl(

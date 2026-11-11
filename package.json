@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "check:validation": "tsx scripts/check-validation-coverage.ts",
     "test:careers": "node --experimental-strip-types src/features/careers/schemas/index.test.mjs",
+    "test:cbse": "node --experimental-strip-types src/features/cbse-curriculum/validation.test.ts",
     "seed:pages": "tsx scripts/seed-pages.ts",
     "seed:admin": "tsx scripts/seed-admin.ts",
     "audit:release": "node scripts/release-audit.mjs"

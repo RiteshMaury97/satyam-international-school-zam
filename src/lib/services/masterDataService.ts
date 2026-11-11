@@ -3,17 +3,25 @@ import type { Firestore } from "firebase-admin/firestore";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import {
   masterClassSchema,
+  masterClassGroupSchema,
   masterDesignationSchema,
   masterExamTypeSchema,
   masterPeriodSlotSchema,
   masterSectionSchema,
   masterSessionSchema,
+  masterStreamSchema,
   masterSubjectSchema,
   masterWeekdaySchema,
 } from "@/features/academics/schema";
+import {
+  activeGroupForClass,
+  validateClassGroupMembership as validateClassGroupRecord,
+} from "@/features/cbse-curriculum/validation";
 
 export const masterTypes = [
   "classes",
+  "classGroups",
+  "streams",
   "sections",
   "sessions",
   "subjects",
@@ -32,6 +40,8 @@ export type MasterItem = Record<string, unknown> & {
 
 const schemas = {
   classes: masterClassSchema,
+  classGroups: masterClassGroupSchema,
+  streams: masterStreamSchema,
   sections: masterSectionSchema,
   sessions: masterSessionSchema,
   subjects: masterSubjectSchema,
@@ -62,6 +72,8 @@ const seedNames = {
 
 const referenceKeys: Record<MasterType, string[]> = {
   classes: ["classId", "classIds"],
+  classGroups: ["classGroupId", "classGroupIds"],
+  streams: ["streamId", "streamIds"],
   sections: ["sectionId", "sectionIds"],
   sessions: ["sessionId", "sessionIds"],
   subjects: ["subjectId", "subjectIds"],
@@ -74,6 +86,7 @@ const referenceKeys: Record<MasterType, string[]> = {
 const watchedCollections: Record<MasterType, string[]> = {
   classes: [
     "classes",
+    "classGroups",
     "timetables",
     "examTimetables",
     "admissionEnquiries",
@@ -84,6 +97,8 @@ const watchedCollections: Record<MasterType, string[]> = {
     "calendarEvents",
     "cbse_notices",
   ],
+  classGroups: ["cbseCurricula", "cbseSyllabi"],
+  streams: ["cbseCurricula", "cbseSyllabi"],
   sections: [
     "classes",
     "timetables",
@@ -139,17 +154,20 @@ async function seedNamesIfMissing(
   db: Firestore,
   type: MasterType,
   names: readonly string[],
-) {
+): Promise<string[]> {
   const collection = db.collection(type);
   const snapshot = await collection.get();
   const existing = new Set(
     snapshot.docs.map((doc) => normalize(doc.data().name)),
   );
+  const existingIds = new Set(snapshot.docs.map((doc) => doc.id));
   const batch = db.batch();
+  const createdIds: string[] = [];
   const now = new Date().toISOString();
   for (const [index, name] of names.entries()) {
-    if (existing.has(normalize(name))) continue;
     const id = toDocumentId(name);
+    if (existing.has(normalize(name)) || existingIds.has(id)) continue;
+    createdIds.push(id);
     batch.set(collection.doc(id), {
       name,
       order: index + 1,
@@ -164,15 +182,87 @@ async function seedNamesIfMissing(
     });
   }
   await batch.commit();
+  return createdIds;
+}
+
+async function seedCbseClassGroups(db: Firestore) {
+  const seededStreamIds = await seedNamesIfMissing(db, "streams", [
+    "Science",
+    "Commerce",
+    "Humanities",
+  ]);
+  const classes = await db.collection("classes").get();
+  const classIdByName = new Map(
+    classes.docs
+      .filter((doc) => doc.data().isActive !== false)
+      .map((doc) => [normalize(doc.data().name), doc.id]),
+  );
+  const groups = [
+    { name: "Secondary (Class 9-10)", classNames: ["Class 9", "Class 10"], order: 1 },
+    { name: "Senior Secondary (Class 11-12)", classNames: ["Class 11", "Class 12"], order: 2 },
+  ];
+  const collection = db.collection("classGroups");
+  const existing = await collection.get();
+  const existingNames = new Set(existing.docs.map((doc) => normalize(doc.data().name)));
+  const existingIds = new Set(existing.docs.map((doc) => doc.id));
+  const existingGroups = existing.docs.map((doc) => ({
+    id: doc.id,
+    classIds: Array.isArray(doc.data().classIds) ? (doc.data().classIds as string[]) : [],
+    isActive: doc.data().isActive !== false,
+  }));
+  const batch = db.batch();
+  const seededGroupIds: string[] = [];
+  const missingClassNames: string[] = [];
+  const conflicts: string[] = [];
+  const now = new Date().toISOString();
+  for (const group of groups) {
+    const id = toDocumentId(group.name);
+    if (existingNames.has(normalize(group.name)) || existingIds.has(id)) continue;
+    const classIds = group.classNames.flatMap((name) => {
+      const id = classIdByName.get(normalize(name));
+      if (!id) missingClassNames.push(name);
+      return id ? [id] : [];
+    });
+    if (classIds.length !== group.classNames.length) continue;
+    const occupied = existingGroups.find(
+      (item) => item.isActive && classIds.some((id) => item.classIds.includes(id)),
+    );
+    if (occupied) {
+      conflicts.push(`${group.name} was not seeded because one or more classes are already in an active group.`);
+      continue;
+    }
+    batch.create(collection.doc(id), {
+      name: group.name,
+      classIds,
+      order: group.order,
+      isActive: true,
+      createdAt: now,
+    });
+    seededGroupIds.push(id);
+  }
+  if (seededGroupIds.length) await batch.commit();
+  return { seededGroupIds, seededStreamIds, missingClassNames: [...new Set(missingClassNames)], conflicts };
+}
+
+export async function ensureCbseMasterDataDefaults() {
+  return seedCbseClassGroups(getFirebaseAdminFirestore());
 }
 
 export async function ensureMasterDataDefaults() {
   const db = getFirebaseAdminFirestore();
+  const classesBeforeDefaults = await db.collection("classes").get();
   await Promise.all(
-    Object.entries(seedNames).map(([type, names]) =>
+    Object.entries(seedNames)
+      .filter(
+        ([type]) =>
+          type !== "classes" || classesBeforeDefaults.empty,
+      )
+      .map(([type, names]) =>
       seedNamesIfMissing(db, type as MasterType, names),
-    ),
+      ),
   );
+
+  const cbseSeedStatus = await ensureCbseMasterDataDefaults();
 
   const sessionCollection = db.collection("sessions");
   await db.runTransaction(async (transaction) => {
@@ -279,6 +369,8 @@ export async function ensureMasterDataDefaults() {
   }
   if (designations.size)
     await seedNamesIfMissing(db, "designations", [...designations.values()]);
+
+  return cbseSeedStatus;
 }
 
 export async function listMasterData(type: MasterType, includeInactive = true) {
@@ -309,6 +401,8 @@ export async function findMasterDataUsage(
       "classApplyingFor",
       "classSection",
     ],
+    classGroups: [],
+    streams: [],
     sections: ["section", "classSection"],
     sessions: ["academicYear", "session"],
     subjects: [],
@@ -400,8 +494,43 @@ async function assertUnique(
   if (duplicate) throw new Error(`“${name}” already exists in ${type}.`);
 }
 
+async function assertClassGroupMembership(
+  value: Record<string, unknown>,
+  id?: string,
+) {
+  const classIds = value.classIds as string[];
+  const db = getFirebaseAdminFirestore();
+  const [classDocs, groupSnapshot] = await Promise.all([
+    Promise.all(
+    classIds.map((classId) => db.collection("classes").doc(classId).get()),
+    ),
+    db.collection("classGroups").get(),
+  ]);
+  const classes = classDocs.map((doc) => ({
+    id: doc.id,
+    name: String(doc.data()?.name || ""),
+    isActive: doc.exists && doc.data()?.isActive !== false,
+  }));
+  const groups = groupSnapshot.docs.map((doc) => ({
+    id: doc.id,
+    name: String(doc.data().name || ""),
+    classIds: Array.isArray(doc.data().classIds)
+      ? (doc.data().classIds as string[])
+      : [],
+    isActive: doc.data().isActive !== false,
+  }));
+  if (value.isActive === false) {
+    const error = validateClassGroupRecord(classIds, classes, [], id);
+    if (error) throw new Error(error);
+    return;
+  }
+  const error = validateClassGroupRecord(classIds, classes, groups, id);
+  if (error) throw new Error(error);
+}
+
 export async function createMasterData(type: MasterType, value: unknown) {
   const data = parseMaster(type, value);
+  if (type === "classGroups") await assertClassGroupMembership(data);
   await assertUnique(
     type,
     String(data.name),
@@ -452,6 +581,28 @@ export async function updateMasterData(
   value: unknown,
 ) {
   const data = parseMaster(type, value);
+  if (type === "classGroups")
+    await assertClassGroupMembership(data, id);
+  if (type === "classes" && data.isActive === false) {
+    const groups = await getFirebaseAdminFirestore()
+      .collection("classGroups")
+      .get();
+    const activeGroup = activeGroupForClass(
+      groups.docs.map((group) => ({
+        id: group.id,
+        name: String(group.data().name || ""),
+        classIds: Array.isArray(group.data().classIds)
+          ? (group.data().classIds as string[])
+          : [],
+        isActive: group.data().isActive !== false,
+      })),
+      id,
+    );
+    if (activeGroup)
+      throw new Error(
+        "This class belongs to an active Class Group. Deactivate or edit the Class Group before deactivating this class.",
+      );
+  }
   await assertUnique(
     type,
     String(data.name),

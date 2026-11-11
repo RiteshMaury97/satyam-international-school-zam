@@ -23,6 +23,7 @@ type Field = {
   key: string;
   label: string;
   type?: "text" | "number" | "date" | "checkbox" | "multiselect";
+  optionsType?: MasterType;
   required?: boolean;
 };
 type Config = {
@@ -33,6 +34,31 @@ type Config = {
 };
 
 const configs: Config[] = [
+  {
+    type: "classGroups",
+    label: "Class groups",
+    fields: [
+      { key: "name", label: "Class group", required: true },
+      {
+        key: "classIds",
+        label: "Classes in group",
+        type: "multiselect",
+        optionsType: "classes",
+        required: true,
+      },
+      { key: "order", label: "Display order", type: "number" },
+      { key: "isActive", label: "Active", type: "checkbox" },
+    ],
+  },
+  {
+    type: "streams",
+    label: "Streams",
+    fields: [
+      { key: "name", label: "Stream", required: true },
+      { key: "order", label: "Display order", type: "number" },
+      { key: "isActive", label: "Active", type: "checkbox" },
+    ],
+  },
   {
     type: "classes",
     label: "Classes",
@@ -130,6 +156,7 @@ const initialValue: Record<string, unknown> = {
   isActive: true,
   order: 0,
   sectionIds: [],
+  classIds: [],
   periodNo: 1,
   startTime: "",
   endTime: "",
@@ -156,6 +183,7 @@ export function MasterDataManager({
   const config = configs.find((item) => item.type === selectedType)!;
   const data = useMasterData(selectedType, false);
   const sectionOptions = useMasterData("sections", false);
+  const classOptions = useMasterData("classes", false);
   const { toast } = useToast();
   const filtered = useMemo(
     () =>
@@ -175,13 +203,14 @@ export function MasterDataManager({
         key: field.key,
         label: field.label,
         render: (item: MasterItem) =>
-          field.key === "sectionIds"
-            ? Array.isArray(item.sectionIds)
-              ? (item.sectionIds as string[])
-                  .map(
-                    (id) =>
-                      sectionOptions.items.find((section) => section.id === id)
-                        ?.name || id,
+          field.key === "sectionIds" || field.key === "classIds"
+            ? Array.isArray(item[field.key])
+              ? (item[field.key] as string[])
+                  .map((id) =>
+                    (field.key === "sectionIds"
+                      ? sectionOptions.items
+                      : classOptions.items
+                    ).find((option) => option.id === id)?.name || id,
                   )
                   .join(", ") || "—"
               : "—"
@@ -466,9 +495,7 @@ export function MasterDataManager({
           aria-label="Master data types"
         >
           {configs
-            .filter(
-              (item) => item.type !== "weekdays" && item.type !== "periodSlots",
-            )
+            .filter((item) => item.type !== "weekdays")
             .map((item) => (
               <button
                 key={item.type}
@@ -479,21 +506,16 @@ export function MasterDataManager({
                   setSelectedType(item.type);
                   startNew();
                 }}
-                className={`rounded-lg px-4 py-2 text-sm font-semibold ${selectedType === item.type ? "bg-orange-600 text-white" : "bg-slate-100 text-slate-700"}`}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${selectedType === item.type ? "bg-orange-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-orange-50 hover:text-orange-700"}`}
               >
                 {item.label}
               </button>
             ))}
           <div
-            className="flex gap-1 rounded-lg bg-slate-100 p-1"
-            aria-label="Weekdays and period slots"
+            className="ml-1 border-l border-slate-200 pl-2"
+            aria-label="Additional master data"
           >
-            {(
-              [
-                ["weekdays", "Weekdays"],
-                ["periodSlots", "Period slots"],
-              ] as const
-            ).map(([type, label]) => (
+            {([["weekdays", "Weekdays"]] as const).map(([type, label]) => (
               <button
                 key={type}
                 type="button"
@@ -503,7 +525,7 @@ export function MasterDataManager({
                   setSelectedType(type);
                   startNew();
                 }}
-                className={`rounded-md px-3 py-1 text-xs font-semibold ${selectedType === type ? "bg-orange-600 text-white" : "text-slate-700"}`}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${selectedType === type ? "bg-orange-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-orange-50 hover:text-orange-700"}`}
               >
                 {label}
               </button>
@@ -531,6 +553,29 @@ export function MasterDataManager({
             onChange={setSearch}
             placeholder={`Search ${config.label.toLocaleLowerCase()}…`}
           />
+          {selectedType === "classGroups" && data.warning && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+            >
+              <span>{data.warning}</span>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void data.refresh()}
+              >
+                Re-run seed
+              </Button>
+            </div>
+          )}
+          {selectedType === "classGroups" && data.seedReport && (
+            <p
+              role="status"
+              className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950"
+            >
+              {data.seedReport}
+            </p>
+          )}
           {data.error && (
             <p
               role="alert"

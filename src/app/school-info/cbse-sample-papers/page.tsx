@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ArrowSquareOut, GraduationCap } from "@phosphor-icons/react/dist/ssr";
+import { GraduationCap } from "@phosphor-icons/react/dist/ssr";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 
 export const metadata: Metadata = {
@@ -14,19 +14,16 @@ const paperLinks = [
     title: "Class 10 Sample Papers & Marking Schemes",
     description:
       "Download subject-wise CBSE Class 10 sample question papers and marking schemes for 2026–27.",
-    href: "https://cbseacademic.nic.in/sqp_classx_2026-27.html",
   },
   {
     title: "Class 12 Sample Papers & Marking Schemes",
     description:
       "Download subject-wise CBSE Class 12 sample question papers and marking schemes for 2026–27.",
-    href: "https://cbseacademic.nic.in/SQP_CLASSXII_2026-27.html",
   },
   {
     title: "Previous Session Sample Papers",
     description:
       "Browse CBSE sample question papers from earlier academic sessions.",
-    href: "https://cbseacademic.nic.in/sqp_archive.html",
   },
 ];
 
@@ -68,13 +65,8 @@ export default function CbseSamplePapersPage() {
         </div>
         <ul className="grid list-none gap-4 p-0 md:grid-cols-2">
           {paperLinks.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex h-full items-start justify-between gap-4 rounded-2xl border border-border-default bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-brand-action hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action"
-              >
+            <li key={link.title}>
+              <div className="flex h-full items-start gap-4 rounded-2xl border border-border-default bg-white p-6 shadow-sm">
                 <span>
                   <span className="block font-bold text-brand-deep group-hover:text-brand-action">
                     {link.title}
@@ -83,18 +75,13 @@ export default function CbseSamplePapersPage() {
                     {link.description}
                   </span>
                 </span>
-                <ArrowSquareOut
-                  size={19}
-                  className="mt-0.5 shrink-0 text-text-muted"
-                  aria-hidden="true"
-                />
-              </a>
+              </div>
             </li>
           ))}
         </ul>
         <p className="mt-8 border-t border-border-default pt-5 text-sm leading-6 text-text-muted">
-          These resources are published by CBSE and open in a new tab. Please
-          check the CBSE Academic website for the latest papers and updates.
+          Please contact the school office for current sample papers and
+          marking schemes.
         </p>
       </div>
     </main>
