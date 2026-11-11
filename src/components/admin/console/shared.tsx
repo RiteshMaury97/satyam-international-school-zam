@@ -19,6 +19,7 @@ export type Tab =
   | "gallery"
   | "staff"
   | "academics"
+  | "masterData"
   | "disclosure"
   | "roles";
 export type RecordData = Record<string, unknown>;
@@ -52,11 +53,12 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "cbseNotices", label: "CBSE Notice Management" },
   { id: "settings", label: "Settings" },
   { id: "news", label: "School Notices" },
-  { id: "calendar", label: "Calendar & notices" },
+  { id: "calendar", label: "School Calendar" },
   { id: "uploads", label: "Uploads" },
   { id: "gallery", label: "Gallery" },
   { id: "staff", label: "Staff" },
   { id: "academics", label: "Academics" },
+  { id: "masterData", label: "Master Data" },
   { id: "roles", label: "Users & roles" },
 ];
 

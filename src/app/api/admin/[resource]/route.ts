@@ -5,7 +5,7 @@ import type { AdminPermission } from "@/lib/admin-permissions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { generalEnquirySchema } from "@/lib/contact-form-schemas";
-import { adminCalendarEventSchema, adminDeleteContentQuerySchema, adminDisclosureSchema, adminGalleryAlbumSchema, adminGalleryPhotoRecordSchema, adminGalleryPhotoSchema, adminGallerySchema, adminMediaAssetSchema, adminNewsSchema, adminNoticeArchiveSchema, adminPageSchema, adminSchoolNoticeSchema, adminSiteSettingsSchema, adminStaffSchema, adminSubmissionQuerySchema, adminSubmissionStatusSchema } from "@/lib/validation/admin";
+import { adminCalendarEventSchema, adminLegacyCalendarEventSchema, adminDeleteContentQuerySchema, adminDisclosureSchema, adminGalleryAlbumSchema, adminGalleryPhotoRecordSchema, adminGalleryPhotoSchema, adminGallerySchema, adminMediaAssetSchema, adminNewsSchema, adminNoticeArchiveSchema, adminPageSchema, adminSchoolNoticeSchema, adminSiteSettingsSchema, adminStaffSchema, adminSubmissionQuerySchema, adminSubmissionStatusSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { adminResourceParamsSchema } from "@/lib/validation/api-inputs";
 
@@ -330,7 +330,7 @@ export async function POST(
   const validationSchemas = {
     settings: adminSiteSettingsSchema,
     "submission-status": adminSubmissionStatusSchema,
-    calendarEvents: adminCalendarEventSchema,
+    calendarEvents: adminCalendarEventSchema.or(adminLegacyCalendarEventSchema),
     gallery: adminGallerySchema,
     galleryAlbums: adminGalleryAlbumSchema,
     galleryPhotos: adminGalleryPhotoRecordSchema,

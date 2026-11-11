@@ -12,6 +12,7 @@ import type {
   Teacher,
 } from "@/features/academics/schema";
 import { TimetableManager } from "@/features/academics/components/TimetableManager";
+import { readSpreadsheetRows } from "@/lib/spreadsheet";
 
 type Section = "teachers" | "subjects" | "classes" | "timetables";
 type TeacherDraft = Omit<Teacher, "id" | "createdAt">;
@@ -217,14 +218,7 @@ export function AcademicsManager({
     setNotice("");
     setImportRows([]);
     try {
-      if (file.size > 10 * 1024 * 1024)
-        throw new Error("Choose a spreadsheet smaller than 10 MB.");
-      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      if (!sheet) throw new Error("The spreadsheet has no worksheet.");
-      const values = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, {
-        defval: "",
-      });
+      const values = await readSpreadsheetRows(file);
       const rows = values.map((row, index) => {
         const normalized = Object.fromEntries(
           Object.entries(row).map(([key, value]) => [

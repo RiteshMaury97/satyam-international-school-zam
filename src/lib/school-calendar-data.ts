@@ -1,6 +1,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { listMasterData } from "@/lib/services/masterDataService";
+import { normalizeCalendarEvent, type CalendarEvent } from "@/features/school-calendar/calendar-utils";
 
 export type SchoolCalendarItem = {
   id: string;
@@ -20,33 +22,26 @@ export type SchoolCalendarItem = {
   pinned?: boolean;
 };
 
+export type PublicCalendarEvent = CalendarEvent;
+
 function value(data: Record<string, unknown>, key: string): string {
   return typeof data[key] === "string" ? (data[key] as string).trim() : "";
 }
 
 export const getPublicCalendarEvents = unstable_cache(
-  async (): Promise<SchoolCalendarItem[]> => {
-    const snapshot = await getFirebaseAdminFirestore()
-      .collection("calendarEvents")
-      .where("published", "==", true)
-      .get();
+  async (): Promise<PublicCalendarEvent[]> => {
+    const [snapshot, masterSessions] = await Promise.all([
+      getFirebaseAdminFirestore().collection("calendarEvents").get(),
+      listMasterData("sessions"),
+    ]);
+    const sessions = masterSessions.map(({ id, name }) => ({ id, name }));
     return snapshot.docs
-      .map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          title: value(data, "title"),
-          date: value(data, "date"),
-          type: value(data, "type") || "Event",
-          description: value(data, "description"),
-          academicYear: value(data, "academicYear"),
-        };
-      })
-      .filter((event) => event.title && event.date)
-      .sort((a, b) => a.date.localeCompare(b.date));
+      .map((doc) => normalizeCalendarEvent({ ...doc.data(), id: doc.id }, sessions))
+      .filter((event) => event.title && event.startDate && event.isPublished && event.isActive)
+      .sort((a, b) => a.startDate.localeCompare(b.startDate));
   },
   ["school-calendar-events"],
-  { revalidate: 3600, tags: ["school-calendar"] },
+  { revalidate: 3600, tags: ["school-calendar", "master-data"] },
 );
 
 export const getPublicNotices = unstable_cache(

@@ -9,6 +9,16 @@ const academicSections = [
   "classes",
   "timetables",
 ] as const;
+const masterDataTypes = {
+  classes: "classes",
+  sections: "sections",
+  sessions: "sessions",
+  subjects: "subjects",
+  designations: "designations",
+  "exam-types": "examTypes",
+  weekdays: "weekdays",
+  "period-slots": "periodSlots",
+} as const;
 
 export default async function AdminAcademicModulePage({
   params,
@@ -16,9 +26,11 @@ export default async function AdminAcademicModulePage({
   params: Promise<{ section: string; module: string }>;
 }) {
   const { section, module } = await params;
+  const academicSection = academicSections.find((value) => value === module);
+  const masterDataType = masterDataTypes[module as keyof typeof masterDataTypes];
   if (
-    section !== "academics" ||
-    !academicSections.includes(module as (typeof academicSections)[number])
+    !(section === "academics" && academicSection) &&
+    !(section === "master-data" && masterDataType)
   ) {
     notFound();
   }
@@ -34,8 +46,9 @@ export default async function AdminAcademicModulePage({
       initialAdminEmail={admin.email || "School administrator"}
       initialPermissions={access.permissions}
       initialSuperadmin={access.superadmin}
-      initialTab="academics"
-      initialAcademicSection={module as (typeof academicSections)[number]}
+      initialTab={section === "academics" ? "academics" : "masterData"}
+      initialAcademicSection={section === "academics" ? academicSection : undefined}
+      initialMasterDataType={section === "master-data" ? masterDataType : undefined}
     />
   );
 }

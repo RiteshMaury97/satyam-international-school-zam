@@ -129,7 +129,7 @@ export const adminSiteSettingsSchema = z
   })
   .strict();
 
-export const adminCalendarEventSchema = z
+export const adminLegacyCalendarEventSchema = z
   .object({
     ...recordBase,
     title: boundedText(200).min(1),
@@ -140,6 +140,38 @@ export const adminCalendarEventSchema = z
     order: optionalOrder,
   })
   .strict();
+
+const realCalendarDate = z.iso.date();
+const calendarTime = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal(""));
+export const adminCalendarEventSchema = z
+  .object({
+    id: boundedId.optional(),
+    title: boundedText(200).min(1),
+    description: boundedText(2000).optional().default(""),
+    type: z.enum(["holiday", "event", "exam", "vacation", "meeting", "other"]),
+    startDate: realCalendarDate,
+    endDate: realCalendarDate,
+    isAllDay: z.boolean().default(true),
+    startTime: calendarTime.optional().default(""),
+    endTime: calendarTime.optional().default(""),
+    sessionId: boundedId,
+    classIds: z.array(boundedId).max(100).default([]),
+    isPublished: z.boolean().default(false),
+    isActive: z.boolean().default(true),
+  })
+  .strict()
+  .refine((event) => event.endDate >= event.startDate, {
+    message: "End date must be on or after start date.",
+    path: ["endDate"],
+  })
+  .refine(
+    (event) => event.isAllDay || Boolean(event.startTime && event.endTime),
+    { message: "Enter both times for a timed event.", path: ["startTime"] },
+  )
+  .refine(
+    (event) => !event.startTime || !event.endTime || event.endTime > event.startTime,
+    { message: "End time must be later than start time.", path: ["endTime"] },
+  );
 
 export const adminGallerySchema = z
   .object({

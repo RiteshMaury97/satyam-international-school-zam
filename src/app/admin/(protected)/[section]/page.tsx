@@ -15,10 +15,12 @@ const sections: Record<
   settings: { tab: "settings", permission: "settings" },
   news: { tab: "news", permission: "calendar" },
   "calendar-notices": { tab: "calendar", permission: "calendar" },
+  "school-calendar": { tab: "calendar", permission: "calendar" },
   uploads: { tab: "uploads", permission: "uploads" },
   gallery: { tab: "gallery", permission: "gallery" },
   staff: { tab: "staff", permission: "staff" },
   academics: { tab: "academics", permission: "academics" },
+  "master-data": { tab: "masterData", permission: "academics" },
   roles: { tab: "roles", superadmin: true },
 };
 
@@ -49,6 +51,7 @@ export default async function AdminSectionPage({
       initialSuperadmin={access.superadmin}
       initialTab={config.tab}
       initialAcademicSection={section === "academics" ? "teachers" : undefined}
+      initialMasterDataType={section === "master-data" ? "classes" : undefined}
     />
   );
 }

@@ -22,6 +22,10 @@ function formatDate(value: string) {
       });
 }
 
+function formatRange(start: string, end: string) {
+  return start === end ? formatDate(start) : `${formatDate(start)} – ${formatDate(end)}`;
+}
+
 export default async function AcademicCalendarPage() {
   let events = [] as Awaited<ReturnType<typeof getPublicCalendarEvents>>;
   try {
@@ -55,7 +59,7 @@ export default async function AcademicCalendarPage() {
               >
                 <div className="flex items-center gap-2 font-semibold text-brand-action">
                   <CalendarBlank size={20} />
-                  {formatDate(event.date)}
+                  {formatRange(event.startDate, event.endDate)}
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -65,9 +69,9 @@ export default async function AcademicCalendarPage() {
                     <span className="rounded-full bg-background-secondary px-3 py-1 text-xs font-semibold text-text-secondary">
                       {event.type}
                     </span>
-                    {event.academicYear && (
+                    {event.sessionName && (
                       <span className="text-xs text-text-muted">
-                        {event.academicYear}
+                        {event.legacySessionText ? `${event.sessionName}: ${event.legacySessionText}` : event.sessionName}
                       </span>
                     )}
                   </div>

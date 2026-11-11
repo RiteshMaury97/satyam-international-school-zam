@@ -34,6 +34,81 @@ export const classSchema = z.object({
   order: z.number().int().min(0).max(10000).default(0),
 });
 
+export const masterClassSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  sectionIds: z.array(z.string().trim().min(1).max(128)).max(30).default([]),
+  // Retained while the legacy class.section field is migrated in Phase 2.
+  section: z.string().trim().max(30).default(""),
+  order: z.number().int().min(0).max(10000).default(0),
+  isActive: z.boolean().default(true),
+  createdAt: z.string().optional(),
+});
+
+export const masterSubjectSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  code: z.string().trim().min(1).max(30).transform((value) => value.toUpperCase()),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+});
+
+export const masterSectionSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+});
+
+export const masterSessionSchema = z.object({
+  name: z.string().trim().min(4).max(20),
+  startDate: z.string().max(20).default(""),
+  endDate: z.string().max(20).default(""),
+  isCurrent: z.boolean().default(false),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+}).refine((session) => !session.isCurrent || session.isActive, {
+  message: "The current session must be active.",
+  path: ["isActive"],
+});
+
+export const masterDesignationSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+});
+
+export const masterExamTypeSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+});
+
+export const masterWeekdaySchema = z.object({
+  name: z.string().trim().min(1).max(20),
+  code: z.string().trim().min(1).max(10),
+  isActive: z.boolean().default(true),
+  order: z.number().int().min(0).max(10000).default(0),
+  createdAt: z.string().optional(),
+});
+
+export const masterPeriodSlotSchema = z
+  .object({
+    name: z.string().trim().min(1).max(60),
+    periodNo: z.number().int().min(1).max(24),
+    startTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    endTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+    isActive: z.boolean().default(true),
+    order: z.number().int().min(0).max(10000).default(0),
+    createdAt: z.string().optional(),
+  })
+  .refine((slot) => slot.startTime < slot.endTime, {
+    message: "End time must be after start time.",
+    path: ["endTime"],
+  });
+
 export const periodSchema = z
   .object({
     periodNo: z.number().int().min(1).max(16),

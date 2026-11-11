@@ -29,6 +29,9 @@ import { RoleManagementPanel } from "./role-management";
 import { CbseNoticesManager } from "./cbse-notices-manager";
 import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
 import { AcademicsManager } from "@/features/academics/components/AcademicsManager";
+import { MasterDataManager } from "@/features/master-data/components/MasterDataManager";
+import { SchoolCalendarManager } from "@/features/school-calendar/components/SchoolCalendarManager";
+import type { MasterType } from "@/lib/services/masterDataService";
 import type { AdminPermission } from "@/lib/admin-permissions";
 import Image from "next/image";
 import {
@@ -60,6 +63,7 @@ export function AdminConsole({
   initialSubmissionType,
   initialAcademicSection,
   initialTimetableSection,
+  initialMasterDataType,
 }: {
   initialAdminEmail: string;
   initialPermissions: AdminPermission[];
@@ -68,9 +72,11 @@ export function AdminConsole({
   initialSubmissionType?: string;
   initialAcademicSection?: "teachers" | "subjects" | "classes" | "timetables";
   initialTimetableSection?: "weekly" | "exam";
+  initialMasterDataType?: MasterType;
 }) {
   const tabPermission: Partial<Record<Tab, AdminPermission>> = {
     academics: "academics",
+    masterData: "academics",
     careers: "careers",
     overview: "overview",
     submissions: "submissions",
@@ -118,6 +124,7 @@ export function AdminConsole({
     gallery: ImageIcon,
     staff: UsersThree,
     academics: CalendarBlank,
+    masterData: List,
     disclosure: BookOpen,
     roles: Shield,
   };
@@ -380,11 +387,12 @@ export function AdminConsole({
               content: "/admin/pages",
               settings: "/admin/settings",
               news: "/admin/news",
-              calendar: "/admin/calendar-notices",
+              calendar: "/admin/school-calendar",
               uploads: "/admin/uploads",
               gallery: "/admin/gallery",
               staff: "/admin/staff",
               academics: "/admin/academics/teachers",
+              masterData: "/admin/master-data/classes",
               disclosure: "/admin/disclosure",
               roles: "/admin/users",
             };
@@ -463,6 +471,21 @@ export function AdminConsole({
                         ["Exam timetable", "timetables/exam"],
                       ] as const).map(([label, section]) => (
                         <Link key={section} href={`/admin/academics/${section}`} onClick={() => setMobileNavOpen(false)} aria-current={(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
+                          {label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                {item.id === "masterData" &&
+                  (initialSuperadmin || initialPermissions.includes("academics")) && (
+                    <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                      {([
+                        ["Classes", "classes"], ["Sections", "sections"],
+                        ["Sessions", "sessions"], ["Subjects", "subjects"],
+                        ["Designations", "designations"], ["Exam types", "exam-types"],
+                        ["Weekdays", "weekdays"], ["Period slots", "period-slots"],
+                      ] as const).map(([label, slug]) => (
+                        <Link key={slug} href={`/admin/master-data/${slug}`} onClick={() => setMobileNavOpen(false)} aria-current={initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
                           {label}
                         </Link>
                       ))}
@@ -720,30 +743,7 @@ export function AdminConsole({
               (initialSuperadmin ||
                 initialPermissions.includes("calendar")) && (
                 <div className="space-y-10">
-                  <section>
-                    <h2 className="mb-2 text-xl font-semibold">
-                      Academic calendar and holidays
-                    </h2>
-                    <p className="mb-4 text-sm text-text-muted">
-                      Create one record per event. Set type to Holiday for
-                      school holidays; use the ISO date format YYYY-MM-DD.
-                      Published records appear on the public calendar.
-                    </p>
-                    <JsonRecordManager
-                      resource="calendarEvents"
-                      title="Calendar event"
-                      fields={[
-                        "title",
-                        "date",
-                        "type",
-                        "description",
-                        "academicYear",
-                        "order",
-                      ]}
-                      onSaved={revalidate}
-                    />
-                  </section>
-                </div>
+                  <SchoolCalendarManager />
               )}
             {tab === "uploads" &&
               (initialSuperadmin || initialPermissions.includes("uploads")) && (
@@ -810,6 +810,10 @@ export function AdminConsole({
             {tab === "academics" &&
               (initialSuperadmin || initialPermissions.includes("academics")) && (
                   <AcademicsManager initialSection={initialAcademicSection} initialTimetableSection={initialTimetableSection} />
+              )}
+            {tab === "masterData" &&
+              (initialSuperadmin || initialPermissions.includes("academics")) && (
+                <MasterDataManager initialType={initialMasterDataType} />
               )}
             {tab === "disclosure" &&
               (initialSuperadmin ||

@@ -32,6 +32,7 @@ import { tabs, type Tab } from "./console/shared";
 const icons = {
   careers: Briefcase,
   academics: CalendarBlank,
+  masterData: List,
   overview: House,
   submissions: ClipboardText,
   cbseNotices: BellRinging,
@@ -59,6 +60,7 @@ const permissionByTab: Partial<Record<Tab, AdminPermission>> = {
   gallery: "gallery",
   staff: "staff",
   academics: "academics",
+  masterData: "academics",
   disclosure: "disclosure",
 };
 
@@ -93,11 +95,12 @@ export function AdminProfileShell({
     content: "/admin/pages",
     settings: "/admin/settings",
     news: "/admin/news",
-    calendar: "/admin/calendar-notices",
+    calendar: "/admin/school-calendar",
     uploads: "/admin/uploads",
     gallery: "/admin/gallery",
     staff: "/admin/staff",
     academics: "/admin/academics/teachers",
+    masterData: "/admin/master-data/classes",
     disclosure: "/admin/disclosure",
     roles: "/admin/users",
   };
@@ -200,6 +203,21 @@ export function AdminProfileShell({
                         ["Exam timetable", "timetables/exam"],
                       ] as const).map(([label, section]) => (
                         <Link key={section} href={`/admin/academics/${section}`} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+                          {label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                {item.id === "masterData" &&
+                  (superadmin || permissions.includes("academics")) && (
+                    <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                      {([
+                        ["Classes", "classes"], ["Sections", "sections"],
+                        ["Sessions", "sessions"], ["Subjects", "subjects"],
+                        ["Designations", "designations"], ["Exam types", "exam-types"],
+                        ["Weekdays", "weekdays"], ["Period slots", "period-slots"],
+                      ] as const).map(([label, slug]) => (
+                        <Link key={slug} href={`/admin/master-data/${slug}`} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
                           {label}
                         </Link>
                       ))}
