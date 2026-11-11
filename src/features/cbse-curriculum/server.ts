@@ -289,10 +289,10 @@ export async function createCbseRecord(
   kind: Kind,
   input: unknown,
   createdBy: string,
+  publish = false,
 ) {
   const data = await validateRecord(kind, input);
-  // Creation never publishes. Publication is a separate explicit admin action.
-  data.isPublished = false;
+  data.isPublished = publish;
   const now = new Date().toISOString();
   const ref = await collectionFor(kind).add({
     ...data,
@@ -304,14 +304,19 @@ export async function createCbseRecord(
   return ref.id;
 }
 
-export async function updateCbseRecord(kind: Kind, id: string, input: unknown) {
+export async function updateCbseRecord(
+  kind: Kind,
+  id: string,
+  input: unknown,
+  publish = false,
+) {
   const ref = collectionFor(kind).doc(id);
   const current = await ref.get();
   if (!current.exists)
     throw new CbseDataError("This record no longer exists.", 404);
   const data = await validateRecord(kind, input, id);
   // Editing metadata cannot implicitly publish or unpublish a record.
-  data.isPublished = current.data()?.isPublished === true;
+  data.isPublished = current.data()?.isPublished === true || publish;
   await ref.set(
     { ...data, updatedAt: new Date().toISOString() },
     { merge: true },

@@ -121,6 +121,8 @@ export function CbseRecordsManager({
   }
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const publishOnSave = submitter?.value === "publish";
     setSaving(true);
     setError("");
     setNotice("");
@@ -137,14 +139,22 @@ export function CbseRecordsManager({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           editing
-            ? { action: "update", id: editing, data }
-            : { action: "create", data },
+            ? { action: "update", id: editing, data, publish: publishOnSave }
+            : { action: publishOnSave ? "create-published" : "create", data },
         ),
       });
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.error || "Could not save the record.");
-      setNotice(editing ? "Changes saved." : "Record added as a draft.");
+      setNotice(
+        editing
+          ? publishOnSave
+            ? "Changes saved and published."
+            : "Changes saved."
+          : publishOnSave
+            ? "Record added and published."
+            : "Record added as a draft.",
+      );
       reset();
       await load();
     } catch (e) {
@@ -238,8 +248,8 @@ export function CbseRecordsManager({
           CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"}
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Add and manage CBSE {kind} documents. New records are saved as drafts;
-          publish them when ready.
+          Add and manage CBSE {kind} documents. Save a draft or publish a record
+          immediately.
         </p>
       </header>
       {error && (
@@ -439,8 +449,10 @@ export function CbseRecordsManager({
             />
           )}
         </fieldset>
-        <div className="flex items-end gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <button
+            type="submit"
+            value="draft"
             disabled={saving}
             className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
@@ -455,6 +467,14 @@ export function CbseRecordsManager({
               Cancel edit
             </button>
           )}
+          <button
+            type="submit"
+            value="publish"
+            disabled={saving}
+            className="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {saving ? "Saving…" : editing ? "Save & publish" : "Add & publish"}
+          </button>
         </div>
       </form>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">

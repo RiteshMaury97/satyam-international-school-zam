@@ -130,12 +130,13 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
         status: result.errors.length ? 400 : 201,
       });
     }
-    if (body.action !== "create" || !("data" in body))
+    if (!(body.action === "create" || body.action === "create-published") || !("data" in body))
       throw new CbseDataError("Choose a valid create action.");
     const id = await createCbseRecord(
       kind,
       body.data,
       auth.admin!.email || auth.admin!.uid,
+      body.action === "create-published",
     );
     return NextResponse.json({ id }, { status: 201 });
   } catch (error) {
@@ -178,6 +179,7 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
         ]),
         id: z.string().min(1),
         data: z.unknown().optional(),
+        publish: z.boolean().optional(),
       })
       .safeParse(body);
     if (!parsed.success)
@@ -189,6 +191,7 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
         kind,
         parsed.data.id,
         parsed.data.data,
+        parsed.data.publish === true,
       );
       return NextResponse.json({
         updated: true,

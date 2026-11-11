@@ -1,0 +1,65 @@
+import { NextRequest, NextResponse } from "next/server";
+import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import {
+  deleteModelPaper,
+  ModelPaperError,
+  setModelPaperPublished,
+  updateModelPaper,
+} from "@/lib/services/cbseModelPapers";
+
+export const runtime = "nodejs";
+type Context = { params: Promise<{ id: string }> };
+
+async function authorize() {
+  const result = await authorizeAdminPermission("academics");
+  return "status" in result
+    ? NextResponse.json({ error: result.error }, { status: result.status })
+    : null;
+}
+
+function errorResponse(error: unknown) {
+  const status = error instanceof ModelPaperError ? error.status : 400;
+  if (!(error instanceof ModelPaperError))
+    console.error("CBSE model paper mutation failed:", error);
+  return NextResponse.json(
+    {
+      error:
+        error instanceof Error ? error.message : "Model paper request failed.",
+    },
+    { status },
+  );
+}
+
+export async function PATCH(request: NextRequest, { params }: Context) {
+  const denied = await authorize();
+  if (denied) return denied;
+  try {
+    const { id } = await params;
+    const body = (await request.json()) as {
+      action?: string;
+      isPublished?: boolean;
+      data?: unknown;
+    };
+    if (body.action === "publish" || body.action === "unpublish") {
+      await setModelPaperPublished(id, body.action === "publish");
+      return NextResponse.json({ updated: true });
+    }
+    if (!("data" in body))
+      throw new ModelPaperError("Enter the updated paper details.");
+    await updateModelPaper(id, body.data);
+    return NextResponse.json({ updated: true });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}
+
+export async function DELETE(_request: NextRequest, { params }: Context) {
+  const denied = await authorize();
+  if (denied) return denied;
+  try {
+    await deleteModelPaper((await params).id);
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    return errorResponse(error);
+  }
+}

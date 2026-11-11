@@ -18,16 +18,6 @@ export const teacherSchema = z.object({
   isActive: z.boolean().default(true),
 });
 
-export const subjectSchema = z.object({
-  name: z.string().trim().min(1).max(100),
-  code: z
-    .string()
-    .trim()
-    .min(1)
-    .max(30)
-    .transform((value) => value.toUpperCase()),
-});
-
 export const classSchema = z.object({
   name: z.string().trim().min(1).max(60),
   section: z.string().trim().max(30).default(""),
@@ -46,7 +36,12 @@ export const masterClassSchema = z.object({
 
 export const masterSubjectSchema = z.object({
   name: z.string().trim().min(1).max(100),
-  code: z.string().trim().min(1).max(30).transform((value) => value.toUpperCase()),
+  code: z
+    .string()
+    .trim()
+    .min(1)
+    .max(30)
+    .transform((value) => value.toUpperCase()),
   isActive: z.boolean().default(true),
   order: z.number().int().min(0).max(10000).default(0),
   createdAt: z.string().optional(),
@@ -59,18 +54,20 @@ export const masterSectionSchema = z.object({
   createdAt: z.string().optional(),
 });
 
-export const masterSessionSchema = z.object({
-  name: z.string().trim().min(4).max(20),
-  startDate: z.string().max(20).default(""),
-  endDate: z.string().max(20).default(""),
-  isCurrent: z.boolean().default(false),
-  isActive: z.boolean().default(true),
-  order: z.number().int().min(0).max(10000).default(0),
-  createdAt: z.string().optional(),
-}).refine((session) => !session.isCurrent || session.isActive, {
-  message: "The current session must be active.",
-  path: ["isActive"],
-});
+export const masterSessionSchema = z
+  .object({
+    name: z.string().trim().min(4).max(20),
+    startDate: z.string().max(20).default(""),
+    endDate: z.string().max(20).default(""),
+    isCurrent: z.boolean().default(false),
+    isActive: z.boolean().default(true),
+    order: z.number().int().min(0).max(10000).default(0),
+    createdAt: z.string().optional(),
+  })
+  .refine((session) => !session.isCurrent || session.isActive, {
+    message: "The current session must be active.",
+    path: ["isActive"],
+  });
 
 export const masterDesignationSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -131,9 +128,7 @@ const cbseHttpsUrlSchema = z
   .refine((value) => {
     try {
       const url = new URL(value);
-      return (
-        url.protocol === "https:" && !url.username && !url.password
-      );
+      return url.protocol === "https:" && !url.username && !url.password;
     } catch {
       return false;
     }
@@ -151,7 +146,11 @@ export const CBSE_RESOURCE_TYPES = [
   { id: "curriculum", label: "Curriculum", icon: "book-open" },
   { id: "syllabus", label: "Syllabus", icon: "list-checks" },
   { id: "course-structure", label: "Course Structure", icon: "layout" },
-  { id: "scheme-of-assessment", label: "Scheme of Assessment", icon: "clipboard-check" },
+  {
+    id: "scheme-of-assessment",
+    label: "Scheme of Assessment",
+    icon: "clipboard-check",
+  },
   { id: "other", label: "Other", icon: "file-text" },
 ] as const;
 
@@ -161,7 +160,11 @@ export const cbseDocumentFileSchema = z
     fileId: z.string().trim().min(1).max(200),
     filePath: z.string().trim().min(1).max(500),
     fileName: z.string().trim().min(1).max(180),
-    size: z.number().int().positive().max(20 * 1024 * 1024),
+    size: z
+      .number()
+      .int()
+      .positive()
+      .max(20 * 1024 * 1024),
     mimeType: z.enum([
       "application/pdf",
       "application/msword",
@@ -186,14 +189,31 @@ function refineCbseSource<T extends z.ZodType>(schema: T) {
     };
     if (source.source === "file") {
       if (!source.file)
-        context.addIssue({ code: "custom", path: ["file"], message: "Upload a document." });
+        context.addIssue({
+          code: "custom",
+          path: ["file"],
+          message: "Upload a document.",
+        });
       if (source.externalUrl)
-        context.addIssue({ code: "custom", path: ["externalUrl"], message: "Remove the link when using an uploaded file." });
+        context.addIssue({
+          code: "custom",
+          path: ["externalUrl"],
+          message: "Remove the link when using an uploaded file.",
+        });
     } else {
       if (source.file)
-        context.addIssue({ code: "custom", path: ["file"], message: "Remove the uploaded document when using a link." });
+        context.addIssue({
+          code: "custom",
+          path: ["file"],
+          message: "Remove the uploaded document when using a link.",
+        });
       if (!cbseHttpsUrlSchema.safeParse(source.externalUrl).success)
-        context.addIssue({ code: "custom", path: ["externalUrl"], message: "Enter a valid HTTPS link without username or password credentials." });
+        context.addIssue({
+          code: "custom",
+          path: ["externalUrl"],
+          message:
+            "Enter a valid HTTPS link without username or password credentials.",
+        });
     }
   });
 }
@@ -224,20 +244,24 @@ const cbseSyllabusBaseSchema = cbseRecordFieldsSchema
   .strict();
 export const cbseSyllabusSchema = refineCbseSource(cbseSyllabusBaseSchema);
 
-export const cbseCurriculumRecordSchema = refineCbseSource(cbseCurriculumBaseSchema.extend({
-  id: z.string().min(1).max(200),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  createdBy: z.string().max(200).default(""),
-}));
+export const cbseCurriculumRecordSchema = refineCbseSource(
+  cbseCurriculumBaseSchema.extend({
+    id: z.string().min(1).max(200),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    createdBy: z.string().max(200).default(""),
+  }),
+);
 
-export const cbseSyllabusRecordSchema = refineCbseSource(cbseSyllabusBaseSchema.extend({
-  id: z.string().min(1).max(200),
-  classGroupId: z.string().trim().min(1).max(128),
-  createdAt: z.string(),
-  updatedAt: z.string(),
-  createdBy: z.string().max(200).default(""),
-}));
+export const cbseSyllabusRecordSchema = refineCbseSource(
+  cbseSyllabusBaseSchema.extend({
+    id: z.string().min(1).max(200),
+    classGroupId: z.string().trim().min(1).max(128),
+    createdAt: z.string(),
+    updatedAt: z.string(),
+    createdBy: z.string().max(200).default(""),
+  }),
+);
 
 export const periodSchema = z
   .object({
@@ -312,7 +336,7 @@ export type Teacher = z.infer<typeof teacherSchema> & {
   id: string;
   createdAt?: string;
 };
-export type Subject = z.infer<typeof subjectSchema> & { id: string };
+export type Subject = z.infer<typeof masterSubjectSchema> & { id: string };
 export type SchoolClass = z.infer<typeof classSchema> & { id: string };
 export type Period = z.infer<typeof periodSchema>;
 export type WeeklyTimetable = z.infer<typeof timetableSchema> & { id: string };

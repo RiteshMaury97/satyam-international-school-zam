@@ -5,7 +5,6 @@ import { deleteImageKitFile, getImageKitEndpoint } from "@/lib/imagekit";
 import {
   classSchema,
   examTimetableSchema,
-  subjectSchema,
   teacherSchema,
   timetableSchema,
 } from "@/features/academics/schema";
@@ -16,7 +15,6 @@ export const runtime = "nodejs";
 
 const schemas = {
   teachers: teacherSchema,
-  subjects: subjectSchema,
   classes: classSchema,
   timetables: timetableSchema,
   examTimetables: examTimetableSchema,
@@ -24,7 +22,6 @@ const schemas = {
 type Entity = keyof typeof schemas;
 const entitySchema = z.enum([
   "teachers",
-  "subjects",
   "classes",
   "timetables",
   "examTimetables",
@@ -137,21 +134,6 @@ async function validateReferences(
       )
     )
       return "A teacher with this email or phone already exists.";
-  }
-  if (entity === "subjects") {
-    const subject = subjectSchema.parse(data);
-    const existing = await db.collection("subjects").get();
-    if (
-      existing.docs.some(
-        (doc) =>
-          doc.id !== id &&
-          (String(doc.data().code || "").toLowerCase() ===
-            subject.code.toLowerCase() ||
-            String(doc.data().name || "").toLowerCase() ===
-              subject.name.toLowerCase()),
-      )
-    )
-      return "A subject with this name or code already exists.";
   }
   if (entity === "classes") {
     const schoolClass = classSchema.parse(data);
@@ -397,23 +379,20 @@ export async function POST(request: NextRequest) {
       if (email) usedEmails.add(email);
       if (phone) usedPhones.add(phone);
       const subjectIds: string[] = [];
+      const missingSubject = row.subjectNames.find(
+        (subjectValue) => !subjectsByKey.has(subjectValue.toLowerCase()),
+      );
+      if (missingSubject) {
+        skipped.push({
+          row: index + 2,
+          reason: `Subject "${missingSubject}" is not in Master Data. Add it there, then import again.`,
+        });
+        continue;
+      }
       for (const subjectValue of row.subjectNames) {
-        const key = subjectValue.toLowerCase();
-        let subjectId = subjectsByKey.get(key);
-        if (!subjectId) {
-          const subjectRef = db.collection("subjects").doc();
-          const code =
-            subjectValue
-              .trim()
-              .toUpperCase()
-              .replace(/[^A-Z0-9]+/g, "-")
-              .slice(0, 30) || `SUB-${subjectRef.id.slice(0, 6).toUpperCase()}`;
-          batch.set(subjectRef, { name: subjectValue.trim(), code });
-          subjectId = subjectRef.id;
-          subjectsByKey.set(key, subjectId);
-          subjectsByKey.set(code.toLowerCase(), subjectId);
-        }
-        if (!subjectIds.includes(subjectId)) subjectIds.push(subjectId);
+        const subjectId = subjectsByKey.get(subjectValue.toLowerCase());
+        if (subjectId && !subjectIds.includes(subjectId))
+          subjectIds.push(subjectId);
       }
       const teacherRef = db.collection("teachers").doc();
       const { subjectNames: _subjectNames, ...teacher } = row;
@@ -594,11 +573,7 @@ export async function DELETE(request: NextRequest) {
       );
   } else {
     const references =
-      entity === "subjects"
-        ? ["teachers", "timetables", "examTimetables"]
-        : entity === "classes"
-          ? ["timetables", "examTimetables"]
-          : [];
+      entity === "classes" ? ["timetables", "examTimetables"] : [];
     for (const collection of references) {
       const snapshot = await db.collection(collection).get();
       const used = snapshot.docs.some((doc) => {

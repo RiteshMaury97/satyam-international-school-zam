@@ -14,7 +14,7 @@ import type {
 import { TimetableManager } from "@/features/academics/components/TimetableManager";
 import { readSpreadsheetRows } from "@/lib/spreadsheet";
 
-type Section = "teachers" | "subjects" | "classes" | "timetables";
+type Section = "teachers" | "classes" | "timetables";
 type TeacherDraft = Omit<Teacher, "id" | "createdAt">;
 const emptyTeacher: TeacherDraft = {
   name: "",
@@ -46,7 +46,6 @@ export function AcademicsManager({
   const [classes, setClasses] = useState<SchoolClass[]>([]);
   const [draft, setDraft] = useState<TeacherDraft>(emptyTeacher);
   const [editingTeacher, setEditingTeacher] = useState("");
-  const [subjectDraft, setSubjectDraft] = useState({ name: "", code: "" });
   const [classDraft, setClassDraft] = useState({
     name: "",
     section: "",
@@ -69,7 +68,7 @@ export function AcademicsManager({
       const [teacherResponse, subjectResponse, classResponse] =
         await Promise.all([
           fetch("/api/admin/academics?entity=teachers", { cache: "no-store" }),
-          fetch("/api/admin/academics?entity=subjects", { cache: "no-store" }),
+          fetch("/api/admin/master-data?type=subjects", { cache: "no-store" }),
           fetch("/api/admin/academics?entity=classes", { cache: "no-store" }),
         ]);
       const [teacherData, subjectData, classData] = await Promise.all([
@@ -315,14 +314,13 @@ export function AcademicsManager({
   }
 
   async function saveReference(
-    entity: "subjects" | "classes",
+    entity: "classes",
     event: React.FormEvent<HTMLFormElement>,
   ) {
     event.preventDefault();
-    const data = entity === "subjects" ? subjectDraft : classDraft;
+    const data = classDraft;
     if (await saveRecord(entity, data, editingRef || undefined)) {
       setEditingRef("");
-      setSubjectDraft({ name: "", code: "" });
       setClassDraft({ name: "", section: "", order: 0 });
     }
   }
@@ -331,13 +329,13 @@ export function AcademicsManager({
     `rounded-lg px-4 py-2 text-sm font-semibold ${active ? "bg-[#ed6a08] text-white" : "bg-slate-100 text-slate-700 hover:bg-orange-50"}`;
   return (
     <section className="space-y-6">
-      {!initialSection && <div
-        className="flex flex-wrap gap-2"
-        role="tablist"
-        aria-label="Academic management sections"
-      >
-        {(["teachers", "subjects", "classes", "timetables"] as const).map(
-          (item) => (
+      {!initialSection && (
+        <div
+          className="flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Academic management sections"
+        >
+          {(["teachers", "classes", "timetables"] as const).map((item) => (
             <button
               key={item}
               role="tab"
@@ -352,9 +350,9 @@ export function AcademicsManager({
                 ? "Timetables"
                 : item[0].toUpperCase() + item.slice(1)}
             </button>
-          ),
-        )}
-      </div>}
+          ))}
+        </div>
+      )}
       {error && (
         <p
           role="alert"
@@ -712,24 +710,9 @@ export function AcademicsManager({
           </form>
         </div>
       )}
-      {section === "subjects" && (
-        <ReferenceManager
-          title="Subjects"
-          entity="subjects"
-          rows={subjects}
-          editingId={editingRef}
-          setEditingId={setEditingRef}
-          draft={subjectDraft}
-          setDraft={setSubjectDraft}
-          onSave={(event) => void saveReference("subjects", event)}
-          onDelete={(id) => void removeRecord("subjects", id)}
-          saving={saving}
-        />
-      )}
       {section === "classes" && (
         <ReferenceManager
           title="Classes"
-          entity="classes"
           rows={classes}
           editingId={editingRef}
           setEditingId={setEditingRef}
@@ -740,14 +723,15 @@ export function AcademicsManager({
           saving={saving}
         />
       )}
-      {section === "timetables" && <TimetableManager initialSection={initialTimetableSection} />}
+      {section === "timetables" && (
+        <TimetableManager initialSection={initialTimetableSection} />
+      )}
     </section>
   );
 }
 
 function ReferenceManager({
   title,
-  entity,
   rows,
   editingId,
   setEditingId,
@@ -758,22 +742,16 @@ function ReferenceManager({
   saving,
 }: {
   title: string;
-  entity: "subjects" | "classes";
-  rows: Array<Subject | SchoolClass>;
+  rows: SchoolClass[];
   editingId: string;
   setEditingId: (id: string) => void;
-  draft: { name: string; code?: string; section?: string; order?: number };
+  draft: { name: string; section?: string; order?: number };
   setDraft: (value: never) => void;
   onSave: (event: React.FormEvent<HTMLFormElement>) => void;
   onDelete: (id: string) => void;
   saving: boolean;
 }) {
-  const values = draft as {
-    name: string;
-    code?: string;
-    section?: string;
-    order?: number;
-  };
+  const values = draft as { name: string; section?: string; order?: number };
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(280px,0.6fr)]">
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -783,11 +761,7 @@ function ReferenceManager({
             <thead>
               <tr className="border-b text-xs uppercase text-slate-500">
                 <th className="p-3">Name</th>
-                {entity === "subjects" ? (
-                  <th className="p-3">Code</th>
-                ) : (
-                  <th className="p-3">Section / order</th>
-                )}
+                <th className="p-3">Section / order</th>
                 <th className="p-3">Actions</th>
               </tr>
             </thead>
@@ -796,9 +770,7 @@ function ReferenceManager({
                 <tr key={row.id} className="border-b last:border-0">
                   <td className="p-3">{row.name}</td>
                   <td className="p-3">
-                    {entity === "subjects"
-                      ? (row as Subject).code
-                      : `${(row as SchoolClass).section || "—"} / ${(row as SchoolClass).order}`}
+                    {`${row.section || "—"} / ${row.order}`}
                   </td>
                   <td className="p-3">
                     <div className="flex gap-2">
@@ -808,15 +780,11 @@ function ReferenceManager({
                         type="button"
                         onClick={() => {
                           setEditingId(row.id);
-                          setDraft(
-                            (entity === "subjects"
-                              ? { name: row.name, code: (row as Subject).code }
-                              : {
-                                  name: row.name,
-                                  section: (row as SchoolClass).section,
-                                  order: (row as SchoolClass).order,
-                                }) as never,
-                          );
+                          setDraft({
+                            name: row.name,
+                            section: row.section,
+                            order: row.order,
+                          } as never);
                         }}
                       >
                         Edit
@@ -863,47 +831,31 @@ function ReferenceManager({
             }
           />
         </label>
-        {entity === "subjects" ? (
-          <label className="block text-sm font-semibold">
-            Code *
-            <input
-              required
-              className={inputClass}
-              value={values.code || ""}
-              onChange={(event) =>
-                setDraft({ ...values, code: event.target.value } as never)
-              }
-            />
-          </label>
-        ) : (
-          <>
-            <label className="block text-sm font-semibold">
-              Section
-              <input
-                className={inputClass}
-                value={values.section || ""}
-                onChange={(event) =>
-                  setDraft({ ...values, section: event.target.value } as never)
-                }
-              />
-            </label>
-            <label className="block text-sm font-semibold">
-              Display order
-              <input
-                type="number"
-                min="0"
-                className={inputClass}
-                value={values.order || 0}
-                onChange={(event) =>
-                  setDraft({
-                    ...values,
-                    order: Number(event.target.value),
-                  } as never)
-                }
-              />
-            </label>
-          </>
-        )}
+        <label className="block text-sm font-semibold">
+          Section
+          <input
+            className={inputClass}
+            value={values.section || ""}
+            onChange={(event) =>
+              setDraft({ ...values, section: event.target.value } as never)
+            }
+          />
+        </label>
+        <label className="block text-sm font-semibold">
+          Display order
+          <input
+            type="number"
+            min="0"
+            className={inputClass}
+            value={values.order || 0}
+            onChange={(event) =>
+              setDraft({
+                ...values,
+                order: Number(event.target.value),
+              } as never)
+            }
+          />
+        </label>
         <div className="flex gap-2">
           <Button type="submit" loading={saving}>
             {editingId ? "Save" : "Add"}
@@ -914,11 +866,7 @@ function ReferenceManager({
               variant="outline"
               onClick={() => {
                 setEditingId("");
-                setDraft(
-                  (entity === "subjects"
-                    ? { name: "", code: "" }
-                    : { name: "", section: "", order: 0 }) as never,
-                );
+                setDraft({ name: "", section: "", order: 0 } as never);
               }}
             >
               Cancel

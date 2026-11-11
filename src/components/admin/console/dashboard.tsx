@@ -30,6 +30,7 @@ import { CbseNoticesManager } from "./cbse-notices-manager";
 import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
 import { AcademicsManager } from "@/features/academics/components/AcademicsManager";
 import { CbseRecordsManager } from "@/features/cbse-curriculum/components/CbseRecordsManager";
+import { ModelPapersManager } from "@/features/cbse-model-papers/components/ModelPapersManager";
 import { MasterDataManager } from "@/features/master-data/components/MasterDataManager";
 import { SchoolCalendarManager } from "@/features/school-calendar/components/SchoolCalendarManager";
 import type { MasterType } from "@/lib/services/masterDataService";
@@ -71,7 +72,13 @@ export function AdminConsole({
   initialSuperadmin: boolean;
   initialTab?: Tab;
   initialSubmissionType?: string;
-  initialAcademicSection?: "teachers" | "subjects" | "classes" | "timetables" | "curriculum" | "syllabus";
+  initialAcademicSection?:
+    | "teachers"
+    | "classes"
+    | "timetables"
+    | "curriculum"
+    | "syllabus"
+    | "cbse-model-papers";
   initialTimetableSection?: "weekly" | "exam";
   initialMasterDataType?: MasterType;
 }) {
@@ -462,34 +469,76 @@ export function AdminConsole({
                     </div>
                   )}
                 {item.id === "academics" &&
-                  (initialSuperadmin || initialPermissions.includes("academics")) && (
+                  (initialSuperadmin ||
+                    initialPermissions.includes("academics")) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                      {([
-                        ["Teachers", "teachers"],
-                        ["Subjects", "subjects"],
-                        ["Classes", "classes"],
-                        ["Class timetable", "timetables/class"],
-                        ["Exam timetable", "timetables/exam"],
-                        ["CBSE Curriculum", "curriculum"],
-                        ["CBSE Syllabus", "syllabus"],
-                      ] as const).map(([label, section]) => (
-                        <Link key={section} href={`/admin/academics/${section}`} onClick={() => setMobileNavOpen(false)} aria-current={(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
+                      {(
+                        [
+                          ["Teachers", "teachers"],
+                          ["Classes", "classes"],
+                          ["Class timetable", "timetables/class"],
+                          ["Exam timetable", "timetables/exam"],
+                          ["CBSE Curriculum", "curriculum"],
+                          ["CBSE Syllabus", "syllabus"],
+                          ["CBSE Model Papers", "cbse-model-papers"],
+                        ] as const
+                      ).map(([label, section]) => (
+                        <Link
+                          key={section}
+                          href={`/admin/academics/${section}`}
+                          onClick={() => setMobileNavOpen(false)}
+                          aria-current={
+                            (section === "timetables/class" &&
+                              initialTimetableSection === "weekly") ||
+                            (section === "timetables/exam" &&
+                              initialTimetableSection === "exam") ||
+                            section === initialAcademicSection
+                              ? "page"
+                              : undefined
+                          }
+                          className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                        >
                           {label}
                         </Link>
                       ))}
                     </div>
                   )}
                 {item.id === "masterData" &&
-                  (initialSuperadmin || initialPermissions.includes("academics")) && (
+                  (initialSuperadmin ||
+                    initialPermissions.includes("academics")) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                      {([
-                        ["Class groups", "class-groups"], ["Streams", "streams"],
-                        ["Classes", "classes"], ["Sections", "sections"],
-                        ["Sessions", "sessions"], ["Subjects", "subjects"],
-                        ["Designations", "designations"], ["Exam types", "exam-types"],
-                        ["Weekdays", "weekdays"], ["Period slots", "period-slots"],
-                      ] as const).map(([label, slug]) => (
-                        <Link key={slug} href={`/admin/master-data/${slug}`} onClick={() => setMobileNavOpen(false)} aria-current={initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "page" : undefined} className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}>
+                      {(
+                        [
+                          ["Class groups", "class-groups"],
+                          ["Streams", "streams"],
+                          ["Classes", "classes"],
+                          ["Sections", "sections"],
+                          ["Sessions", "sessions"],
+                          ["Subjects", "subjects"],
+                          ["Designations", "designations"],
+                          ["Exam types", "exam-types"],
+                          ["Weekdays", "weekdays"],
+                          ["Period slots", "period-slots"],
+                        ] as const
+                      ).map(([label, slug]) => (
+                        <Link
+                          key={slug}
+                          href={`/admin/master-data/${slug}`}
+                          onClick={() => setMobileNavOpen(false)}
+                          aria-current={
+                            initialMasterDataType ===
+                              (
+                                {
+                                  "exam-types": "examTypes",
+                                  "period-slots": "periodSlots",
+                                  "class-groups": "classGroups",
+                                } as Record<string, MasterType>
+                              )[slug] || initialMasterDataType === slug
+                              ? "page"
+                              : undefined
+                          }
+                          className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups" } as Record<string, MasterType>)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                        >
                           {label}
                         </Link>
                       ))}
@@ -558,18 +607,24 @@ export function AdminConsole({
               </p>
               <p className="text-xs text-slate-500">Admin Console</p>
             </div>
-            <SearchInput className="ml-auto w-full max-w-[520px]" label="Search admin sections" value={sectionSearch} onChange={setSectionSearch} placeholder="Search students, admissions..." icon={<MagnifyingGlass size={20} />}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    const match = visibleTabs.find((item) =>
-                      item.label
-                        .toLowerCase()
-                        .includes(event.currentTarget.value.toLowerCase()),
-                    );
-                    if (match) setTab(match.id);
-                  }
-                }}
-              />
+            <SearchInput
+              className="ml-auto w-full max-w-[520px]"
+              label="Search admin sections"
+              value={sectionSearch}
+              onChange={setSectionSearch}
+              placeholder="Search students, admissions..."
+              icon={<MagnifyingGlass size={20} />}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  const match = visibleTabs.find((item) =>
+                    item.label
+                      .toLowerCase()
+                      .includes(event.currentTarget.value.toLowerCase()),
+                  );
+                  if (match) setTab(match.id);
+                }
+              }}
+            />
             {initialSuperadmin && (
               <Link
                 href="/admin/users"
@@ -629,7 +684,9 @@ export function AdminConsole({
                 assign powers.
               </p>
             )}
-            <div className={`mb-6 ${tab === "submissions" && (!initialSubmissionType || initialSubmissionType === "privacyRequests") ? "hidden" : ""}`}>
+            <div
+              className={`mb-6 ${tab === "submissions" && (!initialSubmissionType || initialSubmissionType === "privacyRequests") ? "hidden" : ""}`}
+            >
               <h1 className="text-3xl font-semibold leading-9">
                 {initialSubmissionType
                   ? (
@@ -655,7 +712,7 @@ export function AdminConsole({
                         ? "Manage personal information requests and record each response securely."
                         : tab === "cbseNotices"
                           ? "Import, review and publish official CBSE notices and circulars."
-                        : "Manage school enquiries, website content and published information."}
+                          : "Manage school enquiries, website content and published information."}
               </p>
             </div>
 
@@ -723,7 +780,8 @@ export function AdminConsole({
                 />
               ))}
             {tab === "cbseNotices" &&
-              (initialSuperadmin || initialPermissions.includes("cbseNotices")) && (
+              (initialSuperadmin ||
+                initialPermissions.includes("cbseNotices")) && (
                 <CbseNoticesManager />
               )}
             {tab === "careers" &&
@@ -740,7 +798,8 @@ export function AdminConsole({
                 <SettingsManager onSaved={revalidate} />
               )}
             {tab === "news" &&
-              (initialSuperadmin || initialPermissions.includes("calendar")) && (
+              (initialSuperadmin ||
+                initialPermissions.includes("calendar")) && (
                 <NewsManager onSaved={revalidate} />
               )}
             {tab === "calendar" &&
@@ -813,11 +872,27 @@ export function AdminConsole({
                 />
               )}
             {tab === "academics" &&
-              (initialSuperadmin || initialPermissions.includes("academics")) && (
-                  initialAcademicSection === "curriculum" || initialAcademicSection === "syllabus" ? <CbseRecordsManager kind={initialAcademicSection} /> : <AcademicsManager initialSection={initialAcademicSection as "teachers" | "subjects" | "classes" | "timetables" | undefined} initialTimetableSection={initialTimetableSection} />
-              )}
+              (initialSuperadmin || initialPermissions.includes("academics")) &&
+              (initialAcademicSection === "cbse-model-papers" ? (
+                <ModelPapersManager />
+              ) : initialAcademicSection === "curriculum" ||
+              initialAcademicSection === "syllabus" ? (
+                <CbseRecordsManager kind={initialAcademicSection} />
+              ) : (
+                <AcademicsManager
+                  initialSection={
+                    initialAcademicSection as
+                      | "teachers"
+                      | "classes"
+                      | "timetables"
+                      | undefined
+                  }
+                  initialTimetableSection={initialTimetableSection}
+                />
+              ))}
             {tab === "masterData" &&
-              (initialSuperadmin || initialPermissions.includes("academics")) && (
+              (initialSuperadmin ||
+                initialPermissions.includes("academics")) && (
                 <MasterDataManager initialType={initialMasterDataType} />
               )}
             {tab === "disclosure" &&
@@ -867,4 +942,3 @@ export function AdminConsole({
     </div>
   );
 }
-

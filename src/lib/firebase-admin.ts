@@ -32,3 +32,4 @@ export function getFirebaseAdminAuth(): Auth {
 export function getFirebaseAdminFirestore(): Firestore {
   return getFirestore(getAdminApp());
 }
+

@@ -5,11 +5,11 @@ import { verifyAdminSession } from "@/lib/admin-auth";
 
 const academicSections = [
   "teachers",
-  "subjects",
   "classes",
   "timetables",
   "curriculum",
   "syllabus",
+  "cbse-model-papers",
 ] as const;
 const masterDataTypes = {
   "class-groups": "classGroups",
@@ -31,7 +31,8 @@ export default async function AdminAcademicModulePage({
 }) {
   const { section, module } = await params;
   const academicSection = academicSections.find((value) => value === module);
-  const masterDataType = masterDataTypes[module as keyof typeof masterDataTypes];
+  const masterDataType =
+    masterDataTypes[module as keyof typeof masterDataTypes];
   if (
     !(section === "academics" && academicSection) &&
     !(section === "master-data" && masterDataType)
@@ -51,8 +52,12 @@ export default async function AdminAcademicModulePage({
       initialPermissions={access.permissions}
       initialSuperadmin={access.superadmin}
       initialTab={section === "academics" ? "academics" : "masterData"}
-      initialAcademicSection={section === "academics" ? academicSection : undefined}
-      initialMasterDataType={section === "master-data" ? masterDataType : undefined}
+      initialAcademicSection={
+        section === "academics" ? academicSection : undefined
+      }
+      initialMasterDataType={
+        section === "master-data" ? masterDataType : undefined
+      }
     />
   );
 }

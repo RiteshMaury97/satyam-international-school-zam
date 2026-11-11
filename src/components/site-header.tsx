@@ -37,6 +37,7 @@ const schoolInfoGroups: MenuGroup[] = [
     links: [
       ["Admission Procedure", "/school-info/admission-procedure"],
       ["Academic System", "/school-info/academic-system"],
+      ["CBSE Model Papers", "/student/model-papers"],
       ["Co-Curricular Activities", "/school-info/co-curricular-activities"],
       ["Mode of Admission", "/school-info/mode-of-admission"],
       ["School Uniform", "/school-info/school-uniform"],

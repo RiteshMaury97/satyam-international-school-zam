@@ -1,0 +1,724 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type {
+  CbseModelPaperInput,
+  ModelPaperFile,
+} from "@/features/cbse-model-papers/schema";
+import {
+  PAPER_DIFFICULTIES,
+  PAPER_TYPES,
+} from "@/features/cbse-model-papers/schema";
+import { FileOrLinkInput } from "./FileOrLinkInput";
+import { ModelPaperBulkUpload } from "./ModelPaperBulkUpload";
+
+type Master = { id: string; name: string; code?: string; isActive?: boolean };
+type Paper = Record<string, unknown> & {
+  id: string;
+  title: string;
+  sessionName: string;
+  className: string;
+  subjectName: string;
+  paperType: string;
+  isPublished: boolean;
+};
+type Draft = Omit<CbseModelPaperInput, "questionPaper" | "markingScheme"> & {
+  questionPaper: ModelPaperFile | null;
+  markingScheme: ModelPaperFile | null;
+  tagsText: string;
+};
+const empty: Draft = {
+  title: "",
+  sessionId: "",
+  classId: "",
+  streamId: null,
+  subjectId: "",
+  paperType: "Official Sample Paper",
+  examTypeId: null,
+  maxMarks: 80,
+  durationMinutes: 180,
+  difficulty: "Medium",
+  description: "",
+  tags: [],
+  tagsText: "",
+  questionPaper: null,
+  markingScheme: null,
+  solutionVideoUrl: "",
+  isPublished: false,
+};
+const input =
+  "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm";
+
+export function ModelPapersManager() {
+  const [masters, setMasters] = useState<{
+    sessions: Master[];
+    classes: Master[];
+    subjects: Master[];
+    streams: Master[];
+  }>({ sessions: [], classes: [], subjects: [], streams: [] });
+  const [items, setItems] = useState<Paper[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft>(empty);
+  const [editing, setEditing] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [filters, setFilters] = useState({
+    sessionId: "",
+    classId: "",
+    subjectId: "",
+    paperType: "",
+    status: "",
+    search: "",
+  });
+  const [showBulk, setShowBulk] = useState(false);
+
+  const load = useCallback(
+    async (cursor?: string) => {
+      setLoading(true);
+      setError("");
+      try {
+        const query = new URLSearchParams({
+          pageSize: "20",
+          ...Object.fromEntries(
+            Object.entries(filters).filter(([, value]) => value),
+          ),
+        });
+        if (cursor) query.set("cursor", cursor);
+        const response = await fetch(`/api/admin/cbse-model-papers?${query}`, {
+          cache: "no-store",
+        });
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(data.error || "Could not load model papers.");
+        setItems((old) => (cursor ? [...old, ...data.items] : data.items));
+        setNextCursor(data.nextCursor);
+      } catch (cause) {
+        setError(
+          cause instanceof Error
+            ? cause.message
+            : "Could not load model papers.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [filters],
+  );
+
+  useEffect(() => {
+    void Promise.all([
+      fetch("/api/admin/master-data?type=sessions", { cache: "no-store" }).then(
+        (r) => r.json(),
+      ),
+      fetch("/api/admin/master-data?type=classes", { cache: "no-store" }).then(
+        (r) => r.json(),
+      ),
+      fetch("/api/admin/master-data?type=subjects", { cache: "no-store" }).then(
+        (r) => r.json(),
+      ),
+      fetch("/api/admin/master-data?type=streams", { cache: "no-store" }).then(
+        (r) => r.json(),
+      ),
+    ])
+      .then(([sessions, classes, subjects, streams]) => {
+        setMasters({
+          sessions: sessions.items,
+          classes: classes.items,
+          subjects: subjects.items,
+          streams: streams.items,
+        });
+        setDraft((old) => ({
+          ...old,
+          sessionId:
+            old.sessionId ||
+            sessions.items.find(
+              (x: Master & { isCurrent?: boolean }) => x.isCurrent,
+            )?.id ||
+            sessions.items[0]?.id ||
+            "",
+          classId: old.classId || classes.items[0]?.id || "",
+          subjectId: old.subjectId || subjects.items[0]?.id || "",
+        }));
+      })
+      .catch(() => setError("Master data could not be loaded."));
+  }, []);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const activeClasses = masters.classes.filter((x) => x.isActive !== false);
+  const activeStreams = masters.streams.filter((x) => x.isActive !== false);
+  const currentClass = activeClasses.find((x) => x.id === draft.classId);
+  const senior = /^class\s+(11|12)$/i.test(currentClass?.name || "");
+  const titleFor = (
+    sessionId: string,
+    classId: string,
+    subjectId: string,
+    paperType: string,
+  ) =>
+    `CBSE ${activeClasses.find((x) => x.id === classId)?.name || "Class"} ${masters.subjects.find((x) => x.id === subjectId)?.name || "Subject"} ${paperType} ${masters.sessions.find((x) => x.id === sessionId)?.name || ""}`.trim();
+  const generatedTitle = titleFor(
+    draft.sessionId,
+    draft.classId,
+    draft.subjectId,
+    draft.paperType,
+  );
+  const duplicateWarning = items.some((paper) =>
+    paper.id !== editing &&
+    paper.sessionId === draft.sessionId &&
+    paper.classId === draft.classId &&
+    paper.subjectId === draft.subjectId &&
+    paper.paperType === draft.paperType,
+  );
+  const updateTitleForMaster = (
+    key: "sessionId" | "classId" | "subjectId",
+    value: string,
+  ) =>
+    setDraft((old) => {
+      const next = { ...old, [key]: value };
+      const currentTitle = titleFor(
+        old.sessionId,
+        old.classId,
+        old.subjectId,
+        old.paperType,
+      );
+      return {
+        ...next,
+        title:
+          !old.title || old.title === currentTitle
+            ? titleFor(
+                next.sessionId,
+                next.classId,
+                next.subjectId,
+                next.paperType,
+              )
+            : old.title,
+      };
+    });
+
+  function beginEdit(paper: Paper) {
+    setEditing(paper.id);
+    setDraft({
+      title: paper.title,
+      sessionId: String(paper.sessionId),
+      classId: String(paper.classId),
+      streamId: paper.streamId ? String(paper.streamId) : null,
+      subjectId: String(paper.subjectId),
+      paperType: paper.paperType as CbseModelPaperInput["paperType"],
+      examTypeId: paper.examTypeId ? String(paper.examTypeId) : null,
+      maxMarks: Number(paper.maxMarks),
+      durationMinutes: Number(paper.durationMinutes),
+      difficulty: paper.difficulty as CbseModelPaperInput["difficulty"],
+      description: String(paper.description || ""),
+      tags: Array.isArray(paper.tags) ? (paper.tags as string[]) : [],
+      tagsText: Array.isArray(paper.tags)
+        ? (paper.tags as string[]).join(", ")
+        : "",
+      questionPaper: paper.questionPaper as ModelPaperFile,
+      markingScheme: paper.markingScheme as ModelPaperFile | null,
+      solutionVideoUrl: String(paper.solutionVideoUrl || ""),
+      isPublished: paper.isPublished,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function beginDuplicate(paper: Paper) {
+    beginEdit(paper);
+    setEditing("");
+    setDraft((old) => ({
+      ...old,
+      title: `Copy of ${paper.title}`.slice(0, 240),
+      paperType: (PAPER_TYPES.find((type) => type !== paper.paperType) || old.paperType) as CbseModelPaperInput["paperType"],
+      isPublished: false,
+    }));
+  }
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setError("");
+    setNotice("");
+    try {
+      const data = {
+        ...draft,
+        title: draft.title || generatedTitle,
+        tags: draft.tagsText
+          .split(/[,;]/)
+          .map((x) => x.trim())
+          .filter(Boolean),
+        streamId: senior ? draft.streamId : null,
+        questionPaper: draft.questionPaper,
+        markingScheme:
+          draft.markingScheme?.sourceType === "link" &&
+          !draft.markingScheme.url.trim()
+            ? null
+            : draft.markingScheme,
+      };
+      if (!data.questionPaper) throw new Error("Question paper is required.");
+      const response = await fetch(
+        editing
+          ? `/api/admin/cbse-model-papers/${editing}`
+          : "/api/admin/cbse-model-papers",
+        {
+          method: editing ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(editing ? { data } : { data }),
+        },
+      );
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.error || "Could not save the paper.");
+      setNotice(editing ? "Paper updated." : "Paper added.");
+      setEditing("");
+      setDraft({
+        ...empty,
+        sessionId:
+          masters.sessions.find(
+            (x) => (x as Master & { isCurrent?: boolean }).isCurrent,
+          )?.id ||
+          masters.sessions[0]?.id ||
+          "",
+        classId: activeClasses[0]?.id || "",
+        subjectId: masters.subjects[0]?.id || "",
+      });
+      await load();
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : "Could not save the paper.",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function togglePublish(paper: Paper) {
+    const action = paper.isPublished ? "unpublish" : "publish";
+    const response = await fetch(`/api/admin/cbse-model-papers/${paper.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action }),
+    });
+    const data = await response.json();
+    if (!response.ok)
+      setError(data.error || "Could not change publication status.");
+    else {
+      setNotice(paper.isPublished ? "Paper unpublished." : "Paper published.");
+      await load();
+    }
+  }
+
+  async function remove(paper: Paper) {
+    if (!window.confirm(`Delete “${paper.title}” and its uploaded PDFs?`))
+      return;
+    const response = await fetch(`/api/admin/cbse-model-papers/${paper.id}`, {
+      method: "DELETE",
+    });
+    const data = await response.json();
+    if (!response.ok) setError(data.error || "Could not delete the paper.");
+    else {
+      setNotice("Paper and uploaded files deleted.");
+      await load();
+    }
+  }
+
+  return (
+    <section className="space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#142456]">CBSE Model Papers</h1>
+          <p className="mt-1 text-sm text-slate-600">Manage sample and practice papers with optional marking schemes.</p>
+        </div>
+        <button type="button" onClick={() => setShowBulk((value) => !value)} className="rounded-lg border border-orange-300 px-4 py-2 text-sm font-semibold text-orange-800">{showBulk ? "Close bulk upload" : "Bulk upload"}</button>
+      </header>
+      {error && (
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
+        >
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p
+          role="status"
+          className="rounded-lg bg-green-50 p-3 text-sm text-green-800"
+        >
+          {notice}
+        </p>
+      )}
+      {showBulk && <ModelPaperBulkUpload onDone={(message) => { setNotice(message); setShowBulk(false); void load(); }} />}
+      {duplicateWarning && (
+        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          A paper with this session, class, subject, and type is already listed. Check for an existing record before saving.
+        </p>
+      )}
+      <form
+        onSubmit={save}
+        className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
+      >
+        <label className="text-sm font-semibold">
+          Academic session
+          <select
+            required
+            className={input}
+            value={draft.sessionId}
+            onChange={(e) => updateTitleForMaster("sessionId", e.target.value)}
+          >
+            <option value="">Choose session</option>
+            {masters.sessions
+              .filter((x) => x.isActive !== false)
+              .map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          Class
+          <select
+            required
+            className={input}
+            value={draft.classId}
+            onChange={(e) => {
+              updateTitleForMaster("classId", e.target.value);
+              setDraft((old) => ({ ...old, streamId: null }));
+            }}
+          >
+            <option value="">Choose class</option>
+            {activeClasses.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {senior && (
+          <label className="text-sm font-semibold">
+            Stream (optional)
+            <select
+              className={input}
+              value={draft.streamId || ""}
+              onChange={(e) =>
+                setDraft((old) => ({
+                  ...old,
+                  streamId: e.target.value || null,
+                }))
+              }
+            >
+              <option value="">No stream</option>
+              {activeStreams.map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="text-sm font-semibold">
+          Subject
+          <select
+            required
+            className={input}
+            value={draft.subjectId}
+            onChange={(e) => updateTitleForMaster("subjectId", e.target.value)}
+          >
+            <option value="">Choose subject</option>
+            {masters.subjects
+              .filter((x) => x.isActive !== false)
+              .map((x) => (
+                <option key={x.id} value={x.id}>
+                  {x.name}
+                  {x.code ? ` (${x.code})` : ""}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          Paper type
+          <select
+            className={input}
+            value={draft.paperType}
+            onChange={(e) =>
+              setDraft((old) => {
+                const paperType = e.target
+                  .value as CbseModelPaperInput["paperType"];
+                const oldGenerated = titleFor(
+                  old.sessionId,
+                  old.classId,
+                  old.subjectId,
+                  old.paperType,
+                );
+                return {
+                  ...old,
+                  paperType,
+                  title:
+                    !old.title || old.title === oldGenerated
+                      ? titleFor(
+                          old.sessionId,
+                          old.classId,
+                          old.subjectId,
+                          paperType,
+                        )
+                      : old.title,
+                };
+              })
+            }
+          >
+            {PAPER_TYPES.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          Difficulty
+          <select
+            className={input}
+            value={draft.difficulty}
+            onChange={(e) =>
+              setDraft((old) => ({
+                ...old,
+                difficulty: e.target.value as CbseModelPaperInput["difficulty"],
+              }))
+            }
+          >
+            {PAPER_DIFFICULTIES.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm font-semibold">
+          Description
+          <textarea
+            rows={3}
+            maxLength={5000}
+            className={input}
+            value={draft.description}
+            onChange={(e) =>
+              setDraft((old) => ({ ...old, description: e.target.value }))
+            }
+          />
+        </label>
+        <label className="text-sm font-semibold">
+          Tags (comma separated)
+          <input
+            className={input}
+            value={draft.tagsText}
+            onChange={(e) =>
+              setDraft((old) => ({ ...old, tagsText: e.target.value }))
+            }
+          />
+        </label>
+        <label className="text-sm font-semibold">
+          Solution video URL (optional)
+          <input
+            type="url"
+            className={input}
+            value={draft.solutionVideoUrl}
+            onChange={(e) =>
+              setDraft((old) => ({ ...old, solutionVideoUrl: e.target.value }))
+            }
+          />
+        </label>
+        <FileOrLinkInput
+          label="Question Paper"
+          required
+          value={draft.questionPaper}
+          sessionId={draft.sessionId}
+          classId={draft.classId}
+          subjectId={draft.subjectId}
+          onChange={(value) =>
+            setDraft((old) => ({ ...old, questionPaper: value }))
+          }
+        />
+        <FileOrLinkInput
+          label="Marking Scheme"
+          value={draft.markingScheme}
+          sessionId={draft.sessionId}
+          classId={draft.classId}
+          subjectId={draft.subjectId}
+          onChange={(value) =>
+            setDraft((old) => ({ ...old, markingScheme: value }))
+          }
+        />
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input
+            type="checkbox"
+            checked={draft.isPublished}
+            onChange={(e) =>
+              setDraft((old) => ({ ...old, isPublished: e.target.checked }))
+            }
+          />
+          Publish immediately
+        </label>
+        <div className="flex items-end gap-2">
+          <button
+            disabled={saving}
+            className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white"
+          >
+            {saving ? "Saving…" : editing ? "Save paper" : "Add paper"}
+          </button>
+          {editing && (
+            <button
+              type="button"
+              className="rounded-lg border px-4 py-2.5 text-sm"
+              onClick={() => {
+                setEditing("");
+                setDraft({ ...empty });
+              }}
+            >
+              Cancel edit
+            </button>
+          )}
+        </div>
+      </form>
+      <section className="space-y-3 rounded-2xl border bg-white p-4">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+          <input
+            aria-label="Search titles"
+            placeholder="Search title"
+            className="rounded-lg border px-3 py-2"
+            value={filters.search}
+            onChange={(e) =>
+              setFilters((x) => ({ ...x, search: e.target.value }))
+            }
+          />
+          {(["sessionId", "classId", "subjectId"] as const).map((key) => {
+            const rows =
+              key === "sessionId"
+                ? masters.sessions
+                : key === "classId"
+                  ? masters.classes
+                  : masters.subjects;
+            return (
+              <select
+                key={key}
+                aria-label={`Filter by ${key}`}
+                className="rounded-lg border px-3 py-2"
+                value={filters[key]}
+                onChange={(e) =>
+                  setFilters((x) => ({ ...x, [key]: e.target.value }))
+                }
+              >
+                <option value="">All {key.replace("Id", "s")}</option>
+                {rows.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            );
+          })}
+          <select
+            aria-label="Filter by paper type"
+            className="rounded-lg border px-3 py-2"
+            value={filters.paperType}
+            onChange={(e) =>
+              setFilters((x) => ({ ...x, paperType: e.target.value }))
+            }
+          >
+            <option value="">All types</option>
+            {PAPER_TYPES.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by publication status"
+            className="rounded-lg border px-3 py-2"
+            value={filters.status}
+            onChange={(e) =>
+              setFilters((x) => ({ ...x, status: e.target.value }))
+            }
+          >
+            <option value="">All statuses</option>
+            <option value="published">Published</option>
+            <option value="draft">Draft</option>
+          </select>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[900px] text-left text-sm">
+            <thead className="bg-slate-50 text-slate-600">
+              <tr>
+                {[
+                  "Title",
+                  "Session",
+                  "Class",
+                  "Subject",
+                  "Type",
+                  "Marking Scheme",
+                  "Status",
+                  "Updated",
+                  "Actions",
+                ].map((x) => (
+                  <th key={x} className="px-3 py-2">
+                    {x}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((paper) => (
+                <tr key={paper.id} className="border-t">
+                  <td className="px-3 py-3 font-semibold">{paper.title}</td>
+                  <td className="px-3 py-3">{paper.sessionName}</td>
+                  <td className="px-3 py-3">{paper.className}</td>
+                  <td className="px-3 py-3">{paper.subjectName}</td>
+                  <td className="px-3 py-3">{paper.paperType}</td>
+                  <td className="px-3 py-3">
+                    {paper.hasMarkingScheme ? "✓" : "—"}
+                  </td>
+                  <td className="px-3 py-3">
+                    {paper.isPublished ? "Published" : "Draft"}
+                  </td>
+                  <td className="px-3 py-3">
+                    {paper.updatedAt
+                      ? new Date(String(paper.updatedAt)).toLocaleDateString()
+                      : "—"}
+                  </td>
+                  <td className="space-x-2 px-3 py-3">
+                    {paper.isPublished && (
+                      <a href={`/student/model-papers/${paper.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-800 underline">View</a>
+                    )}
+                    <button
+                      className="text-blue-800 underline"
+                      onClick={() => beginEdit(paper)}
+                    >
+                      Edit
+                    </button>
+                    <button className="text-blue-800 underline" onClick={() => beginDuplicate(paper)}>Duplicate</button>
+                    <button
+                      className="text-green-800 underline"
+                      onClick={() => void togglePublish(paper)}
+                    >
+                      {paper.isPublished ? "Unpublish" : "Publish"}
+                    </button>
+                    <button
+                      className="text-red-700 underline"
+                      onClick={() => void remove(paper)}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!items.length && !loading && (
+            <p className="p-5 text-slate-600">No papers found.</p>
+          )}
+        </div>
+        {loading && <p role="status">Loading papers…</p>}
+        {nextCursor && (
+          <button
+            onClick={() => void load(nextCursor)}
+            className="rounded-lg border px-4 py-2 text-sm font-semibold"
+          >
+            Load more
+          </button>
+        )}
+      </section>
+    </section>
+  );
+}

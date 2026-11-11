@@ -115,6 +115,30 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /cbseModelPapers/{paperId} {
+      allow read: if resource.data.isPublished == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow read, write: if false;
+
+      match /savedPapers/{paperId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.paperId == paperId;
+      }
+
+      match /paperAttempts/{attemptId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow create, update: if request.auth != null
+          && request.auth.uid == uid
+          && request.resource.data.paperId is string
+          && request.resource.data.startedAt is timestamp;
+      }
+    }
+
     match /disclosure/{disclosureId} {
       allow read: if isPublished();
       allow write: if false;
