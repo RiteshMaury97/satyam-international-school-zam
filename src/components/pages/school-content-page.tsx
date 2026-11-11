@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CldImage } from "next-cloudinary";
+import Image from "next/image";
+import { getMediaUrl } from "@/lib/media-url";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 import type { SchoolPageDocument } from "@/lib/page-content";
 import type { LeadershipProfile } from "@/lib/leadership-profiles";
@@ -44,13 +45,12 @@ export function SchoolContentPage({
 
           {showPortrait && page.portraitImagePublicId && (
             <figure className="mt-8 max-w-sm">
-              <CldImage
-                src={page.portraitImagePublicId}
+              <Image
+                src={getMediaUrl({ path: page.portraitImagePublicId })}
                 width={720}
                 height={900}
-                crop="fill"
-                gravity="face"
                 alt={`${page.title} portrait`}
+                unoptimized
                 className="aspect-[4/5] w-full rounded-2xl object-cover"
               />
             </figure>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CldImage } from "next-cloudinary";
+import { getMediaUrl } from "@/lib/media-url";
 import {
   BookOpen,
   GraduationCap,
@@ -329,13 +329,12 @@ export function LeadershipMessagePage({
                     className="object-cover"
                   />
                 ) : portraitPublicId ? (
-                  <CldImage
-                    src={portraitPublicId}
+                  <Image
+                    src={getMediaUrl({ path: portraitPublicId })}
                     alt={profile.name}
                     fill
                     sizes="(max-width: 1023px) 80vw, 370px"
-                    crop="fill"
-                    gravity="face"
+                    unoptimized
                     className="object-cover"
                   />
                 ) : (

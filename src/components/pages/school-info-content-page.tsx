@@ -1,6 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
-import { CldImage } from "next-cloudinary";
+import { getMediaUrl } from "@/lib/media-url";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 import type {
   InfoPageSlug,
@@ -209,12 +210,12 @@ function ModeOfAdmission({ page }: { page: SchoolPageDocument }) {
 
 function ImageSlot({ publicId, alt }: { publicId: string; alt: string }) {
   return publicId ? (
-    <CldImage
-      src={publicId}
+    <Image
+      src={getMediaUrl({ path: publicId })}
       width={900}
       height={650}
-      crop="fill"
       alt={alt}
+      unoptimized
       className="aspect-[4/3] w-full rounded-xl object-cover"
     />
   ) : (
@@ -223,9 +224,9 @@ function ImageSlot({ publicId, alt }: { publicId: string; alt: string }) {
       aria-label={alt || "Image to be added"}
       className="flex aspect-[4/3] items-center justify-center rounded-xl border border-dashed border-border-strong bg-background-secondary p-4 text-center text-sm font-normal leading-5 text-text-muted"
     >
-      Cloudinary image slot
+      ImageKit image slot
       <br />
-      {"{{Cloudinary image to be added}}"}
+      {"{{ImageKit image to be added}}"}
     </div>
   );
 }

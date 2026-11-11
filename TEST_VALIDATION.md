@@ -691,14 +691,6 @@ Set ADMIN_COOKIE to a valid session cookie pair for protected routes. Without it
   curl -i -X POST "$BASE/api/cbse/sync" -H "Content-Type: application/json" -d '{"unexpectedValidationProbe":true}' -H "Cookie: $ADMIN_COOKIE"
 - Expected: 401 with { error } without ADMIN_COOKIE; with a valid cookie, 400/422 validation JSON and the unknown key rejected.
 
-### src/app/api/cloudinary/sign/route.ts
-
-- Extra unknown field / invalid request:
-  curl -i -X POST "$BASE/api/cloudinary/sign" -H "Content-Type: application/json" -d '{"unexpectedValidationProbe":true}' -H "Cookie: $ADMIN_COOKIE"
-- Empty or malformed body:
-  curl -i -X POST "$BASE/api/cloudinary/sign" -H "Content-Type: application/json" -d '{}' -H "Cookie: $ADMIN_COOKIE"
-- Expected: 401 with { error } without ADMIN_COOKIE; with a valid cookie, 400/422 validation JSON and the unknown key rejected.
-
 ### src/app/api/forms/[type]/route.ts
 
 - Extra unknown field / invalid request:

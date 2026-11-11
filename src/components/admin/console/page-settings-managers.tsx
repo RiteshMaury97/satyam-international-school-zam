@@ -164,14 +164,14 @@ export function PagesManager({
                   className="mt-2 block text-xs font-normal text-text-muted"
                 >
                   Edit the page specific sections here. Uniform and activity
-                  image fields accept Cloudinary public IDs. Keep unconfirmed
+                  image fields accept ImageKit file paths or URLs. Keep unconfirmed
                   details marked with double braces.
                 </span>
               </label>
             )}
           {(slug === "directors-desk" || slug === "principal-desk") && (
             <label className="block text-sm font-semibold text-text-secondary">
-              Portrait Cloudinary public ID
+              Portrait ImageKit file path
               <input
                 value={portrait}
                 onChange={(event) => setPortrait(event.target.value)}

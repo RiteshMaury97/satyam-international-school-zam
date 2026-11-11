@@ -3,12 +3,19 @@ import { randomUUID } from "node:crypto";
 import { sha256Hex } from "@/lib/server/request";
 import { FieldValue } from "firebase-admin/firestore";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getCloudinary } from "@/lib/cloudinary";
+import {
+  deleteImageKitFile,
+  ImageKitUploadError,
+  uploadImageKitFile,
+} from "@/lib/imagekit";
 import { validateCareerFile, type CareerFileKind } from "./document-validation";
 
 export type UploadedCareerFile = {
   id: string;
   publicId: string;
+  fileId: string;
+  url: string;
+  storageProvider: "imagekit";
   format: string;
   name: string;
   contentType: string;
@@ -105,75 +112,27 @@ export async function uploadCareerDocument(
 ): Promise<UploadedCareerFile> {
   const buffer = validatedBuffer || Buffer.from(await file.arrayBuffer());
   const extension = validateCareerFile(file.type, file.size, buffer, kind, file.name);
-  const publicId = `${randomUUID()}.${extension}`;
   try {
-    const cloudinary = getCloudinary();
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    const apiKey = process.env.CLOUDINARY_API_KEY;
-    const apiSecret = process.env.CLOUDINARY_API_SECRET;
-    if (!cloudName || !apiKey || !apiSecret)
-      throw new Error("Cloudinary configuration is missing.");
-
-    const timestamp = Math.floor(Date.now() / 1000);
-    const signatureParams = {
-      folder: "sis-school/career-applications",
-      public_id: publicId,
-      timestamp,
-      type: "authenticated",
-    };
-    const form = new FormData();
-    const uploadBytes = new Uint8Array(buffer.byteLength);
-    uploadBytes.set(buffer);
-    form.append("file", new Blob([uploadBytes.buffer], { type: file.type }), file.name);
-    form.append("api_key", apiKey);
-    form.append("timestamp", String(timestamp));
-    form.append("folder", signatureParams.folder);
-    form.append("public_id", publicId);
-    form.append("type", signatureParams.type);
-    form.append(
-      "signature",
-      cloudinary.utils.api_sign_request(signatureParams, apiSecret),
+    const result = await uploadImageKitFile(
+      buffer,
+      file.name,
+      "sis-school/career-applications",
+      true,
     );
-
-    const response = await fetch(
-      `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/raw/upload`,
-      { method: "POST", body: form, cache: "no-store" },
-    );
-    const responseText = await response.text();
-    let parsedResponse: unknown;
-    try {
-      parsedResponse = JSON.parse(responseText) as unknown;
-    } catch {
-      parsedResponse = {};
-    }
-    const result =
-      parsedResponse && typeof parsedResponse === "object"
-        ? (parsedResponse as {
-            public_id?: string;
-            format?: string;
-            error?: { message?: string };
-          })
-        : {};
-    if (!response.ok || !result.public_id) {
-      const providerMessage =
-        result.error?.message ||
-        (response.headers.get("content-type")?.includes("application/json")
-          ? responseText.slice(0, 500)
-          : `Cloudinary returned HTTP ${response.status}.`);
-      throw new CareerDocumentStorageError(
-        response.status,
-        providerMessage,
-      );
-    }
     return {
       id: randomUUID(),
-      publicId: result.public_id,
+      publicId: result.filePath,
+      fileId: result.fileId,
+      url: result.url,
+      storageProvider: "imagekit",
       format: result.format || extension,
       name: file.name.slice(0, 180),
       contentType: file.type,
       size: file.size,
     };
   } catch (error) {
+    if (error instanceof ImageKitUploadError)
+      throw new CareerDocumentStorageError(error.status, error.message);
     if (error instanceof CareerDocumentStorageError) throw error;
     const providerError =
       typeof error === "object" && error !== null && "error" in error &&
@@ -191,7 +150,7 @@ export async function uploadCareerDocument(
         ? providerError.message
         : error instanceof Error
           ? error.message
-          : "Cloudinary upload failed.";
+          : "ImageKit upload failed.";
     throw new CareerDocumentStorageError(status, message);
   }
 }

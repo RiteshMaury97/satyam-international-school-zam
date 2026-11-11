@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { FieldValue } from "firebase-admin/firestore";
 import { applicationSchema } from "@/features/careers/schemas";
+import { positionQuestions } from "@/features/careers/position-questions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getCloudinary } from "@/lib/cloudinary";
+import { deleteImageKitFile } from "@/lib/imagekit";
 import {
   deliverCareerMail,
   getCareerNotificationEmail,
@@ -28,12 +29,7 @@ export const runtime = "nodejs";
 async function removeUploads(files: UploadedCareerFile[]) {
   await Promise.all(
     files.map((file) =>
-      getCloudinary()
-        .uploader.destroy(file.publicId, {
-          resource_type: "raw",
-          type: "authenticated",
-        })
-        .catch(() => undefined),
+      deleteImageKitFile(file.fileId).catch(() => undefined),
     ),
   );
 }
@@ -96,16 +92,23 @@ export async function POST(request: NextRequest) {
         { error: "This vacancy is no longer accepting applications." },
         { status: 400 },
       );
-    const configuredQuestions = Array.isArray(job.questions)
+    const jobQuestions = Array.isArray(job.questions)
       ? job.questions.filter((question): question is { id: string; label: string; required: boolean } =>
-          Boolean(question) && typeof question === "object" && typeof question.id === "string" && typeof question.label === "string" && question.required === true,
+          Boolean(question) && typeof question === "object" && typeof question.id === "string" && typeof question.label === "string" && typeof question.required === "boolean",
         )
       : [];
-    const allowedAnswers = new Set(configuredQuestions.map((question) => question.id));
+    const allowedAnswers = new Set(
+      positionQuestions({
+        title: String(job.title ?? ""),
+        questions: jobQuestions,
+      }).map(
+        (question) => question.id,
+      ),
+    );
     const unknownAnswer = Object.keys(applicant.answers).find((key) => !allowedAnswers.has(key));
     if (unknownAnswer)
       return NextResponse.json({ ok: false, message: "An unsupported position question was submitted." }, { status: 400 });
-    const missingAnswer = configuredQuestions.find((question) => !applicant.answers[question.id]?.trim());
+    const missingAnswer = jobQuestions.find((question) => question.required && !applicant.answers[question.id]?.trim());
     if (missingAnswer)
       return NextResponse.json({ ok: false, message: "Answer all required position questions.", errors: { [`answers.${missingAnswer.id}`]: "Answer this required question." } }, { status: 422 });
     const duplicateRef = db
@@ -298,11 +301,7 @@ export async function POST(request: NextRequest) {
       }
     }
     if (error instanceof CareerDocumentStorageError) {
-      console.error(
-        "Cloudinary career document upload failed:",
-        error.status,
-        error.message,
-      );
+      console.error("ImageKit career document upload failed:", error.status, error.message);
       return NextResponse.json(
         {
           error:

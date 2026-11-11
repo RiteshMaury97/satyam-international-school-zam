@@ -27,6 +27,7 @@ const schoolInfoLinks: SiteMapLink[] = [
   ["School Awards", "/school-info/school-awards"],
   ["Academic Calendar & Holidays", "/school-info/academic-calendar"],
   ["Important CBSE Links", "/school-info/cbse-links"],
+  ["CBSE Sample Papers", "/school-info/cbse-sample-papers"],
   ["Staff Directory", "/school-info/staff-detail"],
   [
     "Public Disclosure (School Info)",

@@ -18,10 +18,6 @@ export const adminSessionRequestSchema = z.object({
   turnstileToken: z.string().trim().min(1).max(2048),
 }).strict();
 
-export const cloudinarySigningRequestSchema = z.object({
-  folder: z.enum(["sis-school/images", "sis-school/notices", "sis-school/staff"]),
-}).strict();
-
 export const adminResourceParamsSchema = z.object({
   resource: z.enum([
     "dashboard", "submissions", "submission-status", "settings", "calendarEvents",

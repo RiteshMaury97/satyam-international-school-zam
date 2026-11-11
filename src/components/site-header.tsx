@@ -59,6 +59,7 @@ const schoolInfoGroups: MenuGroup[] = [
     links: [
       ["Class Time Table", "/school-info/class-time-table"],
       ["Model Paper", "/school-info/model-paper"],
+      ["CBSE Sample Papers", "/school-info/cbse-sample-papers"],
       ["Annual Exam Time Table", "/school-info/annual-exam-time-table"],
       ["Half Yearly Time Table", "/school-info/half-yearly-time-table"],
     ],

@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
+import { ImageKitUploadError, uploadImageKitFile } from "@/lib/imagekit";
 import { admissionEnquirySchema } from "@/lib/admission-schema";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
@@ -13,15 +13,8 @@ const WINDOW_MS = 60 * 60 * 1000;
 const documentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar", "transferCertificate"] as const;
 const requiredDocumentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar"] as const;
 
-type AdmissionAttachment = { kind: string; publicId: string; resourceType: "image" | "raw"; format: string; originalName: string; contentType: string; size: number };
+type AdmissionAttachment = { kind: string; publicId: string; fileId: string; url: string; storageProvider: "imagekit"; resourceType: "image" | "raw"; format: string; originalName: string; contentType: string; size: number };
 class InvalidAdmissionAttachment extends Error {}
-class CloudinaryUploadError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message);
-    this.name = "CloudinaryUploadError";
-  }
-}
-
 async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionAttachment> {
   const formats: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
   const format = formats[file.type];
@@ -35,35 +28,30 @@ async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionA
   const buffer = Buffer.from(await file.arrayBuffer());
   const valid = file.type === "application/pdf" ? buffer.subarray(0, 5).toString() === "%PDF-" : file.type === "image/jpeg" ? buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff : buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
   if (!valid) throw new InvalidAdmissionAttachment(`${kind} does not match the selected file type.`);
-  const publicId = randomUUID();
   const resourceType = file.type.startsWith("image/") ? "image" : "raw";
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
-  if (!cloudName || !apiKey || !apiSecret) throw new Error("Cloudinary configuration is missing.");
-
-  const form = new FormData();
-  form.append("file", new Blob([buffer], { type: file.type }), file.name);
-  form.append("folder", "sis-school/admission-applications");
-  form.append("public_id", publicId);
-  form.append("type", "authenticated");
-  form.append("overwrite", "false");
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${resourceType}/upload`, {
-    method: "POST",
-    headers: { Authorization: `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString("base64")}` },
-    body: form,
-    cache: "no-store",
-  });
-  const result = await response.json().catch(() => ({})) as {
-    public_id?: string;
-    format?: string;
-    error?: { message?: string };
-  };
-  if (!response.ok || !result.public_id) {
-    const message = response.headers.get("X-Cld-Error") || result.error?.message || "Cloudinary rejected the document upload.";
-    throw new CloudinaryUploadError(response.status, message);
+  try {
+    const result = await uploadImageKitFile(
+      buffer,
+      file.name,
+      "sis-school/admission-applications",
+      true,
+    );
+    return {
+      kind,
+      publicId: result.filePath,
+      fileId: result.fileId,
+      url: result.url,
+      storageProvider: "imagekit",
+      resourceType,
+      format: result.format || format,
+      originalName: file.name.slice(0, 180),
+      contentType: file.type,
+      size: file.size,
+    };
+  } catch (error) {
+    if (error instanceof ImageKitUploadError) throw error;
+    throw new ImageKitUploadError(503, error instanceof Error ? error.message : "ImageKit rejected the document upload.");
   }
-  return { kind, publicId: result.public_id, resourceType, format: result.format || format, originalName: file.name.slice(0, 180), contentType: file.type, size: file.size };
 }
 
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
@@ -304,11 +292,10 @@ export async function POST(request: NextRequest) {
       }
     }
     if (error instanceof InvalidAdmissionAttachment) return NextResponse.json({ error: error.message }, { status: 400 });
-    if (error instanceof CloudinaryUploadError && error.status === 403) {
-      console.error("Cloudinary rejected an admission document upload:", error.message);
-      return NextResponse.json({ error: "The document storage service rejected an upload. Please retry with JPG, PNG, or PDF files, or contact the school office if the problem continues." }, { status: 503 });
+    if (error instanceof ImageKitUploadError) {
+      console.error("ImageKit admission document upload failed:", error.status, error.message);
+      return NextResponse.json({ error: "The document storage service is unavailable. Please retry with JPG, PNG, or PDF files, or contact the school office if the problem continues." }, { status: 503 });
     }
-    if (error instanceof CloudinaryUploadError) console.error("Cloudinary admission document upload failed:", error.status, error.message);
     console.error("Admission enquiry submission failed:", error);
     return NextResponse.json(
       {

@@ -1,13 +1,13 @@
 # Satyam International School website
 
-A mobile first school website built with Next.js 15 App Router, strict TypeScript, Tailwind CSS, Firebase Authentication and Firestore, Firebase Admin SDK, Cloudinary, Cloudflare Turnstile, Zod and React Hook Form.
+A mobile first school website built with Next.js 15 App Router, strict TypeScript, Tailwind CSS, Firebase Authentication and Firestore, Firebase Admin SDK, ImageKit, Cloudflare Turnstile, Zod and React Hook Form.
 
 ## Requirements
 
 - Node.js 24.x (also configured in `package.json` for Vercel builds)
 - npm 10 or later
 - A Firebase project with Authentication and Firestore enabled
-- A Cloudinary account
+- An ImageKit account
 - A Cloudflare Turnstile widget
 
 ## Local setup
@@ -31,9 +31,8 @@ Open `http://localhost:3000`. Restart the development server after changing envi
 | `FIREBASE_ADMIN_PROJECT_ID` | Firebase Admin SDK | Yes |
 | `FIREBASE_ADMIN_CLIENT_EMAIL` | Firebase Admin service account | Yes |
 | `FIREBASE_ADMIN_PRIVATE_KEY` | Firebase Admin service account private key; preserve newlines or use `\n` | Yes |
-| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` | Cloudinary client configuration | Yes for Cloudinary images/uploads |
-| `CLOUDINARY_API_KEY` | Server side signed uploads | Yes for uploads |
-| `CLOUDINARY_API_SECRET` | Server side signed uploads | Yes for uploads |
+| `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT` | ImageKit URL endpoint, such as `https://ik.imagekit.io/your_id` | Yes |
+| `IMAGEKIT_PRIVATE_KEY` | Server side ImageKit uploads and signed private downloads | Yes; never expose to browsers |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile browser widget | Yes for forms and admin login |
 | `TURNSTILE_SECRET_KEY` | Server side Turnstile Siteverify | Yes for forms and admin login |
 | `NEXT_PUBLIC_TC_LOGIN_URL` | Optional transfer certificate portal link on `/login` | Optional |
@@ -50,7 +49,7 @@ Open `http://localhost:3000`. Restart the development server after changing envi
 | `ADMIN_SEED_EMAIL` | One time first administrator bootstrap | Only while seeding |
 | `ADMIN_SEED_PASSWORD` | One time first administrator password | Only while seeding |
 
-Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`, service account JSON, Cloudinary secrets or Turnstile secrets.
+Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`, service account JSON, ImageKit secrets or Turnstile secrets.
 
 ## Firebase setup
 
@@ -101,13 +100,13 @@ The rules deny client writes to all collections. Do not put passwords, private k
 
 The admin session is an HTTP only, Secure, SameSite Strict cookie. The server verifies the Firebase session and the `admin` custom claim for protected admin pages and API routes. The middleware cookie presence check is only an early redirect; it is not the authorization boundary.
 
-## Cloudinary setup
+## ImageKit setup
 
-1. Create a Cloudinary account and open the Dashboard.
-2. Copy the Cloud name into `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, the API Key into `CLOUDINARY_API_KEY`, and the API Secret into `CLOUDINARY_API_SECRET`.
-3. Keep the API Secret server side only. The application signs upload parameters in `/api/cloudinary/sign`; the browser uploads directly to Cloudinary using the returned signature.
-4. Configure upload restrictions in Cloudinary for allowed file types and maximum file sizes. Only allow image formats and PDFs that the school intends to publish.
-5. Use the Cloudinary secure URL and public ID when editing gallery albums, staff profiles, school page image slots and disclosure documents. Public images are delivered from `res.cloudinary.com`.
+1. Create an ImageKit account and configure its URL endpoint.
+2. Set `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT` and `IMAGEKIT_PRIVATE_KEY`. Keep the private key server side; browser uploads go through authenticated application APIs.
+3. Public school images are uploaded as public assets. Career, admission and complaint documents are private and delivered through short lived signed links after administrator authorization.
+4. Use uploaded ImageKit URLs and file paths when editing gallery albums, staff profiles, school page image slots and disclosure documents.
+5. Copy any existing media and private document files into ImageKit and update their Firestore records before deploying. Records without ImageKit URLs will no longer load or download.
 
 ## Cloudflare Turnstile setup
 
@@ -126,8 +125,8 @@ Replace test keys with production keys before launch. A missing or invalid token
 
 - `/admin` is the protected content console.
 - **Pages** manages Firestore `pages` records used by About Us and School Info content pages.
-- **Documents** manages Cloudinary PDFs and metadata for timetables, model papers, syllabus and CBSE curriculum pages.
-- **Staff** manages staff name, role, department, Cloudinary photo, alt text and display order.
+- **Documents** manages ImageKit PDFs and metadata for timetables, model papers, syllabus and CBSE curriculum pages.
+- **Staff** manages staff name, role, department, ImageKit photo, alt text and display order.
 - **Disclosure** manages structured mandatory public disclosure records. Supporting PDFs are managed under Documents.
 - **Gallery** manages published SIS Memories albums and photo metadata.
 - Public content is filtered to published records and cached for up to one hour. The admin save flow calls the revalidation endpoint for the relevant content type.
@@ -151,7 +150,7 @@ Configure `NOTIFY_EMAIL` and the `SMTP_*` values if email notifications are requ
 - `src/app/sitemap.ts` generates the XML sitemap, including the configured public pages and published gallery album routes.
 - `src/app/robots.ts` allows public pages and disallows `/admin` and `/api/`.
 - Public routes provide canonical URLs, unique titles and descriptions, Open Graph and Twitter metadata. The homepage emits School and FAQ JSON LD structured data. The generated Open Graph image is served from `/opengraph-image`.
-- `next.config.ts` sets Content Security Policy, HSTS, frame and content type protections, Referrer Policy and Permissions Policy. CSP explicitly permits `challenges.cloudflare.com`, `api.cloudinary.com` and `res.cloudinary.com`, along with the Firebase endpoints used by the client SDK.
+- `next.config.ts` sets Content Security Policy, HSTS, frame and content type protections, Referrer Policy and Permissions Policy. CSP explicitly permits `challenges.cloudflare.com` and the configured ImageKit endpoint, along with the Firebase endpoints used by the client SDK.
 - Admin session cookies are `HttpOnly`, `Secure`, `SameSite=Strict` and path scoped to `/`.
 - `firestore.rules` denies browser writes and restricts submission reads to admin authenticated clients. Server routes use Firebase Admin and must keep their own authorization checks.
 - The site uses a fixed light theme and includes a skip link, visible keyboard focus, semantic landmarks, responsive navigation and reduced motion CSS.
@@ -161,18 +160,18 @@ Before production, run the manual test matrix in the release checklist below usi
 ## Deploy to Vercel (recommended)
 
 1. Push the project to a Git repository and import it in Vercel. The checked in `vercel.json` selects the Next.js framework; keep the project root at the repository root and use the detected Next.js build settings.
-2. Add the production values from `.env.example` under Vercel Project Settings > Environment Variables. Set public Firebase and Turnstile site keys as well as server-only Firebase Admin, Cloudinary, Turnstile, and revalidation secrets. Add `NEXT_PUBLIC_TC_LOGIN_URL` and `NEXT_PUBLIC_CRM_LOGIN_URL` only if those destinations are ready. Add variables to Preview and Production as appropriate; `NEXT_PUBLIC_*` values are embedded during the build, so redeploy after changing them.
-3. Use the Firebase production project and Cloudinary account. Include the Vercel production and preview hostnames in the Turnstile widget while testing those deployments.
+2. Add the production values from `.env.example` under Vercel Project Settings > Environment Variables. Set public Firebase and Turnstile site keys as well as server-only Firebase Admin, ImageKit, Turnstile, and revalidation secrets. Add `NEXT_PUBLIC_TC_LOGIN_URL` and `NEXT_PUBLIC_CRM_LOGIN_URL` only if those destinations are ready. Add variables to Preview and Production as appropriate; `NEXT_PUBLIC_*` values are embedded during the build, so redeploy after changing them.
+3. Use the Firebase production project and ImageKit account. Include the Vercel production and preview hostnames in the Turnstile widget while testing those deployments.
 4. Add the school domain in Vercel's Domains settings and apply the DNS records Vercel provides. Confirm that the canonical URL and metadata use the intended production domain before launch.
 5. Deploy Firestore rules with the Firebase CLI before enabling public forms.
 6. Let Vercel run the production build using Node.js 24.x. Fix any build or type errors shown in the deployment log.
-7. After deployment, check the homepage, `/robots.txt`, `/sitemap.xml`, Open Graph image, forms, admin login, Cloudinary uploads and visitor analytics on the deployed URL.
+7. After deployment, check the homepage, `/robots.txt`, `/sitemap.xml`, Open Graph image, forms, admin login, ImageKit uploads and visitor analytics on the deployed URL.
 8. Seed the first administrator from a trusted local environment or protected deployment job. Remove `ADMIN_SEED_PASSWORD` from Vercel immediately after seeding, then redeploy.
-For a Firebase App Hosting deployment instead, connect the repository to Firebase App Hosting, configure the same environment values as App Hosting backend secrets or environment variables, set the production domain and Turnstile hostname, and run the same Firestore rules deployment and post deployment checks. Never put Firebase Admin or Cloudinary secrets in client build variables.
+For a Firebase App Hosting deployment instead, connect the repository to Firebase App Hosting, configure the same environment values as App Hosting backend secrets or environment variables, set the production domain and Turnstile hostname, and run the same Firestore rules deployment and post deployment checks. Never put Firebase Admin or ImageKit secrets in client build variables.
 
 ## Release checklist
 
-Run these checks against a production preview with valid Firebase, Cloudinary, SMTP and Turnstile credentials:
+Run these checks against a production preview with valid Firebase, ImageKit, SMTP and Turnstile credentials:
 
 - [ ] Every desktop and mobile navigation link resolves to the intended page.
 - [ ] Admission form accepts valid data with a valid Turnstile token.
@@ -216,13 +215,13 @@ Replace every marked `{{...}}` value and every empty content slot with school ap
 - Admission Procedure: `{{Dates to be confirmed by the school}}`, `{{Class wise eligibility to be confirmed by the school}}`, `{{Class wise eligibility to be confirmed}}`, `{{Admission step to be confirmed}}`, `{{Admission step to be confirmed by the school}}`, `{{Details and dates to be confirmed by the school}}`, `{{Details to be confirmed by the school}}`, `{{Documents required for admission to be confirmed by the school}}`, and `{{Required documents to be confirmed by the school}}`.
 - Mode of Admission: `{{Eligibility to be confirmed}}`, `{{Class wise criteria to be confirmed by the school}}`, `{{Admission process to be confirmed}}`, and `{{Process details to be confirmed by the school}}`.
 - Academic System: `{{School to confirm}}` for any missing school approved details.
-- Co – Curricular Activities: `{{Activity to be confirmed}}`, `{{Activity details to be confirmed by the school}}`, and each `{{Cloudinary image to be added}}` slot.
+- Co – Curricular Activities: `{{Activity to be confirmed}}`, `{{Activity details to be confirmed by the school}}`, and each `{{ImageKit image to be added}}` slot.
 - School Uniform: `{{Boys uniform details to be confirmed by the school}}`, `{{Girls uniform details to be confirmed by the school}}`, and approved boys’ and girls’ uniform photographs. The page renderer also marks missing uniform copy as `{{Uniform details to be confirmed by the school}}`.
 - Fill any other page specific `{{Details to be confirmed by the school}}` values with approved copy.
 
 ### Documents and staff
 - Upload the confirmed Class Time Table, Model Papers, Annual Exam Time Table, Half Yearly Time Table, SiS syllabus PDFs for 2025-26, 2024-25, 2023-24 and 2022-23, and CBSE Class 9 and Class 10 curriculum PDFs.
-- Add each staff member’s confirmed name, role, department, Cloudinary photograph and accurate image alt text. Do not publish sample or invented staff identities.
+- Add each staff member’s confirmed name, role, department, ImageKit photograph and accurate image alt text. Do not publish sample or invented staff identities.
 
 ### Mandatory Public Disclosure
 - Fill every `{{Information to be provided by the school}}` and `{{Disclosure item title to be provided}}` field with verified information.

@@ -741,7 +741,7 @@ export function AdminConsole({
                     <p className="mb-4 text-sm text-text-muted">
                       Each document in the gallery collection represents one
                       album. Add photos as a JSON array. Every photo needs a
-                      title and a Cloudinary public_id or secure_url.
+                      title and an ImageKit file path or URL.
                     </p>
                     <JsonRecordManager
                       resource="gallery"

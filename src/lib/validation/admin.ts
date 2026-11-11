@@ -245,6 +245,7 @@ export const adminGalleryPhotoRecordSchema = z.object({
 }).strict();
 export const adminMediaAssetSchema = z.object({
   secure_url: z.url().max(2048), public_id: boundedText(240).min(1),
+  file_id: boundedText(128).optional(),
   format: boundedText(40), resource_type: z.enum(["image", "video", "raw"]),
   bytes: z.number().int().min(1).max(50 * 1024 * 1024),
   folder: z.enum(["sis-school/images", "sis-school/staff", "sis-school/notices"]),

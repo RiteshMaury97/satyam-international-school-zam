@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getCloudinary } from "@/lib/cloudinary";
+import { createImageKitSignedUrl } from "@/lib/imagekit";
 import { careerDocumentRouteParamsSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 
@@ -29,22 +29,13 @@ export async function GET(
         item !== null &&
         "id" in item &&
         item.id === documentId,
-    ) as { publicId?: string; format?: string; name?: string } | undefined;
-    if (!doc.exists || !file?.publicId || !file.format)
+    ) as { fileId?: string; url?: string; name?: string; storageProvider?: string } | undefined;
+    if (!doc.exists || !file || file.storageProvider !== "imagekit" || !file.url)
       return NextResponse.json(
         { error: "Document was not found." },
         { status: 404 },
       );
-    const url = getCloudinary().utils.private_download_url(
-      file.publicId,
-      file.format,
-      {
-        resource_type: "raw",
-        type: "authenticated",
-        expires_at: Math.floor(Date.now() / 1000) + 180,
-        attachment: true,
-      },
-    );
+    const url = createImageKitSignedUrl(file.url, 180, true, file.name);
     return NextResponse.redirect(url, {
       headers: { "Cache-Control": "private, no-store" },
     });

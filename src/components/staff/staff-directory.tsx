@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { CldImage } from "next-cloudinary";
 import { useMemo, useState } from "react";
 import type { StaffMember } from "@/lib/staff-data";
+import { getMediaUrl } from "@/lib/media-url";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { FilterSelect } from "@/components/shared/form/FilterSelect";
 
@@ -12,28 +12,9 @@ const BLUR_PLACEHOLDER =
 
 function StaffPhoto({ member }: { member: StaffMember }) {
   const className = "h-full w-full object-cover";
-  if (member.photoPublicId) {
-    return (
-      <CldImage
-        src={member.photoPublicId}
-        alt={member.photoAlt}
-        width={640}
-        height={720}
-        crop="fill"
-        gravity="face"
-        format="auto"
-        quality="auto"
-        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
-        loading="lazy"
-        placeholder="blur"
-        blurDataURL={BLUR_PLACEHOLDER}
-        className={className}
-      />
-    );
-  }
   return (
     <Image
-      src={member.photoUrl}
+      src={getMediaUrl({ path: member.photoPublicId, url: member.photoUrl })}
       alt={member.photoAlt}
       width={640}
       height={720}

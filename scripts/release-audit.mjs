@@ -42,7 +42,7 @@ check("Admin routes remain noindex", read("src/app/admin/layout.tsx").includes("
 
 const cspConfig = read("next.config.ts");
 check("CSP permits Cloudflare Turnstile", cspConfig.includes("https://challenges.cloudflare.com"));
-check("CSP permits Cloudinary image and upload hosts", cspConfig.includes("https://res.cloudinary.com") && cspConfig.includes("https://api.cloudinary.com"));
+check("CSP permits the configured ImageKit image endpoint", cspConfig.includes("imageKitOrigin"));
 check("Security headers include HSTS, frame denial and nosniff", ["Strict-Transport-Security", "X-Frame-Options", "X-Content-Type-Options", "Content-Security-Policy"].every((headerName) => cspConfig.includes(headerName)));
 check("Admin session cookie is Secure and HttpOnly", read("src/app/api/admin/session/route.ts").includes("secure: true") && read("src/app/api/admin/session/route.ts").includes("httpOnly: true"));
 check("Admin API routes enforce role permissions and superadmin role management", read("src/lib/admin-rbac.ts").includes("authorizeAdminPermission") && read("src/app/api/admin/roles/route.ts").includes("authorizeSuperadmin") && read("src/app/api/admin/roles/assign/route.ts").includes("setCustomUserClaims"));
@@ -56,7 +56,7 @@ check("Contact forms have client and server Turnstile integration", read("src/co
 check("Admin login has client and server Turnstile integration", read("src/components/admin/admin-login-form.tsx").includes("Turnstile") && read("src/app/api/admin/session/route.ts").includes("verifyTurnstile"));
 check("Reduced motion support exists", read("src/app/globals.css").includes("prefers-reduced-motion: reduce"));
 check("Dark mode controls and styles are removed", !existsSync(join(root, "src/components/theme-toggle.tsx")) && !read("src/app/globals.css").includes(".dark") && !read("tailwind.config.ts").includes("darkMode"));
-check("README contains Firebase, Cloudinary, Turnstile, seeding and deployment guidance", ["Firebase setup", "Cloudinary setup", "Cloudflare Turnstile setup", "seed:admin", "Deploy to Vercel"].every((term) => read("README.md").includes(term)));
+check("README contains Firebase, ImageKit, Turnstile, seeding and deployment guidance", ["Firebase setup", "ImageKit setup", "Cloudflare Turnstile setup", "seed:admin", "Deploy to Vercel"].every((term) => read("README.md").includes(term)));
 
 for (const item of checks) {
   process.stdout.write(`${item.passed ? "PASS" : "FAIL"} ${item.name}${item.detail ? ` — ${item.detail}` : ""}\n`);

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-import { getCloudinary } from "@/lib/cloudinary";
+import { createImageKitSignedUrl } from "@/lib/imagekit";
 import { submissionAttachmentQuerySchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 
@@ -37,8 +37,8 @@ export async function GET(request: NextRequest) {
       !snapshot.exists ||
       typeof attachment !== "object" ||
       attachment === null ||
-      typeof attachment.publicId !== "string" ||
-      typeof attachment.format !== "string"
+      attachment.storageProvider !== "imagekit" ||
+      typeof attachment.url !== "string"
     ) {
       return NextResponse.json(
         { error: "The attachment could not be found." },
@@ -46,17 +46,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const expiresAt = Math.floor(Date.now() / 1000) + 300;
-    const resourceType = attachment.resourceType === "image" ? "image" : "raw";
-    const downloadUrl = getCloudinary().utils.private_download_url(
-      attachment.publicId,
-      attachment.format,
-      {
-        resource_type: resourceType,
-        type: "authenticated",
-        expires_at: expiresAt,
-        attachment: true,
-      },
+    const downloadUrl = createImageKitSignedUrl(
+      attachment.url,
+      300,
+      true,
+      typeof attachment.originalName === "string"
+        ? attachment.originalName
+        : undefined,
     );
     return NextResponse.redirect(downloadUrl, {
       headers: { "Cache-Control": "private, no-store" },

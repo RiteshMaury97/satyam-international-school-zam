@@ -8,6 +8,7 @@ import Image from "next/image";
 type UploadedAsset = {
   secure_url: string;
   public_id: string;
+  file_id?: string;
   format?: string;
   resource_type?: string;
   bytes?: number;
@@ -22,15 +23,7 @@ type FileUploadProps = {
   onUploaded?: (asset: UploadedAsset) => void;
 };
 
-type SignResponse = {
-  cloudName: string;
-  apiKey: string;
-  timestamp: number;
-  folder: string;
-  signature: string;
-  overwrite: boolean;
-  error?: string;
-};
+type UploadResponse = UploadedAsset & { error?: string };
 
 export function FileUpload({
   folder,
@@ -57,42 +50,21 @@ export function FileUpload({
     setLoading(true);
 
     try {
-      const signResponse = await fetch("/api/cloudinary/sign", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folder }),
-      });
-      const signData: SignResponse = await signResponse.json();
-      if (!signResponse.ok)
-        throw new Error(signData.error || "Could not prepare the upload.");
-
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("api_key", signData.apiKey);
-      formData.append("timestamp", String(signData.timestamp));
-      formData.append("folder", signData.folder);
-      formData.append("overwrite", String(signData.overwrite));
-      formData.append("signature", signData.signature);
+      formData.append("folder", folder);
 
       const uploaded = await new Promise<UploadedAsset>((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        xhr.open(
-          "POST",
-          `https://api.cloudinary.com/v1_1/${signData.cloudName}/auto/upload`,
-        );
+        xhr.open("POST", "/api/admin/imagekit/upload");
         xhr.upload.onprogress = (event) => {
           if (event.lengthComputable)
             setProgress(Math.round((event.loaded / event.total) * 100));
         };
         xhr.onload = () => {
-          const result = JSON.parse(xhr.responseText) as UploadedAsset & {
-            error?: { message?: string };
-          };
+          const result = JSON.parse(xhr.responseText) as UploadResponse;
           if (xhr.status >= 200 && xhr.status < 300) resolve(result);
-          else
-            reject(
-              new Error(result.error?.message || "Cloudinary upload failed."),
-            );
+          else reject(new Error(result.error || "ImageKit upload failed."));
         };
         xhr.onerror = () =>
           reject(new Error("Network error while uploading the file."));
@@ -105,6 +77,7 @@ export function FileUpload({
         body: JSON.stringify({
           secure_url: uploaded.secure_url,
           public_id: uploaded.public_id,
+          file_id: uploaded.file_id,
           format: uploaded.format || "",
           resource_type: uploaded.resource_type || "",
           bytes: uploaded.bytes || 0,

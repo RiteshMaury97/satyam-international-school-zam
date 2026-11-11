@@ -1,13 +1,10 @@
-import { randomUUID } from "node:crypto";
-import { Readable } from "node:stream";
 import { NextRequest, NextResponse } from "next/server";
-import type { UploadApiResponse } from "cloudinary";
 import {
   generalEnquirySchema,
   parentComplaintSchema,
   studentComplaintSchema,
 } from "@/lib/contact-form-schemas";
-import { getCloudinary } from "@/lib/cloudinary";
+import { ImageKitUploadError, uploadImageKitFile } from "@/lib/imagekit";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
@@ -39,7 +36,10 @@ const formConfig = {
 type FormType = keyof typeof formConfig;
 
 type ComplaintAttachment = {
+  storageProvider: "imagekit";
   publicId: string;
+  fileId: string;
+  url: string;
   format: string;
   originalName: string;
   contentType: string;
@@ -86,28 +86,18 @@ async function uploadComplaintAttachment(
     );
   }
 
-  const publicId = `${randomUUID()}.${extension}`;
-  const result = await new Promise<UploadApiResponse>((resolve, reject) => {
-    const stream = getCloudinary().uploader.upload_stream(
-      {
-        folder: "sis-school/student-complaints",
-        public_id: publicId,
-        resource_type: "raw",
-        type: "authenticated",
-        overwrite: false,
-      },
-      (error, uploaded) => {
-        if (error) reject(error);
-        else if (!uploaded)
-          reject(new Error("The file upload did not complete."));
-        else resolve(uploaded);
-      },
-    );
-    Readable.from([buffer]).pipe(stream);
-  });
+  const result = await uploadImageKitFile(
+    buffer,
+    file.name,
+    "sis-school/student-complaints",
+    true,
+  );
 
   return {
-    publicId: result.public_id,
+    storageProvider: "imagekit",
+    publicId: result.filePath,
+    fileId: result.fileId,
+    url: result.url,
     format: result.format || extension,
     originalName: file.name.slice(0, 180),
     contentType: file.type,
@@ -319,6 +309,13 @@ export async function POST(
       { status: 201 },
     );
   } catch (error) {
+    if (error instanceof ImageKitUploadError) {
+      console.error("ImageKit complaint document upload failed:", error.status, error.message);
+      return NextResponse.json(
+        { error: "Secure document storage is unavailable. Please try again later or contact the school office." },
+        { status: 503 },
+      );
+    }
     console.error(`${config.label} submission failed:`, error);
     return NextResponse.json(
       {
