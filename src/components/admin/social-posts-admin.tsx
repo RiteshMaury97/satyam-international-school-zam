@@ -79,6 +79,7 @@ export function SocialPostsAdmin({ permissions, embedded = false }: { permission
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not resolve link."); }
   }
   async function remove(post: SocialPost) {
+    // eslint-disable-next-line no-alert
     if (!window.confirm(`Delete “${post.title}”?`)) return;
     const response = await fetch(`/api/admin/social-posts?id=${encodeURIComponent(post.id)}`, { method: "DELETE" });
     if (!response.ok) { const data = (await response.json()) as { error?: string }; setError(data.error || "Could not delete post."); return; }

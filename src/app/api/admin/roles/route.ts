@@ -4,32 +4,95 @@ import {
   getFirebaseAdminAuth,
   getFirebaseAdminFirestore,
 } from "@/lib/firebase-admin";
-import { authorizeSuperadmin, getAdminAccess } from "@/lib/admin-rbac";
 import {
-  ADMIN_PERMISSION_CATALOG,
+  authorizeAdminPermission,
+  getAdminAccess,
+  hasAdminPermission,
+} from "@/lib/admin-rbac";
+import {
+  PERMISSION_CATALOG,
   normalizePermissions,
-  type AdminPermission,
-} from "@/lib/admin-permissions";
+  SYSTEM_ROLE_DEFAULTS,
+  type Permission,
+} from "@/lib/permissions";
 import { auditAdminAction } from "@/lib/admin-audit";
 import {
-  adminRoleIdSchema,
-  adminRoleInputSchema,
-  adminRoleUpdateSchema,
-} from "@/lib/validation/admin";
-import { validationErrorResponse } from "@/lib/validation/api-errors";
+  roleCreateSchema,
+  roleIdSchema,
+  roleUpdateSchema,
+} from "@/features/roles/schema";
 import { notify } from "@/lib/notifications/service";
-import { canGrantGlobalScopePermissions } from "@/lib/permissions";
+import { validationErrorResponse } from "@/lib/validation/api-errors";
+import type { AdminSession } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
+type RoleRecord = {
+  id: string;
+  key: string;
+  name: string;
+  description: string;
+  accountType: "admin" | "teacher" | "staff";
+  isActive: boolean;
+  isSystem: boolean;
+  permissions: Permission[];
+  restrictAssignedCreated: boolean;
+  userCount: number;
+};
+type AccountRow = {
+  uid: string;
+  username: string;
+  email: string;
+  displayName: string;
+  disabled: boolean;
+  superadmin: boolean;
+  roleIds: string[];
+  extraPermissions: Permission[];
+  deniedPermissions: Permission[];
+  isActive: boolean;
+  effectivePermissions: Permission[];
+};
 
-async function listAdminUsers() {
+function accountType(key: string): RoleRecord["accountType"] {
+  if (key === "teacher") return "teacher";
+  if (["super_admin", "admin", "principal"].includes(key)) return "admin";
+  return "staff";
+}
+
+async function ensureSystemRoles() {
+  const db = getFirebaseAdminFirestore();
+  await Promise.all(
+    Object.entries(SYSTEM_ROLE_DEFAULTS).map(async ([key, role]) => {
+      const ref = db.collection("roles").doc(key);
+      if ((await ref.get()).exists) return;
+      await ref
+        .create({
+          ...role,
+          key,
+          accountType: accountType(key),
+          isActive: true,
+          isSystem: true,
+          restrictAssignedCreated: false,
+          createdAt: FieldValue.serverTimestamp(),
+        })
+        .catch((error: unknown) => {
+          const code =
+            typeof error === "object" && error !== null && "code" in error
+              ? String(error.code)
+              : "";
+          if (code !== "6" && code !== "already-exists") throw error;
+        });
+    }),
+  );
+}
+
+async function listAccounts(): Promise<AccountRow[]> {
   const auth = getFirebaseAdminAuth();
   const db = getFirebaseAdminFirestore();
-  const users: Awaited<ReturnType<typeof auth.listUsers>>["users"] = [];
+  const authUsers: Awaited<ReturnType<typeof auth.listUsers>>["users"] = [];
   let pageToken: string | undefined;
   do {
     const page = await auth.listUsers(1000, pageToken);
-    users.push(
+    authUsers.push(
       ...page.users.filter(
         (user) =>
           user.customClaims?.admin === true ||
@@ -39,18 +102,12 @@ async function listAdminUsers() {
     pageToken = page.pageToken;
   } while (pageToken);
   return Promise.all(
-    users.map(async (user) => {
+    authUsers.map(async (user) => {
       const profile =
         (await db.collection("users").doc(user.uid).get()).data() ?? {};
       const roleIds = Array.isArray(profile.roleIds)
         ? profile.roleIds.filter((id): id is string => typeof id === "string")
-        : Array.isArray(user.customClaims?.roleIds)
-          ? user.customClaims.roleIds.filter(
-              (id): id is string => typeof id === "string",
-            )
-          : typeof user.customClaims?.roleId === "string"
-            ? [user.customClaims.roleId]
-            : [];
+        : [];
       const access = await getAdminAccess({
         uid: user.uid,
         email: user.email,
@@ -65,8 +122,12 @@ async function listAdminUsers() {
         disabled: user.disabled,
         superadmin: user.customClaims?.superadmin === true,
         roleIds,
-        extraPermissions: normalizePermissions(profile.extraPermissions),
-        deniedPermissions: normalizePermissions(profile.deniedPermissions),
+        extraPermissions: normalizePermissions(
+          profile.extraPermissions,
+        ) as Permission[],
+        deniedPermissions: normalizePermissions(
+          profile.deniedPermissions,
+        ) as Permission[],
         isActive: profile.isActive !== false,
         effectivePermissions: access.permissions,
       };
@@ -74,45 +135,92 @@ async function listAdminUsers() {
   );
 }
 
-export async function GET() {
-  const authorization = await authorizeSuperadmin();
-  if ("status" in authorization)
-    return NextResponse.json(
-      { error: authorization.error },
-      { status: authorization.status },
-    );
-  try {
-    const db = getFirebaseAdminFirestore();
-    const [currentSnapshot, legacySnapshot, users] = await Promise.all([
-      db.collection("roles").orderBy("name").get(),
-      db.collection("adminRoles").orderBy("name").get(),
-      listAdminUsers(),
-    ]);
-    const allRoles = [
-      ...currentSnapshot.docs,
-      ...legacySnapshot.docs.filter(
-        (legacy) => !currentSnapshot.docs.some((item) => item.id === legacy.id),
+async function readRoles(accounts: AccountRow[]): Promise<RoleRecord[]> {
+  await ensureSystemRoles();
+  const db = getFirebaseAdminFirestore();
+  const [primary, legacy] = await Promise.all([
+    db.collection("roles").orderBy("name").get(),
+    db.collection("adminRoles").orderBy("name").get(),
+  ]);
+  const docs = [
+    ...primary.docs,
+    ...legacy.docs.filter(
+      (item) => !primary.docs.some((current) => current.id === item.id),
+    ),
+  ];
+  return docs.map((doc) => {
+    const data = doc.data();
+    const key = String(data.key ?? doc.id);
+    return {
+      id: doc.id,
+      key,
+      name: String(data.name ?? key),
+      description: String(data.description ?? ""),
+      accountType:
+        data.accountType === "teacher" || data.accountType === "staff"
+          ? data.accountType
+          : accountType(key),
+      isActive: data.isActive !== false,
+      isSystem: data.isSystem === true || key in SYSTEM_ROLE_DEFAULTS,
+      permissions: (key === "admin"
+        ? [...new Set([
+            ...normalizePermissions(data.permissions),
+            ...SYSTEM_ROLE_DEFAULTS.admin.permissions,
+          ])]
+        : normalizePermissions(data.permissions)) as Permission[],
+      restrictAssignedCreated: data.restrictAssignedCreated === true,
+      userCount: accounts.filter((user) => user.roleIds.includes(doc.id))
+        .length,
+    };
+  });
+}
+
+async function authorize(permission: Permission) {
+  const result = await authorizeAdminPermission(permission);
+  if ("status" in result)
+    return {
+      response: NextResponse.json(
+        { error: result.error },
+        { status: result.status },
       ),
-    ];
-    const roles = allRoles.map((doc) => {
-      const data = doc.data();
-      return {
-        id: doc.id,
-        key: String(data.key ?? doc.id),
-        name: String(data.name ?? ""),
-        description: String(data.description ?? ""),
-        isSystem: data.isSystem === true,
-        restrictAssignedCreated: data.restrictAssignedCreated === true,
-        permissions: normalizePermissions(
-          data.permissions,
-        ) as AdminPermission[],
-      };
-    });
-    return NextResponse.json({
-      roles,
-      users,
-      permissions: ADMIN_PERMISSION_CATALOG,
-    });
+    };
+  return { admin: result.admin };
+}
+
+async function allowedToGrant(
+  actor: AdminSession,
+  permissions: readonly Permission[],
+) {
+  if (actor.superadmin) return true;
+  for (const permission of permissions)
+    if (!(await hasAdminPermission(actor, permission))) return false;
+  return true;
+}
+
+export async function GET(request: NextRequest) {
+  const definitionsOnly =
+    request.nextUrl.searchParams.get("definitions") === "1";
+  const permission = definitionsOnly
+    ? "masterData.roles.manage"
+    : "users.manage";
+  const auth = await authorize(permission);
+  if ("response" in auth) return auth.response;
+  try {
+    const accounts = await listAccounts();
+    const roles = await readRoles(accounts);
+    if (definitionsOnly)
+      return NextResponse.json(
+        { roles, permissions: PERMISSION_CATALOG },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    return NextResponse.json(
+      {
+        roles: roles.filter((role) => role.isActive),
+        users: accounts,
+        permissions: PERMISSION_CATALOG,
+      },
+      { headers: { "Cache-Control": "private, no-store" } },
+    );
   } catch (error) {
     console.error("Role management data could not be loaded:", error);
     return NextResponse.json(
@@ -123,83 +231,77 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const authorization = await authorizeSuperadmin();
-  if ("status" in authorization)
-    return NextResponse.json(
-      { error: authorization.error },
-      { status: authorization.status },
-    );
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Provide valid role data." },
-      { status: 400 },
-    );
-  }
-  const parsed = adminRoleInputSchema.safeParse(body);
+  const auth = await authorize("masterData.roles.manage");
+  if ("response" in auth) return auth.response;
+  const parsed = roleCreateSchema.safeParse(
+    await request.json().catch(() => null),
+  );
   if (!parsed.success)
     return validationErrorResponse(
       parsed.error,
-      "Role name, description or permissions are invalid.",
+      "Check the role details.",
       400,
     );
-  if (
-    !canGrantGlobalScopePermissions(
-      authorization.admin.superadmin,
-      parsed.data.permissions,
-    )
-  )
+  const input = {
+    ...parsed.data,
+    permissions: [...new Set(parsed.data.permissions)],
+  };
+  if (input.key === "super_admin")
+    return NextResponse.json(
+      { error: "The superadmin role is reserved." },
+      { status: 409 },
+    );
+  if (!(await allowedToGrant(auth.admin, input.permissions)))
     return NextResponse.json(
       {
         error:
-          "Only a super-admin can grant permissions that reveal every user's data.",
+          "You cannot grant permissions that your own role does not include.",
       },
       { status: 403 },
     );
-  const role = {
-    ...parsed.data,
-    permissions: [...new Set(parsed.data.permissions)],
-    restrictAssignedCreated: parsed.data.restrictAssignedCreated === true,
-  };
-  if (role.key === "super_admin")
-    return NextResponse.json(
-      {
-        error:
-          "The reserved super-admin role is represented by Firebase superadmin claims.",
-      },
-      { status: 400 },
-    );
   try {
-    const ref = getFirebaseAdminFirestore().collection("roles").doc(role.key);
-    if ((await ref.get()).exists)
+    const db = getFirebaseAdminFirestore();
+    const snapshot = await db.collection("roles").get();
+    if (
+      snapshot.docs.some(
+        (doc) =>
+          String(doc.data().name ?? "")
+            .trim()
+            .toLocaleLowerCase() === input.name.toLocaleLowerCase(),
+      ) ||
+      snapshot.docs.some((doc) => doc.id === input.key)
+    )
       return NextResponse.json(
-        { error: "A role with that key already exists." },
+        { error: "A role with that name or key already exists." },
         { status: 409 },
       );
+    const ref = db.collection("roles").doc(input.key);
     await ref.create({
-      ...role,
+      ...input,
       isSystem: false,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-      createdBy: authorization.admin.uid,
+      createdBy: auth.admin.uid,
     });
-    await auditAdminAction(authorization.admin, "role.created", ref.id, {
-      name: role.name,
+    await auditAdminAction(auth.admin, "role.created", ref.id, {
+      name: input.name,
+      key: input.key,
+      accountType: input.accountType,
+      permissions: input.permissions.join(","),
+      isActive: input.isActive,
     });
     void notify({
       type: "role.changed",
       referenceId: ref.id,
       dedupeKey: `role:created:${ref.id}`,
-      actorUid: authorization.admin.uid,
+      actorUid: auth.admin.uid,
     });
     return NextResponse.json(
-      { role: { id: ref.id, ...role, isSystem: false } },
+      { role: { id: ref.id, ...input, isSystem: false, userCount: 0 } },
       { status: 201 },
     );
   } catch (error) {
-    console.error("Admin role could not be created:", error);
+    console.error("Role could not be created:", error);
     return NextResponse.json(
       { error: "The role could not be created." },
       { status: 500 },
@@ -208,90 +310,144 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const authorization = await authorizeSuperadmin();
-  if ("status" in authorization)
-    return NextResponse.json(
-      { error: authorization.error },
-      { status: authorization.status },
-    );
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: "Provide valid role data." },
-      { status: 400 },
-    );
-  }
-  const parsed = adminRoleUpdateSchema.safeParse(body);
+  const auth = await authorize("masterData.roles.manage");
+  if ("response" in auth) return auth.response;
+  const parsed = roleUpdateSchema.safeParse(
+    await request.json().catch(() => null),
+  );
   if (!parsed.success)
     return validationErrorResponse(
       parsed.error,
-      "Role name, description or permissions are invalid.",
+      "Check the role details.",
       400,
     );
-  if (
-    !canGrantGlobalScopePermissions(
-      authorization.admin.superadmin,
-      parsed.data.permissions,
-    )
-  )
+  const input = {
+    ...parsed.data,
+    permissions: [...new Set(parsed.data.permissions)],
+  };
+  if (!(await allowedToGrant(auth.admin, input.permissions)))
     return NextResponse.json(
       {
         error:
-          "Only a super-admin can grant permissions that reveal every user's data.",
+          "You cannot grant permissions that your own role does not include.",
       },
       { status: 403 },
     );
-  const { id, ...role } = parsed.data;
-  const { restrictAssignedCreated, ...roleFields } = role;
   try {
     const db = getFirebaseAdminFirestore();
-    const ref = db.collection("roles").doc(id);
-    const snapshot = await ref.get();
-    const legacy = snapshot.exists
+    const ref = db.collection("roles").doc(input.id);
+    const primary = await ref.get();
+    const legacy = primary.exists
       ? null
-      : await db.collection("adminRoles").doc(id).get();
-    const existing = snapshot.exists ? snapshot : legacy;
+      : await db.collection("adminRoles").doc(input.id).get();
+    const existing = primary.exists ? primary : legacy;
     if (!existing?.exists)
+      return NextResponse.json({ error: "Role not found." }, { status: 404 });
+    const before = existing.data() ?? {};
+    const key = String(before.key ?? existing.id);
+    const isSystem = before.isSystem === true || key in SYSTEM_ROLE_DEFAULTS;
+    if (
+      key === "super_admin" &&
+      JSON.stringify(normalizePermissions(before.permissions).sort()) !==
+        JSON.stringify(input.permissions.slice().sort())
+    )
       return NextResponse.json(
-        { error: "That role was not found." },
-        { status: 404 },
-      );
-    if (existing.data()?.isSystem === true)
-      return NextResponse.json(
-        { error: "Built-in roles cannot be edited." },
+        { error: "Superadmin permissions cannot be edited." },
         { status: 409 },
       );
-    const destination = snapshot.exists ? ref : db.collection("roles").doc(id);
-    const before = existing.data() ?? {};
-    await destination.set({
-      ...before,
-      ...roleFields,
-      restrictAssignedCreated:
-        restrictAssignedCreated ?? before.restrictAssignedCreated === true,
-      key: before.key ?? id,
-      isSystem: false,
-      updatedAt: FieldValue.serverTimestamp(),
-      updatedBy: authorization.admin.uid,
-    });
-    await auditAdminAction(authorization.admin, "role.updated", id, {
+    const rolesSnapshot = await db.collection("roles").get();
+    if (
+      rolesSnapshot.docs.some(
+        (doc) =>
+          doc.id !== input.id &&
+          String(doc.data().name ?? "")
+            .trim()
+            .toLocaleLowerCase() === input.name.toLocaleLowerCase(),
+      )
+    )
+      return NextResponse.json(
+        { error: "A role with that name already exists." },
+        { status: 409 },
+      );
+    const accounts = await listAccounts();
+    const userCount = accounts.filter((user) =>
+      user.roleIds.includes(input.id),
+    ).length;
+    if (!input.isActive && userCount)
+      return NextResponse.json(
+        {
+          error: `This role is assigned to ${userCount} user${userCount === 1 ? "" : "s"}. Reassign them before deactivating it.`,
+        },
+        { status: 409 },
+      );
+    const { id: _id, key: _key, ...fields } = input;
+    await ref.set(
+      {
+        ...before,
+        ...fields,
+        key,
+        isSystem,
+        updatedAt: FieldValue.serverTimestamp(),
+        updatedBy: auth.admin.uid,
+      },
+      { merge: true },
+    );
+    const permissionsChanged =
+      JSON.stringify(normalizePermissions(before.permissions).sort()) !==
+      JSON.stringify(fields.permissions.slice().sort());
+    if (permissionsChanged) {
+      const affected = accounts.filter((user) =>
+        user.roleIds.includes(input.id),
+      );
+      await Promise.all(
+        affected.map(async (user) => {
+          await getFirebaseAdminAuth().revokeRefreshTokens(user.uid);
+          const sessions = await db
+            .collection("adminSessions")
+            .where("uid", "==", user.uid)
+            .get();
+          await Promise.all(
+            sessions.docs.map((session) =>
+              session.ref.set(
+                {
+                  revokedAt: Date.now(),
+                  revokedBy: auth.admin.uid,
+                  revokeReason: "role_permissions_changed",
+                },
+                { merge: true },
+              ),
+            ),
+          );
+        }),
+      );
+    }
+    const action =
+      before.isActive !== false && !input.isActive
+        ? "role.deactivated"
+        : before.isActive === false && input.isActive
+          ? "role.activated"
+          : "role.updated";
+    await auditAdminAction(auth.admin, action, input.id, {
       beforeName: String(before.name ?? ""),
+      beforeDescription: String(before.description ?? ""),
+      beforeAccountType: String(before.accountType ?? accountType(key)),
       beforePermissions: normalizePermissions(before.permissions).join(","),
-      name: role.name,
-      permissions: role.permissions.join(","),
+      beforeIsActive: before.isActive !== false,
+      name: input.name,
+      description: input.description,
+      accountType: input.accountType,
+      permissions: fields.permissions.join(","),
+      isActive: input.isActive,
     });
     void notify({
       type: "role.changed",
-      referenceId: id,
-      dedupeKey: `role:updated:${id}:${Date.now()}`,
-      actorUid: authorization.admin.uid,
+      referenceId: input.id,
+      dedupeKey: `role:updated:${input.id}:${Date.now()}`,
+      actorUid: auth.admin.uid,
     });
-    return NextResponse.json({
-      role: { id, ...role, key: String(before.key ?? id), isSystem: false },
-    });
+    return NextResponse.json({ updated: true });
   } catch (error) {
-    console.error("Admin role could not be updated:", error);
+    console.error("Role could not be updated:", error);
     return NextResponse.json(
       { error: "The role could not be updated." },
       { status: 500 },
@@ -300,13 +456,9 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const authorization = await authorizeSuperadmin();
-  if ("status" in authorization)
-    return NextResponse.json(
-      { error: authorization.error },
-      { status: authorization.status },
-    );
-  const parsed = adminRoleIdSchema.safeParse({
+  const auth = await authorize("masterData.roles.manage");
+  if ("response" in auth) return auth.response;
+  const parsed = roleIdSchema.safeParse({
     id: request.nextUrl.searchParams.get("id"),
   });
   if (!parsed.success)
@@ -315,46 +467,48 @@ export async function DELETE(request: NextRequest) {
       "A valid role ID is required.",
       400,
     );
-  const roleId = parsed.data.id;
   try {
     const db = getFirebaseAdminFirestore();
-    const ref = db.collection("roles").doc(roleId);
+    const ref = db.collection("roles").doc(parsed.data.id);
     const snapshot = await ref.get();
-    const legacy = snapshot.exists
-      ? null
-      : await db.collection("adminRoles").doc(roleId).get();
-    const existing = snapshot.exists ? snapshot : legacy;
-    if (!existing?.exists)
-      return NextResponse.json(
-        { error: "That role was not found." },
-        { status: 404 },
-      );
-    if (existing.data()?.isSystem === true)
+    if (!snapshot.exists)
+      return NextResponse.json({ error: "Role not found." }, { status: 404 });
+    const role = snapshot.data() ?? {};
+    if (
+      role.isSystem === true ||
+      String(role.key ?? snapshot.id) in SYSTEM_ROLE_DEFAULTS
+    )
       return NextResponse.json(
         { error: "Built-in roles cannot be deleted." },
         { status: 409 },
       );
-    const users = await listAdminUsers();
-    if (users.some((user) => user.roleIds.includes(roleId)))
+    const accounts = await listAccounts();
+    const userCount = accounts.filter((user) =>
+      user.roleIds.includes(snapshot.id),
+    ).length;
+    if (userCount)
       return NextResponse.json(
-        { error: "Reassign every user from this role before deleting it." },
+        {
+          error: `This role is assigned to ${userCount} user${userCount === 1 ? "" : "s"}. Reassign them before deleting it.`,
+        },
         { status: 409 },
       );
-    await (
-      snapshot.exists ? ref : db.collection("adminRoles").doc(roleId)
-    ).delete();
-    await auditAdminAction(authorization.admin, "role.deleted", roleId, {
-      beforeName: String(existing.data()?.name ?? ""),
+    await ref.delete();
+    await auditAdminAction(auth.admin, "role.deleted", snapshot.id, {
+      beforeName: String(role.name ?? ""),
+      beforeKey: String(role.key ?? snapshot.id),
+      beforePermissions: normalizePermissions(role.permissions).join(","),
+      beforeIsActive: role.isActive !== false,
     });
     void notify({
       type: "role.changed",
-      referenceId: roleId,
-      dedupeKey: `role:deleted:${roleId}`,
-      actorUid: authorization.admin.uid,
+      referenceId: snapshot.id,
+      dedupeKey: `role:deleted:${snapshot.id}`,
+      actorUid: auth.admin.uid,
     });
     return NextResponse.json({ deleted: true });
   } catch (error) {
-    console.error("Admin role could not be deleted:", error);
+    console.error("Role could not be deleted:", error);
     return NextResponse.json(
       { error: "The role could not be deleted." },
       { status: 500 },

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import type { CareerJob } from "@/features/careers/types";
 import { CareersHero } from "./CareersHero";
 import { JobCard } from "./JobCard";
@@ -30,7 +31,7 @@ export function CareersListing() {
   const visibleJobs = department === "all" ? jobs : jobs.filter((job) => job.department === department);
   return (
     <main className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 lg:py-8">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 px-1 text-sm font-semibold text-[#142456]"><a href="/" className="hover:text-orange-700">⌂ <span className="sr-only">Home</span></a><span className="text-slate-400">/</span><span className="text-orange-700">Careers</span></nav>
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 px-1 text-sm font-semibold text-[#142456]"><Link href="/" className="hover:text-orange-700">⌂ <span className="sr-only">Home</span></Link><span className="text-slate-400">/</span><span className="text-orange-700">Careers</span></nav>
       <CareersHero />
       <section id="why-us" className="scroll-mt-24">
         <div className="mb-4"><h2 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#142456]"><span className="h-1 w-8 rounded-full bg-orange-600" />Why Work With Us?</h2><p className="mt-1 pl-10 text-sm text-slate-600">A supportive and progressive workplace for passionate educators and professionals.</p></div>

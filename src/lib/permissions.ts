@@ -138,7 +138,12 @@ export const PERMISSIONS = {
       manage: "academics.modelPapers.manage",
     },
   },
-  masterData: { view: "masterData.view", manage: "masterData.manage" },
+  masterData: {
+    view: "masterData.view",
+    manage: "masterData.manage",
+    roles: { manage: "masterData.roles.manage" },
+  },
+  users: { view: "users.view", manage: "users.manage" },
   disclosure: { view: "disclosure.view", manage: "disclosure.manage" },
   roles: { view: "roles.view", manage: "roles.manage", assign: "roles.assign" },
   notifications: {
@@ -249,7 +254,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
         !permission.startsWith("notifications.settings") &&
         !permission.startsWith("activity.") &&
         permission !== "workspace.manageAll",
-    ),
+    ).concat(["masterData.roles.manage", "users.view", "users.manage"]),
   },
   principal: {
     name: "Principal",

@@ -69,6 +69,7 @@ export function VacanciesTab() {
     finally { setBusy(false); }
   }
   async function remove(job: CareerJob) {
+    // eslint-disable-next-line no-alert
     if (!window.confirm(`Remove or archive “${job.title}”? Vacancies with applications will be archived.`)) return;
     try {
       const response = await fetch(`/api/admin/careers/jobs/${job.id}`, { method: "DELETE" });

@@ -13,6 +13,7 @@ import {
   type LegacyAdminPermission,
   type Permission,
 } from "@/lib/admin-permissions";
+import { SYSTEM_ROLE_DEFAULTS } from "@/lib/permissions";
 import { verifyAdminSession, type AdminSession } from "@/lib/admin-auth";
 
 export type AdminAuthorization =
@@ -178,7 +179,13 @@ export async function getAdminAccess(session: AdminSession): Promise<{
     restrictedClassB,
     permissions: addWorkspaceOwnPermission(
       resolveEffectivePermissions(
-        roles.map((role) => role?.permissions),
+        roles.map((role, index) => {
+          if (roleIds[index] !== "admin" || !role) return role?.permissions;
+          return [...new Set([
+            ...normalizePermissions(role.permissions),
+            ...SYSTEM_ROLE_DEFAULTS.admin.permissions,
+          ])];
+        }),
         userData.extraPermissions,
         userData.deniedPermissions,
       ),

@@ -4,7 +4,7 @@ import {
   getFirebaseAdminAuth,
   getFirebaseAdminFirestore,
 } from "@/lib/firebase-admin";
-import { authorizeSuperadmin } from "@/lib/admin-rbac";
+import { authorizeAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { adminRoleAssignmentSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
@@ -14,7 +14,7 @@ import { canGrantGlobalScopePermissions } from "@/lib/permissions";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const authorization = await authorizeSuperadmin();
+  const authorization = await authorizeAdminPermission("users.manage");
   if ("status" in authorization)
     return NextResponse.json(
       { error: authorization.error },
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     const auth = getFirebaseAdminAuth();
     const db = getFirebaseAdminFirestore();
     const user = await auth.getUser(uid);
-    if (user.customClaims?.superadmin === true)
+    if (user.customClaims?.superadmin === true && !authorization.admin.superadmin)
       return NextResponse.json(
         {
           error:
@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
         return db.collection("adminRoles").doc(id).get();
       }),
     );
-    if (roles.some((role) => !role.exists))
+    if (roles.some((role) => !role.exists || role.data()?.isActive === false))
       return NextResponse.json(
         { error: "One or more selected roles were not found." },
         { status: 404 },
@@ -72,6 +72,12 @@ export async function POST(request: NextRequest) {
         ? (role.data()!.permissions as string[])
         : [],
     );
+    if (!authorization.admin.superadmin) {
+      for (const permission of [...rolePermissions, ...extraPermissions]) {
+        if (!(await hasAdminPermission(authorization.admin, permission as never)))
+          return NextResponse.json({ error: "You cannot assign permissions that your own role does not include." }, { status: 403 });
+      }
+    }
     if (
       !canGrantGlobalScopePermissions(authorization.admin.superadmin, [
         ...rolePermissions,
@@ -93,7 +99,11 @@ export async function POST(request: NextRequest) {
         { status: 403 },
       );
 
-    const before = (await db.collection("users").doc(uid).get()).data() ?? {};
+    const userRef = db.collection("users").doc(uid);
+    const beforeSnapshot = await userRef.get();
+    const before = beforeSnapshot.data() ?? {};
+    if (!beforeSnapshot.exists)
+      return NextResponse.json({ error: "User profile not found." }, { status: 404 });
     const profile = {
       email: user.email ?? "",
       displayName: user.displayName ?? "",
@@ -104,7 +114,9 @@ export async function POST(request: NextRequest) {
       updatedAt: FieldValue.serverTimestamp(),
       updatedBy: authorization.admin.uid,
     };
-    await db.collection("users").doc(uid).set(profile, { merge: true });
+    const previousClaims = { ...(user.customClaims ?? {}) };
+    const previouslyDisabled = user.disabled;
+    await userRef.set(profile, { merge: true });
     const claims = { ...(user.customClaims ?? {}) };
     if (roleIds.length) {
       claims.admin = true;
@@ -118,8 +130,15 @@ export async function POST(request: NextRequest) {
       delete claims.roleIds;
       delete claims.permissionVersion;
     }
-    await auth.setCustomUserClaims(uid, claims);
-    await auth.updateUser(uid, { disabled: !isActive });
+    try {
+      await auth.setCustomUserClaims(uid, claims);
+      await auth.updateUser(uid, { disabled: !isActive });
+    } catch (error) {
+      await userRef.set(before, { merge: false }).catch(() => undefined);
+      await auth.setCustomUserClaims(uid, previousClaims).catch(() => undefined);
+      await auth.updateUser(uid, { disabled: previouslyDisabled }).catch(() => undefined);
+      throw error;
+    }
     if (
       !isActive ||
       JSON.stringify(before.roleIds ?? []) !== JSON.stringify(roleIds)

@@ -18,6 +18,7 @@ import { useToast } from "@/components/shared/ui/Toast/ToastProvider";
 import { MasterSelect } from "@/features/master-data/components/MasterSelect";
 import type { MasterItem, MasterType } from "@/lib/services/masterDataService";
 import { readSpreadsheetRows } from "@/lib/spreadsheet";
+import { RolesManager } from "@/features/roles/components/RolesManager";
 import {
   Books,
   Stack,
@@ -169,7 +170,7 @@ const initialValue: Record<string, unknown> = {
   endTime: "",
 };
 
-export function MasterDataManager({
+function CatalogMasterDataManager({
   initialType,
   canManage = true,
 }: {
@@ -664,7 +665,7 @@ export function MasterDataManager({
       )}
       {isClassGroups && (
         <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-4">
-          {[
+          {([
             ["Total Class Groups", data.items.length, Stack],
             ["Total Classes", classOptions.items.length, Books],
             ["Total Subjects", subjectOptions.items.length, Books],
@@ -674,7 +675,7 @@ export function MasterDataManager({
                 "Not set",
               Books,
             ],
-          ].map(([label, value, Icon]: any, index) => (
+          ] as [string, string | number, typeof Books][]).map(([label, value, Icon], index) => (
             <div
               key={label}
               className="flex items-center gap-3 border-r border-slate-100 px-3 last:border-0"
@@ -1287,4 +1288,9 @@ export function MasterDataManager({
       </Dialog>
     </div>
   );
+}
+
+export function MasterDataManager({ initialType, canManage = true }: { initialType?: MasterType | "roles"; canManage?: boolean }) {
+  if (initialType === "roles") return <RolesManager canManage={canManage} />;
+  return <CatalogMasterDataManager initialType={initialType} canManage={canManage} />;
 }

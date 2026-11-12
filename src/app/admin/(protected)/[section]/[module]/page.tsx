@@ -22,6 +22,7 @@ const masterDataTypes = {
   "exam-types": "examTypes",
   weekdays: "weekdays",
   "period-slots": "periodSlots",
+  roles: "roles",
 } as const;
 
 export default async function AdminAcademicModulePage({
@@ -50,7 +51,9 @@ export default async function AdminAcademicModulePage({
   };
   const allowed = section === "academics"
     ? access.permissions.some((permission) => permission === "academics.view" || permission === "academics.manage" || permission.startsWith(modulePermission[module] ?? "academics.__none__."))
-    : access.permissions.some((permission) => permission === "masterData.view" || permission === "masterData.manage");
+    : module === "roles"
+      ? access.superadmin || access.permissions.includes("masterData.roles.manage")
+      : access.permissions.some((permission) => permission === "masterData.view" || permission === "masterData.manage");
   if (!access.superadmin && !allowed)
     redirect("/403");
 
