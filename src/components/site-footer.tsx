@@ -13,6 +13,7 @@ const schoolLinks = [
   ["Admission procedure", "/school-info/admission-procedure"],
   ["School notice board", "/notices"],
   ["SIS memories", "/sis-memories"],
+  ["Social Media", "/social"],
   ["Public disclosure", "/mandatory-public-disclosure"],
 ] as const;
 

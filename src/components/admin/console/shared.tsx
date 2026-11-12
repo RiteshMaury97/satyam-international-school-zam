@@ -16,7 +16,7 @@ export type Tab =
   | "news"
   | "calendar"
   | "uploads"
-  | "gallery"
+  | "socialPosts"
   | "staff"
   | "academics"
   | "masterData"
@@ -43,7 +43,10 @@ export type DashboardData = {
     contacted: number;
     closed: number;
   };
-  byType: Record<string, { total: number; new: number; contacted: number; closed: number }>;
+  byType: Record<
+    string,
+    { total: number; new: number; contacted: number; closed: number }
+  >;
   latest: Submission[];
 };
 
@@ -56,7 +59,7 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "news", label: "School Notices" },
   { id: "calendar", label: "School Calendar" },
   { id: "uploads", label: "Uploads" },
-  { id: "gallery", label: "Gallery" },
+  { id: "socialPosts", label: "Social Posts" },
   { id: "staff", label: "Staff" },
   { id: "academics", label: "Academics" },
   { id: "masterData", label: "Master Data" },
@@ -151,7 +154,8 @@ export function displayContact(record: RecordData): string {
 function formatSubmissionValue(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "object") {
-    if (Array.isArray(value)) return value.map(formatSubmissionValue).join(", ");
+    if (Array.isArray(value))
+      return value.map(formatSubmissionValue).join(", ");
     return Object.entries(value as Record<string, unknown>)
       .map(([key, item]) => `${key}: ${formatSubmissionValue(item)}`)
       .join(" · ");
@@ -184,14 +188,18 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   });
   if (!response.ok) {
     const failure = await readValidationFailure(response);
-    throw new ApiRequestError(failure.message || "The request could not be completed.", failure.errors);
+    throw new ApiRequestError(
+      failure.message || "The request could not be completed.",
+      failure.errors,
+    );
   }
   return (await response.json()) as T;
 }
 
 export { EmptyState, LoadingRows };
 export function SubmissionStatusBadge({ status }: { status: string }) {
-  const tone = status === "new" ? "info" : status === "contacted" ? "warning" : "success";
+  const tone =
+    status === "new" ? "info" : status === "contacted" ? "warning" : "success";
   return <StatusBadge tone={tone}>{status}</StatusBadge>;
 }
 
@@ -251,7 +259,10 @@ export function SubmissionTable({
                           value !== "",
                       )
                       .map(([key, value]) => (
-                        <div key={key} className={key === "message" ? "sm:col-span-2" : ""}>
+                        <div
+                          key={key}
+                          className={key === "message" ? "sm:col-span-2" : ""}
+                        >
                           <dt className="font-semibold text-text-primary">
                             {submissionFieldLabel(key)}
                           </dt>
@@ -259,19 +270,45 @@ export function SubmissionTable({
                             {key === "attachment" &&
                             typeof value === "object" &&
                             value !== null &&
-                            typeof (value as { originalName?: unknown }).originalName === "string" ? (
+                            typeof (value as { originalName?: unknown })
+                              .originalName === "string" ? (
                               <a
                                 href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}`}
                                 className="font-semibold text-brand-deep underline underline-offset-2"
                               >
-                                Download {(value as { originalName: string }).originalName}
+                                Download{" "}
+                                {
+                                  (value as { originalName: string })
+                                    .originalName
+                                }
                               </a>
-                            ) : key === "attachments" && Array.isArray(value) ? (
-                              <ul className="space-y-1">{value.map((item, index) => {
-                                if (typeof item !== "object" || item === null || !("kind" in item) || !("originalName" in item)) return null;
-                                const attachment = item as { kind: string; originalName: string };
-                                return <li key={`${attachment.kind}-${index}`}><a href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}&kind=${encodeURIComponent(attachment.kind)}`} className="font-semibold text-brand-deep underline underline-offset-2">Download {attachment.originalName}</a></li>;
-                              })}</ul>
+                            ) : key === "attachments" &&
+                              Array.isArray(value) ? (
+                              <ul className="space-y-1">
+                                {value.map((item, index) => {
+                                  if (
+                                    typeof item !== "object" ||
+                                    item === null ||
+                                    !("kind" in item) ||
+                                    !("originalName" in item)
+                                  )
+                                    return null;
+                                  const attachment = item as {
+                                    kind: string;
+                                    originalName: string;
+                                  };
+                                  return (
+                                    <li key={`${attachment.kind}-${index}`}>
+                                      <a
+                                        href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}&kind=${encodeURIComponent(attachment.kind)}`}
+                                        className="font-semibold text-brand-deep underline underline-offset-2"
+                                      >
+                                        Download {attachment.originalName}
+                                      </a>
+                                    </li>
+                                  );
+                                })}
+                              </ul>
                             ) : (
                               formatSubmissionValue(value)
                             )}
@@ -279,12 +316,20 @@ export function SubmissionTable({
                         </div>
                       ))}
                     <div>
-                      <dt className="font-semibold text-text-primary">Received</dt>
-                      <dd className="mt-1 text-text-secondary">{formatDate(row.createdAt)}</dd>
+                      <dt className="font-semibold text-text-primary">
+                        Received
+                      </dt>
+                      <dd className="mt-1 text-text-secondary">
+                        {formatDate(row.createdAt)}
+                      </dd>
                     </div>
                     <div>
-                      <dt className="font-semibold text-text-primary">Status</dt>
-                      <dd className="mt-1 text-text-secondary">{row.status || "new"}</dd>
+                      <dt className="font-semibold text-text-primary">
+                        Status
+                      </dt>
+                      <dd className="mt-1 text-text-secondary">
+                        {row.status || "new"}
+                      </dd>
                     </div>
                   </dl>
                 </details>
@@ -305,21 +350,25 @@ export function SubmissionTable({
                 <SubmissionStatusBadge status={row.status || "new"} />
               </td>
               <td className="px-4 py-4">
-                {canUpdateStatus(row) ? <select
-                  aria-label={`Update status for ${displayName(row)}`}
-                  value={row.status || "new"}
-                  onChange={(event) =>
-                    void onStatusChange(
-                      row,
-                      event.target.value as Submission["status"],
-                    )
-                  }
-                  className="rounded-lg border border-border bg-white px-2 py-2 text-xs text-text-secondary"
-                >
-                  <option value="new">New</option>
-                  <option value="contacted">Contacted</option>
-                  <option value="closed">Closed</option>
-                </select> : <span className="text-text-muted">—</span>}
+                {canUpdateStatus(row) ? (
+                  <select
+                    aria-label={`Update status for ${displayName(row)}`}
+                    value={row.status || "new"}
+                    onChange={(event) =>
+                      void onStatusChange(
+                        row,
+                        event.target.value as Submission["status"],
+                      )
+                    }
+                    className="rounded-lg border border-border bg-white px-2 py-2 text-xs text-text-secondary"
+                  >
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="closed">Closed</option>
+                  </select>
+                ) : (
+                  <span className="text-text-muted">—</span>
+                )}
               </td>
             </tr>
           ))}
@@ -443,4 +492,3 @@ export function BlockEditor({
     </div>
   );
 }
-

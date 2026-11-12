@@ -31,6 +31,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    match /socialPosts/{postId} {
+      allow read: if resource.data.status == "published"
+        && (!("publishAt" in resource.data) || resource.data.publishAt <= request.time)
+        && (!("unpublishAt" in resource.data) || resource.data.unpublishAt > request.time);
+      allow write: if false;
+    }
+
     match /documents/{documentId} {
       allow read: if isPublished();
       allow write: if false;

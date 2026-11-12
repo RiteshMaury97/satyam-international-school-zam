@@ -38,6 +38,7 @@ import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { Can } from "@/components/admin/can";
 import { NotificationBell } from "@/components/admin/notifications/notification-bell";
 import { NotificationCenter } from "@/components/admin/notifications/notification-center";
+import { SocialPostsAdmin } from "@/components/admin/social-posts-admin";
 import Image from "next/image";
 import {
   Bell,
@@ -48,7 +49,6 @@ import {
   Folder,
   Gear,
   House,
-  Image as ImageIcon,
   List,
   MagnifyingGlass,
   Monitor,
@@ -86,18 +86,55 @@ export function AdminConsole({
   initialMasterDataType?: MasterType;
 }) {
   const tabPermission: Partial<Record<Tab, string[]>> = {
-    academics: ["academics.manage", ...ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics.") && permission.split(".").length > 2)],
+    academics: [
+      "academics.manage",
+      ...ALL_PERMISSIONS.filter(
+        (permission) =>
+          permission.startsWith("academics.") &&
+          permission.split(".").length > 2,
+      ),
+    ],
     masterData: ["masterData.view", "masterData.manage"],
     careers: ["careers.view", "careers.manage", "careers.applications.view"],
     overview: ["overview.view"],
-    submissions: ["submissions.admission.view", "submissions.enquiries.view", "submissions.complaints.view", "submissions.privacy.view"],
-    cbseNotices: ["cbseNotices.view", "cbseNotices.create", "cbseNotices.edit", "cbseNotices.delete", "cbseNotices.publish"],
-    content: ["pages.view", "pages.create", "pages.edit", "pages.delete", "pages.publish"],
+    submissions: [
+      "submissions.admission.view",
+      "submissions.enquiries.view",
+      "submissions.complaints.view",
+      "submissions.privacy.view",
+    ],
+    cbseNotices: [
+      "cbseNotices.view",
+      "cbseNotices.create",
+      "cbseNotices.edit",
+      "cbseNotices.delete",
+      "cbseNotices.publish",
+    ],
+    content: [
+      "pages.view",
+      "pages.create",
+      "pages.edit",
+      "pages.delete",
+      "pages.publish",
+    ],
     settings: ["settings.view", "settings.manage"],
     news: ["notices.view"],
-    calendar: ["calendar.view", "calendar.create", "calendar.edit", "calendar.delete", "calendar.publish", "calendar.manage"],
+    calendar: [
+      "calendar.view",
+      "calendar.create",
+      "calendar.edit",
+      "calendar.delete",
+      "calendar.publish",
+      "calendar.manage",
+    ],
     uploads: ["uploads.view", "uploads.manage"],
-    gallery: ["gallery.view", "gallery.create", "gallery.edit", "gallery.delete", "gallery.publish", "gallery.manage"],
+    socialPosts: [
+      "socialPosts.view",
+      "socialPosts.create",
+      "socialPosts.edit",
+      "socialPosts.delete",
+      "socialPosts.publish",
+    ],
     staff: ["staff.view", "staff.manage"],
     disclosure: ["disclosure.view", "disclosure.manage"],
     notifications: ["notifications.view"],
@@ -106,7 +143,10 @@ export function AdminConsole({
     item.id === "roles"
       ? initialSuperadmin
       : initialSuperadmin ||
-        (tabPermission[item.id]?.some((permission) => initialPermissions.includes(permission)) ?? false),
+        (tabPermission[item.id]?.some((permission) =>
+          initialPermissions.includes(permission),
+        ) ??
+          false),
   );
   const [tab, setTab] = useState<Tab>(
     visibleTabs.some((item) => item.id === initialTab)
@@ -132,7 +172,7 @@ export function AdminConsole({
     news: Newspaper,
     calendar: CalendarBlank,
     uploads: Folder,
-    gallery: ImageIcon,
+    socialPosts: Newspaper,
     staff: UsersThree,
     academics: CalendarBlank,
     masterData: List,
@@ -242,24 +282,51 @@ export function AdminConsole({
     await loadSubmissions();
   }
 
-  function permissionForSubmission(row: Submission, purpose: "manage" | "export") {
+  function permissionForSubmission(
+    row: Submission,
+    purpose: "manage" | "export",
+  ) {
     const permissions: Record<string, string> = {
-      admissionEnquiries: purpose === "manage" ? "submissions.admission.manage" : "submissions.admission.export",
-      generalEnquiries: purpose === "manage" ? "submissions.enquiries.manage" : "submissions.enquiries.export",
-      parentComplaints: purpose === "manage" ? "submissions.complaints.resolve" : "submissions.complaints.export",
-      studentComplaints: purpose === "manage" ? "submissions.complaints.resolve" : "submissions.complaints.export",
-      privacyRequests: purpose === "manage" ? "submissions.privacy.resolve" : "submissions.privacy.export",
+      admissionEnquiries:
+        purpose === "manage"
+          ? "submissions.admission.manage"
+          : "submissions.admission.export",
+      generalEnquiries:
+        purpose === "manage"
+          ? "submissions.enquiries.manage"
+          : "submissions.enquiries.export",
+      parentComplaints:
+        purpose === "manage"
+          ? "submissions.complaints.resolve"
+          : "submissions.complaints.export",
+      studentComplaints:
+        purpose === "manage"
+          ? "submissions.complaints.resolve"
+          : "submissions.complaints.export",
+      privacyRequests:
+        purpose === "manage"
+          ? "submissions.privacy.resolve"
+          : "submissions.privacy.export",
     };
     return permissions[row.submissionType];
   }
-  const canUpdateSubmission = useCallback((row: Submission) =>
-    initialSuperadmin || initialPermissions.includes(permissionForSubmission(row, "manage")),
-  [initialPermissions, initialSuperadmin]);
-  const canExportSubmission = useCallback((row: Submission) =>
-    initialSuperadmin || initialPermissions.includes(permissionForSubmission(row, "export")),
-  [initialPermissions, initialSuperadmin]);
-  const canExportSubmissions = initialSuperadmin || submissions.some(canExportSubmission);
-  const canAddSubmission = initialSuperadmin || initialPermissions.includes("submissions.enquiries.manage");
+  const canUpdateSubmission = useCallback(
+    (row: Submission) =>
+      initialSuperadmin ||
+      initialPermissions.includes(permissionForSubmission(row, "manage")),
+    [initialPermissions, initialSuperadmin],
+  );
+  const canExportSubmission = useCallback(
+    (row: Submission) =>
+      initialSuperadmin ||
+      initialPermissions.includes(permissionForSubmission(row, "export")),
+    [initialPermissions, initialSuperadmin],
+  );
+  const canExportSubmissions =
+    initialSuperadmin || submissions.some(canExportSubmission);
+  const canAddSubmission =
+    initialSuperadmin ||
+    initialPermissions.includes("submissions.enquiries.manage");
   const filteredForExport = useMemo(
     () => submissions.filter(canExportSubmission),
     [canExportSubmission, submissions],
@@ -422,12 +489,12 @@ export function AdminConsole({
               news: "/admin/news",
               calendar: "/admin/school-calendar",
               uploads: "/admin/uploads",
-              gallery: "/admin/gallery",
+              socialPosts: "/admin/social-posts",
               staff: "/admin/staff",
               academics: "/admin/academics/teachers",
               masterData: "/admin/master-data/classes",
               disclosure: "/admin/disclosure",
-              roles: "/admin/users",
+              roles: "/admin/user-roles",
               notifications: "/admin/notifications",
             };
             const Icon = navIcons[item.id];
@@ -454,9 +521,17 @@ export function AdminConsole({
                     </span>
                   )}
                 </Link>
+                {item.id === "roles" && initialSuperadmin && (
+                  <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                    <Link href="/admin/user-roles" onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">User roles</Link>
+                    <Link href="/admin/add-user" onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">Add administrator</Link>
+                  </div>
+                )}
                 {item.id === "submissions" &&
                   (initialSuperadmin ||
-                    initialPermissions.some((permission) => permission.startsWith("submissions."))) && (
+                    initialPermissions.some((permission) =>
+                      permission.startsWith("submissions."),
+                    )) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {(
                         [
@@ -466,7 +541,12 @@ export function AdminConsole({
                             "online-admission",
                             "submissions.admission.view",
                           ],
-                          ["Contact enquiries", "generalEnquiries", "contact", "submissions.enquiries.view"],
+                          [
+                            "Contact enquiries",
+                            "generalEnquiries",
+                            "contact",
+                            "submissions.enquiries.view",
+                          ],
                           [
                             "Parent complaints",
                             "parentComplaints",
@@ -486,56 +566,94 @@ export function AdminConsole({
                             "submissions.privacy.view",
                           ],
                         ] as const
-                      ).filter(([, , , permission]) => initialSuperadmin || initialPermissions.includes(permission)).map(([label, type, slug]) => (
-                        <Link
-                          key={type}
-                          href={`/admin/submissions/${slug}`}
-                          onClick={() => setMobileNavOpen(false)}
-                          className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialSubmissionType === type ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
-                        >
-                          {label}
-                        </Link>
-                      ))}
+                      )
+                        .filter(
+                          ([, , , permission]) =>
+                            initialSuperadmin ||
+                            initialPermissions.includes(permission),
+                        )
+                        .map(([label, type, slug]) => (
+                          <Link
+                            key={type}
+                            href={`/admin/submissions/${slug}`}
+                            onClick={() => setMobileNavOpen(false)}
+                            className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialSubmissionType === type ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                          >
+                            {label}
+                          </Link>
+                        ))}
                     </div>
                   )}
                 {item.id === "academics" &&
                   (initialSuperadmin ||
-                    initialPermissions.some((permission) => permission.startsWith("academics."))) && (
+                    initialPermissions.some((permission) =>
+                      permission.startsWith("academics."),
+                    )) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {(
                         [
                           ["Teachers", "teachers", "academics.teachers."],
                           ["Classes", "classes", "academics.classes."],
-                          ["Class timetable", "timetables/class", "academics.timetables."],
-                          ["Exam timetable", "timetables/exam", "academics.timetables."],
-                          ["CBSE Curriculum", "curriculum", "academics.cbseCurriculum."],
-                          ["CBSE Syllabus", "syllabus", "academics.cbseSyllabus."],
-                          ["CBSE Model Papers", "cbse-model-papers", "academics.modelPapers."],
+                          [
+                            "Class timetable",
+                            "timetables/class",
+                            "academics.timetables.",
+                          ],
+                          [
+                            "Exam timetable",
+                            "timetables/exam",
+                            "academics.timetables.",
+                          ],
+                          [
+                            "CBSE Curriculum",
+                            "curriculum",
+                            "academics.cbseCurriculum.",
+                          ],
+                          [
+                            "CBSE Syllabus",
+                            "syllabus",
+                            "academics.cbseSyllabus.",
+                          ],
+                          [
+                            "CBSE Model Papers",
+                            "cbse-model-papers",
+                            "academics.modelPapers.",
+                          ],
                         ] as const
-                      ).filter(([, , prefix]) => initialSuperadmin || initialPermissions.some((permission) => permission.startsWith(prefix))).map(([label, section]) => (
-                        <Link
-                          key={section}
-                          href={`/admin/academics/${section}`}
-                          onClick={() => setMobileNavOpen(false)}
-                          aria-current={
-                            (section === "timetables/class" &&
-                              initialTimetableSection === "weekly") ||
-                            (section === "timetables/exam" &&
-                              initialTimetableSection === "exam") ||
-                            section === initialAcademicSection
-                              ? "page"
-                              : undefined
-                          }
-                          className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
-                        >
-                          {label}
-                        </Link>
-                      ))}
+                      )
+                        .filter(
+                          ([, , prefix]) =>
+                            initialSuperadmin ||
+                            initialPermissions.some((permission) =>
+                              permission.startsWith(prefix),
+                            ),
+                        )
+                        .map(([label, section]) => (
+                          <Link
+                            key={section}
+                            href={`/admin/academics/${section}`}
+                            onClick={() => setMobileNavOpen(false)}
+                            aria-current={
+                              (section === "timetables/class" &&
+                                initialTimetableSection === "weekly") ||
+                              (section === "timetables/exam" &&
+                                initialTimetableSection === "exam") ||
+                              section === initialAcademicSection
+                                ? "page"
+                                : undefined
+                            }
+                            className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                          >
+                            {label}
+                          </Link>
+                        ))}
                     </div>
                   )}
                 {item.id === "masterData" &&
                   (initialSuperadmin ||
-                    initialPermissions.some((permission) => permission.startsWith("masterData."))) && (
+                    initialPermissions.some((permission) =>
+                      permission.startsWith("masterData."),
+                    )) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {(
                         [
@@ -672,7 +790,9 @@ export function AdminConsole({
             >
               <UserCircle size={22} />
             </Link>
-            <Can permission="notifications.view"><NotificationBell /></Can>
+            <Can permission="notifications.view">
+              <NotificationBell />
+            </Can>
             <div className="hidden items-center gap-3 border-l border-slate-200 pl-4 md:flex">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-orange-500 text-lg font-semibold text-white">
                 {(adminEmail[0] || "A").toUpperCase()}
@@ -755,26 +875,54 @@ export function AdminConsole({
                   countCards={countCards}
                   canViewSubmissions={
                     initialSuperadmin ||
-                    initialPermissions.some((permission) => permission.startsWith("submissions."))
+                    initialPermissions.some((permission) =>
+                      permission.startsWith("submissions."),
+                    )
                   }
                   onViewAll={() => setTab("submissions")}
                 />
               )}
 
-            {tab === "notifications" && (initialSuperadmin || initialPermissions.includes("notifications.view")) && (
-              <section className="space-y-5">
-                <nav aria-label="Notification pages" className="flex flex-wrap gap-3 text-sm text-orange-700">
-                  <Link href="/admin/notifications/preferences" className="hover:underline">Preferences</Link>
-                  <Can permission="notifications.settings"><Link href="/admin/notifications/settings" className="hover:underline">Settings</Link></Can>
-                  <Can permission="notifications.broadcast"><Link href="/admin/notifications/broadcast" className="hover:underline">Broadcast</Link></Can>
-                </nav>
-                <NotificationCenter />
-              </section>
-            )}
+            {tab === "notifications" &&
+              (initialSuperadmin ||
+                initialPermissions.includes("notifications.view")) && (
+                <section className="space-y-5">
+                  <nav
+                    aria-label="Notification pages"
+                    className="flex flex-wrap gap-3 text-sm text-orange-700"
+                  >
+                    <Link
+                      href="/admin/notifications/preferences"
+                      className="hover:underline"
+                    >
+                      Preferences
+                    </Link>
+                    <Can permission="notifications.settings">
+                      <Link
+                        href="/admin/notifications/settings"
+                        className="hover:underline"
+                      >
+                        Settings
+                      </Link>
+                    </Can>
+                    <Can permission="notifications.broadcast">
+                      <Link
+                        href="/admin/notifications/broadcast"
+                        className="hover:underline"
+                      >
+                        Broadcast
+                      </Link>
+                    </Can>
+                  </nav>
+                  <NotificationCenter />
+                </section>
+              )}
 
             {tab === "submissions" &&
               (initialSuperadmin ||
-                initialPermissions.some((permission) => permission.startsWith("submissions."))) &&
+                initialPermissions.some((permission) =>
+                  permission.startsWith("submissions."),
+                )) &&
               (!initialSubmissionType ||
               initialSubmissionType === "contactEnquiries" ||
               initialSubmissionType === "parentComplaints" ||
@@ -820,53 +968,123 @@ export function AdminConsole({
               (initialSuperadmin ||
                 initialPermissions.includes("cbseNotices.view")) && (
                 <CbseNoticesManager
-                  canEdit={initialSuperadmin || initialPermissions.includes("cbseNotices.edit")}
-                  canDelete={initialSuperadmin || initialPermissions.includes("cbseNotices.delete")}
-                  canPublish={initialSuperadmin || initialPermissions.includes("cbseNotices.publish")}
-                  canSync={initialSuperadmin || initialPermissions.includes("cbseNotices.create")}
+                  canEdit={
+                    initialSuperadmin ||
+                    initialPermissions.includes("cbseNotices.edit")
+                  }
+                  canDelete={
+                    initialSuperadmin ||
+                    initialPermissions.includes("cbseNotices.delete")
+                  }
+                  canPublish={
+                    initialSuperadmin ||
+                    initialPermissions.includes("cbseNotices.publish")
+                  }
+                  canSync={
+                    initialSuperadmin ||
+                    initialPermissions.includes("cbseNotices.create")
+                  }
                 />
               )}
             {tab === "careers" &&
-              (initialSuperadmin || initialPermissions.some((permission) => permission.startsWith("careers."))) && (
+              (initialSuperadmin ||
+                initialPermissions.some((permission) =>
+                  permission.startsWith("careers."),
+                )) && (
                 <CareerManagement
-                  canManage={initialSuperadmin || initialPermissions.includes("careers.manage")}
-                  canViewApplications={initialSuperadmin || initialPermissions.includes("careers.applications.view")}
+                  canManage={
+                    initialSuperadmin ||
+                    initialPermissions.includes("careers.manage")
+                  }
+                  canViewApplications={
+                    initialSuperadmin ||
+                    initialPermissions.includes("careers.applications.view")
+                  }
                 />
               )}
             {tab === "content" &&
-              (initialSuperadmin || initialPermissions.some((permission) => permission.startsWith("pages."))) && (
-                <PagesManager onSaved={revalidate} canEdit={initialSuperadmin || (initialPermissions.includes("pages.edit") && initialPermissions.includes("pages.publish"))} />
+              (initialSuperadmin ||
+                initialPermissions.some((permission) =>
+                  permission.startsWith("pages."),
+                )) && (
+                <PagesManager
+                  onSaved={revalidate}
+                  canEdit={
+                    initialSuperadmin ||
+                    (initialPermissions.includes("pages.edit") &&
+                      initialPermissions.includes("pages.publish"))
+                  }
+                />
               )}
             {tab === "settings" &&
               (initialSuperadmin ||
-                initialPermissions.some((permission) => permission.startsWith("settings."))) && (
-                <SettingsManager onSaved={revalidate} canManage={initialSuperadmin || initialPermissions.includes("settings.manage")} />
+                initialPermissions.some((permission) =>
+                  permission.startsWith("settings."),
+                )) && (
+                <SettingsManager
+                  onSaved={revalidate}
+                  canManage={
+                    initialSuperadmin ||
+                    initialPermissions.includes("settings.manage")
+                  }
+                />
               )}
             {tab === "news" &&
               (initialSuperadmin ||
-                initialPermissions.some((permission) => permission.startsWith("calendar."))) && (
+                initialPermissions.some((permission) =>
+                  permission.startsWith("calendar."),
+                )) && (
                 <NewsManager
                   onSaved={revalidate}
-                  canCreate={initialSuperadmin || initialPermissions.includes("notices.create")}
-                  canEdit={initialSuperadmin || initialPermissions.includes("notices.edit")}
-                  canDelete={initialSuperadmin || initialPermissions.includes("notices.delete")}
-                  canPublish={initialSuperadmin || initialPermissions.includes("notices.publish")}
+                  canCreate={
+                    initialSuperadmin ||
+                    initialPermissions.includes("notices.create")
+                  }
+                  canEdit={
+                    initialSuperadmin ||
+                    initialPermissions.includes("notices.edit")
+                  }
+                  canDelete={
+                    initialSuperadmin ||
+                    initialPermissions.includes("notices.delete")
+                  }
+                  canPublish={
+                    initialSuperadmin ||
+                    initialPermissions.includes("notices.publish")
+                  }
                 />
               )}
             {tab === "calendar" &&
               (initialSuperadmin ||
-                initialPermissions.some((permission) => permission.startsWith("calendar."))) && (
+                initialPermissions.some((permission) =>
+                  permission.startsWith("calendar."),
+                )) && (
                 <div className="space-y-10">
                   <SchoolCalendarManager
-                    canCreate={initialSuperadmin || initialPermissions.includes("calendar.create")}
-                    canEdit={initialSuperadmin || initialPermissions.includes("calendar.edit")}
-                    canDelete={initialSuperadmin || initialPermissions.includes("calendar.delete")}
-                    canPublish={initialSuperadmin || initialPermissions.includes("calendar.publish")}
+                    canCreate={
+                      initialSuperadmin ||
+                      initialPermissions.includes("calendar.create")
+                    }
+                    canEdit={
+                      initialSuperadmin ||
+                      initialPermissions.includes("calendar.edit")
+                    }
+                    canDelete={
+                      initialSuperadmin ||
+                      initialPermissions.includes("calendar.delete")
+                    }
+                    canPublish={
+                      initialSuperadmin ||
+                      initialPermissions.includes("calendar.publish")
+                    }
                   />
                 </div>
               )}
             {tab === "uploads" &&
-              (initialSuperadmin || initialPermissions.some((permission) => permission.startsWith("uploads."))) && (
+              (initialSuperadmin ||
+                initialPermissions.some((permission) =>
+                  permission.startsWith("uploads."),
+                )) && (
                 <div className="grid gap-4 lg:grid-cols-2">
                   <FileUpload folder="sis-school/images" />
                   <p className="text-sm font-normal leading-5 text-text-muted lg:col-span-2">
@@ -875,52 +1093,35 @@ export function AdminConsole({
                   </p>
                 </div>
               )}
-            {tab === "gallery" &&
-              (initialSuperadmin || initialPermissions.some((permission) => permission.startsWith("gallery."))) && (
-                <div className="space-y-8">
-                  <section>
-                    <h2 className="mb-2 font-semibold">
-                      Gallery albums and photos
-                    </h2>
-                    <p className="mb-4 text-sm text-text-muted">
-                      Each document in the gallery collection represents one
-                      album. Add photos as a JSON array. Every photo needs a
-                      title and an ImageKit file path or URL.
-                    </p>
-                    <JsonRecordManager
-                      resource="gallery"
-                      title="Gallery album"
-                      canCreate={initialSuperadmin || initialPermissions.includes("gallery.create")}
-                      canEdit={initialSuperadmin || initialPermissions.includes("gallery.edit")}
-                      canDelete={initialSuperadmin || initialPermissions.includes("gallery.delete")}
-                      canPublish={initialSuperadmin || initialPermissions.includes("gallery.publish")}
-                      fields={[
-                        "title",
-                        "date",
-                        "coverTitle",
-                        "coverPublicId",
-                        "coverUrl",
-                        "photosJson",
-                      ]}
-                      onSaved={revalidate}
-                    />
-                    <p className="mt-3 text-xs text-text-muted">
-                      {
-                        'Example photos JSON: [{"title":"Annual day","public_id":"sis-school/gallery/annual-day"}]'
-                      }
-                    </p>
-                  </section>
-                </div>
+            {tab === "socialPosts" &&
+              (initialSuperadmin ||
+                initialPermissions.includes("socialPosts.view")) && (
+                <SocialPostsAdmin permissions={initialPermissions} embedded />
               )}
             {tab === "staff" &&
-              (initialSuperadmin || initialPermissions.some((permission) => permission.startsWith("staff."))) && (
+              (initialSuperadmin ||
+                initialPermissions.some((permission) =>
+                  permission.startsWith("staff."),
+                )) && (
                 <JsonRecordManager
                   resource="staff"
                   title="Staff member"
-                  canCreate={initialSuperadmin || initialPermissions.includes("staff.manage")}
-                  canEdit={initialSuperadmin || initialPermissions.includes("staff.manage")}
-                  canDelete={initialSuperadmin || initialPermissions.includes("staff.manage")}
-                  canPublish={initialSuperadmin || initialPermissions.includes("staff.manage")}
+                  canCreate={
+                    initialSuperadmin ||
+                    initialPermissions.includes("staff.manage")
+                  }
+                  canEdit={
+                    initialSuperadmin ||
+                    initialPermissions.includes("staff.manage")
+                  }
+                  canDelete={
+                    initialSuperadmin ||
+                    initialPermissions.includes("staff.manage")
+                  }
+                  canPublish={
+                    initialSuperadmin ||
+                    initialPermissions.includes("staff.manage")
+                  }
                   fields={[
                     "name",
                     "role",
@@ -936,22 +1137,67 @@ export function AdminConsole({
                 />
               )}
             {tab === "academics" &&
-              (initialSuperadmin || initialPermissions.some((permission) => permission.startsWith("academics.") && permission.split(".").length > 2)) &&
+              (initialSuperadmin ||
+                initialPermissions.some(
+                  (permission) =>
+                    permission.startsWith("academics.") &&
+                    permission.split(".").length > 2,
+                )) &&
               (initialAcademicSection === "cbse-model-papers" ? (
                 <ModelPapersManager
-                  canCreate={initialSuperadmin || initialPermissions.includes("academics.modelPapers.create")}
-                  canEdit={initialSuperadmin || initialPermissions.includes("academics.modelPapers.edit")}
-                  canDelete={initialSuperadmin || initialPermissions.includes("academics.modelPapers.delete")}
-                  canPublish={initialSuperadmin || initialPermissions.includes("academics.modelPapers.publish")}
+                  canCreate={
+                    initialSuperadmin ||
+                    initialPermissions.includes("academics.modelPapers.create")
+                  }
+                  canEdit={
+                    initialSuperadmin ||
+                    initialPermissions.includes("academics.modelPapers.edit")
+                  }
+                  canDelete={
+                    initialSuperadmin ||
+                    initialPermissions.includes("academics.modelPapers.delete")
+                  }
+                  canPublish={
+                    initialSuperadmin ||
+                    initialPermissions.includes("academics.modelPapers.publish")
+                  }
                 />
               ) : initialAcademicSection === "curriculum" ||
-              initialAcademicSection === "syllabus" ? (
+                initialAcademicSection === "syllabus" ? (
                 <CbseRecordsManager
                   kind={initialAcademicSection}
-                  canCreate={initialSuperadmin || initialPermissions.includes(initialAcademicSection === "syllabus" ? "academics.cbseSyllabus.create" : "academics.cbseCurriculum.create")}
-                  canEdit={initialSuperadmin || initialPermissions.includes(initialAcademicSection === "syllabus" ? "academics.cbseSyllabus.edit" : "academics.cbseCurriculum.edit")}
-                  canDelete={initialSuperadmin || initialPermissions.includes(initialAcademicSection === "syllabus" ? "academics.cbseSyllabus.delete" : "academics.cbseCurriculum.delete")}
-                  canPublish={initialSuperadmin || initialPermissions.includes(initialAcademicSection === "syllabus" ? "academics.cbseSyllabus.publish" : "academics.cbseCurriculum.publish")}
+                  canCreate={
+                    initialSuperadmin ||
+                    initialPermissions.includes(
+                      initialAcademicSection === "syllabus"
+                        ? "academics.cbseSyllabus.create"
+                        : "academics.cbseCurriculum.create",
+                    )
+                  }
+                  canEdit={
+                    initialSuperadmin ||
+                    initialPermissions.includes(
+                      initialAcademicSection === "syllabus"
+                        ? "academics.cbseSyllabus.edit"
+                        : "academics.cbseCurriculum.edit",
+                    )
+                  }
+                  canDelete={
+                    initialSuperadmin ||
+                    initialPermissions.includes(
+                      initialAcademicSection === "syllabus"
+                        ? "academics.cbseSyllabus.delete"
+                        : "academics.cbseCurriculum.delete",
+                    )
+                  }
+                  canPublish={
+                    initialSuperadmin ||
+                    initialPermissions.includes(
+                      initialAcademicSection === "syllabus"
+                        ? "academics.cbseSyllabus.publish"
+                        : "academics.cbseCurriculum.publish",
+                    )
+                  }
                 />
               ) : (
                 <AcademicsManager
@@ -969,15 +1215,22 @@ export function AdminConsole({
               ))}
             {tab === "masterData" &&
               (initialSuperadmin ||
-                initialPermissions.some((permission) => permission.startsWith("masterData."))) && (
+                initialPermissions.some((permission) =>
+                  permission.startsWith("masterData."),
+                )) && (
                 <MasterDataManager
                   initialType={initialMasterDataType}
-                  canManage={initialSuperadmin || initialPermissions.includes("masterData.manage")}
+                  canManage={
+                    initialSuperadmin ||
+                    initialPermissions.includes("masterData.manage")
+                  }
                 />
               )}
             {tab === "disclosure" &&
               (initialSuperadmin ||
-                initialPermissions.some((permission) => permission.startsWith("disclosure."))) && (
+                initialPermissions.some((permission) =>
+                  permission.startsWith("disclosure."),
+                )) && (
                 <div className="space-y-4">
                   <div className="rounded-xl border border-border bg-white p-4 text-sm text-text-secondary">
                     <h2 className="mb-2 font-semibold text-text-primary">
@@ -1010,16 +1263,28 @@ export function AdminConsole({
                   <JsonRecordManager
                     resource="disclosure"
                     title="Disclosure item"
-                    canCreate={initialSuperadmin || initialPermissions.includes("disclosure.manage")}
-                    canEdit={initialSuperadmin || initialPermissions.includes("disclosure.manage")}
-                    canDelete={initialSuperadmin || initialPermissions.includes("disclosure.manage")}
-                    canPublish={initialSuperadmin || initialPermissions.includes("disclosure.manage")}
+                    canCreate={
+                      initialSuperadmin ||
+                      initialPermissions.includes("disclosure.manage")
+                    }
+                    canEdit={
+                      initialSuperadmin ||
+                      initialPermissions.includes("disclosure.manage")
+                    }
+                    canDelete={
+                      initialSuperadmin ||
+                      initialPermissions.includes("disclosure.manage")
+                    }
+                    canPublish={
+                      initialSuperadmin ||
+                      initialPermissions.includes("disclosure.manage")
+                    }
                     fields={["section", "key", "label", "value", "order"]}
                     onSaved={revalidate}
                   />
                 </div>
               )}
-            {tab === "roles" && initialSuperadmin && <RoleManagementPanel />}
+            {tab === "roles" && initialSuperadmin && <RoleManagementPanel mode="roles" />}
           </main>
         </div>
       </div>

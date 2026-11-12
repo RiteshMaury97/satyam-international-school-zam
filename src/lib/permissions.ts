@@ -67,6 +67,7 @@ export const PERMISSIONS = {
     publish: "gallery.publish",
     manage: "gallery.manage",
   },
+  socialPosts: { view: "socialPosts.view", create: "socialPosts.create", edit: "socialPosts.edit", delete: "socialPosts.delete", publish: "socialPosts.publish" },
   staff: { view: "staff.view", manage: "staff.manage" },
   academics: {
     view: "academics.view",
@@ -240,7 +241,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
   },
   content_editor: {
     name: "Content Editor",
-    description: "Manage school notices, gallery, calendar and CBSE notices.",
+    description: "Manage school notices, gallery, social posts, calendar and CBSE notices.",
     permissions: [
       "overview.view",
       "cbseNotices.view",
@@ -255,6 +256,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "calendar.manage",
       "gallery.view",
       "gallery.manage",
+      "socialPosts.view", "socialPosts.create", "socialPosts.edit", "socialPosts.publish",
       "uploads.view",
       "uploads.manage",
       "pages.view",

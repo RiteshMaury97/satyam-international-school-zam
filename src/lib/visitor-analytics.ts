@@ -42,7 +42,6 @@ const SCHOOL_INFO_SLUGS = new Set([
   "model-paper",
   "annual-exam-time-table",
   "half-yearly-time-table",
-  "sis-syllabus-2025-26",
 ]);
 
 export type VisitorStats = {

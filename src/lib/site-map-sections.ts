@@ -72,6 +72,7 @@ export const SITE_MAP_SECTIONS: SiteMapSection[] = [
       { label: "Home", href: "/" },
       { label: "Online Admission Form", href: "/online-admission-form" },
       { label: "SIS Memories", href: "/sis-memories" },
+      { label: "Social Media", href: "/social" },
       { label: "School Notice Board", href: "/notices" },
       { label: "CBSE Notice Board", href: "/cbse-notices" },
       {

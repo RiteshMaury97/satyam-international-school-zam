@@ -37,12 +37,12 @@ const firebaseAuthOrigin = (() => {
 })();
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://apis.google.com https://www.googletagmanager.com`,
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://apis.google.com https://www.googletagmanager.com https://www.instagram.com https://platform.twitter.com`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob:${imageKitOrigin} https://www.gstatic.com`,
+  `img-src 'self' data: blob:${imageKitOrigin} https://www.gstatic.com https://i.ytimg.com`,
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://challenges.cloudflare.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseappcheck.googleapis.com https://firebase.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com",
-  `frame-src 'self' https://challenges.cloudflare.com https://www.google.com${firebaseAuthOrigin}`,
+  `frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://www.youtube-nocookie.com https://www.facebook.com https://www.instagram.com https://www.linkedin.com${firebaseAuthOrigin}`,
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

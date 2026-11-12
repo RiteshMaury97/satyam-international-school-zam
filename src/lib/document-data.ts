@@ -49,13 +49,6 @@ export const DOCUMENT_PAGE_CONFIG: Record<string, DocumentPageConfig> = {
     category: "half-yearly-time-table",
     classFilter: true,
   },
-  "sis-syllabus-2025-26": {
-    slug: "sis-syllabus-2025-26",
-    title: "SiS Syllabus 2025-26",
-    category: "sis-syllabus",
-    academicYear: "2025-26",
-    classFilter: true,
-  },
 };
 
 function normalize(value: unknown): string {

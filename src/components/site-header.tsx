@@ -69,14 +69,11 @@ const schoolInfoGroups: MenuGroup[] = [
     links: [
       ["Academic Calendar", "/school-info/academic-calendar"],
       ["School Notices", "/notices"],
+      ["Social Media", "/social"],
       ["CBSE Notice Board", "/cbse-notices"],
       ["Important CBSE Links", "/school-info/cbse-links"],
       ["Teachers", "/teachers"],
     ],
-  },
-  {
-    title: "SIS Syllabus",
-    links: [["SIS Syllabus 2025-26", "/school-info/sis-syllabus-2025-26"]],
   },
   {
     title: "CBSE Curriculum",

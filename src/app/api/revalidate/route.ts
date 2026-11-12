@@ -43,6 +43,7 @@ export async function POST(request: NextRequest) {
     news: ["notices.create", "notices.edit", "notices.publish"],
     calendar: ["calendar.create", "calendar.edit", "calendar.publish"],
     gallery: ["gallery.create", "gallery.edit", "gallery.publish"],
+    social: ["socialPosts.create", "socialPosts.edit", "socialPosts.publish"],
     staff: ["staff.manage"],
     disclosure: ["disclosure.manage"],
   } as const;

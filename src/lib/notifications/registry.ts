@@ -1,15 +1,44 @@
-import type { Permission } from "../permissions.ts";
+import type { Permission } from "@/lib/permissions";
 
 export type NotificationSeverity = "info" | "success" | "warning" | "critical";
 export type NotificationTypeKey =
-  | "admission.submitted" | "admission.status_changed" | "enquiry.submitted"
-  | "complaint.parent_submitted" | "complaint.student_submitted" | "complaint.assigned" | "complaint.escalated" | "complaint.resolved" | "complaint.unattended"
-  | "privacy.requested" | "privacy.status_changed" | "privacy.deadline_approaching"
-  | "career.application_submitted" | "career.status_changed" | "career.interview_scheduled" | "career.job_published" | "career.job_expiring"
-  | "cbse.notice_published" | "cbse.notice_updated" | "cbse.notice_expiring"
-  | "school.notice_published" | "school.notice_expiring" | "calendar.event_published" | "calendar.event_upcoming"
-  | "academic.model_paper_published" | "academic.syllabus_published" | "academic.curriculum_published" | "staff.changed" | "timetable.changed"
-  | "role.changed" | "user.access_changed" | "settings.changed" | "upload.failed" | "broadcast.custom" | "auth.failed_logins" | "system.error";
+  | "admission.submitted"
+  | "admission.status_changed"
+  | "enquiry.submitted"
+  | "complaint.parent_submitted"
+  | "complaint.student_submitted"
+  | "complaint.assigned"
+  | "complaint.escalated"
+  | "complaint.resolved"
+  | "complaint.unattended"
+  | "privacy.requested"
+  | "privacy.status_changed"
+  | "privacy.deadline_approaching"
+  | "career.application_submitted"
+  | "career.status_changed"
+  | "career.interview_scheduled"
+  | "career.job_published"
+  | "career.job_expiring"
+  | "cbse.notice_published"
+  | "cbse.notice_updated"
+  | "cbse.notice_expiring"
+  | "social.post_published"
+  | "school.notice_published"
+  | "school.notice_expiring"
+  | "calendar.event_published"
+  | "calendar.event_upcoming"
+  | "academic.model_paper_published"
+  | "academic.syllabus_published"
+  | "academic.curriculum_published"
+  | "staff.changed"
+  | "timetable.changed"
+  | "role.changed"
+  | "user.access_changed"
+  | "settings.changed"
+  | "upload.failed"
+  | "broadcast.custom"
+  | "auth.failed_logins"
+  | "system.error";
 
 export type NotificationDefinition = {
   trigger: string;
@@ -19,45 +48,250 @@ export type NotificationDefinition = {
   mandatory: boolean;
 };
 
-const def = (trigger: string, severity: NotificationSeverity, permission: Permission, href: string, mandatory = false): NotificationDefinition => ({ trigger, severity, permission, href, mandatory });
+const def = (
+  trigger: string,
+  severity: NotificationSeverity,
+  permission: Permission,
+  href: string,
+  mandatory = false,
+): NotificationDefinition => ({
+  trigger,
+  severity,
+  permission,
+  href,
+  mandatory,
+});
 
-export const NOTIFICATION_TYPES: Record<NotificationTypeKey, NotificationDefinition> = {
-  "admission.submitted": def("Admission enquiry received", "info", "submissions.admission.view", "/admin/submissions/online-admission"),
-  "admission.status_changed": def("Admission status changed", "info", "submissions.admission.view", "/admin/submissions/online-admission"),
-  "enquiry.submitted": def("Contact enquiry received", "info", "submissions.enquiries.view", "/admin/submissions/contact"),
-  "complaint.parent_submitted": def("Parent complaint received", "warning", "submissions.complaints.view", "/admin/submissions/parent-complaints"),
-  "complaint.student_submitted": def("Student complaint received", "warning", "submissions.complaints.view", "/admin/submissions/student-complaints"),
-  "complaint.assigned": def("Complaint assigned", "info", "submissions.complaints.view", "/admin/submissions"),
-  "complaint.escalated": def("Complaint escalated", "warning", "submissions.complaints.view", "/admin/submissions"),
-  "complaint.resolved": def("Complaint resolved", "success", "submissions.complaints.view", "/admin/submissions"),
-  "complaint.unattended": def("Complaint needs attention", "critical", "submissions.complaints.view", "/admin/submissions", true),
-  "privacy.requested": def("Privacy request received", "warning", "submissions.privacy.view", "/admin/submissions/privacy-requests", true),
-  "privacy.status_changed": def("Privacy request status changed", "info", "submissions.privacy.view", "/admin/submissions/privacy-requests", true),
-  "privacy.deadline_approaching": def("Privacy response deadline approaching", "critical", "submissions.privacy.view", "/admin/submissions/privacy-requests", true),
-  "career.application_submitted": def("Career application received", "info", "careers.applications.view", "/admin/careers"),
-  "career.status_changed": def("Career application status changed", "info", "careers.applications.view", "/admin/careers"),
-  "career.interview_scheduled": def("Career interview scheduled", "success", "careers.applications.view", "/admin/careers"),
-  "career.job_published": def("Career job published", "info", "careers.view", "/admin/careers"),
-  "career.job_expiring": def("Career job closing soon", "warning", "careers.view", "/admin/careers"),
-  "cbse.notice_published": def("CBSE notice published", "info", "cbseNotices.view", "/admin/cbse-notices"),
-  "cbse.notice_updated": def("CBSE notice updated", "info", "cbseNotices.view", "/admin/cbse-notices"),
-  "cbse.notice_expiring": def("CBSE notice expires soon", "warning", "cbseNotices.view", "/admin/cbse-notices"),
-  "school.notice_published": def("School notice published", "info", "notices.view", "/admin/news"),
-  "school.notice_expiring": def("School notice expires soon", "warning", "notices.view", "/admin/news"),
-  "calendar.event_published": def("Calendar event published", "info", "calendar.view", "/admin/school-calendar"),
-  "calendar.event_upcoming": def("Calendar event coming up", "info", "calendar.view", "/admin/school-calendar"),
-  "academic.model_paper_published": def("Model paper published", "info", "academics.modelPapers.view", "/admin/academics/cbse-model-papers"),
-  "academic.syllabus_published": def("CBSE syllabus published", "info", "academics.cbseSyllabus.view", "/admin/academics/syllabus"),
-  "academic.curriculum_published": def("CBSE curriculum published", "info", "academics.cbseCurriculum.view", "/admin/academics/curriculum"),
-  "staff.changed": def("Staff record updated", "info", "staff.manage", "/admin/staff"),
-  "timetable.changed": def("Timetable updated", "info", "academics.timetables.view", "/admin/academics/timetables"),
-  "role.changed": def("Administrator role changed", "warning", "roles.view", "/admin/users", true),
-  "user.access_changed": def("Administrator access changed", "warning", "roles.view", "/admin/users", true),
-  "settings.changed": def("School settings updated", "info", "settings.view", "/admin/settings"),
-  "upload.failed": def("File upload failed", "warning", "uploads.manage", "/admin/uploads"),
-  "broadcast.custom": def("Administrator announcement", "info", "notifications.view", "/admin/notifications"),
-  "auth.failed_logins": def("Repeated administrator sign-in failures", "critical", "roles.view", "/admin/users", true),
-  "system.error": def("Critical system operation failed", "critical", "roles.view", "/admin", true),
+export const NOTIFICATION_TYPES: Record<
+  NotificationTypeKey,
+  NotificationDefinition
+> = {
+  "admission.submitted": def(
+    "Admission enquiry received",
+    "info",
+    "submissions.admission.view",
+    "/admin/submissions/admission",
+  ),
+  "admission.status_changed": def(
+    "Admission status changed",
+    "info",
+    "submissions.admission.view",
+    "/admin/submissions/admission",
+  ),
+  "enquiry.submitted": def(
+    "Contact enquiry received",
+    "info",
+    "submissions.enquiries.view",
+    "/admin/submissions/enquiry",
+  ),
+  "complaint.parent_submitted": def(
+    "Parent complaint received",
+    "warning",
+    "submissions.complaints.view",
+    "/admin/submissions/parent-complaint",
+  ),
+  "complaint.student_submitted": def(
+    "Student complaint received",
+    "warning",
+    "submissions.complaints.view",
+    "/admin/submissions/student-complaint",
+  ),
+  "complaint.assigned": def(
+    "Complaint assigned",
+    "info",
+    "submissions.complaints.view",
+    "/admin/submissions/complaints",
+  ),
+  "complaint.escalated": def(
+    "Complaint escalated",
+    "warning",
+    "submissions.complaints.view",
+    "/admin/submissions/complaints",
+  ),
+  "complaint.resolved": def(
+    "Complaint resolved",
+    "success",
+    "submissions.complaints.view",
+    "/admin/submissions/complaints",
+  ),
+  "complaint.unattended": def(
+    "Complaint needs attention",
+    "critical",
+    "submissions.complaints.view",
+    "/admin/submissions/complaints",
+    true,
+  ),
+  "privacy.requested": def(
+    "Privacy request received",
+    "warning",
+    "submissions.privacy.view",
+    "/admin/submissions/privacy",
+    true,
+  ),
+  "privacy.status_changed": def(
+    "Privacy request status changed",
+    "info",
+    "submissions.privacy.view",
+    "/admin/submissions/privacy",
+    true,
+  ),
+  "privacy.deadline_approaching": def(
+    "Privacy response deadline approaching",
+    "critical",
+    "submissions.privacy.view",
+    "/admin/submissions/privacy",
+    true,
+  ),
+  "career.application_submitted": def(
+    "Career application received",
+    "info",
+    "careers.applications.view",
+    "/admin/careers/applications",
+  ),
+  "career.status_changed": def(
+    "Career application status changed",
+    "info",
+    "careers.applications.view",
+    "/admin/careers/applications",
+  ),
+  "career.interview_scheduled": def(
+    "Career interview scheduled",
+    "success",
+    "careers.applications.view",
+    "/admin/careers/applications",
+  ),
+  "career.job_published": def(
+    "Career job published",
+    "info",
+    "careers.view",
+    "/admin/careers",
+  ),
+  "career.job_expiring": def(
+    "Career job closing soon",
+    "warning",
+    "careers.view",
+    "/admin/careers",
+  ),
+  "cbse.notice_published": def(
+    "CBSE notice published",
+    "info",
+    "cbseNotices.view",
+    "/admin/cbse-notices",
+  ),
+  "cbse.notice_updated": def(
+    "CBSE notice updated",
+    "info",
+    "cbseNotices.view",
+    "/admin/cbse-notices",
+  ),
+  "cbse.notice_expiring": def(
+    "CBSE notice expires soon",
+    "warning",
+    "cbseNotices.view",
+    "/admin/cbse-notices",
+  ),
+  "social.post_published": def("Social post published", "info", "socialPosts.view", "/admin/social-posts"),
+  "school.notice_published": def(
+    "School notice published",
+    "info",
+    "notices.view",
+    "/admin/news",
+  ),
+  "school.notice_expiring": def(
+    "School notice expires soon",
+    "warning",
+    "notices.view",
+    "/admin/news",
+  ),
+  "calendar.event_published": def(
+    "Calendar event published",
+    "info",
+    "calendar.view",
+    "/admin/calendar-notices",
+  ),
+  "calendar.event_upcoming": def(
+    "Calendar event coming up",
+    "info",
+    "calendar.view",
+    "/admin/calendar-notices",
+  ),
+  "academic.model_paper_published": def(
+    "Model paper published",
+    "info",
+    "academics.modelPapers.view",
+    "/admin/academics/model-papers",
+  ),
+  "academic.syllabus_published": def(
+    "CBSE syllabus published",
+    "info",
+    "academics.cbseSyllabus.view",
+    "/admin/academics/cbse-syllabus",
+  ),
+  "academic.curriculum_published": def(
+    "CBSE curriculum published",
+    "info",
+    "academics.cbseCurriculum.view",
+    "/admin/academics/cbse-curriculum",
+  ),
+  "staff.changed": def(
+    "Staff record updated",
+    "info",
+    "staff.manage",
+    "/admin/staff",
+  ),
+  "timetable.changed": def(
+    "Timetable updated",
+    "info",
+    "academics.timetables.view",
+    "/admin/academics/timetables",
+  ),
+  "role.changed": def(
+    "Administrator role changed",
+    "warning",
+    "roles.view",
+    "/admin/users",
+    true,
+  ),
+  "user.access_changed": def(
+    "Administrator access changed",
+    "warning",
+    "roles.view",
+    "/admin/users",
+    true,
+  ),
+  "settings.changed": def(
+    "School settings updated",
+    "info",
+    "settings.view",
+    "/admin/settings",
+  ),
+  "upload.failed": def(
+    "File upload failed",
+    "warning",
+    "uploads.manage",
+    "/admin/uploads",
+  ),
+  "broadcast.custom": def(
+    "Administrator announcement",
+    "info",
+    "notifications.view",
+    "/admin/notifications",
+  ),
+  "auth.failed_logins": def(
+    "Repeated administrator sign-in failures",
+    "critical",
+    "roles.view",
+    "/admin/users",
+    true,
+  ),
+  "system.error": def(
+    "Critical system operation failed",
+    "critical",
+    "roles.view",
+    "/admin",
+    true,
+  ),
 };
 
-export const isMandatoryNotification = (type: NotificationTypeKey) => NOTIFICATION_TYPES[type].mandatory;
+export const isMandatoryNotification = (type: NotificationTypeKey) =>
+  NOTIFICATION_TYPES[type].mandatory;

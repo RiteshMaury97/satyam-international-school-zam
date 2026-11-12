@@ -14,7 +14,6 @@ import {
   Folder,
   Gear,
   House,
-  Image as ImageIcon,
   List,
   MagnifyingGlass,
   Monitor,
@@ -41,7 +40,7 @@ const icons = {
   news: Newspaper,
   calendar: CalendarBlank,
   uploads: Folder,
-  gallery: ImageIcon,
+  socialPosts: Newspaper,
   staff: UsersThree,
   disclosure: BookOpen,
   roles: Shield,
@@ -58,7 +57,7 @@ const permissionByTab: Partial<Record<Tab, string[]>> = {
   news: ["notices.view"],
   calendar: ["calendar.view", "calendar.manage"],
   uploads: ["uploads.view", "uploads.manage"],
-  gallery: ["gallery.view", "gallery.manage"],
+  socialPosts: ["socialPosts.view", "socialPosts.create", "socialPosts.edit", "socialPosts.delete", "socialPosts.publish"],
   staff: ["staff.view", "staff.manage"],
   academics: ["academics.view", "academics.manage", ...ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics."))],
   masterData: ["masterData.view", "masterData.manage"],
@@ -98,12 +97,12 @@ export function AdminProfileShell({
     news: "/admin/news",
     calendar: "/admin/school-calendar",
     uploads: "/admin/uploads",
-    gallery: "/admin/gallery",
+    socialPosts: "/admin/social-posts",
     staff: "/admin/staff",
     academics: "/admin/academics/teachers",
     masterData: "/admin/master-data/classes",
     disclosure: "/admin/disclosure",
-    roles: "/admin/users",
+    roles: "/admin/user-roles",
     notifications: "/admin/notifications",
   };
 
@@ -171,6 +170,12 @@ export function AdminProfileShell({
                     {item.id === "overview" ? "Dashboard" : item.label}
                   </span>
                 </Link>
+                {item.id === "roles" && superadmin && (
+                  <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                    <Link href="/admin/user-roles" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">User roles</Link>
+                    <Link href="/admin/add-user" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">Add administrator</Link>
+                  </div>
+                )}
                 {item.id === "submissions" &&
                   (superadmin || permissions.some((permission) => permission.startsWith("submissions."))) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">

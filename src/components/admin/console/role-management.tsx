@@ -37,7 +37,7 @@ type ManagedUser = {
 
 type RoleData = { roles: ManagedRole[]; users: ManagedUser[] };
 
-export function RoleManagementPanel() {
+export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" | "users" }) {
   const [roles, setRoles] = useState<ManagedRole[]>([]);
   const [users, setUsers] = useState<ManagedUser[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -262,10 +262,9 @@ export function RoleManagementPanel() {
   return (
     <div className="space-y-6">
       <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm leading-6 text-orange-950">
-        Superadmins can create roles and assign powers. A role can manage only
-        the sections selected below. Superadmin access cannot be granted from
-        this screen. Existing administrators without a role keep legacy full
-        access until assigned a role.
+        {mode === "users"
+          ? "Create an administrator account and send a secure password setup invitation, or assign roles to an existing Firebase account."
+          : "Superadmins can create roles and assign powers. A role can manage only the sections selected below. Superadmin access cannot be granted from this screen. Existing administrators without a role keep legacy full access until assigned a role."}
       </div>
       {error && (
         <p
@@ -284,7 +283,8 @@ export function RoleManagementPanel() {
         </p>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(340px,.8fr)]">
+      <div className={`grid items-start gap-6 ${mode === "all" ? "xl:grid-cols-[minmax(0,1fr)_minmax(340px,.8fr)]" : "xl:grid-cols-1"}`}>
+        {mode !== "users" && (
         <section className="space-y-5 rounded-2xl border border-border bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -372,7 +372,9 @@ export function RoleManagementPanel() {
             </div>
           </form>
         </section>
+        )}
 
+        {mode !== "roles" && (
         <section className="space-y-5 rounded-2xl border border-border bg-white p-5 sm:p-6">
           <div>
             <h2 className="text-xl font-semibold text-text-primary">
@@ -500,6 +502,7 @@ export function RoleManagementPanel() {
             )}
           </div>
         </section>
+        )}
       </div>
     </div>
   );
