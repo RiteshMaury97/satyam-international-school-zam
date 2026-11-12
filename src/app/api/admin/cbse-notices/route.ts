@@ -14,6 +14,7 @@ import { cbseNoticeEditableSchema } from "@/lib/cbse-notice-types";
 import { serializeCbseNotice } from "@/lib/cbse-notice-data";
 import { noticeCursorSchema, noticeRouteParamsSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { notify } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 const COLLECTION = "cbse_notices";
@@ -216,6 +217,8 @@ export async function PATCH(request: NextRequest) {
       input.id as string,
       { status: edited.status, changedFields: changedFields.length },
     );
+    if (edited.status === "published" && current.status !== "published") void notify({ type: "cbse.notice_published", referenceId: input.id as string, dedupeKey: `cbse-publish:${input.id}`, actorUid: authorization.admin.uid });
+    else if (changedFields.length && edited.status === "published") void notify({ type: "cbse.notice_updated", referenceId: input.id as string, dedupeKey: `cbse-update:${input.id}:${Date.now()}`, actorUid: authorization.admin.uid });
     revalidateTag("cbse-notices");
     revalidatePath("/cbse-notices");
     revalidatePath(`/cbse-notices/${input.id as string}`);

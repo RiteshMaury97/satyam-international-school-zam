@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { notify } from "@/lib/notifications/service";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { careerJobUpdateSchema } from "@/features/careers/schemas";
@@ -41,11 +42,14 @@ export async function PATCH(
           { status: 409 },
         );
     }
+    const previous = await ref.get();
     await ref.update({
       ...parsed.data,
       updatedAt: FieldValue.serverTimestamp(),
     });
     await auditAdminAction(auth.admin, "career.job.updated", jobId);
+    const beforeJob = previous.data() ?? {};
+    if (parsed.data.status === "published" && beforeJob.status !== "published") void notify({ type: "career.job_published", referenceId: jobId, dedupeKey: `career-job-published:${jobId}`, actorUid: auth.admin.uid });
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Career job update failed:", error);

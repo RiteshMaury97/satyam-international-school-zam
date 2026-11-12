@@ -5,6 +5,7 @@ import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { adminRoleAssignmentSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { notify } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -53,6 +54,7 @@ export async function POST(request: NextRequest) {
       roleIds: roleIds.join(","), isActive,
       extraPermissions: extraPermissions.join(","), deniedPermissions: deniedPermissions.join(","),
     });
+    void notify({ type: "user.access_changed", referenceId: uid, dedupeKey: `user:access:${uid}:${Date.now()}`, actorUid: authorization.admin.uid });
     return NextResponse.json({ assigned: true, uid, roleIds, isActive, requiresSignIn: true });
   } catch (error) {
     console.error("Admin access assignment failed:", error);

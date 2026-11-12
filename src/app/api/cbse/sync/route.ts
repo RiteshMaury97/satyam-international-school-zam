@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { safeEqual } from "@/lib/api-security";
 import { runCbseNoticeSync } from "@/lib/cbse-notice-sync";
+import { notify } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -28,9 +29,11 @@ function validCronSecret(request: NextRequest): boolean {
   );
 }
 
-async function run(trigger: "cron" | "manual") {
+async function run(trigger: "cron" | "manual", actorUid?: string) {
   try {
     const result = await runCbseNoticeSync(trigger);
+    if (result.imported + result.updated > 0) void notify({ type: "cbse.notice_published", referenceId: result.runId, dedupeKey: `cbse-sync-run:${result.runId}`, digestCount: result.imported + result.updated, actorUid });
+    if (result.status === "failed") void notify({ type: "system.error", referenceId: result.runId, dedupeKey: `cbse-sync-error:${result.runId}`, actorUid });
     if (result.imported || result.updated || result.retentionDeleted) {
       revalidateTag("cbse-notices");
       revalidatePath("/cbse-notices");
@@ -46,6 +49,7 @@ async function run(trigger: "cron" | "manual") {
             : 200,
     });
   } catch (error) {
+    void notify({ type: "system.error", referenceId: "cbse-sync", dedupeKey: `cbse-sync-error:${new Date().toISOString().slice(0, 16)}` });
     console.error("CBSE notice synchronization failed:", error);
     return NextResponse.json(
       { error: "CBSE notice synchronization failed." },
@@ -78,5 +82,5 @@ export async function POST(request: NextRequest) {
       { error: authorization.error },
       { status: authorization.status },
     );
-  return run("manual");
+  return run("manual", authorization.admin.uid);
 }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { notify } from "@/lib/notifications/service";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { deliverCareerMail } from "@/lib/email/career-notifications";
@@ -122,6 +123,7 @@ export async function PATCH(
       "career.application.updated",
       applicationId,
     );
+    if (body.status && body.status !== current.status) void notify({ type: "career.status_changed", referenceId: applicationId, dedupeKey: `career-status:${applicationId}:${body.status}`, actorUid: auth.admin.uid });
     if (
       body.status
     ) {

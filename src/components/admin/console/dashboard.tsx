@@ -35,6 +35,9 @@ import { MasterDataManager } from "@/features/master-data/components/MasterDataM
 import { SchoolCalendarManager } from "@/features/school-calendar/components/SchoolCalendarManager";
 import type { MasterType } from "@/lib/services/masterDataService";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
+import { Can } from "@/components/admin/can";
+import { NotificationBell } from "@/components/admin/notifications/notification-bell";
+import { NotificationCenter } from "@/components/admin/notifications/notification-center";
 import Image from "next/image";
 import {
   Bell,
@@ -97,6 +100,7 @@ export function AdminConsole({
     gallery: ["gallery.view", "gallery.create", "gallery.edit", "gallery.delete", "gallery.publish", "gallery.manage"],
     staff: ["staff.view", "staff.manage"],
     disclosure: ["disclosure.view", "disclosure.manage"],
+    notifications: ["notifications.view"],
   };
   const visibleTabs = tabs.filter((item) =>
     item.id === "roles"
@@ -134,6 +138,7 @@ export function AdminConsole({
     masterData: List,
     disclosure: BookOpen,
     roles: Shield,
+    notifications: Bell,
   };
 
   const loadDashboard = useCallback(async () => {
@@ -423,6 +428,7 @@ export function AdminConsole({
               masterData: "/admin/master-data/classes",
               disclosure: "/admin/disclosure",
               roles: "/admin/users",
+              notifications: "/admin/notifications",
             };
             const Icon = navIcons[item.id];
             const selected = tab === item.id && !initialSubmissionType;
@@ -666,16 +672,7 @@ export function AdminConsole({
             >
               <UserCircle size={22} />
             </Link>
-            <Button
-              variant="custom"
-              type="button"
-              iconOnly
-              aria-label="Notifications"
-              className="relative hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 sm:block"
-            >
-              <Bell size={21} />
-              <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-orange-500" />
-            </Button>
+            <Can permission="notifications.view"><NotificationBell /></Can>
             <div className="hidden items-center gap-3 border-l border-slate-200 pl-4 md:flex">
               <span className="grid h-10 w-10 place-items-center rounded-full bg-orange-500 text-lg font-semibold text-white">
                 {(adminEmail[0] || "A").toUpperCase()}
@@ -763,6 +760,17 @@ export function AdminConsole({
                   onViewAll={() => setTab("submissions")}
                 />
               )}
+
+            {tab === "notifications" && (initialSuperadmin || initialPermissions.includes("notifications.view")) && (
+              <section className="space-y-5">
+                <nav aria-label="Notification pages" className="flex flex-wrap gap-3 text-sm text-orange-700">
+                  <Link href="/admin/notifications/preferences" className="hover:underline">Preferences</Link>
+                  <Can permission="notifications.settings"><Link href="/admin/notifications/settings" className="hover:underline">Settings</Link></Can>
+                  <Can permission="notifications.broadcast"><Link href="/admin/notifications/broadcast" className="hover:underline">Broadcast</Link></Can>
+                </nav>
+                <NotificationCenter />
+              </section>
+            )}
 
             {tab === "submissions" &&
               (initialSuperadmin ||

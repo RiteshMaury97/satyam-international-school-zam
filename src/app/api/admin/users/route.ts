@@ -9,6 +9,7 @@ import { sendAdminInvitationEmail } from "@/lib/admin-email-notifications";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { adminUserCreateSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { notify } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -90,6 +91,7 @@ export async function POST(request: NextRequest) {
       roleIds: roleIds.join(","),
       roleNames: roleNames.join(","),
     });
+    void notify({ type: "user.access_changed", referenceId: uid, dedupeKey: `user:created:${uid}`, actorUid: authorization.admin.uid });
     return NextResponse.json(
       {
         created: true,

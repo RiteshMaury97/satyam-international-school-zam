@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAnyAdminPermission } from "@/lib/admin-rbac";
 import { uploadImageKitFile } from "@/lib/imagekit";
+import { notifyUploadFailure } from "@/lib/notifications/service";
 import {
   CBSE_DOCUMENT_MAX_BYTES,
   validateCbseDocumentSignature,
@@ -121,6 +122,7 @@ export async function POST(request: NextRequest) {
       mime_type: file.type,
     });
   } catch (error) {
+    void notifyUploadFailure("admin-imagekit-upload", authorization.admin.uid);
     console.error("ImageKit admin upload failed:", error);
     return NextResponse.json(
       { error: "The file could not be stored." },

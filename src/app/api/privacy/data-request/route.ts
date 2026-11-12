@@ -4,6 +4,7 @@ import { privacyRequestSchema } from "@/lib/contact-form-schemas";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
+import { notifyPublicForm } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -81,6 +82,7 @@ export async function POST(request: NextRequest) {
       status: "new",
       createdAt: FieldValue.serverTimestamp(),
     });
+    void notifyPublicForm({ type: "privacy.requested", submissionId: ref.id });
     await sendAdminFormNotification({
       subject: `Privacy ${requestType} request | Satyam International School`,
       title: `Privacy ${requestType} request`,

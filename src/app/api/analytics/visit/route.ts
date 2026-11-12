@@ -83,10 +83,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invalid analytics event." }, { status: 400, headers: responseHeaders });
     const path = normalizeTrackedPath(parsed.data.path);
     if (!path)
-      return NextResponse.json(
-        { error: "Unknown page." },
-        { status: 400, headers: responseHeaders },
-      );
+      return new NextResponse(null, { status: 204, headers: responseHeaders });
 
     const stats = await recordVisitorPageView(
       path,

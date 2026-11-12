@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { verifyAdminSession } from "@/lib/admin-auth";
+import { notify } from "@/lib/notifications/service";
 import {
   deleteModelPaper,
   ModelPaperError,
@@ -40,6 +42,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
     const { id } = await params;
     if (body.action === "publish" || body.action === "unpublish") {
       await setModelPaperPublished(id, body.action === "publish");
+      if (body.action === "publish") void verifyAdminSession().then(actor => notify({ type: "academic.model_paper_published", referenceId: id, dedupeKey: `model-paper-published:${id}`, actorUid: actor?.uid })).catch((error) => console.error("Model paper notification hook failed:", error));
       return NextResponse.json({ updated: true });
     }
     if (!("data" in body))

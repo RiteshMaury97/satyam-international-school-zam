@@ -11,6 +11,7 @@ import {
   updateCalendarEvents,
 } from "@/lib/services/schoolCalendarService";
 import { adminCalendarEventSchema } from "@/lib/validation/admin";
+import { notify } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 const bulkSchema = z
@@ -92,6 +93,7 @@ export async function POST(request: Request) {
         "calendarEvents",
         { count: ids.length },
       );
+      if (action === "publish") void notify({ type: "calendar.event_published", referenceId: ids[0], dedupeKey: `calendar-bulk-publish:${ids.slice().sort().join(",")}`, actorUid: auth.admin.uid, digestCount: ids.length });
       refreshCalendar();
       return NextResponse.json({ saved: true });
     } catch (error) {
@@ -136,6 +138,7 @@ export async function POST(request: Request) {
         : "school_calendar.event_updated",
       saved.id,
     );
+    if (publicationChanged && parsed.data.isPublished) void notify({ type: "calendar.event_published", referenceId: saved.id, dedupeKey: `calendar-published:${saved.id}`, actorUid: auth.admin.uid });
     refreshCalendar();
     return NextResponse.json(
       { saved: true, id: saved.id },

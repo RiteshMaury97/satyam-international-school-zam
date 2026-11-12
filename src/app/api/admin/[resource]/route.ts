@@ -9,6 +9,7 @@ import { generalEnquirySchema } from "@/lib/contact-form-schemas";
 import { adminCalendarEventSchema, adminLegacyCalendarEventSchema, adminDeleteContentQuerySchema, adminDisclosureSchema, adminGalleryAlbumSchema, adminGalleryPhotoRecordSchema, adminGalleryPhotoSchema, adminGallerySchema, adminMediaAssetSchema, adminNewsSchema, adminNoticeArchiveSchema, adminPageSchema, adminSchoolNoticeSchema, adminSiteSettingsSchema, adminStaffSchema, adminSubmissionQuerySchema, adminSubmissionStatusSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { adminResourceParamsSchema } from "@/lib/validation/api-inputs";
+import { notify, resolveNotificationRecipients } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -422,6 +423,7 @@ export async function POST(
         createdAt: FieldValue.serverTimestamp(),
         createdBy: auth.admin.email || auth.admin.uid,
       });
+      void notify({ type: "enquiry.submitted", referenceId: saved.id, dedupeKey: `enquiry:${saved.id}`, actorUid: auth.admin.uid });
       await auditAdminAction(
         auth.admin,
         "submission.created",
@@ -432,6 +434,15 @@ export async function POST(
 
     if (resource === "submission-status") {
       const { id, collection, status } = data;
+      if (data.action === "assign") {
+        if (typeof id !== "string" || typeof collection !== "string" || typeof data.assignedTo !== "string") return NextResponse.json({ error: "A valid complaint and administrator are required." }, { status: 400 });
+        const assignees = await resolveNotificationRecipients("submissions.complaints.view");
+        if (!assignees.some((recipient) => recipient.uid === data.assignedTo)) return NextResponse.json({ error: "The selected administrator cannot review complaints." }, { status: 400 });
+        await db.collection(collection).doc(id).update({ assignedTo: data.assignedTo, assignedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+        await auditAdminAction(auth.admin, "complaint.assigned", `${collection}/${id}`);
+        void notify({ type: "complaint.assigned", referenceId: id, recipientUid: data.assignedTo, dedupeKey: `complaint-assigned:${id}:${data.assignedTo}:${Date.now()}`, actorUid: auth.admin.uid });
+        return NextResponse.json({ saved: true });
+      }
       if (data.action === "add-note") {
         if (
           typeof id !== "string" ||
@@ -466,6 +477,8 @@ export async function POST(
         return NextResponse.json({ saved: true });
       }
       if (typeof id !== "string" || typeof collection !== "string" || typeof status !== "string") return NextResponse.json({ error: "A valid submission ID, collection and status are required." }, { status: 400 });
+      const submissionRef = db.collection(collection).doc(id);
+      const beforeSubmission = await submissionRef.get();
       await db
         .collection(collection as string)
         .doc(id)
@@ -479,6 +492,12 @@ export async function POST(
         `${collection}/${id}`,
         { status: String(status) },
       );
+      const statusKey = String(status).toLowerCase();
+      let notificationType: "admission.status_changed" | "privacy.status_changed" | "complaint.resolved" | "complaint.escalated" | null = null;
+      if (collection === "admissionEnquiries") notificationType = "admission.status_changed";
+      else if (collection === "privacyRequests") notificationType = "privacy.status_changed";
+      else if (collection === "parentComplaints" || collection === "studentComplaints") notificationType = statusKey === "resolved" || statusKey === "closed" ? "complaint.resolved" : statusKey === "escalated" ? "complaint.escalated" : null;
+      if (notificationType && beforeSubmission.data()?.status !== status) void notify({ type: notificationType, referenceId: id, dedupeKey: `submission-status:${collection}:${id}:${String(beforeSubmission.data()?.status || "initial")}:${statusKey}:${Date.now()}`, actorUid: auth.admin.uid });
       return NextResponse.json({ saved: true });
     }
 
@@ -495,6 +514,7 @@ export async function POST(
           { merge: true },
         );
       await auditAdminAction(auth.admin, "settings.updated", "settings/site");
+      void notify({ type: "settings.changed", referenceId: "site", dedupeKey: `settings:site:${Date.now()}`, actorUid: auth.admin.uid });
       return NextResponse.json({ saved: true, id: "site" });
     }
 
@@ -539,6 +559,10 @@ export async function POST(
           { merge: true },
         );
       await auditAdminAction(auth.admin, "content.saved", `${resource}/${id}`);
+      const wasPublic = existingRecord?.exists === true && (existingRecord.data()?.status === "published" || existingRecord.data()?.published === true || existingRecord.data()?.isPublished === true);
+      if ((resource === "notices" || resource === "news") && requestedPublic && !wasPublic) void notify({ type: "school.notice_published", referenceId: id, dedupeKey: `school-notice:${id}:published`, actorUid: auth.admin.uid });
+      if (resource === "calendarEvents" && requestedPublic && !wasPublic) void notify({ type: "calendar.event_published", referenceId: id, dedupeKey: `calendar-event:${id}:published`, actorUid: auth.admin.uid });
+      if (resource === "staff") void notify({ type: "staff.changed", referenceId: id, dedupeKey: `staff:${id}:${Date.now()}`, actorUid: auth.admin.uid });
       return NextResponse.json({ saved: true, id });
     }
 
@@ -547,6 +571,7 @@ export async function POST(
       { status: 404 },
     );
   } catch (error) {
+    void notify({ type: "system.error", referenceId: resource, dedupeKey: `system-error:${resource}:${new Date().toISOString().slice(0, 16)}`, actorUid: auth.admin.uid });
     console.error("Admin data save failed:", error);
     return NextResponse.json(
       { error: "The changes could not be saved. Please try again." },

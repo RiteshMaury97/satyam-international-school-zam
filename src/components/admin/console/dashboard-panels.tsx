@@ -938,6 +938,13 @@ export function ContactEnquiriesPanel({
                                   <Clock className="mr-1 inline" size={16} />{" "}
                                   Mark In Progress
                                 </button>}
+                                {(complaintMode || studentComplaintMode) && canUpdateStatus(row) && <button
+                                  type="button"
+                                  onClick={() => void onUpdateStatus(row, "escalated")}
+                                  className="rounded-lg border border-red-400 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50"
+                                >
+                                  Escalate complaint
+                                </button>}
                                 {canUpdateStatus(row) && <button
                                   type="button"
                                   onClick={() =>

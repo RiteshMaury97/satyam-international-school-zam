@@ -4,6 +4,7 @@ import {
   ModelPaperError,
   uploadModelPaperPdf,
 } from "@/lib/services/cbseModelPapers";
+import { notifyUploadFailure } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -29,6 +30,7 @@ export async function POST(request: NextRequest) {
     );
     return NextResponse.json(asset, { status: 201 });
   } catch (error) {
+    if (!(error instanceof ModelPaperError)) void notifyUploadFailure("model-paper-upload", auth.admin.uid);
     const status = error instanceof ModelPaperError ? error.status : 503;
     if (!(error instanceof ModelPaperError))
       console.error("CBSE model paper PDF upload failed:", error);

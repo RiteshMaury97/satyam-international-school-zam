@@ -21,11 +21,12 @@ export type Tab =
   | "academics"
   | "masterData"
   | "disclosure"
-  | "roles";
+  | "roles"
+  | "notifications";
 export type RecordData = Record<string, unknown>;
 export type Submission = RecordData & {
   id: string;
-  status: "new" | "contacted" | "closed";
+  status: "new" | "contacted" | "escalated" | "closed";
   submissionType: string;
   createdAt: string;
 };
@@ -60,6 +61,7 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "academics", label: "Academics" },
   { id: "masterData", label: "Master Data" },
   { id: "roles", label: "Users & roles" },
+  { id: "notifications", label: "Notifications" },
 ];
 
 export const pageLabels: Record<string, string> = {

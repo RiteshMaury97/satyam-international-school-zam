@@ -105,6 +105,7 @@ export function AdminLoginForm() {
       );
       await finishSignIn(credential);
     } catch (cause) {
+      void fetch("/api/admin/auth-failure", { method: "POST", keepalive: true }).catch(() => undefined);
       if (
         (cause instanceof Error &&
           cause.message.startsWith("Too many sign-in attempts")) ||
@@ -139,6 +140,7 @@ export function AdminLoginForm() {
       const credential = await signInWithPopup(getFirebaseAuth(), provider);
       await finishSignIn(credential);
     } catch (cause) {
+      void fetch("/api/admin/auth-failure", { method: "POST", keepalive: true }).catch(() => undefined);
       setError(
         getSignInErrorMessage(
           cause,

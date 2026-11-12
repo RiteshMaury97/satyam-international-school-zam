@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { notify } from "@/lib/notifications/service";
 import { authorizeAdminPermission, authorizeAllAdminPermissions } from "@/lib/admin-rbac";
 import {
   bulkCreateCbseSyllabi,
@@ -148,6 +149,7 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
       auth.admin!.email || auth.admin!.uid,
       body.action === "create-published",
     );
+    if (body.action === "create-published") void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: id, dedupeKey: `cbse-record-published:${kind}:${id}`, actorUid: auth.admin!.uid });
     return NextResponse.json({ id }, { status: 201 });
   } catch (error) {
     return sendError(error);
@@ -166,7 +168,9 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
     if (body.action === "bulk-publish") {
       const parsed = z.object({ ids: z.array(z.string().min(1)).min(1).max(300) }).safeParse(body);
       if (!parsed.success) throw new CbseDataError("Select records to publish.");
-      return NextResponse.json(await bulkPublishCbseRecords(kind, parsed.data.ids));
+      const result = await bulkPublishCbseRecords(kind, parsed.data.ids);
+      if (parsed.data.ids.length) void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: parsed.data.ids[0], dedupeKey: `cbse-bulk-publish:${kind}:${parsed.data.ids.slice().sort().join(",")}`, digestCount: parsed.data.ids.length, actorUid: auth.admin!.uid });
+      return NextResponse.json(result);
     }
     if (body.action === "reorder") {
       if (kind !== "curriculum")
@@ -207,6 +211,7 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
         parsed.data.data,
         parsed.data.publish === true,
       );
+      if (parsed.data.publish === true) void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: parsed.data.id, dedupeKey: `cbse-record-published:${kind}:${parsed.data.id}`, actorUid: auth.admin!.uid });
       return NextResponse.json({
         updated: true,
         warning: result.cleanupWarning
@@ -221,6 +226,7 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
       const value =
         parsed.data.action === "publish" || parsed.data.action === "activate";
       await setCbseRecordFlag(kind, parsed.data.id, flag, value);
+      if (flag === "isPublished" && value) void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: parsed.data.id, dedupeKey: `cbse-record-published:${kind}:${parsed.data.id}`, actorUid: auth.admin!.uid });
     }
     return NextResponse.json({ updated: true });
   } catch (error) {

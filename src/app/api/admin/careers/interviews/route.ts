@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { notify } from "@/lib/notifications/service";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { deliverCareerMail } from "@/lib/email/career-notifications";
@@ -82,6 +83,8 @@ export async function POST(request: NextRequest) {
         `Dear ${String(applicant.fullName)},\n\nYour ${type === "demo" ? "demo class" : "interview"} is scheduled.\nDate: ${date}\nTime: ${time}\nMode: ${mode}\n${interview.venue ? `Venue: ${interview.venue}\n` : ""}${interview.meetingLink ? `Meeting link: ${interview.meetingLink}\n` : ""}${interview.instructions ? `Instructions: ${interview.instructions}\n` : ""}\nSatyam International School Recruitment Team`,
       );
     await auditAdminAction(auth.admin, "career.interview.created", ref.id);
+    void notify({ type: "career.interview_scheduled", referenceId: applicationId, dedupeKey: `career-interview:${ref.id}`, actorUid: auth.admin.uid });
+    void notify({ type: "career.status_changed", referenceId: applicationId, dedupeKey: `career-status:${applicationId}:${type}:${ref.id}`, actorUid: auth.admin.uid });
     return NextResponse.json(
       { interview: { id: ref.id, ...interview } },
       { status: 201 },

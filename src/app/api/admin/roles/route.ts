@@ -6,6 +6,7 @@ import { ADMIN_PERMISSION_CATALOG, normalizePermissions, type AdminPermission } 
 import { auditAdminAction } from "@/lib/admin-audit";
 import { adminRoleIdSchema, adminRoleInputSchema, adminRoleUpdateSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { notify } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -71,6 +72,7 @@ export async function POST(request: NextRequest) {
     if ((await ref.get()).exists) return NextResponse.json({ error: "A role with that key already exists." }, { status: 409 });
     await ref.create({ ...role, isSystem: false, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), createdBy: authorization.admin.uid });
     await auditAdminAction(authorization.admin, "role.created", ref.id, { name: role.name });
+    void notify({ type: "role.changed", referenceId: ref.id, dedupeKey: `role:created:${ref.id}`, actorUid: authorization.admin.uid });
     return NextResponse.json({ role: { id: ref.id, ...role, isSystem: false } }, { status: 201 });
   } catch (error) { console.error("Admin role could not be created:", error); return NextResponse.json({ error: "The role could not be created." }, { status: 500 }); }
 }
@@ -100,6 +102,7 @@ export async function PUT(request: NextRequest) {
       name: role.name,
       permissions: role.permissions.join(","),
     });
+    void notify({ type: "role.changed", referenceId: id, dedupeKey: `role:updated:${id}:${Date.now()}`, actorUid: authorization.admin.uid });
     return NextResponse.json({ role: { id, ...role, key: String(before.key ?? id), isSystem: false } });
   } catch (error) { console.error("Admin role could not be updated:", error); return NextResponse.json({ error: "The role could not be updated." }, { status: 500 }); }
 }
@@ -122,6 +125,7 @@ export async function DELETE(request: NextRequest) {
     if (users.some((user) => user.roleIds.includes(roleId))) return NextResponse.json({ error: "Reassign every user from this role before deleting it." }, { status: 409 });
     await (snapshot.exists ? ref : db.collection("adminRoles").doc(roleId)).delete();
     await auditAdminAction(authorization.admin, "role.deleted", roleId, { beforeName: String(existing.data()?.name ?? "") });
+    void notify({ type: "role.changed", referenceId: roleId, dedupeKey: `role:deleted:${roleId}`, actorUid: authorization.admin.uid });
     return NextResponse.json({ deleted: true });
   } catch (error) { console.error("Admin role could not be deleted:", error); return NextResponse.json({ error: "The role could not be deleted." }, { status: 500 }); }
 }

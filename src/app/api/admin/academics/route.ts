@@ -11,6 +11,8 @@ import {
 import { z } from "zod";
 import { revalidateTag } from "next/cache";
 import type { Permission } from "@/lib/permissions";
+import { notify } from "@/lib/notifications/service";
+import { verifyAdminSession } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
 
@@ -323,6 +325,7 @@ export async function POST(request: NextRequest) {
       );
     }
     await batch.commit();
+    void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: input.data.classId, dedupeKey: `timetable-copy:${input.data.classId}:${input.data.targetDays.slice().sort().join(",")}:${Date.now()}`, actorUid: actor?.uid, digestCount: input.data.targetDays.length })).catch((error) => console.error("Timetable notification hook failed:", error));
     revalidateTag("school-academics");
     return NextResponse.json({ copied: input.data.targetDays.length });
   }
@@ -365,6 +368,7 @@ export async function POST(request: NextRequest) {
     if (referenceError)
       return NextResponse.json({ error: referenceError }, { status: 409 });
     const ref = await db.collection("examTimetables").add(duplicate.data);
+    void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: ref.id, dedupeKey: `timetable-duplicate:${ref.id}`, actorUid: actor?.uid })).catch((error) => console.error("Timetable notification hook failed:", error));
     revalidateTag("school-academics");
     return NextResponse.json({ id: ref.id }, { status: 201 });
   }
@@ -460,6 +464,7 @@ export async function POST(request: NextRequest) {
     }
     if (saved) {
       await batch.commit();
+      void verifyAdminSession().then(actor => notify({ type: "staff.changed", referenceId: "teacher-import", dedupeKey: `teacher-import:${Date.now()}`, actorUid: actor?.uid, digestCount: saved })).catch((error) => console.error("Staff notification hook failed:", error));
       revalidateTag("school-academics");
     }
     return NextResponse.json({ saved, skipped });
@@ -493,6 +498,8 @@ export async function POST(request: NextRequest) {
     ...parsed.data,
     ...(entity === "teachers" ? { createdAt: new Date() } : {}),
   });
+  if (entity === "teachers") void verifyAdminSession().then(actor => notify({ type: "staff.changed", referenceId: ref.id, dedupeKey: `teacher-create:${ref.id}`, actorUid: actor?.uid })).catch((error) => console.error("Staff notification hook failed:", error));
+  if (entity === "timetables" || entity === "examTimetables") void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: ref.id, dedupeKey: `timetable-create:${ref.id}:${Date.now()}`, actorUid: actor?.uid })).catch((error) => console.error("Timetable notification hook failed:", error));
   revalidateTag("school-academics");
   return NextResponse.json({ id: ref.id }, { status: 201 });
 }
@@ -572,6 +579,8 @@ export async function PUT(request: NextRequest) {
       ? (parsed.data as z.infer<typeof teacherSchema>).photoFileId
       : undefined;
   await ref.set(parsed.data, { merge: input.entity === "teachers" });
+  if (input.entity === "teachers") void verifyAdminSession().then(actor => notify({ type: "staff.changed", referenceId: String(input.id), dedupeKey: `teacher-update:${input.id}:${Date.now()}`, actorUid: actor?.uid })).catch((error) => console.error("Staff notification hook failed:", error));
+  if (input.entity === "timetables" || input.entity === "examTimetables") void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: String(input.id), dedupeKey: `timetable-update:${input.id}:${Date.now()}`, actorUid: actor?.uid })).catch((error) => console.error("Timetable notification hook failed:", error));
   revalidateTag("school-academics");
   if (
     input.entity === "teachers" &&

@@ -135,6 +135,24 @@ service cloud.firestore {
       }
     }
 
+    // Notification bodies are server-authored. A user can only change the two
+    // personal state fields on their own fan-out items.
+    match /notifications/{notificationId} { allow read, write: if false; }
+    match /notificationSettings/{typeKey} { allow read, write: if false; }
+    match /notificationThrottles/{throttleId} { allow read, write: if false; }
+    match /userNotifications/{uid}/items/{itemId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, delete: if false;
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["readAt", "archivedAt"])
+        && (!('readAt' in request.resource.data) || request.resource.data.readAt == null || request.resource.data.readAt is timestamp)
+        && (!('archivedAt' in request.resource.data) || request.resource.data.archivedAt == null || request.resource.data.archivedAt is timestamp);
+    }
+    match /userNotifications/{uid}/meta/{summaryId} {
+      allow read: if request.auth != null && request.auth.uid == uid && summaryId == "summary";
+      allow write: if false;
+    }
+
     match /disclosure/{disclosureId} {
       allow read: if isPublished();
       allow write: if false;
@@ -190,6 +208,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /adminAuthRateLimits/{id} {
+      allow read, write: if false;
+    }
+    match /adminAuthFailureBuckets/{id} {
       allow read, write: if false;
     }
     match /privacyRequestRateLimits/{id} {

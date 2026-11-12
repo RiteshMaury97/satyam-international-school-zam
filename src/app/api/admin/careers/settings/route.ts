@@ -5,6 +5,7 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { careerSettingsSchema } from "@/lib/validation/admin-careers";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { notify } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 export async function GET() {
@@ -44,5 +45,6 @@ export async function PATCH(request: NextRequest) {
       { merge: true },
     );
   await auditAdminAction(auth.admin, "career.settings.updated", "recruitment");
+  void notify({ type: "settings.changed", referenceId: "recruitment", dedupeKey: `settings:career:${Date.now()}`, actorUid: auth.admin.uid });
   return NextResponse.json({ ok: true });
 }

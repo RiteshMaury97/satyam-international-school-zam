@@ -6,6 +6,7 @@ import { applicationSchema } from "@/features/careers/schemas";
 import { positionQuestions } from "@/features/careers/position-questions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { deleteImageKitFile } from "@/lib/imagekit";
+import { notifyPublicForm, notifyUploadFailure } from "@/lib/notifications/service";
 import {
   deliverCareerMail,
   getCareerNotificationEmail,
@@ -211,6 +212,7 @@ export async function POST(request: NextRequest) {
       });
       return true;
     });
+    if (accepted) void notifyPublicForm({ type: "career.application_submitted", submissionId: ref.id });
     if (!accepted) {
       await removeUploads(filesUploaded);
       filesUploaded.length = 0;
@@ -301,6 +303,7 @@ export async function POST(request: NextRequest) {
       }
     }
     if (error instanceof CareerDocumentStorageError) {
+      void notifyUploadFailure("career-application-document");
       console.error("ImageKit career document upload failed:", error.status, error.message);
       return NextResponse.json(
         {

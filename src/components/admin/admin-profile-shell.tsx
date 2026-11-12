@@ -45,6 +45,7 @@ const icons = {
   staff: UsersThree,
   disclosure: BookOpen,
   roles: Shield,
+  notifications: Bell,
 };
 
 const permissionByTab: Partial<Record<Tab, string[]>> = {
@@ -62,6 +63,7 @@ const permissionByTab: Partial<Record<Tab, string[]>> = {
   academics: ["academics.view", "academics.manage", ...ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics."))],
   masterData: ["masterData.view", "masterData.manage"],
   disclosure: ["disclosure.view", "disclosure.manage"],
+  notifications: ["notifications.view"],
 };
 
 export function AdminProfileShell({
@@ -102,6 +104,7 @@ export function AdminProfileShell({
     masterData: "/admin/master-data/classes",
     disclosure: "/admin/disclosure",
     roles: "/admin/users",
+    notifications: "/admin/notifications",
   };
 
   async function logout() {

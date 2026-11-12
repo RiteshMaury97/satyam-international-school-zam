@@ -350,6 +350,12 @@ export const adminSubmissionQuerySchema = z
   })
   .strict();
 export const adminSubmissionStatusSchema = z.union([
+  z.object({
+    action: z.literal("assign"),
+    id: boundedId,
+    collection: z.enum(["parentComplaints", "studentComplaints"]),
+    assignedTo: boundedId,
+  }).strict(),
   z
     .object({
       action: z.literal("add-note"),
@@ -374,7 +380,7 @@ export const adminSubmissionStatusSchema = z.union([
         "studentComplaints",
         "privacyRequests",
       ]),
-      status: z.enum(["new", "contacted", "closed"]),
+      status: z.enum(["new", "contacted", "escalated", "resolved", "closed"]),
     })
     .strict(),
 ]);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { notify } from "@/lib/notifications/service";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { careerJobSchema } from "@/features/careers/schemas";
@@ -68,6 +69,7 @@ export async function POST(request: NextRequest) {
       updatedAt: FieldValue.serverTimestamp(),
     });
     await auditAdminAction(auth.admin, "career.job.created", ref.id);
+    if (validation.data.status === "published") void notify({ type: "career.job_published", referenceId: ref.id, dedupeKey: `career-job-published:${ref.id}`, actorUid: auth.admin.uid });
     return NextResponse.json(
       { job: { ...validation.data, id: ref.id } },
       { status: 201 },

@@ -9,6 +9,7 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { notifyPublicForm, notifyUploadFailure } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -294,6 +295,8 @@ export async function POST(
       createdAt: new Date(),
       hashedIp: ipHash,
     });
+    const notificationType = type === "enquiry" ? "enquiry.submitted" : type === "parent-complaint" ? "complaint.parent_submitted" : "complaint.student_submitted";
+    void notifyPublicForm({ type: notificationType, submissionId: saved.id });
 
     try {
       await sendNotification(config.label, fields, saved.id);
@@ -310,6 +313,7 @@ export async function POST(
     );
   } catch (error) {
     if (error instanceof ImageKitUploadError) {
+      void notifyUploadFailure(`${type}-attachment`);
       console.error("ImageKit complaint document upload failed:", error.status, error.message);
       return NextResponse.json(
         { error: "Secure document storage is unavailable. Please try again later or contact the school office." },

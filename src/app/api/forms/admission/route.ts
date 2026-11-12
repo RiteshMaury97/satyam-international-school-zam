@@ -5,6 +5,7 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { notifyPublicForm, notifyUploadFailure } from "@/lib/notifications/service";
 
 export const runtime = "nodejs";
 
@@ -253,6 +254,7 @@ export async function POST(request: NextRequest) {
     };
 
     const saved = await db.collection("admissionEnquiries").add(document);
+    void notifyPublicForm({ type: "admission.submitted", submissionId: saved.id });
     rateLimitReserved = false;
 
     try {
@@ -293,6 +295,7 @@ export async function POST(request: NextRequest) {
     }
     if (error instanceof InvalidAdmissionAttachment) return NextResponse.json({ error: error.message }, { status: 400 });
     if (error instanceof ImageKitUploadError) {
+      void notifyUploadFailure("admission-attachment");
       console.error("ImageKit admission document upload failed:", error.status, error.message);
       return NextResponse.json({ error: "The document storage service is unavailable. Please retry with JPG, PNG, or PDF files, or contact the school office if the problem continues." }, { status: 503 });
     }
