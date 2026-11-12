@@ -28,7 +28,6 @@ import {
   adminPageSchema,
   adminSchoolNoticeSchema,
   adminSiteSettingsSchema,
-  adminStaffSchema,
   adminSubmissionQuerySchema,
   adminSubmissionStatusSchema,
 } from "@/lib/validation/admin";
@@ -51,7 +50,6 @@ const contentCollections = {
   gallery: getAdminResource("gallery")!.collection as string,
   galleryAlbums: getAdminResource("galleryAlbums")!.collection as string,
   galleryPhotos: getAdminResource("galleryPhotos")!.collection as string,
-  staff: getAdminResource("staff")!.collection as string,
   disclosure: getAdminResource("disclosure")!.collection as string,
   mediaAssets: getAdminResource("mediaAssets")!.collection as string,
 } as const;
@@ -116,8 +114,8 @@ function permissionsForResource(
     return operation === "read" ? ["settings.view"] : ["settings.manage"];
   if (!isContentResource(resource)) return null;
   const base = definition.permissionBase;
-  if (resource === "staff" || resource === "disclosure" || resource === "mediaAssets")
-    return operation === "read" && resource !== "staff"
+  if (resource === "disclosure" || resource === "mediaAssets")
+    return operation === "read"
       ? [`${base}.view` as AdminPermission]
       : [`${base}.manage` as AdminPermission];
   return operation === "read"
@@ -372,14 +370,7 @@ export async function GET(
           db.collection(contentCollections[resource]).limit(200).get(),
         );
       return NextResponse.json({
-        items: await Promise.all(snapshot.docs.map(async (doc) => {
-          const data = doc.data();
-          if (resource === "staff") {
-            const privateDetails = await doc.ref.collection("private").doc("details").get();
-            return serialize(doc.id, { ...data, ...(privateDetails.data() ?? {}) });
-          }
-          return serialize(doc.id, data);
-        })),
+        items: snapshot.docs.map((doc) => serialize(doc.id, doc.data())),
       });
     }
 
@@ -444,7 +435,6 @@ export async function POST(
     gallery: adminGallerySchema,
     galleryAlbums: adminGalleryAlbumSchema,
     galleryPhotos: adminGalleryPhotoRecordSchema,
-    staff: adminStaffSchema,
     mediaAssets: adminMediaAssetSchema,
     disclosure: adminDisclosureSchema,
     notices: adminSchoolNoticeSchema.or(adminNoticeArchiveSchema),
@@ -465,7 +455,7 @@ export async function POST(
         : permissions
       : isContentResource(resource) &&
           resource !== "mediaAssets" &&
-          !["staff", "disclosure"].includes(resource)
+          resource !== "disclosure"
         ? permissions.filter((permission) =>
             typeof data.id === "string"
               ? permission.endsWith(".edit")
@@ -765,32 +755,9 @@ export async function POST(
         .collection(contentCollections[resource])
         .doc(id)
         .set(
-          resource === "staff"
-            ? {
-                name: fields.name,
-                status: fields.status,
-                published: fields.published,
-                updatedAt: FieldValue.serverTimestamp(),
-                updatedBy: auth.admin.uid,
-              }
-            : { ...fields, updatedAt: FieldValue.serverTimestamp(), updatedBy: auth.admin.uid },
+          { ...fields, updatedAt: FieldValue.serverTimestamp(), updatedBy: auth.admin.uid },
           { merge: true },
         );
-      if (resource === "staff") {
-        const privateKeys = ["role", "department", "qualification", "experience", "photoAlt", "photoUrl", "photoPublicId"];
-        await db.collection("staff").doc(id).update(Object.fromEntries(privateKeys.map((key) => [key, FieldValue.delete()])));
-        await db.collection("staff").doc(id).collection("private").doc("details").set(Object.fromEntries(privateKeys.filter((key) => Object.hasOwn(fields, key)).map((key) => [key, fields[key]])), { merge: true });
-        if (requestedPublic) {
-          await db.collection("staffPublic").doc(id).set({
-            name: fields.name,
-            designation: fields.role,
-            subject: fields.department,
-            photo: fields.photoUrl,
-          });
-        } else {
-          await db.collection("staffPublic").doc(id).delete().catch(() => undefined);
-        }
-      }
       await auditAdminAction(auth.admin, "content.saved", `${resource}/${id}`);
       const wasPublic =
         existingRecord?.exists === true &&
@@ -813,13 +780,6 @@ export async function POST(
           type: "calendar.event_published",
           referenceId: id,
           dedupeKey: `calendar-event:${id}:published`,
-          actorUid: auth.admin.uid,
-        });
-      if (resource === "staff")
-        void notify({
-          type: "staff.changed",
-          referenceId: id,
-          dedupeKey: `staff:${id}:${Date.now()}`,
           actorUid: auth.admin.uid,
         });
       return NextResponse.json({ saved: true, id });
@@ -887,12 +847,6 @@ export async function DELETE(
   try {
     const deleteRef = getFirebaseAdminFirestore().collection(contentCollections[resource]).doc(id);
     await deleteRef.delete();
-    if (resource === "staff") {
-      await Promise.all([
-        deleteRef.collection("private").doc("details").delete(),
-        getFirebaseAdminFirestore().collection("staffPublic").doc(id).delete(),
-      ]);
-    }
     await auditAdminAction(auth.admin, "content.deleted", `${resource}/${id}`);
     return NextResponse.json({ deleted: true });
   } catch (error) {

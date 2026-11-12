@@ -12,7 +12,6 @@ export const runtime = "nodejs";
 
 const allowedFolders = new Set([
   "sis-school/images",
-  "sis-school/staff",
   "sis-school/notices",
   "sis-school/teachers",
   "sis-school/cbse-curriculum",
@@ -71,9 +70,7 @@ export async function POST(request: NextRequest) {
   const permissions =
     folder === "sis-school/notices"
       ? (["notices.create", "notices.edit"] as const)
-      : folder === "sis-school/staff"
-        ? (["staff.manage"] as const)
-        : folder === "sis-school/teachers"
+      : folder === "sis-school/teachers"
           ? ([
               "academics.teachers.create",
               "academics.teachers.edit",

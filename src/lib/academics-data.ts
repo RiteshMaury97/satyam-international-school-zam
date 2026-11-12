@@ -51,6 +51,9 @@ export const getAcademicsData = unstable_cache(
           name: String(teacher.name ?? ""),
           designation: String(teacher.designation ?? ""),
           photoUrl: String(teacher.photoUrl ?? ""),
+          qualification: String(teacher.qualification ?? ""),
+          experience: String(teacher.experience ?? ""),
+          email: String(teacher.email ?? ""),
           subjectIds: Array.isArray(teacher.subjectIds)
             ? teacher.subjectIds.map(String)
             : [],

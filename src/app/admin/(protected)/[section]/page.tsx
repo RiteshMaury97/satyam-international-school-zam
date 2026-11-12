@@ -17,7 +17,6 @@ const sections: Record<
   "calendar-notices": { tab: "calendar", permissions: ["calendar.view", "calendar.create", "calendar.edit", "calendar.delete", "calendar.publish", "calendar.manage"] },
   "school-calendar": { tab: "calendar", permissions: ["calendar.view", "calendar.create", "calendar.edit", "calendar.delete", "calendar.publish", "calendar.manage"] },
   uploads: { tab: "uploads", permissions: ["uploads.view", "uploads.manage"] },
-  staff: { tab: "staff", permissions: ["staff.view", "staff.manage"] },
   academics: { tab: "academics", permissions: ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics.")) },
   "master-data": { tab: "masterData", permissions: ["masterData.view", "masterData.manage"] },
   roles: { tab: "roles", superadmin: true },

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FileUpload } from "@/components/shared/form/FileUpload";
 import { EmptyState, LoadingRows, api, type RecordData } from "./shared";
 import { Button } from "@/components/shared/ui/Button";
 
@@ -135,22 +134,6 @@ export function JsonRecordManager({
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
       {(canCreate || canEdit) && <div className="space-y-4">
-        {resource === "staff" && (canCreate || canEdit) && (
-          <FileUpload
-            folder="sis-school/staff"
-            accept="image/*"
-            onUploaded={(asset) =>
-              setRecord((current) => ({
-                ...current,
-                photoUrl: asset.secure_url,
-                photoPublicId: asset.public_id,
-                photoAlt:
-                  current.photoAlt ||
-                  `Photo of ${String(current.name || "staff member")}`,
-              }))
-            }
-          />
-        )}
         {fields.map((field) => (
           <label key={field} className="block text-sm font-semibold capitalize">
             {field.replace(/([A-Z])/g, " $1")}

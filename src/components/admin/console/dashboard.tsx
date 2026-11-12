@@ -133,7 +133,6 @@ export function AdminConsole({
       "socialPosts.delete",
       "socialPosts.publish",
     ],
-    staff: ["staff.view", "staff.manage"],
     disclosure: ["disclosure.view", "disclosure.manage"],
     notifications: ["notifications.view"],
   };
@@ -171,7 +170,6 @@ export function AdminConsole({
     calendar: CalendarBlank,
     uploads: Folder,
     socialPosts: Newspaper,
-    staff: UsersThree,
     academics: CalendarBlank,
     masterData: List,
     disclosure: BookOpen,
@@ -453,7 +451,6 @@ export function AdminConsole({
               calendar: "/admin/school-calendar",
               uploads: "/admin/uploads",
               socialPosts: "/admin/social-posts",
-              staff: "/admin/staff",
               academics: "/admin/academics/teachers",
               masterData: "/admin/master-data/classes",
               disclosure: "/admin/disclosure",
@@ -1072,44 +1069,6 @@ export function AdminConsole({
               (initialSuperadmin ||
                 initialPermissions.includes("socialPosts.view")) && (
                 <SocialPostsAdmin permissions={initialPermissions} embedded />
-              )}
-            {tab === "staff" &&
-              (initialSuperadmin ||
-                initialPermissions.some((permission) =>
-                  permission.startsWith("staff."),
-                )) && (
-                <JsonRecordManager
-                  resource="staff"
-                  title="Staff member"
-                  canCreate={
-                    initialSuperadmin ||
-                    initialPermissions.includes("staff.manage")
-                  }
-                  canEdit={
-                    initialSuperadmin ||
-                    initialPermissions.includes("staff.manage")
-                  }
-                  canDelete={
-                    initialSuperadmin ||
-                    initialPermissions.includes("staff.manage")
-                  }
-                  canPublish={
-                    initialSuperadmin ||
-                    initialPermissions.includes("staff.manage")
-                  }
-                  fields={[
-                    "name",
-                    "role",
-                    "department",
-                    "qualification",
-                    "experience",
-                    "photoAlt",
-                    "photoUrl",
-                    "photoPublicId",
-                    "order",
-                  ]}
-                  onSaved={revalidate}
-                />
               )}
             {tab === "academics" &&
               (initialSuperadmin ||

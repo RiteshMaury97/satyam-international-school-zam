@@ -10,7 +10,6 @@ const app = getApps()[0] ?? initializeApp({ credential: cert({ projectId, client
 const db = getFirestore(app);
 const specs = [
   { source: "teachers", mirror: "teachersPublic", keep: new Set(["name", "designation", "subjectIds", "photoUrl", "isActive", "createdAt", "updatedAt"]), publish: (d: Record<string, unknown>) => d.isActive !== false },
-  { source: "staff", mirror: "staffPublic", keep: new Set(["name", "status", "published", "isPublished", "createdAt", "updatedAt", "order"]), publish: (d: Record<string, unknown>) => d.status === "published" || d.published === true || d.isPublished === true },
 ] as const;
 
 async function run() {

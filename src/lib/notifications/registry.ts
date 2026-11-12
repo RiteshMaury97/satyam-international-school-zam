@@ -247,10 +247,10 @@ export const NOTIFICATION_TYPES: Record<
     "/admin/academics/cbse-curriculum",
   ),
   "staff.changed": def(
-    "Staff record updated",
+    "Academic directory updated",
     "info",
     "staff.manage",
-    "/admin/staff",
+    "/admin/academics/teachers",
   ),
   "timetable.changed": def(
     "Timetable updated",

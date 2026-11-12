@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAcademicsData } from "@/lib/academics-data";
 import { pageMetadata } from "@/lib/seo";
@@ -32,12 +31,7 @@ export default async function TeacherPage({
   const teacher = data.teachers.find((item) => item.id === id);
   if (!teacher) notFound();
   return (
-    <main className="mx-auto min-h-[55vh] max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <p className="mb-5 text-sm">
-        <Link className="text-brand-action underline" href="/teachers">
-          All teachers
-        </Link>
-      </p>
+    <main className="mx-auto min-h-[55vh] max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
       <TeacherDetailView
         teacher={teacher}
         teachers={data.teachers}

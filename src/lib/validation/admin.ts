@@ -223,24 +223,6 @@ export const adminGallerySchema = z
   })
   .strict();
 
-export const adminStaffSchema = z
-  .object({
-    ...recordBase,
-    name: boundedText(120).min(1),
-    role: boundedText(120),
-    department: boundedText(120),
-    qualification: boundedText(300),
-    experience: boundedText(120),
-    photoAlt: boundedText(200),
-    photoUrl: z
-      .union([z.literal(""), z.url()])
-      .optional()
-      .default(""),
-    photoPublicId: boundedText(240),
-    order: optionalOrder,
-  })
-  .strict();
-
 export const adminPageSchema = z
   .object({
     id: boundedId.optional(),
@@ -336,7 +318,6 @@ export const adminMediaAssetSchema = z
       .max(50 * 1024 * 1024),
     folder: z.enum([
       "sis-school/images",
-      "sis-school/staff",
       "sis-school/notices",
       "sis-school/teachers",
     ]),

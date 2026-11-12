@@ -17,7 +17,6 @@ export type Tab =
   | "calendar"
   | "uploads"
   | "socialPosts"
-  | "staff"
   | "academics"
   | "masterData"
   | "disclosure"
@@ -60,7 +59,6 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "calendar", label: "School Calendar" },
   { id: "uploads", label: "Uploads" },
   { id: "socialPosts", label: "Social Posts" },
-  { id: "staff", label: "Staff" },
   { id: "academics", label: "Academics" },
   { id: "masterData", label: "Master Data" },
   { id: "roles", label: "Users & roles" },

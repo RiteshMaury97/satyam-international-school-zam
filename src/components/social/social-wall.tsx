@@ -48,16 +48,24 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
         {posts.map((post) => (
           <article
             key={post.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
           >
             <button
               onClick={() => open(post)}
               className="block w-full text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-400"
               aria-label={`View ${post.title} on ${post.platform}`}
             >
-              <div className="relative aspect-[4/5] bg-slate-100">
+              <div className="flex items-center justify-between px-4 pt-4">
+                <span className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize ${post.platform === "instagram" ? "bg-pink-100 text-pink-700" : post.platform === "facebook" ? "bg-blue-100 text-blue-700" : post.platform === "youtube" ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700"}`}>{post.platform}</span>
+                <span aria-hidden="true" className="text-xl text-orange-600">↗</span>
+              </div>
+              <div className="flex items-center gap-3 px-4 py-3">
+                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200 bg-white"><img src="/sis-logo.png" alt="" className="h-full w-full object-contain p-1" /></span>
+                <span className="min-w-0"><span className="block truncate text-sm font-extrabold text-[#142b50]">{post.authorName || "Satyam International School"}</span><span className="block truncate text-xs text-slate-500">{post.authorHandle || "@SatyamInternationalSchool"}</span></span>
+              </div>
+              <div className="relative mx-3 aspect-[1.6/1] overflow-hidden rounded-xl bg-slate-100">
                 {post.thumbnail?.url ? (
-                  <img src={post.thumbnail.url} alt={post.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                  <img src={post.thumbnail.url} alt={post.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-300 hover:scale-[1.02]" />
                 ) : (
                   <div
                     className="flex h-full items-center justify-center text-5xl text-slate-300"
@@ -66,9 +74,6 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                     ◎
                   </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full bg-slate-950/75 px-3 py-1 text-xs font-semibold capitalize text-white">
-                  {post.platform}
-                </span>
                 {post.isPinned && (
                   <span className="absolute right-3 top-3 rounded-full bg-orange-600 px-3 py-1 text-xs font-semibold text-white">
                     Pinned
@@ -76,8 +81,8 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                 )}
               </div>
               <div className="p-4">
-                <h2 className="font-bold text-slate-900">{post.title}</h2>
-                <p className="mt-2 line-clamp-2 text-sm text-slate-600">
+                <h2 className="font-extrabold text-[#142b50]">{post.title}</h2>
+                <p className="mt-2 line-clamp-3 text-sm leading-5 text-slate-600">
                   {post.caption}
                 </p>
                 <span className="mt-4 inline-block text-sm font-semibold text-orange-700">

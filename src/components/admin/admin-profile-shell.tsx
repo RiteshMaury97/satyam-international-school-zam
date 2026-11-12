@@ -39,7 +39,6 @@ const icons = {
   calendar: CalendarBlank,
   uploads: Folder,
   socialPosts: Newspaper,
-  staff: UsersThree,
   disclosure: BookOpen,
   roles: Shield,
   notifications: Bell,
@@ -67,7 +66,6 @@ const permissionByTab: Partial<Record<Tab, string[]>> = {
     "socialPosts.delete",
     "socialPosts.publish",
   ],
-  staff: ["staff.view", "staff.manage"],
   academics: [
     "academics.view",
     "academics.manage",
@@ -116,7 +114,6 @@ export function AdminProfileShell({
     calendar: "/admin/school-calendar",
     uploads: "/admin/uploads",
     socialPosts: "/admin/social-posts",
-    staff: "/admin/staff",
     academics: "/admin/academics/teachers",
     masterData: "/admin/master-data/classes",
     disclosure: "/admin/disclosure",
