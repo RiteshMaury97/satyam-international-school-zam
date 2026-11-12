@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import {
+  authorizeAdminPermission,
+  getAdminScopeContext,
+} from "@/lib/admin-rbac";
 import { notify } from "@/lib/notifications/service";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { deliverCareerMail } from "@/lib/email/career-notifications";
 import { careerInterviewCreateSchema } from "@/lib/validation/admin-careers";
+import {
+  getAdminCollectionName,
+  getAdminResource,
+} from "@/lib/admin-resource-registry";
+import { getScopedDocuments, requireScopedAccess } from "@/lib/workspace/scope";
 
 export const runtime = "nodejs";
 export async function GET() {
@@ -13,13 +21,17 @@ export async function GET() {
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
-    const snapshot = await getFirebaseAdminFirestore()
-      .collection("careerInterviews")
-      .orderBy("date", "asc")
-      .limit(200)
-      .get();
+    const scopeUser = await getAdminScopeContext(auth.admin);
+    const snapshot = await getScopedDocuments(
+      getFirebaseAdminFirestore()
+        .collection(getAdminCollectionName("careerInterviews")!)
+        .orderBy("date", "asc")
+        .limit(200),
+      scopeUser,
+      getAdminResource("careerInterviews")!,
+    );
     return NextResponse.json({
-      interviews: snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+      interviews: snapshot.map((doc) => ({ id: doc.id, ...doc.data() })),
     });
   } catch (error) {
     console.error("Career interviews could not be loaded:", error);
@@ -35,12 +47,41 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const parsed = careerInterviewCreateSchema.safeParse(await request.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the interview details." }, { status: 400 });
-    const { applicationId, date, time, mode, type, venue, meetingLink, instructions, interviewers } = parsed.data;
+    if (!parsed.success)
+      return NextResponse.json(
+        {
+          error:
+            parsed.error.issues[0]?.message || "Check the interview details.",
+        },
+        { status: 400 },
+      );
+    const {
+      applicationId,
+      date,
+      time,
+      mode,
+      type,
+      venue,
+      meetingLink,
+      instructions,
+      interviewers,
+    } = parsed.data;
     const db = getFirebaseAdminFirestore();
-    const appRef = db.collection("careerApplications").doc(applicationId);
+    const appRef = db
+      .collection(getAdminCollectionName("careerApplications")!)
+      .doc(applicationId);
     const snap = await appRef.get();
-    if (!snap.exists)
+    const scopeUser = await getAdminScopeContext(auth.admin);
+    if (
+      !snap.exists ||
+      !requireScopedAccess(
+        scopeUser,
+        "careers.applications",
+        snap.data() ?? {},
+        "ownerUid",
+        "B",
+      )
+    )
       return NextResponse.json(
         { error: "Application was not found." },
         { status: 404 },
@@ -54,9 +95,14 @@ export async function POST(request: NextRequest) {
       instructions,
       interviewers,
       createdBy: auth.admin.uid,
+      assignedToUid: Array.isArray(snap.data()?.assignedToUid)
+        ? snap.data()?.assignedToUid
+        : [],
       createdAt: new Date().toISOString(),
     };
-    const ref = db.collection("careerInterviews").doc();
+    const ref = db
+      .collection(getAdminCollectionName("careerInterviews")!)
+      .doc();
     await ref.create({
       ...interview,
       applicationId,
@@ -83,8 +129,18 @@ export async function POST(request: NextRequest) {
         `Dear ${String(applicant.fullName)},\n\nYour ${type === "demo" ? "demo class" : "interview"} is scheduled.\nDate: ${date}\nTime: ${time}\nMode: ${mode}\n${interview.venue ? `Venue: ${interview.venue}\n` : ""}${interview.meetingLink ? `Meeting link: ${interview.meetingLink}\n` : ""}${interview.instructions ? `Instructions: ${interview.instructions}\n` : ""}\nSatyam International School Recruitment Team`,
       );
     await auditAdminAction(auth.admin, "career.interview.created", ref.id);
-    void notify({ type: "career.interview_scheduled", referenceId: applicationId, dedupeKey: `career-interview:${ref.id}`, actorUid: auth.admin.uid });
-    void notify({ type: "career.status_changed", referenceId: applicationId, dedupeKey: `career-status:${applicationId}:${type}:${ref.id}`, actorUid: auth.admin.uid });
+    void notify({
+      type: "career.interview_scheduled",
+      referenceId: applicationId,
+      dedupeKey: `career-interview:${ref.id}`,
+      actorUid: auth.admin.uid,
+    });
+    void notify({
+      type: "career.status_changed",
+      referenceId: applicationId,
+      dedupeKey: `career-status:${applicationId}:${type}:${ref.id}`,
+      actorUid: auth.admin.uid,
+    });
     return NextResponse.json(
       { interview: { id: ref.id, ...interview } },
       { status: 201 },

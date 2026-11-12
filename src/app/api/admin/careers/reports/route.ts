@@ -1,23 +1,36 @@
 import { NextResponse } from "next/server";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import {
+  authorizeAdminPermission,
+  getAdminScopeContext,
+} from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import {
+  getAdminCollectionName,
+  getAdminResource,
+} from "@/lib/admin-resource-registry";
+import { getScopedDocuments } from "@/lib/workspace/scope";
 
 export const runtime = "nodejs";
 export async function GET() {
-  const auth = await authorizeAdminPermission("careers.view");
+  const auth = await authorizeAdminPermission("careers.reports.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const db = getFirebaseAdminFirestore();
+    const scopeUser = await getAdminScopeContext(auth.admin);
     const [jobs, apps] = await Promise.all([
-      db.collection("careerJobs").get(),
-      db.collection("careerApplications").get(),
+      db.collection(getAdminCollectionName("careerJobs")!).get(),
+      getScopedDocuments(
+        db.collection(getAdminCollectionName("careerApplications")!),
+        scopeUser,
+        getAdminResource("careerApplications")!,
+      ),
     ]);
     const byStatus: Record<string, number> = {};
     const byPosition: Record<string, number> = {};
     const byDepartment: Record<string, number> = {};
     const byMonth: Record<string, number> = {};
-    for (const doc of apps.docs) {
+    for (const doc of apps) {
       const data = doc.data();
       const status = String(data.status || "unknown");
       byStatus[status] = (byStatus[status] || 0) + 1;
@@ -26,7 +39,14 @@ export async function GET() {
       const department = String(data.department || "Unknown");
       byDepartment[department] = (byDepartment[department] || 0) + 1;
       const date =
-        data.submittedAt instanceof Date ? data.submittedAt : new Date();
+        data.submittedAt &&
+        typeof data.submittedAt === "object" &&
+        "toDate" in data.submittedAt &&
+        typeof data.submittedAt.toDate === "function"
+          ? (data.submittedAt.toDate() as Date)
+          : data.submittedAt instanceof Date
+            ? data.submittedAt
+            : new Date(String(data.submittedAt ?? Date.now()));
       const month = date.toISOString().slice(0, 7);
       byMonth[month] = (byMonth[month] || 0) + 1;
     }
@@ -40,7 +60,7 @@ export async function GET() {
       );
     }).length;
     return NextResponse.json({
-      totalApplications: apps.size,
+      totalApplications: apps.length,
       byStatus,
       byPosition,
       byDepartment,

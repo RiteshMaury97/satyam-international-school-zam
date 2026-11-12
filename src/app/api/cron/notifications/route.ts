@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { notify } from "@/lib/notifications/service";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { getAdminResource } from "@/lib/admin-resource-registry";
 
 export const runtime = "nodejs";
 function dateOf(value: unknown): Date | null {
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
   const sent: string[] = [];
   try {
     for (const collection of ["parentComplaints", "studentComplaints"]) {
-      const rows = await db.collection(collection).limit(500).get();
+      const rows = await db.collection(String(getAdminResource(collection)!.collection)).limit(500).get();
       for (const row of rows.docs) {
         const data = row.data();
         const created = dateOf(data.createdAt);
@@ -89,6 +90,7 @@ export async function GET(request: NextRequest) {
           const key = `cron:complaint:${row.id}:${new Date().toISOString().slice(0, 10)}`;
           await notify({
             type: "complaint.unattended",
+            sourceCollection: collection,
             referenceId: row.id,
             dedupeKey: key,
           });
@@ -96,7 +98,7 @@ export async function GET(request: NextRequest) {
         }
       }
     }
-    const privacyRows = await db.collection("privacyRequests").limit(500).get();
+    const privacyRows = await db.collection(String(getAdminResource("privacyRequests")!.collection)).limit(500).get();
     for (const row of privacyRows.docs) {
       const data = row.data();
       const created = dateOf(data.createdAt);
@@ -115,6 +117,7 @@ export async function GET(request: NextRequest) {
         const key = `cron:privacy:${row.id}:${new Date().toISOString().slice(0, 10)}`;
         await notify({
           type: "privacy.deadline_approaching",
+          sourceCollection: "privacyRequests",
           referenceId: row.id,
           dedupeKey: key,
         });

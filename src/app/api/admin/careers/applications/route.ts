@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import {
+  authorizeAdminPermission,
+  getAdminScopeContext,
+} from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { careerApplicationSearchSchema } from "@/lib/validation/admin-careers";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import {
+  getAdminCollectionName,
+  getAdminResource,
+} from "@/lib/admin-resource-registry";
+import { getScopedDocuments } from "@/lib/workspace/scope";
 
 export const runtime = "nodejs";
 function iso(value: unknown): string {
@@ -22,18 +30,28 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const params = new URL(request.url).searchParams;
-    const parsed = careerApplicationSearchSchema.safeParse(Object.fromEntries(params.entries()));
-    if (!parsed.success) return validationErrorResponse(parsed.error, "Search or status filter is invalid.");
+    const parsed = careerApplicationSearchSchema.safeParse(
+      Object.fromEntries(params.entries()),
+    );
+    if (!parsed.success)
+      return validationErrorResponse(
+        parsed.error,
+        "Search or status filter is invalid.",
+      );
     const { status, search: rawSearch = "" } = parsed.data;
     let query = getFirebaseAdminFirestore()
-      .collection("careerApplications")
-      .orderBy("submittedAt", "desc")
-      .limit(200);
+      .collection(getAdminCollectionName("careerApplications")!)
+      .orderBy("submittedAt", "desc");
     if (status && status !== "all")
       query = query.where("status", "==", status) as typeof query;
-    const snapshot = await query.get();
+    const scopeUser = await getAdminScopeContext(auth.admin);
+    const snapshot = await getScopedDocuments(
+      query.limit(200),
+      scopeUser,
+      getAdminResource("careerApplications")!,
+    );
     const search = rawSearch.toLowerCase();
-    const applications = snapshot.docs
+    const applications = snapshot
       .map(
         (
           doc,
@@ -67,7 +85,9 @@ export async function GET(request: NextRequest) {
               .includes(search),
           )
         );
-      });
+      })
+      .sort((a, b) => Date.parse(b.submittedAt) - Date.parse(a.submittedAt))
+      .slice(0, 200);
     return NextResponse.json({ applications, total: applications.length });
   } catch (error) {
     console.error("Career applications list failed:", error);

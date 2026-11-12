@@ -18,6 +18,7 @@ import {
 } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { notify } from "@/lib/notifications/service";
+import { canGrantGlobalScopePermissions } from "@/lib/permissions";
 
 export const runtime = "nodejs";
 
@@ -101,6 +102,7 @@ export async function GET() {
         name: String(data.name ?? ""),
         description: String(data.description ?? ""),
         isSystem: data.isSystem === true,
+        restrictAssignedCreated: data.restrictAssignedCreated === true,
         permissions: normalizePermissions(
           data.permissions,
         ) as AdminPermission[],
@@ -143,9 +145,23 @@ export async function POST(request: NextRequest) {
       "Role name, description or permissions are invalid.",
       400,
     );
+  if (
+    !canGrantGlobalScopePermissions(
+      authorization.admin.superadmin,
+      parsed.data.permissions,
+    )
+  )
+    return NextResponse.json(
+      {
+        error:
+          "Only a super-admin can grant permissions that reveal every user's data.",
+      },
+      { status: 403 },
+    );
   const role = {
     ...parsed.data,
     permissions: [...new Set(parsed.data.permissions)],
+    restrictAssignedCreated: parsed.data.restrictAssignedCreated === true,
   };
   if (role.key === "super_admin")
     return NextResponse.json(
@@ -214,7 +230,21 @@ export async function PUT(request: NextRequest) {
       "Role name, description or permissions are invalid.",
       400,
     );
+  if (
+    !canGrantGlobalScopePermissions(
+      authorization.admin.superadmin,
+      parsed.data.permissions,
+    )
+  )
+    return NextResponse.json(
+      {
+        error:
+          "Only a super-admin can grant permissions that reveal every user's data.",
+      },
+      { status: 403 },
+    );
   const { id, ...role } = parsed.data;
+  const { restrictAssignedCreated, ...roleFields } = role;
   try {
     const db = getFirebaseAdminFirestore();
     const ref = db.collection("roles").doc(id);
@@ -237,7 +267,9 @@ export async function PUT(request: NextRequest) {
     const before = existing.data() ?? {};
     await destination.set({
       ...before,
-      ...role,
+      ...roleFields,
+      restrictAssignedCreated:
+        restrictAssignedCreated ?? before.restrictAssignedCreated === true,
       key: before.key ?? id,
       isSystem: false,
       updatedAt: FieldValue.serverTimestamp(),

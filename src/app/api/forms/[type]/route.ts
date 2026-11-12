@@ -9,7 +9,11 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
-import { notifyPublicForm, notifyUploadFailure } from "@/lib/notifications/service";
+import {
+  notifyPublicForm,
+  notifyUploadFailure,
+} from "@/lib/notifications/service";
+import { getAdminResource } from "@/lib/admin-resource-registry";
 
 export const runtime = "nodejs";
 
@@ -59,9 +63,22 @@ async function uploadComplaintAttachment(
   ]);
   const extension = allowedTypes.get(file.type);
   const originalExtension = file.name.split(".").pop()?.toLowerCase();
-  const extensionMatches = originalExtension === extension || (extension === "jpg" && originalExtension === "jpeg");
-  const safeName = file.name.length > 0 && file.name.length <= 180 && !(/[\\/\u0000-\u001f\u007f]/.test(file.name)) && file.name !== "." && file.name !== "..";
-  if (!extension || !extensionMatches || !safeName || file.size === 0 || file.size > 5 * 1024 * 1024) {
+  const extensionMatches =
+    originalExtension === extension ||
+    (extension === "jpg" && originalExtension === "jpeg");
+  const safeName =
+    file.name.length > 0 &&
+    file.name.length <= 180 &&
+    !/[\\/\u0000-\u001f\u007f]/.test(file.name) &&
+    file.name !== "." &&
+    file.name !== "..";
+  if (
+    !extension ||
+    !extensionMatches ||
+    !safeName ||
+    file.size === 0 ||
+    file.size > 5 * 1024 * 1024
+  ) {
     throw new InvalidComplaintAttachment(
       "Upload a PDF, JPG or PNG file no larger than 5 MB.",
     );
@@ -157,10 +174,22 @@ async function sendNotification(
   record: Record<string, unknown>,
   id: string,
 ): Promise<void> {
-  const fields = Object.fromEntries(Object.entries(record)
-    .filter(([key]) => !["website", "hashedIp"].includes(key))
-    .map(([key, value]) => [key, typeof value === "object" && value !== null && "originalName" in value ? `Received ${String(value.originalName)}; available in Admin Submissions.` : String(value ?? "")]));
-  await sendAdminFormNotification({ subject: `${label} | Satyam International School`, title: label, reference: id, fields });
+  const fields = Object.fromEntries(
+    Object.entries(record)
+      .filter(([key]) => !["website", "hashedIp"].includes(key))
+      .map(([key, value]) => [
+        key,
+        typeof value === "object" && value !== null && "originalName" in value
+          ? `Received ${String(value.originalName)}; available in Admin Submissions.`
+          : String(value ?? ""),
+      ]),
+  );
+  await sendAdminFormNotification({
+    subject: `${label} | Satyam International School`,
+    title: label,
+    reference: id,
+    fields,
+  });
 }
 
 export async function POST(
@@ -180,9 +209,14 @@ export async function POST(
   const ip = getClientIp(request);
   const ipHash = sha256Hex(ip);
   const contentLength = Number(request.headers.get("content-length") ?? 0);
-  const multipart = request.headers.get("content-type")?.includes("multipart/form-data") ?? false;
+  const multipart =
+    request.headers.get("content-type")?.includes("multipart/form-data") ??
+    false;
   if (contentLength > (multipart ? 6 : 1) * 1024 * 1024)
-    return NextResponse.json({ ok: false, message: "Submitted form data exceeds the allowed size." }, { status: 413 });
+    return NextResponse.json(
+      { ok: false, message: "Submitted form data exceeds the allowed size." },
+      { status: 413 },
+    );
 
   let body: unknown;
   let attachmentFile: File | null = null;
@@ -193,7 +227,13 @@ export async function POST(
       for (const [key, value] of formData.entries()) {
         if (value instanceof File) {
           if (key !== "attachment" || attachmentFile)
-            return NextResponse.json({ ok: false, message: "Only one complaint attachment is allowed." }, { status: 400 });
+            return NextResponse.json(
+              {
+                ok: false,
+                message: "Only one complaint attachment is allowed.",
+              },
+              { status: 400 },
+            );
           attachmentFile = value;
         } else if (typeof value === "string") {
           payload[key] = value;
@@ -226,7 +266,11 @@ export async function POST(
   const parsed = config.schema.safeParse(formPayload);
 
   if (!parsed.success) {
-    return validationErrorResponse(parsed.error, "Check the form fields and try again.", 400);
+    return validationErrorResponse(
+      parsed.error,
+      "Check the form fields and try again.",
+      400,
+    );
   }
 
   if (parsed.data.website !== "") {
@@ -288,14 +332,28 @@ export async function POST(
         throw uploadError;
       }
     }
-    const saved = await db.collection(config.collection).add({
+    const registryEntry = getAdminResource(config.collection);
+    if (!registryEntry || registryEntry.class !== "B")
+      return NextResponse.json(
+        { error: "This form is unavailable." },
+        { status: 404 },
+      );
+    const saved = await db.collection(String(registryEntry.collection)).add({
       ...fields,
       ...(attachment ? { attachment } : {}),
       status: "new",
       createdAt: new Date(),
+      updatedAt: new Date(),
+      createdBy: "public",
+      assignedToUid: [],
       hashedIp: ipHash,
     });
-    const notificationType = type === "enquiry" ? "enquiry.submitted" : type === "parent-complaint" ? "complaint.parent_submitted" : "complaint.student_submitted";
+    const notificationType =
+      type === "enquiry"
+        ? "enquiry.submitted"
+        : type === "parent-complaint"
+          ? "complaint.parent_submitted"
+          : "complaint.student_submitted";
     void notifyPublicForm({ type: notificationType, submissionId: saved.id });
 
     try {
@@ -314,9 +372,16 @@ export async function POST(
   } catch (error) {
     if (error instanceof ImageKitUploadError) {
       void notifyUploadFailure(`${type}-attachment`);
-      console.error("ImageKit complaint document upload failed:", error.status, error.message);
+      console.error(
+        "ImageKit complaint document upload failed:",
+        error.status,
+        error.message,
+      );
       return NextResponse.json(
-        { error: "Secure document storage is unavailable. Please try again later or contact the school office." },
+        {
+          error:
+            "Secure document storage is unavailable. Please try again later or contact the school office.",
+        },
         { status: 503 },
       );
     }

@@ -6,13 +6,17 @@ import { applicationSchema } from "@/features/careers/schemas";
 import { positionQuestions } from "@/features/careers/position-questions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { deleteImageKitFile } from "@/lib/imagekit";
-import { notifyPublicForm, notifyUploadFailure } from "@/lib/notifications/service";
+import {
+  notifyPublicForm,
+  notifyUploadFailure,
+} from "@/lib/notifications/service";
 import {
   deliverCareerMail,
   getCareerNotificationEmail,
 } from "@/lib/email/career-notifications";
 import { privateDigest } from "@/features/careers/services/ids";
 import { getClientIp } from "@/lib/server/request";
+import { getAdminCollectionName } from "@/lib/admin-resource-registry";
 import {
   allowCareerSubmission,
   CareerDocumentStorageError,
@@ -29,9 +33,7 @@ import {
 export const runtime = "nodejs";
 async function removeUploads(files: UploadedCareerFile[]) {
   await Promise.all(
-    files.map((file) =>
-      deleteImageKitFile(file.fileId).catch(() => undefined),
-    ),
+    files.map((file) => deleteImageKitFile(file.fileId).catch(() => undefined)),
   );
 }
 export async function POST(request: NextRequest) {
@@ -49,13 +51,38 @@ export async function POST(request: NextRequest) {
     ip = getClientIp(request);
     const contentLength = Number(request.headers.get("content-length") ?? 0);
     if (contentLength > 22 * 1024 * 1024)
-      return NextResponse.json({ ok: false, message: "Application documents must total 20 MB or less." }, { status: 413 });
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "Application documents must total 20 MB or less.",
+        },
+        { status: 413 },
+      );
     const form = await request.formData();
-    const allowedFormKeys = new Set(["application", "resume", "photo", "documents"]);
+    const allowedFormKeys = new Set([
+      "application",
+      "resume",
+      "photo",
+      "documents",
+    ]);
     if ([...form.keys()].some((key) => !allowedFormKeys.has(key)))
-      return NextResponse.json({ ok: false, message: "The upload contains an unsupported field." }, { status: 400 });
-    if (form.getAll("application").length !== 1 || form.getAll("resume").length !== 1 || form.getAll("photo").length > 1)
-      return NextResponse.json({ ok: false, message: "Provide one application, one resume field, and at most one photo." }, { status: 400 });
+      return NextResponse.json(
+        { ok: false, message: "The upload contains an unsupported field." },
+        { status: 400 },
+      );
+    if (
+      form.getAll("application").length !== 1 ||
+      form.getAll("resume").length !== 1 ||
+      form.getAll("photo").length > 1
+    )
+      return NextResponse.json(
+        {
+          ok: false,
+          message:
+            "Provide one application, one resume field, and at most one photo.",
+        },
+        { status: 400 },
+      );
     const raw = form.get("application");
     if (typeof raw !== "string")
       return NextResponse.json(
@@ -73,7 +100,11 @@ export async function POST(request: NextRequest) {
     }
     const validation = applicationSchema.safeParse(parsed);
     if (!validation.success)
-      return validationErrorResponse(validation.error, "Check the application details.", 400);
+      return validationErrorResponse(
+        validation.error,
+        "Check the application details.",
+        400,
+      );
     const applicant = validation.data;
     if (!(await verifyCareerTurnstile(applicant.turnstileToken || "", ip)))
       return NextResponse.json(
@@ -94,24 +125,49 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       );
     const jobQuestions = Array.isArray(job.questions)
-      ? job.questions.filter((question): question is { id: string; label: string; required: boolean } =>
-          Boolean(question) && typeof question === "object" && typeof question.id === "string" && typeof question.label === "string" && typeof question.required === "boolean",
+      ? job.questions.filter(
+          (
+            question,
+          ): question is { id: string; label: string; required: boolean } =>
+            Boolean(question) &&
+            typeof question === "object" &&
+            typeof question.id === "string" &&
+            typeof question.label === "string" &&
+            typeof question.required === "boolean",
         )
       : [];
     const allowedAnswers = new Set(
       positionQuestions({
         title: String(job.title ?? ""),
         questions: jobQuestions,
-      }).map(
-        (question) => question.id,
-      ),
+      }).map((question) => question.id),
     );
-    const unknownAnswer = Object.keys(applicant.answers).find((key) => !allowedAnswers.has(key));
+    const unknownAnswer = Object.keys(applicant.answers).find(
+      (key) => !allowedAnswers.has(key),
+    );
     if (unknownAnswer)
-      return NextResponse.json({ ok: false, message: "An unsupported position question was submitted." }, { status: 400 });
-    const missingAnswer = jobQuestions.find((question) => question.required && !applicant.answers[question.id]?.trim());
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "An unsupported position question was submitted.",
+        },
+        { status: 400 },
+      );
+    const missingAnswer = jobQuestions.find(
+      (question) =>
+        question.required && !applicant.answers[question.id]?.trim(),
+    );
     if (missingAnswer)
-      return NextResponse.json({ ok: false, message: "Answer all required position questions.", errors: { [`answers.${missingAnswer.id}`]: "Answer this required question." } }, { status: 422 });
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "Answer all required position questions.",
+          errors: {
+            [`answers.${missingAnswer.id}`]: "Answer this required question.",
+          },
+        },
+        { status: 422 },
+      );
     const duplicateRef = db
       .collection("careerApplicationDedupe")
       .doc(privateDigest(`${jobDoc.id}:${applicant.email}`));
@@ -123,13 +179,27 @@ export async function POST(request: NextRequest) {
         },
         { status: 409 },
       );
-    const selectedFiles = [form.get("resume"), ...form.getAll("documents"), form.get("photo")];
+    const selectedFiles = [
+      form.get("resume"),
+      ...form.getAll("documents"),
+      form.get("photo"),
+    ];
     if (selectedFiles.some((item) => item instanceof File && item.size === 0))
-      return NextResponse.json({ ok: false, message: "Selected files must not be empty." }, { status: 400 });
-    const files = selectedFiles.filter((item): item is File => item instanceof File);
-    if (form.getAll("documents").some((item) => !(item instanceof File)) ||
-      (form.get("photo") !== null && !(form.get("photo") instanceof File)))
-      return NextResponse.json({ ok: false, message: "Each uploaded document must be a file." }, { status: 400 });
+      return NextResponse.json(
+        { ok: false, message: "Selected files must not be empty." },
+        { status: 400 },
+      );
+    const files = selectedFiles.filter(
+      (item): item is File => item instanceof File,
+    );
+    if (
+      form.getAll("documents").some((item) => !(item instanceof File)) ||
+      (form.get("photo") !== null && !(form.get("photo") instanceof File))
+    )
+      return NextResponse.json(
+        { ok: false, message: "Each uploaded document must be a file." },
+        { status: 400 },
+      );
     if (!files.some((file) => file === form.get("resume")))
       return NextResponse.json(
         { error: "A resume is required." },
@@ -154,13 +224,22 @@ export async function POST(request: NextRequest) {
     });
     let validatedFiles: { file: File; kind: CareerFileKind; buffer: Buffer }[];
     try {
-      validatedFiles = await Promise.all(fileValidations.map(async ({ file, kind }) => {
-        const buffer = Buffer.from(await file.arrayBuffer());
-        validateCareerFile(file.type, file.size, buffer, kind, file.name);
-        return { file, kind, buffer };
-      }));
+      validatedFiles = await Promise.all(
+        fileValidations.map(async ({ file, kind }) => {
+          const buffer = Buffer.from(await file.arrayBuffer());
+          validateCareerFile(file.type, file.size, buffer, kind, file.name);
+          return { file, kind, buffer };
+        }),
+      );
     } catch (error) {
-      return NextResponse.json({ ok: false, message: error instanceof Error ? error.message : "A file is invalid." }, { status: 400 });
+      return NextResponse.json(
+        {
+          ok: false,
+          message:
+            error instanceof Error ? error.message : "A file is invalid.",
+        },
+        { status: 400 },
+      );
     }
     if (!(await allowCareerSubmission(ip)))
       return NextResponse.json(
@@ -171,13 +250,13 @@ export async function POST(request: NextRequest) {
       );
     rateLimitReserved = true;
     for (const { file, kind, buffer } of validatedFiles)
-      filesUploaded.push(
-        await uploadCareerDocument(file, kind, buffer),
-      );
+      filesUploaded.push(await uploadCareerDocument(file, kind, buffer));
 
     const storedApplicant = { ...applicant };
     delete storedApplicant.turnstileToken;
-    const ref = db.collection("careerApplications").doc();
+    const applicationsCollection =
+      getAdminCollectionName("careerApplications")!;
+    const ref = db.collection(applicationsCollection).doc();
     const applicationId = `SIS-CAREER-${new Date().getFullYear()}-${randomUUID().replaceAll("-", "").toUpperCase()}`;
     const accepted = await db.runTransaction(async (transaction) => {
       const duplicate = await transaction.get(duplicateRef);
@@ -200,6 +279,8 @@ export async function POST(request: NextRequest) {
           acceptedAt: FieldValue.serverTimestamp(),
         },
         status: "submitted",
+        createdBy: "public",
+        assignedToUid: [],
         statusHistory: [
           {
             status: "submitted",
@@ -212,7 +293,11 @@ export async function POST(request: NextRequest) {
       });
       return true;
     });
-    if (accepted) void notifyPublicForm({ type: "career.application_submitted", submissionId: ref.id });
+    if (accepted)
+      void notifyPublicForm({
+        type: "career.application_submitted",
+        submissionId: ref.id,
+      });
     if (!accepted) {
       await removeUploads(filesUploaded);
       filesUploaded.length = 0;
@@ -299,12 +384,19 @@ export async function POST(request: NextRequest) {
       try {
         await releaseCareerSubmission(ip);
       } catch (releaseError) {
-        console.error("Could not release failed career submission rate limit:", releaseError);
+        console.error(
+          "Could not release failed career submission rate limit:",
+          releaseError,
+        );
       }
     }
     if (error instanceof CareerDocumentStorageError) {
       void notifyUploadFailure("career-application-document");
-      console.error("ImageKit career document upload failed:", error.status, error.message);
+      console.error(
+        "ImageKit career document upload failed:",
+        error.status,
+        error.message,
+      );
       return NextResponse.json(
         {
           error:

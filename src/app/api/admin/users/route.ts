@@ -11,6 +11,7 @@ import { adminUserCreateSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { notify } from "@/lib/notifications/service";
 import { createPasswordSetupLink } from "@/lib/auth/password-setup";
+import { canGrantGlobalScopePermissions } from "@/lib/permissions";
 import {
   normalizeEmail,
   reserveEmailTransaction,
@@ -59,6 +60,22 @@ export async function POST(request: NextRequest) {
       { error: "One or more selected roles were not found." },
       { status: 404 },
     );
+  if (
+    !canGrantGlobalScopePermissions(
+      authorization.admin.superadmin,
+      roleSnapshots.flatMap((role) =>
+        Array.isArray(role.data()?.permissions)
+          ? (role.data()!.permissions as string[])
+          : [],
+      ),
+    )
+  )
+    return NextResponse.json(
+      {
+        error: "Only a super-admin can assign a role with global data access.",
+      },
+      { status: 403 },
+    );
   const roleNames = roleSnapshots.map((role) =>
     String(role.data()?.name ?? "Administrator"),
   );
@@ -84,7 +101,7 @@ export async function POST(request: NextRequest) {
       admin: true,
       roleIds,
       ...(roleIds.length === 1 ? { roleId: roleIds[0] } : {}),
-      permissionVersion: 1,
+      permissionVersion: 2,
     });
     await db.runTransaction(async (transaction) => {
       const usernameRef = db.collection("usernames").doc(username);

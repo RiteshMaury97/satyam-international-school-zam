@@ -34,41 +34,18 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
   const start = (page - 1) * pageSize;
   const shown = apps.slice(start, start + pageSize);
   const pageCount = Math.max(1, Math.ceil(apps.length / pageSize));
-  function exportCsv() {
-    const rows = [
-      [
-        "Application ID",
-        "Name",
-        "Position",
-        "Department",
-        "Phone",
-        "Email",
-        "Status",
-        "Submitted",
-      ],
-      ...apps.map((app) => {
-        const a = app.applicant;
-        return [
-          app.applicationId,
-          a.fullName,
-          app.jobTitle,
-          app.department,
-          a.phone,
-          a.email,
-          app.status,
-          app.submittedAt,
-        ];
-      }),
-    ];
-    const csv = rows
-      .map((row) =>
-        row
-          .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
-          .join(","),
-      )
-      .join("\n");
+  async function exportCsv() {
+    const query = new URLSearchParams({ search, status });
+    const response = await fetch(
+      `/api/admin/careers/applications/export?${query}`,
+      { cache: "no-store" },
+    );
+    if (!response.ok) {
+      setError("Applications could not be exported.");
+      return;
+    }
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    link.href = URL.createObjectURL(await response.blob());
     link.download = "career-applications.csv";
     link.click();
     URL.revokeObjectURL(link.href);
@@ -76,12 +53,37 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
   return (
     <section className="space-y-4">
       <FilterBar className="flex flex-wrap gap-3 rounded-xl border bg-white p-4">
-        <SearchInput className="min-w-64 flex-1" label="Search applications" value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search name, ID, phone, email, or position" />
-        <FilterSelect className="min-w-44" label="Filter by status" value={status} allLabel="All statuses" options={["submitted", "under_review", "shortlisted", "interview_scheduled", "demo_scheduled", "on_hold", "selected", "rejected"].map((x) => ({ value: x, label: x.replaceAll("_", " ") }))} onChange={(value) => { setStatus(value); setPage(1); }} />
-        <Button
-          type="button"
-          onClick={exportCsv}
-        >
+        <SearchInput
+          className="min-w-64 flex-1"
+          label="Search applications"
+          value={search}
+          onChange={(value) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          placeholder="Search name, ID, phone, email, or position"
+        />
+        <FilterSelect
+          className="min-w-44"
+          label="Filter by status"
+          value={status}
+          allLabel="All statuses"
+          options={[
+            "submitted",
+            "under_review",
+            "shortlisted",
+            "interview_scheduled",
+            "demo_scheduled",
+            "on_hold",
+            "selected",
+            "rejected",
+          ].map((x) => ({ value: x, label: x.replaceAll("_", " ") }))}
+          onChange={(value) => {
+            setStatus(value);
+            setPage(1);
+          }}
+        />
+        <Button type="button" onClick={exportCsv}>
           Export CSV
         </Button>
       </FilterBar>
@@ -102,11 +104,15 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
             canManage={canManage}
           />
         ))}
-        {apps.length === 0 && (
-          <EmptyState title="No applications found." />
-        )}
+        {apps.length === 0 && <EmptyState title="No applications found." />}
       </div>
-      <Pagination page={page} pageCount={pageCount} onPageChange={setPage} ariaLabel="Career applications pages" className="justify-end" />
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        onPageChange={setPage}
+        ariaLabel="Career applications pages"
+        className="justify-end"
+      />
     </section>
   );
 }

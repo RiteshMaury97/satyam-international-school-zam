@@ -103,7 +103,7 @@ async function migrate() {
           ...claims,
           roleIds,
           ...(roleIds.length === 1 ? { roleId: roleIds[0] } : {}),
-          permissionVersion: 1,
+          permissionVersion: 2,
         });
       }
     }

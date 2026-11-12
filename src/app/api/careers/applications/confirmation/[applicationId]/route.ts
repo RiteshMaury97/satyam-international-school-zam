@@ -1,11 +1,14 @@
 import { NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { careerApplicationRouteParamsSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import { getClientIp, sha256Hex } from "@/lib/server/request";
+import { getAdminCollectionName } from "@/lib/admin-resource-registry";
 
 export const runtime = "nodejs";
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ applicationId: string }> },
 ) {
   try {
@@ -19,8 +22,43 @@ export async function GET(
         400,
       );
     const { applicationId } = parsed.data;
-    const snapshot = await getFirebaseAdminFirestore()
-      .collection("careerApplications")
+    const db = getFirebaseAdminFirestore();
+    const rateRef = db
+      .collection("careerConfirmationRateLimits")
+      .doc(sha256Hex(getClientIp(request)));
+    const now = Date.now();
+    const allowed = await db.runTransaction(async (tx) => {
+      const state = await tx.get(rateRef);
+      const start =
+        typeof state.data()?.windowStart === "number"
+          ? (state.data()!.windowStart as number)
+          : now;
+      const count =
+        typeof state.data()?.count === "number"
+          ? (state.data()!.count as number)
+          : 0;
+      if (!state.exists || now - start > 60 * 60_000) {
+        tx.set(rateRef, {
+          windowStart: now,
+          count: 1,
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+        return true;
+      }
+      if (count >= 30) return false;
+      tx.update(rateRef, {
+        count: count + 1,
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      return true;
+    });
+    if (!allowed)
+      return NextResponse.json(
+        { error: "Too many confirmation checks. Try again later." },
+        { status: 429, headers: { "Cache-Control": "no-store" } },
+      );
+    const snapshot = await db
+      .collection(getAdminCollectionName("careerApplications")!)
       .where("applicationId", "==", applicationId)
       .limit(1)
       .get();
@@ -34,7 +72,6 @@ export async function GET(
       {
         application: {
           applicationId: data.applicationId,
-          applicantName: (data.applicant as Record<string, unknown>).fullName,
           jobTitle: data.jobTitle,
           status: data.status,
           submittedAt:

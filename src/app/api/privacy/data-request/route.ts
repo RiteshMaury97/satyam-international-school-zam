@@ -5,6 +5,7 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
 import { notifyPublicForm } from "@/lib/notifications/service";
+import { getAdminCollectionName } from "@/lib/admin-resource-registry";
 
 export const runtime = "nodejs";
 
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
       );
 
     const db = getFirebaseAdminFirestore();
-    const ref = db.collection("privacyRequests").doc();
+    const ref = db.collection(getAdminCollectionName("privacyRequests")!).doc();
     const requestType = parsed.data.requestType;
     await ref.create({
       name: parsed.data.name,
@@ -81,6 +82,9 @@ export async function POST(request: NextRequest) {
       details: parsed.data.details,
       status: "new",
       createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      createdBy: "public",
+      assignedToUid: [],
     });
     void notifyPublicForm({ type: "privacy.requested", submissionId: ref.id });
     await sendAdminFormNotification({

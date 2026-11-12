@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { FileUpload } from "@/components/shared/form/FileUpload";
 import { SearchInput } from "@/components/shared/form/SearchInput";
@@ -325,55 +325,13 @@ export function AdminConsole({
   const canAddSubmission =
     initialSuperadmin ||
     initialPermissions.includes("submissions.enquiries.manage");
-  const filteredForExport = useMemo(
-    () => submissions.filter(canExportSubmission),
-    [canExportSubmission, submissions],
-  );
-
-  function exportCsv() {
-    const columns = [
-      "id",
-      "submissionType",
-      "status",
-      "createdAt",
-      "parentName",
-      "name",
-      "studentName",
-      "classSection",
-      "rollNumber",
-      "incidentDate",
-      "childName",
-      "phone",
-      "email",
-      "subject",
-      "category",
-      "message",
-      "attachment",
-    ];
-    const escape = (value: unknown) =>
-      `"${String(value ?? "").replace(/"/g, '""')}"`;
-    const lines = [
-      columns.map(escape).join(","),
-      ...filteredForExport.map((row) =>
-        columns
-          .map((column) => {
-            const value = row[column];
-            if (
-              column === "attachment" &&
-              typeof value === "object" &&
-              value !== null &&
-              "originalName" in value
-            ) {
-              return escape(value.originalName);
-            }
-            return escape(value);
-          })
-          .join(","),
-      ),
-    ];
-    const blob = new Blob([`\uFEFF${lines.join("\r\n")}`], {
-      type: "text/csv;charset=utf-8",
-    });
+  async function exportCsv() {
+    const response = await fetch("/api/admin/submissions/export", { cache: "no-store" });
+    if (!response.ok) {
+      setError("Submissions could not be exported.");
+      return;
+    }
+    const blob = await response.blob();
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;

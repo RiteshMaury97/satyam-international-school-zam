@@ -9,6 +9,7 @@ import { auditAdminAction } from "@/lib/admin-audit";
 import { adminRoleAssignmentSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { notify } from "@/lib/notifications/service";
+import { canGrantGlobalScopePermissions } from "@/lib/permissions";
 
 export const runtime = "nodejs";
 
@@ -66,6 +67,21 @@ export async function POST(request: NextRequest) {
         { error: "One or more selected roles were not found." },
         { status: 404 },
       );
+    const rolePermissions = roles.flatMap((role) =>
+      Array.isArray(role.data()?.permissions)
+        ? (role.data()!.permissions as string[])
+        : [],
+    );
+    if (
+      !canGrantGlobalScopePermissions(authorization.admin.superadmin, [
+        ...rolePermissions,
+        ...extraPermissions,
+      ])
+    )
+      return NextResponse.json(
+        { error: "Only a super-admin can assign global data access." },
+        { status: 403 },
+      );
     if (
       roles.some(
         (role) =>
@@ -93,7 +109,7 @@ export async function POST(request: NextRequest) {
     if (roleIds.length) {
       claims.admin = true;
       claims.roleIds = roleIds;
-      claims.permissionVersion = 1;
+      claims.permissionVersion = 2;
       if (roleIds.length === 1) claims.roleId = roleIds[0];
       else delete claims.roleId;
     } else {

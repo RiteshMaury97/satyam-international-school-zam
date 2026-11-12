@@ -1,39 +1,63 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { authorizeAnyAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
+import {
+  authorizeAnyAdminPermission,
+  getAdminScopeContext,
+  hasAdminPermission,
+} from "@/lib/admin-rbac";
 import { verifyAdminSession } from "@/lib/admin-auth";
-import type { AdminPermission, LegacyAdminPermission } from "@/lib/admin-permissions";
+import type {
+  AdminPermission,
+  LegacyAdminPermission,
+} from "@/lib/admin-permissions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { generalEnquirySchema } from "@/lib/contact-form-schemas";
-import { adminCalendarEventSchema, adminLegacyCalendarEventSchema, adminDeleteContentQuerySchema, adminDisclosureSchema, adminGalleryAlbumSchema, adminGalleryPhotoRecordSchema, adminGalleryPhotoSchema, adminGallerySchema, adminMediaAssetSchema, adminNewsSchema, adminNoticeArchiveSchema, adminPageSchema, adminSchoolNoticeSchema, adminSiteSettingsSchema, adminStaffSchema, adminSubmissionQuerySchema, adminSubmissionStatusSchema } from "@/lib/validation/admin";
+import {
+  adminCalendarEventSchema,
+  adminLegacyCalendarEventSchema,
+  adminDeleteContentQuerySchema,
+  adminDisclosureSchema,
+  adminGalleryAlbumSchema,
+  adminGalleryPhotoRecordSchema,
+  adminGalleryPhotoSchema,
+  adminGallerySchema,
+  adminMediaAssetSchema,
+  adminNewsSchema,
+  adminNoticeArchiveSchema,
+  adminPageSchema,
+  adminSchoolNoticeSchema,
+  adminSiteSettingsSchema,
+  adminStaffSchema,
+  adminSubmissionQuerySchema,
+  adminSubmissionStatusSchema,
+} from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { adminResourceParamsSchema } from "@/lib/validation/api-inputs";
-import { notify, resolveNotificationRecipients } from "@/lib/notifications/service";
+import {
+  notify,
+  resolveNotificationRecipients,
+} from "@/lib/notifications/service";
+import { getAdminResource, SUBMISSION_COLLECTIONS } from "@/lib/admin-resource-registry";
+import { getScopedDocuments, requireScopedAccess } from "@/lib/workspace/scope";
 
 export const runtime = "nodejs";
 
 const contentCollections = {
-  pages: "pages",
-  news: "news",
-  calendarEvents: "calendarEvents",
-  notices: "notices",
-  gallery: "gallery",
-  galleryAlbums: "galleryAlbums",
-  galleryPhotos: "galleryPhotos",
-  staff: "staff",
-  disclosure: "disclosure",
-  mediaAssets: "mediaAssets",
+  pages: getAdminResource("pages")!.collection as string,
+  news: getAdminResource("news")!.collection as string,
+  calendarEvents: getAdminResource("calendarEvents")!.collection as string,
+  notices: getAdminResource("notices")!.collection as string,
+  gallery: getAdminResource("gallery")!.collection as string,
+  galleryAlbums: getAdminResource("galleryAlbums")!.collection as string,
+  galleryPhotos: getAdminResource("galleryPhotos")!.collection as string,
+  staff: getAdminResource("staff")!.collection as string,
+  disclosure: getAdminResource("disclosure")!.collection as string,
+  mediaAssets: getAdminResource("mediaAssets")!.collection as string,
 } as const;
 
 type ContentResource = keyof typeof contentCollections;
-const submissionCollections = [
-  "admissionEnquiries",
-  "generalEnquiries",
-  "parentComplaints",
-  "studentComplaints",
-  "privacyRequests",
-] as const;
+const submissionCollections = SUBMISSION_COLLECTIONS;
 
 function isContentResource(value: string): value is ContentResource {
   return Object.hasOwn(contentCollections, value);
@@ -72,37 +96,77 @@ function permissionsForResource(
   resource: string,
   operation: "read" | "write" | "delete",
 ): readonly (AdminPermission | LegacyAdminPermission)[] | null {
-  if (resource === "dashboard" && operation === "read") return ["overview.view"];
-  if (resource === "submissions") return operation === "read" ? [] : ["submissions.enquiries.manage"];
-  if (resource === "submission-status") return operation === "read" ? [] : ["submissions.admission.manage", "submissions.enquiries.manage", "submissions.complaints.resolve", "submissions.privacy.resolve"];
-  if (resource === "settings") return operation === "read" ? ["settings.view"] : ["settings.manage"];
+  const definition = getAdminResource(resource);
+  if (!definition) return null;
+  if (resource === "dashboard" && operation === "read")
+    return ["overview.view"];
+  if (resource === "submissions")
+    return operation === "read" ? [] : ["submissions.enquiries.manage"];
+  if (resource === "submission-status") {
+    if (operation === "read") return [];
+    const collections = definition.collection;
+    if (!Array.isArray(collections)) return null;
+    return collections.flatMap((collection) => {
+      const base = getAdminResource(collection)?.permissionBase;
+      if (!base) return [];
+      return [`${base}.manage`, ...(base.endsWith("complaints") || base.endsWith("privacy") ? [`${base}.resolve`] : [])] as AdminPermission[];
+    });
+  }
+  if (resource === "settings")
+    return operation === "read" ? ["settings.view"] : ["settings.manage"];
   if (!isContentResource(resource)) return null;
-  if (resource === "mediaAssets") return operation === "read" ? ["uploads.view"] : ["uploads.manage"];
-  const required: Record<Exclude<ContentResource, "mediaAssets">, readonly AdminPermission[]> = {
-    pages: operation === "read" ? ["pages.view"] : operation === "delete" ? ["pages.delete"] : ["pages.create", "pages.edit"],
-    news: operation === "read" ? ["notices.view"] : operation === "delete" ? ["notices.delete"] : ["notices.create", "notices.edit"],
-    calendarEvents: operation === "read" ? ["calendar.view"] : operation === "delete" ? ["calendar.delete"] : ["calendar.create", "calendar.edit"],
-    notices: operation === "read" ? ["notices.view"] : operation === "delete" ? ["notices.delete"] : ["notices.create", "notices.edit"],
-    gallery: operation === "read" ? ["gallery.view"] : operation === "delete" ? ["gallery.delete"] : ["gallery.create", "gallery.edit"],
-    galleryAlbums: operation === "read" ? ["gallery.view"] : operation === "delete" ? ["gallery.delete"] : ["gallery.create", "gallery.edit"],
-    galleryPhotos: operation === "read" ? ["gallery.view"] : operation === "delete" ? ["gallery.delete"] : ["gallery.create", "gallery.edit"],
-    staff: operation === "read" ? ["staff.view"] : ["staff.manage"],
-    disclosure: operation === "read" ? ["disclosure.view"] : ["disclosure.manage"],
-  };
-  return required[resource as Exclude<ContentResource, "mediaAssets">];
+  const base = definition.permissionBase;
+  if (resource === "staff" || resource === "disclosure" || resource === "mediaAssets")
+    return operation === "read" && resource !== "staff"
+      ? [`${base}.view` as AdminPermission]
+      : [`${base}.manage` as AdminPermission];
+  return operation === "read"
+    ? [`${base}.view` as AdminPermission]
+    : operation === "delete"
+      ? [`${base}.delete` as AdminPermission]
+      : [`${base}.create` as AdminPermission, `${base}.edit` as AdminPermission];
 }
 
-async function requireAdmin(permissions: readonly (AdminPermission | LegacyAdminPermission)[], allowSessionOnly = false, requireAll = false) {
+async function requireAdmin(
+  permissions: readonly (AdminPermission | LegacyAdminPermission)[],
+  allowSessionOnly = false,
+  requireAll = false,
+) {
   if (!permissions.length) {
-    if (!allowSessionOnly) return { response: NextResponse.json({ error: "Your role does not allow this action." }, { status: 403 }) };
+    if (!allowSessionOnly)
+      return {
+        response: NextResponse.json(
+          { error: "Your role does not allow this action." },
+          { status: 403 },
+        ),
+      };
     const admin = await verifyAdminSession();
-    return admin ? { admin } : { response: NextResponse.json({ error: "Your administrator session has expired." }, { status: 401 }) };
+    return admin
+      ? { admin }
+      : {
+          response: NextResponse.json(
+            { error: "Your administrator session has expired." },
+            { status: 401 },
+          ),
+        };
   }
   if (requireAll) {
     const admin = await verifyAdminSession();
-    if (!admin) return { response: NextResponse.json({ error: "Your administrator session has expired." }, { status: 401 }) };
+    if (!admin)
+      return {
+        response: NextResponse.json(
+          { error: "Your administrator session has expired." },
+          { status: 401 },
+        ),
+      };
     for (const permission of permissions) {
-      if (!(await hasAdminPermission(admin, permission))) return { response: NextResponse.json({ error: "Your role does not allow this action." }, { status: 403 }) };
+      if (!(await hasAdminPermission(admin, permission)))
+        return {
+          response: NextResponse.json(
+            { error: "Your role does not allow this action." },
+            { status: 403 },
+          ),
+        };
     }
     return { admin };
   }
@@ -122,9 +186,20 @@ export async function GET(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
-  if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const resourceResult = adminResourceParamsSchema.safeParse(
+    await context.params,
+  );
+  if (!resourceResult.success)
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const { resource } = resourceResult.data;
+  if (!getAdminResource(resource))
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const permissions = permissionsForResource(resource, "read");
   if (!permissions)
     return NextResponse.json(
@@ -135,6 +210,7 @@ export async function GET(
   if ("response" in auth) return auth.response;
 
   const db = getFirebaseAdminFirestore();
+  const scopeUser = await getAdminScopeContext(auth.admin);
   const url = new URL(request.url);
 
   try {
@@ -146,29 +222,18 @@ export async function GET(
       const collectionCounts = canViewSubmissions
         ? await Promise.all(
             submissionCollections.map(async (collection) => {
+              const definition = getAdminResource(collection)!;
               const [total, fresh, contacted, closed] = await Promise.all([
-                db.collection(collection).count().get(),
-                db
-                  .collection(collection)
-                  .where("status", "==", "new")
-                  .count()
-                  .get(),
-                db
-                  .collection(collection)
-                  .where("status", "==", "contacted")
-                  .count()
-                  .get(),
-                db
-                  .collection(collection)
-                  .where("status", "==", "closed")
-                  .count()
-                  .get(),
+                getScopedDocuments(db.collection(collection), scopeUser, definition),
+                getScopedDocuments(db.collection(collection).where("status", "==", "new"), scopeUser, definition),
+                getScopedDocuments(db.collection(collection).where("status", "==", "contacted"), scopeUser, definition),
+                getScopedDocuments(db.collection(collection).where("status", "==", "closed"), scopeUser, definition),
               ]);
               return {
-                total: total.data().count,
-                new: fresh.data().count,
-                contacted: contacted.data().count,
-                closed: closed.data().count,
+                total: total.length,
+                new: fresh.length,
+                contacted: contacted.length,
+                closed: closed.length,
               };
             }),
           )
@@ -181,17 +246,15 @@ export async function GET(
       let latest: Record<string, unknown>[] = [];
       if (canViewSubmissions) {
         const latestSnapshots = await Promise.all(
-          submissionCollections.map((collection) =>
-            db
-              .collection(collection)
-              .orderBy("createdAt", "desc")
-              .limit(10)
-              .get(),
-          ),
+          submissionCollections.map((collection) => getScopedDocuments(
+            db.collection(collection).orderBy("createdAt", "desc").limit(10),
+            scopeUser,
+            getAdminResource(collection)!,
+          )),
         );
         latest = latestSnapshots
           .flatMap((snapshot, index) =>
-            snapshot.docs.map((doc) =>
+            snapshot.map((doc) =>
               serialize(doc.id, {
                 ...doc.data(),
                 submissionType: submissionCollections[index],
@@ -231,8 +294,11 @@ export async function GET(
     }
 
     if (resource === "submissions") {
-      const parsedQuery = adminSubmissionQuerySchema.safeParse(Object.fromEntries(url.searchParams.entries()));
-      if (!parsedQuery.success) return validationErrorResponse(parsedQuery.error);
+      const parsedQuery = adminSubmissionQuerySchema.safeParse(
+        Object.fromEntries(url.searchParams.entries()),
+      );
+      if (!parsedQuery.success)
+        return validationErrorResponse(parsedQuery.error);
       const { search: rawSearch, status, type } = parsedQuery.data;
       const search = rawSearch.toLowerCase();
       const selectedCollections = type
@@ -240,27 +306,32 @@ export async function GET(
           ? (["generalEnquiries", "admissionEnquiries"] as const)
           : [type as (typeof submissionCollections)[number]]
         : submissionCollections;
-      const permissionByCollection = {
-        admissionEnquiries: "submissions.admission.view",
-        generalEnquiries: "submissions.enquiries.view",
-        parentComplaints: "submissions.complaints.view",
-        studentComplaints: "submissions.complaints.view",
-        privacyRequests: "submissions.privacy.view",
-      } as const;
-      const allowedCollections = [] as typeof submissionCollections[number][];
+      const allowedCollections = [] as (typeof submissionCollections)[number][];
       for (const collection of selectedCollections) {
-        if (await hasAdminPermission(auth.admin, permissionByCollection[collection])) allowedCollections.push(collection);
+        const permissionBase = getAdminResource(collection)!.permissionBase;
+        if (await hasAdminPermission(auth.admin, `${permissionBase}.view` as AdminPermission))
+          allowedCollections.push(collection);
       }
-      if (type && !allowedCollections.length) return NextResponse.json({ error: "Your role does not allow viewing those submissions." }, { status: 403 });
-      if (!type && !allowedCollections.length) return NextResponse.json({ error: "Your role does not allow viewing submissions." }, { status: 403 });
-      const snapshots = await Promise.all(
-        allowedCollections.map((collection) =>
-          db.collection(collection).orderBy("createdAt", "desc").get(),
+      if (type && !allowedCollections.length)
+        return NextResponse.json(
+          { error: "Your role does not allow viewing those submissions." },
+          { status: 403 },
+        );
+      if (!type && !allowedCollections.length)
+        return NextResponse.json(
+          { error: "Your role does not allow viewing submissions." },
+          { status: 403 },
+        );
+      const snapshots = await Promise.all(allowedCollections.map((collection) =>
+        getScopedDocuments(
+          db.collection(collection).orderBy("createdAt", "desc"),
+          scopeUser,
+          getAdminResource(collection)!,
         ),
-      );
+      ));
       const records = snapshots
         .flatMap((snapshot, index) =>
-          snapshot.docs.map((doc) =>
+          snapshot.map((doc) =>
             serialize(doc.id, {
               ...doc.data(),
               submissionType: allowedCollections[index],
@@ -322,9 +393,20 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
-  if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const resourceResult = adminResourceParamsSchema.safeParse(
+    await context.params,
+  );
+  if (!resourceResult.success)
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const { resource } = resourceResult.data;
+  if (!getAdminResource(resource))
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const permissions = permissionsForResource(resource, "write");
   if (!permissions)
     return NextResponse.json(
@@ -363,45 +445,78 @@ export async function POST(
     news: adminNewsSchema,
   } as const;
   if (resource in validationSchemas) {
-    const schema = validationSchemas[resource as keyof typeof validationSchemas];
+    const schema =
+      validationSchemas[resource as keyof typeof validationSchemas];
     const parsed = schema.safeParse(data);
     if (!parsed.success) return validationErrorResponse(parsed.error);
     data = parsed.data as Record<string, unknown>;
   }
-  const effectivePermissions = resource === "submission-status" && typeof data.collection === "string"
-    ? data.collection === "admissionEnquiries" ? ["submissions.admission.manage"] as const
-      : data.collection === "generalEnquiries" ? ["submissions.enquiries.manage"] as const
-      : data.collection === "parentComplaints" || data.collection === "studentComplaints" ? ["submissions.complaints.resolve"] as const
-      : data.collection === "privacyRequests" ? ["submissions.privacy.resolve"] as const : permissions
-    : isContentResource(resource) && resource !== "mediaAssets" && !["staff", "disclosure"].includes(resource)
-      ? permissions.filter((permission) => typeof data.id === "string" ? permission.endsWith(".edit") : permission.endsWith(".create"))
-    : resource === "mediaAssets" && data.folder === "sis-school/notices"
-    ? ["notices.create", "notices.edit"] as const
-    : resource === "mediaAssets" && data.folder === "sis-school/teachers"
-      ? ["academics.teachers.manage"] as const
-      : resource === "mediaAssets" && data.folder === "sis-school/cbse-curriculum"
-        ? ["academics.cbseCurriculum.manage", "academics.cbseSyllabus.manage"] as const
-        : permissions;
-  const publicationResources = ["pages", "news", "notices", "gallery", "galleryAlbums", "galleryPhotos", "calendarEvents"];
+  const effectivePermissions =
+    resource === "submission-status" && typeof data.collection === "string"
+      ? getAdminResource(data.collection)
+        ? [`${getAdminResource(data.collection)!.permissionBase}.${getAdminResource(data.collection)!.permissionBase.endsWith("complaints") || getAdminResource(data.collection)!.permissionBase.endsWith("privacy") ? "resolve" : "manage"}` as AdminPermission]
+        : permissions
+      : isContentResource(resource) &&
+          resource !== "mediaAssets" &&
+          !["staff", "disclosure"].includes(resource)
+        ? permissions.filter((permission) =>
+            typeof data.id === "string"
+              ? permission.endsWith(".edit")
+              : permission.endsWith(".create"),
+          )
+        : resource === "mediaAssets" && data.folder === "sis-school/notices"
+          ? (["notices.create", "notices.edit"] as const)
+          : resource === "mediaAssets" && data.folder === "sis-school/teachers"
+            ? (["academics.teachers.manage"] as const)
+            : resource === "mediaAssets" &&
+                data.folder === "sis-school/cbse-curriculum"
+              ? ([
+                  "academics.cbseCurriculum.manage",
+                  "academics.cbseSyllabus.manage",
+                ] as const)
+              : permissions;
+  const publicationResources = [
+    "pages",
+    "news",
+    "notices",
+    "gallery",
+    "galleryAlbums",
+    "galleryPhotos",
+    "calendarEvents",
+  ];
   const isPublicationResource = publicationResources.includes(resource);
-  const existingRecord = isPublicationResource && isContentResource(resource) && resource !== "mediaAssets" && typeof data.id === "string"
-    ? await getFirebaseAdminFirestore().collection(contentCollections[resource]).doc(data.id).get()
-    : null;
-  const currentPublic = existingRecord?.exists === true && (
-    existingRecord.data()?.status === "published" || existingRecord.data()?.published === true || existingRecord.data()?.isPublished === true
+  const existingRecord =
+    isPublicationResource &&
+    isContentResource(resource) &&
+    resource !== "mediaAssets" &&
+    typeof data.id === "string"
+      ? await getFirebaseAdminFirestore()
+          .collection(contentCollections[resource])
+          .doc(data.id)
+          .get()
+      : null;
+  const currentPublic =
+    existingRecord?.exists === true &&
+    (existingRecord.data()?.status === "published" ||
+      existingRecord.data()?.published === true ||
+      existingRecord.data()?.isPublished === true);
+  const hasPublicationState = ["status", "published", "isPublished"].some(
+    (key) => Object.hasOwn(data, key),
   );
-  const hasPublicationState = ["status", "published", "isPublished"].some((key) => Object.hasOwn(data, key));
-  const requestedPublic = data.status === "published" || data.published === true || data.isPublished === true;
+  const requestedPublic =
+    data.status === "published" ||
+    data.published === true ||
+    data.isPublished === true;
   const nextPublic = hasPublicationState ? requestedPublic : currentPublic;
   const requiresPublish = isPublicationResource && currentPublic !== nextPublic;
-  const publishPermission = resource === "pages" ? "pages.publish"
-    : resource === "calendarEvents" ? "calendar.publish"
-    : resource.startsWith("gallery") ? "gallery.publish"
-    : "notices.publish";
-  const requiredPermissions = requiresPublish ? [...effectivePermissions, publishPermission] : effectivePermissions;
+  const publishPermission = `${getAdminResource(resource)?.permissionBase ?? "notices"}.publish` as AdminPermission;
+  const requiredPermissions = requiresPublish
+    ? [...effectivePermissions, publishPermission]
+    : effectivePermissions;
   const auth = await requireAdmin(requiredPermissions, false, requiresPublish);
   if ("response" in auth) return auth.response;
   const db = getFirebaseAdminFirestore();
+  const scopeUser = await getAdminScopeContext(auth.admin);
 
   try {
     if (resource === "submissions") {
@@ -421,9 +536,15 @@ export async function POST(
         ...fields,
         status: "new",
         createdAt: FieldValue.serverTimestamp(),
-        createdBy: auth.admin.email || auth.admin.uid,
+        createdBy: auth.admin.uid,
+        updatedAt: FieldValue.serverTimestamp(),
       });
-      void notify({ type: "enquiry.submitted", referenceId: saved.id, dedupeKey: `enquiry:${saved.id}`, actorUid: auth.admin.uid });
+      void notify({
+        type: "enquiry.submitted",
+        referenceId: saved.id,
+        dedupeKey: `enquiry:${saved.id}`,
+        actorUid: auth.admin.uid,
+      });
       await auditAdminAction(
         auth.admin,
         "submission.created",
@@ -434,13 +555,60 @@ export async function POST(
 
     if (resource === "submission-status") {
       const { id, collection, status } = data;
+      const selectedCollection = typeof collection === "string" ? collection : "";
+      const recordId = typeof id === "string" ? id : "";
+      const recordSnapshot = selectedCollection && recordId
+        ? await db.collection(selectedCollection).doc(recordId).get()
+        : null;
+      const scopedDefinition = getAdminResource(selectedCollection);
+      if (!recordSnapshot?.exists || !scopedDefinition || !requireScopedAccess(
+        scopeUser,
+        scopedDefinition.permissionBase,
+        recordSnapshot.data() ?? {},
+        scopedDefinition.scopeField,
+        "B",
+      )) return NextResponse.json({ error: "Submission was not found." }, { status: 404 });
       if (data.action === "assign") {
-        if (typeof id !== "string" || typeof collection !== "string" || typeof data.assignedTo !== "string") return NextResponse.json({ error: "A valid complaint and administrator are required." }, { status: 400 });
-        const assignees = await resolveNotificationRecipients("submissions.complaints.view");
-        if (!assignees.some((recipient) => recipient.uid === data.assignedTo)) return NextResponse.json({ error: "The selected administrator cannot review complaints." }, { status: 400 });
-        await db.collection(collection).doc(id).update({ assignedTo: data.assignedTo, assignedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
-        await auditAdminAction(auth.admin, "complaint.assigned", `${collection}/${id}`);
-        void notify({ type: "complaint.assigned", referenceId: id, recipientUid: data.assignedTo, dedupeKey: `complaint-assigned:${id}:${data.assignedTo}:${Date.now()}`, actorUid: auth.admin.uid });
+        if (
+          typeof id !== "string" ||
+          typeof collection !== "string" ||
+          typeof data.assignedTo !== "string"
+        )
+          return NextResponse.json(
+            { error: "A valid complaint and administrator are required." },
+            { status: 400 },
+          );
+        const assignees = await resolveNotificationRecipients(
+          "submissions.complaints.view",
+        );
+        if (!assignees.some((recipient) => recipient.uid === data.assignedTo))
+          return NextResponse.json(
+            { error: "The selected administrator cannot review complaints." },
+            { status: 400 },
+          );
+        await db
+          .collection(collection)
+          .doc(id)
+          .update({
+            assignedTo: data.assignedTo,
+            assignedToUid: FieldValue.arrayUnion(data.assignedTo),
+            assignedAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
+            updatedBy: auth.admin.uid,
+          });
+        await auditAdminAction(
+          auth.admin,
+          "complaint.assigned",
+          `${collection}/${id}`,
+        );
+        void notify({
+          type: "complaint.assigned",
+          sourceCollection: collection,
+          referenceId: id,
+          recipientUid: data.assignedTo,
+          dedupeKey: `complaint-assigned:${id}:${data.assignedTo}:${Date.now()}`,
+          actorUid: auth.admin.uid,
+        });
         return NextResponse.json({ saved: true });
       }
       if (data.action === "add-note") {
@@ -476,7 +644,17 @@ export async function POST(
         );
         return NextResponse.json({ saved: true });
       }
-      if (typeof id !== "string" || typeof collection !== "string" || typeof status !== "string") return NextResponse.json({ error: "A valid submission ID, collection and status are required." }, { status: 400 });
+      if (
+        typeof id !== "string" ||
+        typeof collection !== "string" ||
+        typeof status !== "string"
+      )
+        return NextResponse.json(
+          {
+            error: "A valid submission ID, collection and status are required.",
+          },
+          { status: 400 },
+        );
       const submissionRef = db.collection(collection).doc(id);
       const beforeSubmission = await submissionRef.get();
       await db
@@ -493,11 +671,34 @@ export async function POST(
         { status: String(status) },
       );
       const statusKey = String(status).toLowerCase();
-      let notificationType: "admission.status_changed" | "privacy.status_changed" | "complaint.resolved" | "complaint.escalated" | null = null;
-      if (collection === "admissionEnquiries") notificationType = "admission.status_changed";
-      else if (collection === "privacyRequests") notificationType = "privacy.status_changed";
-      else if (collection === "parentComplaints" || collection === "studentComplaints") notificationType = statusKey === "resolved" || statusKey === "closed" ? "complaint.resolved" : statusKey === "escalated" ? "complaint.escalated" : null;
-      if (notificationType && beforeSubmission.data()?.status !== status) void notify({ type: notificationType, referenceId: id, dedupeKey: `submission-status:${collection}:${id}:${String(beforeSubmission.data()?.status || "initial")}:${statusKey}:${Date.now()}`, actorUid: auth.admin.uid });
+      let notificationType:
+        | "admission.status_changed"
+        | "privacy.status_changed"
+        | "complaint.resolved"
+        | "complaint.escalated"
+        | null = null;
+      if (collection === "admissionEnquiries")
+        notificationType = "admission.status_changed";
+      else if (collection === "privacyRequests")
+        notificationType = "privacy.status_changed";
+      else if (
+        collection === "parentComplaints" ||
+        collection === "studentComplaints"
+      )
+        notificationType =
+          statusKey === "resolved" || statusKey === "closed"
+            ? "complaint.resolved"
+            : statusKey === "escalated"
+              ? "complaint.escalated"
+              : null;
+      if (notificationType && beforeSubmission.data()?.status !== status)
+        void notify({
+          type: notificationType,
+          sourceCollection: collection,
+          referenceId: id,
+          dedupeKey: `submission-status:${collection}:${id}:${String(beforeSubmission.data()?.status || "initial")}:${statusKey}:${Date.now()}`,
+          actorUid: auth.admin.uid,
+        });
       return NextResponse.json({ saved: true });
     }
 
@@ -514,7 +715,12 @@ export async function POST(
           { merge: true },
         );
       await auditAdminAction(auth.admin, "settings.updated", "settings/site");
-      void notify({ type: "settings.changed", referenceId: "site", dedupeKey: `settings:site:${Date.now()}`, actorUid: auth.admin.uid });
+      void notify({
+        type: "settings.changed",
+        referenceId: "site",
+        dedupeKey: `settings:site:${Date.now()}`,
+        actorUid: auth.admin.uid,
+      });
       return NextResponse.json({ saved: true, id: "site" });
     }
 
@@ -543,7 +749,8 @@ export async function POST(
         }
         for (const photo of photos) {
           const parsedPhoto = adminGalleryPhotoSchema.safeParse(photo);
-          if (!parsedPhoto.success) return validationErrorResponse(parsedPhoto.error);
+          if (!parsedPhoto.success)
+            return validationErrorResponse(parsedPhoto.error);
         }
         fields.photos = photos;
       }
@@ -559,10 +766,36 @@ export async function POST(
           { merge: true },
         );
       await auditAdminAction(auth.admin, "content.saved", `${resource}/${id}`);
-      const wasPublic = existingRecord?.exists === true && (existingRecord.data()?.status === "published" || existingRecord.data()?.published === true || existingRecord.data()?.isPublished === true);
-      if ((resource === "notices" || resource === "news") && requestedPublic && !wasPublic) void notify({ type: "school.notice_published", referenceId: id, dedupeKey: `school-notice:${id}:published`, actorUid: auth.admin.uid });
-      if (resource === "calendarEvents" && requestedPublic && !wasPublic) void notify({ type: "calendar.event_published", referenceId: id, dedupeKey: `calendar-event:${id}:published`, actorUid: auth.admin.uid });
-      if (resource === "staff") void notify({ type: "staff.changed", referenceId: id, dedupeKey: `staff:${id}:${Date.now()}`, actorUid: auth.admin.uid });
+      const wasPublic =
+        existingRecord?.exists === true &&
+        (existingRecord.data()?.status === "published" ||
+          existingRecord.data()?.published === true ||
+          existingRecord.data()?.isPublished === true);
+      if (
+        (resource === "notices" || resource === "news") &&
+        requestedPublic &&
+        !wasPublic
+      )
+        void notify({
+          type: "school.notice_published",
+          referenceId: id,
+          dedupeKey: `school-notice:${id}:published`,
+          actorUid: auth.admin.uid,
+        });
+      if (resource === "calendarEvents" && requestedPublic && !wasPublic)
+        void notify({
+          type: "calendar.event_published",
+          referenceId: id,
+          dedupeKey: `calendar-event:${id}:published`,
+          actorUid: auth.admin.uid,
+        });
+      if (resource === "staff")
+        void notify({
+          type: "staff.changed",
+          referenceId: id,
+          dedupeKey: `staff:${id}:${Date.now()}`,
+          actorUid: auth.admin.uid,
+        });
       return NextResponse.json({ saved: true, id });
     }
 
@@ -571,7 +804,12 @@ export async function POST(
       { status: 404 },
     );
   } catch (error) {
-    void notify({ type: "system.error", referenceId: resource, dedupeKey: `system-error:${resource}:${new Date().toISOString().slice(0, 16)}`, actorUid: auth.admin.uid });
+    void notify({
+      type: "system.error",
+      referenceId: resource,
+      dedupeKey: `system-error:${resource}:${new Date().toISOString().slice(0, 16)}`,
+      actorUid: auth.admin.uid,
+    });
     console.error("Admin data save failed:", error);
     return NextResponse.json(
       { error: "The changes could not be saved. Please try again." },
@@ -584,9 +822,20 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ resource: string }> },
 ) {
-  const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
-  if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
+  const resourceResult = adminResourceParamsSchema.safeParse(
+    await context.params,
+  );
+  if (!resourceResult.success)
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const { resource } = resourceResult.data;
+  if (!getAdminResource(resource))
+    return NextResponse.json(
+      { error: "Unknown admin resource." },
+      { status: 404 },
+    );
   const permissions = permissionsForResource(resource, "delete");
   if (!permissions)
     return NextResponse.json(
@@ -603,7 +852,9 @@ export async function DELETE(
     );
   }
 
-  const parsedQuery = adminDeleteContentQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams.entries()));
+  const parsedQuery = adminDeleteContentQuerySchema.safeParse(
+    Object.fromEntries(new URL(request.url).searchParams.entries()),
+  );
   if (!parsedQuery.success) return validationErrorResponse(parsedQuery.error);
   const { id } = parsedQuery.data;
 

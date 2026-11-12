@@ -8,6 +8,7 @@ export type RecipientCandidate = {
   disabled?: boolean;
   prefs?: Record<string, boolean>;
   roleIds?: string[];
+  restrictedClassB?: boolean;
 };
 export function filterNotificationRecipients(
   candidates: readonly RecipientCandidate[],

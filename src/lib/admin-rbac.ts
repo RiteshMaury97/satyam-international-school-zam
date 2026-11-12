@@ -7,6 +7,7 @@ import {
   ALL_ADMIN_PERMISSIONS,
   LEGACY_PERMISSION_MAP,
   isPermission,
+  normalizePermissions,
   resolveEffectivePermissions,
   type AdminPermission,
   type LegacyAdminPermission,
@@ -17,6 +18,16 @@ import { verifyAdminSession, type AdminSession } from "@/lib/admin-auth";
 export type AdminAuthorization =
   | { admin: AdminSession }
   | { status: 401 | 403; error: string };
+
+function addWorkspaceOwnPermission(
+  permissions: Permission[],
+  denied: unknown,
+): Permission[] {
+  const denials = normalizePermissions(denied);
+  return denials.includes("workspace.view.own")
+    ? permissions
+    : ([...new Set([...permissions, "workspace.view.own"])] as Permission[]);
+}
 
 export async function authorizeAdminPermission(
   permission: AdminPermission | LegacyAdminPermission,
@@ -75,9 +86,19 @@ export async function getAdminPermissions(
   return (await getAdminAccess(session)).permissions;
 }
 
+export async function getAdminScopeContext(session: AdminSession) {
+  const access = await getAdminAccess(session);
+  return {
+    uid: session.uid,
+    permissions: access.permissions,
+    restrictedClassB: access.restrictedClassB,
+  };
+}
+
 export async function getAdminAccess(session: AdminSession): Promise<{
   superadmin: boolean;
   permissions: Permission[];
+  restrictedClassB: boolean;
 }> {
   const claims = await getCurrentClaims(session);
   if (claims?.superadmin === true) {
@@ -94,24 +115,26 @@ export async function getAdminAccess(session: AdminSession): Promise<{
       !profile.exists ||
       profile.data()?.isActive !== true
     )
-      return { superadmin: false, permissions: [] };
+      return { superadmin: false, permissions: [], restrictedClassB: false };
     return {
       superadmin: true,
       permissions: ALL_ADMIN_PERMISSIONS as Permission[],
+      restrictedClassB: false,
     };
   }
-  if (claims?.admin !== true) return { superadmin: false, permissions: [] };
+  if (claims?.admin !== true)
+    return { superadmin: false, permissions: [], restrictedClassB: false };
 
   const authUser = await getFirebaseAdminAuth()
     .getUser(session.uid)
     .catch(() => null);
   if (!authUser || authUser.disabled)
-    return { superadmin: false, permissions: [] };
+    return { superadmin: false, permissions: [], restrictedClassB: false };
   const db = getFirebaseAdminFirestore();
   const userSnapshot = await db.collection("users").doc(session.uid).get();
   const userData = userSnapshot.data() ?? {};
   if (!userSnapshot.exists || userData.isActive !== true)
-    return { superadmin: false, permissions: [] };
+    return { superadmin: false, permissions: [], restrictedClassB: false };
 
   const claimRoleIds = Array.isArray(claims.roleIds)
     ? claims.roleIds.filter((id): id is string => typeof id === "string")
@@ -127,9 +150,13 @@ export async function getAdminAccess(session: AdminSession): Promise<{
   if (!roleIds.length) {
     return {
       superadmin: false,
-      permissions: resolveEffectivePermissions(
-        [],
-        userData.extraPermissions,
+      restrictedClassB: false,
+      permissions: addWorkspaceOwnPermission(
+        resolveEffectivePermissions(
+          [],
+          userData.extraPermissions,
+          userData.deniedPermissions,
+        ),
         userData.deniedPermissions,
       ),
     };
@@ -143,11 +170,18 @@ export async function getAdminAccess(session: AdminSession): Promise<{
       return legacy.exists ? legacy.data() : undefined;
     }),
   );
+  const restrictedClassB =
+    roles.length > 0 &&
+    roles.every((role) => role?.restrictAssignedCreated === true);
   return {
     superadmin: false,
-    permissions: resolveEffectivePermissions(
-      roles.map((role) => role?.permissions),
-      userData.extraPermissions,
+    restrictedClassB,
+    permissions: addWorkspaceOwnPermission(
+      resolveEffectivePermissions(
+        roles.map((role) => role?.permissions),
+        userData.extraPermissions,
+        userData.deniedPermissions,
+      ),
       userData.deniedPermissions,
     ),
   };

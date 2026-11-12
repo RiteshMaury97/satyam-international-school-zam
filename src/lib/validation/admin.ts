@@ -36,7 +36,8 @@ export const adminRoleInputSchema = z
       .regex(/^[a-z0-9_-]+$/),
     name: z.string().trim().min(2).max(60),
     description: z.string().trim().max(240),
-    permissions: z.array(permissionSchema).max(100),
+    permissions: z.array(permissionSchema).max(500),
+    restrictAssignedCreated: z.boolean().optional(),
   })
   .strict();
 
@@ -45,7 +46,8 @@ export const adminRoleUpdateSchema = z
     id: boundedId,
     name: z.string().trim().min(2).max(60),
     description: z.string().trim().max(240),
-    permissions: z.array(permissionSchema).max(100),
+    permissions: z.array(permissionSchema).max(500),
+    restrictAssignedCreated: z.boolean().optional(),
   })
   .strict();
 export const adminRoleIdSchema = z.object({ id: boundedId }).strict();
@@ -69,8 +71,8 @@ export const adminRoleAssignmentSchema = z
   .object({
     uid: boundedId,
     roleIds: z.array(boundedId).max(10),
-    extraPermissions: z.array(permissionSchema).max(100).default([]),
-    deniedPermissions: z.array(permissionSchema).max(100).default([]),
+    extraPermissions: z.array(permissionSchema).max(500).default([]),
+    deniedPermissions: z.array(permissionSchema).max(500).default([]),
     isActive: z.boolean().default(true),
   })
   .strict();
@@ -91,7 +93,9 @@ export const careerDocumentRouteParamsSchema = z
   .strict();
 
 export const careerApplicationRouteParamsSchema = z
-  .object({ applicationId: boundedId })
+  .object({
+    applicationId: z.string().regex(/^SIS-CAREER-\d{4}-[A-F0-9]{32}$/),
+  })
   .strict();
 export const careerJobSlugSchema = z
   .object({

@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import {
+  authorizeAdminPermission,
+  getAdminScopeContext,
+} from "@/lib/admin-rbac";
 import { notify } from "@/lib/notifications/service";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { deliverCareerMail } from "@/lib/email/career-notifications";
-import { careerApplicationUpdateSchema, careerEntityRouteIdSchema } from "@/lib/validation/admin-careers";
+import {
+  careerApplicationUpdateSchema,
+  careerEntityRouteIdSchema,
+} from "@/lib/validation/admin-careers";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
+import {
+  getAdminCollectionName,
+  getAdminResource,
+} from "@/lib/admin-resource-registry";
+import { requireScopedAccess } from "@/lib/workspace/scope";
 
 export const runtime = "nodejs";
 export async function GET(
@@ -16,16 +27,33 @@ export async function GET(
   const auth = await authorizeAdminPermission("careers.applications.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).applicationId });
-  if (!params.success) return validationErrorResponse(params.error, "Invalid application ID.", 400);
+  const params = careerEntityRouteIdSchema.safeParse({
+    id: (await context.params).applicationId,
+  });
+  if (!params.success)
+    return validationErrorResponse(
+      params.error,
+      "Invalid application ID.",
+      400,
+    );
   const { id: applicationId } = params.data;
   try {
     const db = getFirebaseAdminFirestore();
     const doc = await db
-      .collection("careerApplications")
+      .collection(getAdminCollectionName("careerApplications")!)
       .doc(applicationId)
       .get();
-    if (!doc.exists)
+    const scopeUser = await getAdminScopeContext(auth.admin);
+    if (
+      !doc.exists ||
+      !requireScopedAccess(
+        scopeUser,
+        "careers.applications",
+        doc.data() ?? {},
+        "ownerUid",
+        "B",
+      )
+    )
       return NextResponse.json(
         { error: "Application was not found." },
         { status: 404 },
@@ -77,18 +105,44 @@ export async function PATCH(
   const auth = await authorizeAdminPermission("careers.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).applicationId });
-  if (!params.success) return validationErrorResponse(params.error, "Invalid application ID.", 400);
+  const params = careerEntityRouteIdSchema.safeParse({
+    id: (await context.params).applicationId,
+  });
+  if (!params.success)
+    return validationErrorResponse(
+      params.error,
+      "Invalid application ID.",
+      400,
+    );
   const { id: applicationId } = params.data;
   try {
-    const parsed = careerApplicationUpdateSchema.safeParse(await request.json());
-    if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message || "Check the application update." }, { status: 400 });
+    const parsed = careerApplicationUpdateSchema.safeParse(
+      await request.json(),
+    );
+    if (!parsed.success)
+      return NextResponse.json(
+        {
+          error:
+            parsed.error.issues[0]?.message || "Check the application update.",
+        },
+        { status: 400 },
+      );
     const body = parsed.data;
     const ref = getFirebaseAdminFirestore()
-      .collection("careerApplications")
+      .collection(getAdminCollectionName("careerApplications")!)
       .doc(applicationId);
     const snap = await ref.get();
-    if (!snap.exists)
+    const scopeUser = await getAdminScopeContext(auth.admin);
+    if (
+      !snap.exists ||
+      !requireScopedAccess(
+        scopeUser,
+        getAdminResource("careerApplications")!.permissionBase,
+        snap.data() ?? {},
+        "ownerUid",
+        "B",
+      )
+    )
       return NextResponse.json(
         { error: "Application was not found." },
         { status: 404 },
@@ -123,10 +177,14 @@ export async function PATCH(
       "career.application.updated",
       applicationId,
     );
-    if (body.status && body.status !== current.status) void notify({ type: "career.status_changed", referenceId: applicationId, dedupeKey: `career-status:${applicationId}:${body.status}`, actorUid: auth.admin.uid });
-    if (
-      body.status
-    ) {
+    if (body.status && body.status !== current.status)
+      void notify({
+        type: "career.status_changed",
+        referenceId: applicationId,
+        dedupeKey: `career-status:${applicationId}:${body.status}`,
+        actorUid: auth.admin.uid,
+      });
+    if (body.status) {
       const applicant = current.applicant as Record<string, unknown>;
       if (typeof applicant.email === "string") {
         const label = body.status.replaceAll("_", " ");

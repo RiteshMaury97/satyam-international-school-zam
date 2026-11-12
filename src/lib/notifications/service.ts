@@ -7,6 +7,11 @@ import {
 import { getAdminAccess } from "@/lib/admin-rbac";
 import { NOTIFICATION_TYPES, type NotificationTypeKey } from "./registry";
 import { filterNotificationRecipients, notificationDedupeId } from "./logic";
+import { requireScopedAccess } from "@/lib/workspace/scope";
+import {
+  getAdminCollectionName,
+  getAdminResource,
+} from "@/lib/admin-resource-registry";
 
 export type NotifyInput = {
   type: NotificationTypeKey;
@@ -14,6 +19,7 @@ export type NotifyInput = {
   dedupeKey: string;
   actorUid?: string;
   recipientUid?: string;
+  sourceCollection?: string;
   /** Optional, privacy-safe aggregate text. Never pass source form content. */
   digestCount?: number;
   throttleKey?: string;
@@ -31,6 +37,7 @@ export async function resolveNotificationRecipients(
     prefs?: Record<string, boolean>;
     roleIds: string[];
     active: boolean;
+    restrictedClassB: boolean;
   }[] = [];
   let pageToken: string | undefined;
   do {
@@ -77,6 +84,7 @@ export async function resolveNotificationRecipients(
                   ? [user.customClaims.roleId]
                   : [],
           active: true,
+          restrictedClassB: access.restrictedClassB,
         });
     }
     pageToken = page.pageToken;
@@ -88,6 +96,76 @@ const safeReference = (value?: string) =>
   String(value || "unavailable")
     .replace(/[^A-Za-z0-9_-]/g, "")
     .slice(0, 80) || "unavailable";
+
+const notificationRecordScope: Partial<
+  Record<
+    NotificationTypeKey,
+    { collection: string; permissionBase: string; lookupField?: string }
+  >
+> = {
+  "admission.submitted": {
+    collection: "admissionEnquiries",
+    permissionBase: "submissions.admission",
+  },
+  "admission.status_changed": {
+    collection: "admissionEnquiries",
+    permissionBase: "submissions.admission",
+  },
+  "enquiry.submitted": {
+    collection: "generalEnquiries",
+    permissionBase: "submissions.enquiries",
+  },
+  "complaint.parent_submitted": {
+    collection: "parentComplaints",
+    permissionBase: "submissions.complaints",
+  },
+  "complaint.student_submitted": {
+    collection: "studentComplaints",
+    permissionBase: "submissions.complaints",
+  },
+  "complaint.assigned": {
+    collection: "parentComplaints",
+    permissionBase: "submissions.complaints",
+  },
+  "complaint.escalated": {
+    collection: "parentComplaints",
+    permissionBase: "submissions.complaints",
+  },
+  "complaint.resolved": {
+    collection: "parentComplaints",
+    permissionBase: "submissions.complaints",
+  },
+  "complaint.unattended": {
+    collection: "parentComplaints",
+    permissionBase: "submissions.complaints",
+  },
+  "privacy.requested": {
+    collection: "privacyRequests",
+    permissionBase: "submissions.privacy",
+  },
+  "privacy.status_changed": {
+    collection: "privacyRequests",
+    permissionBase: "submissions.privacy",
+  },
+  "privacy.deadline_approaching": {
+    collection: "privacyRequests",
+    permissionBase: "submissions.privacy",
+  },
+  "career.application_submitted": {
+    collection: "careerApplications",
+    permissionBase: "careers.applications",
+  },
+  "career.status_changed": {
+    collection: "careerApplications",
+    permissionBase: "careers.applications",
+    lookupField: "applicationId",
+  },
+  "career.interview_scheduled": {
+    collection: "careerApplications",
+    permissionBase: "careers.applications",
+    lookupField: "applicationId",
+  },
+};
 /** Best-effort notification fan-out. This function never rejects to its caller. */
 export async function notify(input: NotifyInput): Promise<void> {
   try {
@@ -131,6 +209,61 @@ export async function notify(input: NotifyInput): Promise<void> {
       (recipient) =>
         !input.recipientUid || recipient.uid === input.recipientUid,
     );
+    const configuredScope = notificationRecordScope[input.type];
+    const sourceDefinition = input.sourceCollection
+      ? getAdminResource(input.sourceCollection)
+      : null;
+    const recordScope = configuredScope
+      ? {
+          ...configuredScope,
+          collection:
+            sourceDefinition?.class === "B"
+              ? input.sourceCollection!
+              : configuredScope.collection,
+        }
+      : undefined;
+    if (
+      recordScope &&
+      recipients.some((recipient) => recipient.restrictedClassB)
+    ) {
+      const collectionName = getAdminCollectionName(recordScope.collection);
+      if (!collectionName) return;
+      let records: Record<string, unknown>[];
+      if (recordScope.lookupField) {
+        const snapshot = await db
+          .collection(collectionName)
+          .where(recordScope.lookupField, "==", input.referenceId ?? "")
+          .get();
+        records = snapshot.docs.map((doc) => doc.data());
+      } else {
+        const snapshot = await db
+          .collection(collectionName)
+          .doc(input.referenceId ?? "")
+          .get();
+        records = snapshot.exists ? [snapshot.data() ?? {}] : [];
+      }
+      recipients.splice(
+        0,
+        recipients.length,
+        ...recipients.filter(
+          (recipient) =>
+            !recipient.restrictedClassB ||
+            records.some((record) =>
+              requireScopedAccess(
+                {
+                  uid: recipient.uid,
+                  permissions: recipient.permissions,
+                  restrictedClassB: true,
+                },
+                recordScope.permissionBase,
+                record,
+                "ownerUid",
+                "B",
+              ),
+            ),
+        ),
+      );
+    }
     const unique = new Map(
       recipients.map((recipient) => [recipient.uid, recipient]),
     );
@@ -214,8 +347,19 @@ export async function notifyPublicForm(
 ): Promise<void> {
   try {
     const hour = new Date().toISOString().slice(0, 13);
+    const sourceCollectionByType: Partial<Record<NotificationTypeKey, string>> =
+      {
+        "admission.submitted": "admissionEnquiries",
+        "enquiry.submitted": "generalEnquiries",
+        "complaint.parent_submitted": "parentComplaints",
+        "complaint.student_submitted": "studentComplaints",
+        "career.application_submitted": "careerApplications",
+        "privacy.requested": "privacyRequests",
+      };
+    const sourceCollection = sourceCollectionByType[input.type];
     await notify({
       ...input,
+      sourceCollection,
       referenceId: input.submissionId,
       dedupeKey: `public:${input.type}:${input.submissionId}`,
       throttleKey: `public:${input.type}:${hour}`,

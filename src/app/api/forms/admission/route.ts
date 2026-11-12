@@ -5,30 +5,92 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendAdminFormNotification } from "@/lib/admin-email-notifications";
 import { getClientIp, sha256Hex } from "@/lib/server/request";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
-import { notifyPublicForm, notifyUploadFailure } from "@/lib/notifications/service";
+import {
+  notifyPublicForm,
+  notifyUploadFailure,
+} from "@/lib/notifications/service";
+import { getAdminCollectionName } from "@/lib/admin-resource-registry";
 
 export const runtime = "nodejs";
 
 const RATE_LIMIT = 5;
 const WINDOW_MS = 60 * 60 * 1000;
-const documentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar", "transferCertificate"] as const;
-const requiredDocumentFields = ["studentPhoto", "marksheet", "birthCertificate", "studentAadhaar", "fatherAadhaar", "motherAadhaar"] as const;
+const documentFields = [
+  "studentPhoto",
+  "marksheet",
+  "birthCertificate",
+  "studentAadhaar",
+  "fatherAadhaar",
+  "motherAadhaar",
+  "transferCertificate",
+] as const;
+const requiredDocumentFields = [
+  "studentPhoto",
+  "marksheet",
+  "birthCertificate",
+  "studentAadhaar",
+  "fatherAadhaar",
+  "motherAadhaar",
+] as const;
 
-type AdmissionAttachment = { kind: string; publicId: string; fileId: string; url: string; storageProvider: "imagekit"; resourceType: "image" | "raw"; format: string; originalName: string; contentType: string; size: number };
+type AdmissionAttachment = {
+  kind: string;
+  publicId: string;
+  fileId: string;
+  url: string;
+  storageProvider: "imagekit";
+  resourceType: "image" | "raw";
+  format: string;
+  originalName: string;
+  contentType: string;
+  size: number;
+};
 class InvalidAdmissionAttachment extends Error {}
-async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionAttachment> {
-  const formats: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png" };
+async function uploadAdmissionFile(
+  kind: string,
+  file: File,
+): Promise<AdmissionAttachment> {
+  const formats: Record<string, string> = {
+    "application/pdf": "pdf",
+    "image/jpeg": "jpg",
+    "image/png": "png",
+  };
   const format = formats[file.type];
   const photo = kind === "studentPhoto";
   const extension = file.name.split(".").pop()?.toLowerCase();
-  const matchingExtension = extension === format || (format === "jpg" && extension === "jpeg");
-  const safeName = file.name.length > 0 && file.name.length <= 180 && !/[\\/\u0000-\u001f\u007f]/.test(file.name) && file.name !== "." && file.name !== "..";
-  if (!format || !matchingExtension || !safeName || file.size <= 0 || file.size > 5 * 1024 * 1024 || (photo && !file.type.startsWith("image/"))) {
-    throw new InvalidAdmissionAttachment(`${kind} must be a clear JPG, PNG${photo ? " image" : " or PDF"} no larger than 5 MB.`);
+  const matchingExtension =
+    extension === format || (format === "jpg" && extension === "jpeg");
+  const safeName =
+    file.name.length > 0 &&
+    file.name.length <= 180 &&
+    !/[\\/\u0000-\u001f\u007f]/.test(file.name) &&
+    file.name !== "." &&
+    file.name !== "..";
+  if (
+    !format ||
+    !matchingExtension ||
+    !safeName ||
+    file.size <= 0 ||
+    file.size > 5 * 1024 * 1024 ||
+    (photo && !file.type.startsWith("image/"))
+  ) {
+    throw new InvalidAdmissionAttachment(
+      `${kind} must be a clear JPG, PNG${photo ? " image" : " or PDF"} no larger than 5 MB.`,
+    );
   }
   const buffer = Buffer.from(await file.arrayBuffer());
-  const valid = file.type === "application/pdf" ? buffer.subarray(0, 5).toString() === "%PDF-" : file.type === "image/jpeg" ? buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff : buffer.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
-  if (!valid) throw new InvalidAdmissionAttachment(`${kind} does not match the selected file type.`);
+  const valid =
+    file.type === "application/pdf"
+      ? buffer.subarray(0, 5).toString() === "%PDF-"
+      : file.type === "image/jpeg"
+        ? buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
+        : buffer
+            .subarray(0, 8)
+            .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  if (!valid)
+    throw new InvalidAdmissionAttachment(
+      `${kind} does not match the selected file type.`,
+    );
   const resourceType = file.type.startsWith("image/") ? "image" : "raw";
   try {
     const result = await uploadImageKitFile(
@@ -51,7 +113,12 @@ async function uploadAdmissionFile(kind: string, file: File): Promise<AdmissionA
     };
   } catch (error) {
     if (error instanceof ImageKitUploadError) throw error;
-    throw new ImageKitUploadError(503, error instanceof Error ? error.message : "ImageKit rejected the document upload.");
+    throw new ImageKitUploadError(
+      503,
+      error instanceof Error
+        ? error.message
+        : "ImageKit rejected the document upload.",
+    );
   }
 }
 
@@ -112,23 +179,35 @@ async function enforceRateLimit(ipHash: string): Promise<boolean> {
 }
 
 async function releaseRateLimit(ipHash: string): Promise<void> {
-  const ref = getFirebaseAdminFirestore().collection("admissionRateLimitsV2").doc(ipHash);
+  const ref = getFirebaseAdminFirestore()
+    .collection("admissionRateLimitsV2")
+    .doc(ipHash);
   await getFirebaseAdminFirestore().runTransaction(async (transaction) => {
     const snapshot = await transaction.get(ref);
     if (!snapshot.exists) return;
-    const count = typeof snapshot.data()?.count === "number" ? snapshot.data()!.count as number : 0;
-    if (count <= 1) transaction.update(ref, { count: 0, updatedAt: new Date() });
+    const count =
+      typeof snapshot.data()?.count === "number"
+        ? (snapshot.data()!.count as number)
+        : 0;
+    if (count <= 1)
+      transaction.update(ref, { count: 0, updatedAt: new Date() });
     else transaction.update(ref, { count: count - 1, updatedAt: new Date() });
   });
 }
 
-async function sendNotification(enquiry: Record<string, string>, attachmentNames: string[]): Promise<void> {
+async function sendNotification(
+  enquiry: Record<string, string>,
+  attachmentNames: string[],
+): Promise<void> {
   await sendAdminFormNotification({
     subject: "New admission application | Satyam International School",
     title: "New admission application",
     reference: enquiry["Enquiry ID"] ?? "",
     fields: enquiry,
-    notes: [`Documents received: ${attachmentNames.join(", ")}`, "Identity numbers and document files are available through the authorized admin submissions panel."],
+    notes: [
+      `Documents received: ${attachmentNames.join(", ")}`,
+      "Identity numbers and document files are available through the authorized admin submissions panel.",
+    ],
   });
 }
 
@@ -141,7 +220,10 @@ export async function POST(request: NextRequest) {
   const files = new Map<string, File>();
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 36 * 1024 * 1024)
-    return NextResponse.json({ error: "The application upload must be 35 MB or smaller." }, { status: 413 });
+    return NextResponse.json(
+      { error: "The application upload must be 35 MB or smaller." },
+      { status: 413 },
+    );
   try {
     if (request.headers.get("content-type")?.includes("multipart/form-data")) {
       const formData = await request.formData();
@@ -149,14 +231,23 @@ export async function POST(request: NextRequest) {
       for (const [key, value] of formData.entries()) {
         if (value instanceof File) {
           if (!key.startsWith("document_"))
-            return NextResponse.json({ error: "An unsupported file field was submitted." }, { status: 400 });
+            return NextResponse.json(
+              { error: "An unsupported file field was submitted." },
+              { status: 400 },
+            );
           const kind = key.slice("document_".length);
           if (!documentFields.includes(kind as (typeof documentFields)[number]))
-            return NextResponse.json({ error: "An unsupported document field was submitted." }, { status: 400 });
-          if (files.has(kind)) return NextResponse.json({ error: "Only one file per document field is allowed." }, { status: 400 });
+            return NextResponse.json(
+              { error: "An unsupported document field was submitted." },
+              { status: 400 },
+            );
+          if (files.has(kind))
+            return NextResponse.json(
+              { error: "Only one file per document field is allowed." },
+              { status: 400 },
+            );
           files.set(kind, value);
-        }
-        else if (typeof value === "string") payload[key] = value;
+        } else if (typeof value === "string") payload[key] = value;
       }
       body = payload;
     } else body = await request.json();
@@ -170,10 +261,23 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const unsupportedFile = [...files.keys()].find((key) => !documentFields.includes(key as (typeof documentFields)[number]));
-  if (unsupportedFile) return NextResponse.json({ error: "An unsupported document field was submitted." }, { status: 400 });
-  if (files.size > documentFields.length || [...files.values()].reduce((total, file) => total + file.size, 0) > 35 * 1024 * 1024)
-    return NextResponse.json({ error: "Upload no more than seven documents totaling 35 MB." }, { status: 413 });
+  const unsupportedFile = [...files.keys()].find(
+    (key) => !documentFields.includes(key as (typeof documentFields)[number]),
+  );
+  if (unsupportedFile)
+    return NextResponse.json(
+      { error: "An unsupported document field was submitted." },
+      { status: 400 },
+    );
+  if (
+    files.size > documentFields.length ||
+    [...files.values()].reduce((total, file) => total + file.size, 0) >
+      35 * 1024 * 1024
+  )
+    return NextResponse.json(
+      { error: "Upload no more than seven documents totaling 35 MB." },
+      { status: 413 },
+    );
 
   if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return NextResponse.json(
@@ -189,11 +293,17 @@ export async function POST(request: NextRequest) {
   }
   const turnstileToken =
     typeof payload.turnstileToken === "string" ? payload.turnstileToken : "";
-  const formPayload = Object.fromEntries(Object.entries(payload).filter(([key]) => key !== "turnstileToken"));
+  const formPayload = Object.fromEntries(
+    Object.entries(payload).filter(([key]) => key !== "turnstileToken"),
+  );
   const parsed = admissionEnquirySchema.safeParse(formPayload);
 
   if (!parsed.success) {
-    return validationErrorResponse(parsed.error, "Check the required fields and try again.", 400);
+    return validationErrorResponse(
+      parsed.error,
+      "Check the required fields and try again.",
+      400,
+    );
   }
 
   if (parsed.data.website !== "") {
@@ -203,8 +313,16 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const missingDocument = requiredDocumentFields.find((field) => !files.has(field));
-  if (missingDocument) return NextResponse.json({ error: `Upload the required ${missingDocument.replace(/([A-Z])/g, " $1").toLowerCase()} document.` }, { status: 400 });
+  const missingDocument = requiredDocumentFields.find(
+    (field) => !files.has(field),
+  );
+  if (missingDocument)
+    return NextResponse.json(
+      {
+        error: `Upload the required ${missingDocument.replace(/([A-Z])/g, " $1").toLowerCase()} document.`,
+      },
+      { status: 400 },
+    );
 
   if (!turnstileToken) {
     return NextResponse.json(
@@ -226,7 +344,7 @@ export async function POST(request: NextRequest) {
     }
 
     const production = process.env.NODE_ENV === "production";
-    const allowed = !production || await enforceRateLimit(ipHash);
+    const allowed = !production || (await enforceRateLimit(ipHash));
     if (!allowed) {
       return NextResponse.json(
         {
@@ -242,7 +360,8 @@ export async function POST(request: NextRequest) {
     void website;
     const db = getFirebaseAdminFirestore();
     const attachments: AdmissionAttachment[] = [];
-    for (const [kind, file] of files) attachments.push(await uploadAdmissionFile(kind, file));
+    for (const [kind, file] of files)
+      attachments.push(await uploadAdmissionFile(kind, file));
     const document = {
       ...enquiry,
       aadhaarNumber,
@@ -250,11 +369,19 @@ export async function POST(request: NextRequest) {
       attachments,
       status: "new",
       createdAt: new Date(),
+      createdBy: "public",
+      assignedToUid: [],
+      updatedAt: new Date(),
       hashedIp: ipHash,
     };
 
-    const saved = await db.collection("admissionEnquiries").add(document);
-    void notifyPublicForm({ type: "admission.submitted", submissionId: saved.id });
+    const saved = await db
+      .collection(getAdminCollectionName("admissionEnquiries")!)
+      .add(document);
+    void notifyPublicForm({
+      type: "admission.submitted",
+      submissionId: saved.id,
+    });
     rateLimitReserved = false;
 
     try {
@@ -273,7 +400,10 @@ export async function POST(request: NextRequest) {
         "Student Aadhaar": "Stored securely; view in authorized admin panel",
         PAN: "Stored securely; view in authorized admin panel",
       };
-      await sendNotification(notificationData, attachments.map((item) => item.originalName));
+      await sendNotification(
+        notificationData,
+        attachments.map((item) => item.originalName),
+      );
     } catch (emailError) {
       console.error(
         "Admission enquiry saved but notification email failed:",
@@ -290,14 +420,28 @@ export async function POST(request: NextRequest) {
       try {
         await releaseRateLimit(ipHash);
       } catch (releaseError) {
-        console.error("Could not release failed admission rate-limit reservation:", releaseError);
+        console.error(
+          "Could not release failed admission rate-limit reservation:",
+          releaseError,
+        );
       }
     }
-    if (error instanceof InvalidAdmissionAttachment) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof InvalidAdmissionAttachment)
+      return NextResponse.json({ error: error.message }, { status: 400 });
     if (error instanceof ImageKitUploadError) {
       void notifyUploadFailure("admission-attachment");
-      console.error("ImageKit admission document upload failed:", error.status, error.message);
-      return NextResponse.json({ error: "The document storage service is unavailable. Please retry with JPG, PNG, or PDF files, or contact the school office if the problem continues." }, { status: 503 });
+      console.error(
+        "ImageKit admission document upload failed:",
+        error.status,
+        error.message,
+      );
+      return NextResponse.json(
+        {
+          error:
+            "The document storage service is unavailable. Please retry with JPG, PNG, or PDF files, or contact the school office if the problem continues.",
+        },
+        { status: 503 },
+      );
     }
     console.error("Admission enquiry submission failed:", error);
     return NextResponse.json(

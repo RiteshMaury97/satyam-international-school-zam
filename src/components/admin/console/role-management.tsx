@@ -20,6 +20,7 @@ type ManagedRole = {
   name: string;
   description: string;
   permissions: AdminPermission[];
+  restrictAssignedCreated: boolean;
 };
 
 type ManagedUser = {
@@ -46,6 +47,7 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
   const [key, setKey] = useState("");
   const [description, setDescription] = useState("");
   const [permissions, setPermissions] = useState<AdminPermission[]>([]);
+  const [restrictAssignedCreated, setRestrictAssignedCreated] = useState(false);
   const [permissionSearch, setPermissionSearch] = useState("");
   const [uid, setUid] = useState("");
   const [newUserRoleIds, setNewUserRoleIds] = useState<string[]>([]);
@@ -101,6 +103,7 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
     setKey("");
     setDescription("");
     setPermissions([]);
+    setRestrictAssignedCreated(false);
     setError("");
     setNotice("");
   }
@@ -113,6 +116,7 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
     setKey(role.key);
     setDescription(role.description);
     setPermissions(role.permissions);
+    setRestrictAssignedCreated(role.restrictAssignedCreated === true);
     setError("");
     setNotice("");
   }
@@ -144,8 +148,8 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
     setError("");
     setNotice("");
     const roleData = selectedId
-      ? { id: selectedId, name, description, permissions }
-      : { key: key || name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), name, description, permissions };
+      ? { id: selectedId, name, description, permissions, restrictAssignedCreated }
+      : { key: key || name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""), name, description, permissions, restrictAssignedCreated };
     const parsed = selectedId ? adminRoleUpdateSchema.safeParse(roleData) : adminRoleInputSchema.safeParse(roleData);
     if (!parsed.success) {
       const nextErrors = zodFieldErrors(parsed.error);
@@ -364,6 +368,7 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
             <FormField label="Role name" htmlFor="name" required error={fieldErrors.name}><input id="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="For example, Content editor" className={inputClassName} /></FormField>
             <FormField label="Role key" htmlFor="key" required error={fieldErrors.key}><input id="key" value={key} onChange={(event) => setKey(event.target.value)} placeholder="content_editor" className={inputClassName} disabled={Boolean(selectedRole)} /></FormField>
             <FormField label="Description" htmlFor="description" error={fieldErrors.description}><input id="description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe what this role is responsible for" className={inputClassName} /></FormField>
+            <label className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm"><input type="checkbox" checked={restrictAssignedCreated} onChange={(event) => setRestrictAssignedCreated(event.target.checked)} className="mt-1" /><span><span className="font-semibold">Restrict class B work to assigned or created records</span><span className="block text-xs text-slate-600">When enabled, users in this role see only submissions and career records assigned to them or created by them. Existing role access remains module-wide by default.</span></span></label>
 
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-semibold">Search permissions<input value={permissionSearch} onChange={(event) => setPermissionSearch(event.target.value)} className={`${inputClassName} mt-1`} placeholder="Search by permission or action" /></label>
@@ -385,7 +390,7 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
                 return <fieldset key={module} className="rounded-xl border border-border p-3">
                   <legend className="px-1 text-sm font-bold text-text-primary">{module}</legend>
                   <label className="mb-2 inline-flex items-center gap-2 text-xs font-semibold"><input type="checkbox" checked={ids.every((id) => permissions.includes(id))} onChange={() => togglePermissionSet(ids)} className="accent-orange-600" />Select all in {module}</label>
-                  <div className="grid gap-2 sm:grid-cols-2">{items.map((item) => <label key={item.id} className="flex cursor-pointer items-start gap-2 rounded-lg bg-background-secondary p-2"><input type="checkbox" checked={permissions.includes(item.id)} onChange={() => togglePermission(item.id)} className="mt-1 accent-orange-600" /><span><span className="block text-xs font-semibold">{item.action}</span><span className="block text-[11px] text-text-muted">{item.description}</span></span></label>)}</div>
+                  <div className="grid gap-2 sm:grid-cols-2">{items.map((item) => <label key={item.id} className="flex cursor-pointer items-start gap-2 rounded-lg bg-background-secondary p-2"><input type="checkbox" checked={permissions.includes(item.id)} onChange={() => togglePermission(item.id)} className="mt-1 accent-orange-600" /><span><span className="block text-xs font-semibold">{item.action}</span><span className="block text-[11px] text-text-muted">{item.description}</span>{(item.id.endsWith(".all") || item.id === "workspace.viewAll" || item.id === "workspace.manageAll") && <span className="mt-1 block text-[11px] font-semibold text-amber-800">Lets this role see every user&apos;s data.</span>}</span></label>)}</div>
                 </fieldset>;
               })}
             </div>

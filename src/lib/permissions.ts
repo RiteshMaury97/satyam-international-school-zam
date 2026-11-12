@@ -1,4 +1,9 @@
 export const PERMISSIONS = {
+  workspace: {
+    viewOwn: "workspace.view.own",
+    viewAll: "workspace.viewAll",
+    manageAll: "workspace.manageAll",
+  },
   overview: { view: "overview.view" },
   submissions: {
     admission: {
@@ -25,6 +30,7 @@ export const PERMISSIONS = {
   },
   careers: {
     view: "careers.view",
+    reportsView: "careers.reports.view",
     manage: "careers.manage",
     applicationsView: "careers.applications.view",
   },
@@ -148,7 +154,9 @@ type PermissionValue<T> = T extends string
   : T extends object
     ? PermissionValue<T[keyof T]>
     : never;
-export type Permission = PermissionValue<typeof PERMISSIONS>;
+type ScopePermission =
+  `${string}.${"view" | "edit" | "delete"}.${"own" | "all"}`;
+export type Permission = PermissionValue<typeof PERMISSIONS> | ScopePermission;
 
 export type PermissionDefinition = {
   id: Permission;
@@ -171,7 +179,27 @@ function humanize(value: string): string {
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export const ALL_PERMISSIONS = permissionIds(PERMISSIONS) as Permission[];
+const legacyPermissionIds = permissionIds(PERMISSIONS);
+const scopeModuleBases = [
+  ...new Set(
+    legacyPermissionIds
+      .filter((id) => !id.startsWith("workspace.") && id.split(".").length >= 2)
+      .map((id) => id.split(".").slice(0, -1).join(".")),
+  ),
+];
+const scopePermissionIds = scopeModuleBases.flatMap((module) =>
+  ["view", "edit", "delete"].flatMap((action) => [
+    `${module}.${action}.own`,
+    `${module}.${action}.all`,
+  ]),
+);
+export const ALL_PERMISSIONS = [
+  ...new Set([...legacyPermissionIds, ...scopePermissionIds]),
+] as Permission[];
+export const OWN_SCOPE_PERMISSIONS = [
+  ...scopePermissionIds.filter((id) => id.endsWith(".own")),
+  "workspace.view.own",
+] as Permission[];
 export const PERMISSION_CATALOG: PermissionDefinition[] = ALL_PERMISSIONS.map(
   (id) => {
     const parts = id.split(".");
@@ -218,7 +246,8 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       (permission) =>
         !permission.startsWith("roles.") &&
         !permission.startsWith("notifications.settings") &&
-        !permission.startsWith("activity."),
+        !permission.startsWith("activity.") &&
+        permission !== "workspace.manageAll",
     ),
   },
   principal: {
@@ -230,6 +259,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "submissions.complaints.view",
       "submissions.complaints.resolve",
       "careers.view",
+      "careers.reports.view",
       "cbseNotices.view",
       "notices.view",
       "calendar.view",
@@ -242,6 +272,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "academics.modelPapers.view",
       "disclosure.view",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
   admissions_officer: {
@@ -253,6 +284,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "submissions.admission.manage",
       "submissions.admission.export",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
   front_office: {
@@ -265,6 +297,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "submissions.complaints.view",
       "submissions.complaints.resolve",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
   academic_coordinator: {
@@ -277,6 +310,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "masterData.view",
       "masterData.manage",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
   hr_manager: {
@@ -287,9 +321,11 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "careers.view",
       "careers.manage",
       "careers.applications.view",
+      "careers.reports.view",
       "staff.view",
       "staff.manage",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
   content_editor: {
@@ -319,6 +355,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "pages.view",
       "pages.edit",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
   teacher: {
@@ -330,6 +367,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "academics.modelPapers.view",
       "academics.cbseSyllabus.view",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
   data_privacy_officer: {
@@ -341,9 +379,39 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "submissions.privacy.resolve",
       "submissions.privacy.export",
       "notifications.view",
+      ...OWN_SCOPE_PERMISSIONS,
     ],
   },
 };
+
+export function ownScopePermissionsForRole(
+  permissions: readonly Permission[],
+): Permission[] {
+  const normalized = normalizePermissions(permissions);
+  const derived = scopeModuleBases.flatMap((module) =>
+    ["view", "edit", "delete"].flatMap((action) =>
+      normalized.includes(`${module}.${action}` as Permission) ||
+      normalized.includes(`${module}.manage` as Permission)
+        ? [`${module}.${action}.own` as Permission]
+        : [],
+    ),
+  );
+  return [...new Set([...derived, "workspace.view.own"])] as Permission[];
+}
+
+for (const [roleKey, role] of Object.entries(SYSTEM_ROLE_DEFAULTS)) {
+  if (roleKey === "super_admin" || roleKey === "admin") continue;
+  const legacy = role.permissions.filter(
+    (permission) =>
+      !permission.endsWith(".own") &&
+      !permission.endsWith(".all") &&
+      permission !== "workspace.viewAll" &&
+      permission !== "workspace.manageAll",
+  );
+  role.permissions = [
+    ...new Set([...legacy, ...ownScopePermissionsForRole(legacy)]),
+  ];
+}
 
 export const LEGACY_PERMISSION_MAP: Record<string, Permission[]> = {
   overview: ["overview.view"],
@@ -478,4 +546,19 @@ export function canAll(
   permissions: readonly Permission[],
 ): boolean {
   return permissions.every((permission) => can(user, permission));
+}
+
+export function canGrantGlobalScopePermissions(
+  isSuperadmin: boolean,
+  permissions: readonly string[],
+): boolean {
+  return (
+    isSuperadmin ||
+    !permissions.some(
+      (permission) =>
+        permission.endsWith(".all") ||
+        permission === "workspace.viewAll" ||
+        permission === "workspace.manageAll",
+    )
+  );
 }
