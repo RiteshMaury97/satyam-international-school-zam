@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
       { status: 425 },
     );
   if (validCronSecret(request)) return run("cron");
-  const authorization = await authorizeAdminPermission("cbseNotices");
+  const authorization = await authorizeAdminPermission("cbseNotices.create");
   if ("status" in authorization)
     return NextResponse.json(
       { error: authorization.error },

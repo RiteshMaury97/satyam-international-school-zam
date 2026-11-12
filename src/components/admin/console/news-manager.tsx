@@ -33,9 +33,15 @@ function isScheduled(item: RecordData) {
   return item.published === true && typeof item.date === "string" && item.date > localDate();
 }
 
-export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<void> }) {
+export function NewsManager({ onSaved, canCreate = true, canEdit = true, canDelete = true, canPublish = true }: {
+  onSaved: (type: string) => Promise<void>;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canPublish?: boolean;
+}) {
   const [items, setItems] = useState<RecordData[]>([]);
-  const [view, setView] = useState<View>("create");
+  const [view, setView] = useState<View>(canCreate ? "create" : "all");
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(localDate());
@@ -101,6 +107,7 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
   }
 
   function edit(item: RecordData) {
+    if (!canEdit) return;
     setId(String(item.id)); setTitle(String(item.title ?? ""));
     setDate(String(item.date ?? ""));
     setClassName(String(item.className ?? "All Classes"));
@@ -114,6 +121,7 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
   }
 
   async function save() {
+    if (id ? !canEdit : !canCreate) return;
     if (!title.trim() || !date || !category || !body.trim()) {
       setError("Enter a title, date, category, and notice details before saving.");
       return;
@@ -132,8 +140,8 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
     try {
       await api("/api/admin/notices", { method: "POST", body: JSON.stringify({
         id, type: "School", title: title.trim(), date, category, className, session, summary: summary.trim(), body: body.trim(),
-        documentUrl, documentName, documentMode, published, pinned, archived: false,
-        status: published ? (date > localDate() ? "scheduled" : "published") : "draft",
+        documentUrl, documentName, documentMode, published: canPublish ? published : Boolean(id && published), pinned, archived: false,
+        status: (canPublish ? published : Boolean(id && published)) ? (date > localDate() ? "scheduled" : "published") : "draft",
       }) });
       await onSaved("calendar");
       setNotice(id ? "School notice updated." : "School notice created.");
@@ -144,6 +152,7 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
   }
 
   async function setArchived(item: RecordData, archived: boolean) {
+    if (!canEdit) return;
     setError("");
     try {
       await api("/api/admin/notices", { method: "POST", body: JSON.stringify({ id: item.id, type: "School", archived }) });
@@ -154,6 +163,7 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
   }
 
   async function deleteNotice(item: RecordData) {
+    if (!canDelete) return;
     const noticeId = String(item.id ?? "");
     // Keep the existing native confirmation before deleting a notice.
     // eslint-disable-next-line no-alert
@@ -170,7 +180,7 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
   }
 
   const tabs: { id: View; label: string; count?: number }[] = [
-    { id: "create", label: "Create Notice" },
+    ...((canCreate || canEdit) ? [{ id: "create" as const, label: canCreate ? "Create Notice" : "Edit Notice" }] : []),
     { id: "all", label: "All Notices", count: items.filter((item) => item.archived !== true).length },
     { id: "scheduled", label: "Scheduled", count: items.filter((item) => item.archived !== true && isScheduled(item)).length },
     { id: "archived", label: "Archived", count: items.filter((item) => item.archived === true).length },
@@ -185,10 +195,10 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
       </header>
 
       <nav aria-label="School notice sections" className="mb-7 grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white p-1 sm:grid-cols-4">
-        {tabs.map((tab) => <Button variant="custom" key={tab.id} type="button" onClick={() => { setView(tab.id); setError(""); setNotice(""); }} className={`min-h-12 rounded-xl px-3 text-sm font-bold transition ${view === tab.id ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:bg-orange-50 hover:text-orange-800"}`}>{tab.label}{tab.count !== undefined && <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${view === tab.id ? "bg-white/20" : "bg-slate-100"}`}>{tab.count}</span>}</Button>)}
+        {tabs.filter((tab) => tab.id !== "create" || canCreate || canEdit).map((tab) => <Button variant="custom" key={tab.id} type="button" onClick={() => { setView(tab.id); setError(""); setNotice(""); }} className={`min-h-12 rounded-xl px-3 text-sm font-bold transition ${view === tab.id ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:bg-orange-50 hover:text-orange-800"}`}>{tab.label}{tab.count !== undefined && <span className={`ml-2 rounded-full px-2 py-0.5 text-xs ${view === tab.id ? "bg-white/20" : "bg-slate-100"}`}>{tab.count}</span>}</Button>)}
       </nav>
 
-      {view === "create" ? <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-[0_15px_45px_-35px_rgba(15,23,42,.55)] sm:p-7">
+      {view === "create" && (canCreate || (id && canEdit)) ? <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-[0_15px_45px_-35px_rgba(15,23,42,.55)] sm:p-7">
         <div className="mb-6"><p className="mb-1 text-xs font-bold uppercase tracking-[0.16em] text-orange-700">School Notice Board</p><h2 className="m-0 text-2xl font-bold text-[#111b46]">{id ? "Edit School Notice" : "Write a School Notice"}</h2><p className="mb-0 mt-2 max-w-2xl text-sm leading-6 text-slate-600">Publish official school announcements with a date and an optional downloadable PDF. School notices appear separately from official CBSE notices.</p></div>
         <div className="space-y-5">
           <label className="block text-sm font-bold text-slate-900">Notice Title <span className="text-red-600">*</span><input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter a clear and short notice title" className={inputClass} /></label>
@@ -210,14 +220,14 @@ export function NewsManager({ onSaved }: { onSaved: (type: string) => Promise<vo
             </div>
             {documentMode === "upload" ? <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0 flex-1"><FileUpload folder="sis-school/notices" accept="application/pdf,.pdf" maxBytes={10 * 1024 * 1024} compact onUploaded={(asset) => { setDocumentUrl(asset.secure_url); setDocumentName(asset.original_filename || "Notice document.pdf"); setDocumentMode("upload"); }} /></div>{documentName && <span className="max-w-56 truncate text-xs font-semibold text-green-700">Attached: {documentName}</span>}{documentUrl && <Button variant="custom" type="button" onClick={() => { setDocumentUrl(""); setDocumentName(""); }} className="text-sm font-semibold text-red-700 underline">Remove file</Button>}</div> : <div className="grid gap-3 sm:grid-cols-[1fr_0.7fr]"><label className="block text-sm font-semibold text-slate-800">Document URL<input type="url" value={documentUrl} onChange={(event) => setDocumentUrl(event.target.value)} placeholder="https://example.com/document.pdf" className={inputClass} /></label><label className="block text-sm font-semibold text-slate-800">Link label <span className="font-normal text-slate-500">(optional)</span><input value={documentName} onChange={(event) => setDocumentName(event.target.value)} placeholder="Open document" className={inputClass} /></label></div>}
           </div>
-          <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 text-sm"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Publish this school notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">{date > localDate() ? "It will appear on the public notice board on its notice date." : "It will be visible on the website notice board after saving."}</span></span></label>
+          {canPublish && <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 text-sm"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Publish this school notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">{date > localDate() ? "It will appear on the public notice board on its notice date." : "It will be visible on the website notice board after saving."}</span></span></label>}
           <label className="flex cursor-pointer items-start gap-3 rounded-xl bg-orange-50 p-4 text-sm"><input type="checkbox" checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Pin as an important notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">Pinned notices are highlighted and appear before other notices.</span></span></label>
           {error && <p role="alert" className="m-0 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}{notice && <p role="status" className="m-0 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</p>}
           {showPreview && <article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">School</span>{category && <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">{category}</span>}<time className="text-xs text-slate-500">{date}</time></div><h3 className="mt-3 text-xl font-bold text-[#111b46]">{title || "Notice title preview"}</h3>{summary && <p className="mt-2 text-sm text-slate-600">{summary}</p>}<p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{body || "Notice details preview"}</p>{documentUrl && <p className="mt-3 text-sm font-semibold text-orange-700">Document: {documentName || "Open document"}</p>}</article>}
-          <div className="flex flex-wrap gap-3"><Button type="button" disabled={saving} onClick={() => void save()} className="min-h-12 px-6">{saving ? "Saving…" : id ? "Update School Notice" : "Create School Notice"}</Button><Button variant="custom" type="button" onClick={() => setShowPreview((shown) => !shown)} className="min-h-12 rounded-xl border border-orange-500 px-5 font-bold text-orange-700 hover:bg-orange-50">{showPreview ? "Hide Preview" : "Preview"}</Button>{id && <Button variant="custom" type="button" onClick={resetForm} className="min-h-12 rounded-xl px-4 text-sm font-semibold text-slate-600 underline">Cancel edit</Button>}</div>
+          <div className="flex flex-wrap gap-3">{(id ? canEdit : canCreate) && <Button type="button" disabled={saving} onClick={() => void save()} className="min-h-12 px-6">{saving ? "Saving…" : id ? "Update School Notice" : "Create School Notice"}</Button>}<Button variant="custom" type="button" onClick={() => setShowPreview((shown) => !shown)} className="min-h-12 rounded-xl border border-orange-500 px-5 font-bold text-orange-700 hover:bg-orange-50">{showPreview ? "Hide Preview" : "Preview"}</Button>{id && <Button variant="custom" type="button" onClick={() => { resetForm(); setView("all"); }} className="min-h-12 rounded-xl px-4 text-sm font-semibold text-slate-600 underline">Cancel edit</Button>}</div>
         </div>
       </section> : <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm sm:p-7">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="m-0 text-2xl font-bold text-[#111b46]">{tabs.find((tab) => tab.id === view)?.label}</h2><p className="mb-0 mt-1 text-sm text-slate-600">Browse and manage school published notices.</p></div><Button type="button" onClick={() => { resetForm(); setView("create"); }}>Create Notice</Button></div>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="m-0 text-2xl font-bold text-[#111b46]">{tabs.find((tab) => tab.id === view)?.label}</h2><p className="mb-0 mt-1 text-sm text-slate-600">Browse school notices.</p></div>{canCreate && <Button type="button" onClick={() => { resetForm(); setView("create"); }}>Create Notice</Button>}</div>
         <FilterBar className="mb-5 rounded-xl border border-orange-200 p-3">
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
             <SearchInput className="lg:col-span-1" label="Search notices" value={search} onChange={setSearch} placeholder="Search title, notice, keyword or tag" />

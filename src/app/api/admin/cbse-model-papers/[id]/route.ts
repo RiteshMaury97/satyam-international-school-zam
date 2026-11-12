@@ -10,8 +10,8 @@ import {
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 
-async function authorize() {
-  const result = await authorizeAdminPermission("academics");
+async function authorize(permission: "academics.modelPapers.edit" | "academics.modelPapers.delete" | "academics.modelPapers.publish") {
+  const result = await authorizeAdminPermission(permission);
   return "status" in result
     ? NextResponse.json({ error: result.error }, { status: result.status })
     : null;
@@ -31,15 +31,13 @@ function errorResponse(error: unknown) {
 }
 
 export async function PATCH(request: NextRequest, { params }: Context) {
-  const denied = await authorize();
+  let body: { action?: string; isPublished?: boolean; data?: unknown };
+  try { body = (await request.json()) as { action?: string; isPublished?: boolean; data?: unknown }; }
+  catch { return errorResponse(new ModelPaperError("Enter valid paper update details.")); }
+  const denied = await authorize(body.action === "publish" || body.action === "unpublish" ? "academics.modelPapers.publish" : "academics.modelPapers.edit");
   if (denied) return denied;
   try {
     const { id } = await params;
-    const body = (await request.json()) as {
-      action?: string;
-      isPublished?: boolean;
-      data?: unknown;
-    };
     if (body.action === "publish" || body.action === "unpublish") {
       await setModelPaperPublished(id, body.action === "publish");
       return NextResponse.json({ updated: true });
@@ -54,7 +52,7 @@ export async function PATCH(request: NextRequest, { params }: Context) {
 }
 
 export async function DELETE(_request: NextRequest, { params }: Context) {
-  const denied = await authorize();
+  const denied = await authorize("academics.modelPapers.delete");
   if (denied) return denied;
   try {
     await deleteModelPaper((await params).id);

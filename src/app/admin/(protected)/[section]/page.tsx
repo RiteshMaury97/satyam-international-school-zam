@@ -2,25 +2,25 @@ import { notFound, redirect } from "next/navigation";
 import { AdminConsole } from "@/components/admin/admin-console";
 import { getAdminAccess } from "@/lib/admin-rbac";
 import { verifyAdminSession } from "@/lib/admin-auth";
-import type { AdminPermission } from "@/lib/admin-permissions";
+import { ALL_PERMISSIONS, type Permission } from "@/lib/permissions";
 import type { Tab } from "@/components/admin/console/shared";
 
 const sections: Record<
   string,
-  { tab: Tab; permission?: AdminPermission; superadmin?: boolean }
+  { tab: Tab; permissions?: Permission[]; superadmin?: boolean }
 > = {
-  submissions: { tab: "submissions", permission: "submissions" },
-  careers: { tab: "careers", permission: "careers" },
-  "cbse-notices": { tab: "cbseNotices", permission: "cbseNotices" },
-  settings: { tab: "settings", permission: "settings" },
-  news: { tab: "news", permission: "calendar" },
-  "calendar-notices": { tab: "calendar", permission: "calendar" },
-  "school-calendar": { tab: "calendar", permission: "calendar" },
-  uploads: { tab: "uploads", permission: "uploads" },
-  gallery: { tab: "gallery", permission: "gallery" },
-  staff: { tab: "staff", permission: "staff" },
-  academics: { tab: "academics", permission: "academics" },
-  "master-data": { tab: "masterData", permission: "academics" },
+  submissions: { tab: "submissions", permissions: ["submissions.admission.view", "submissions.enquiries.view", "submissions.complaints.view", "submissions.privacy.view"] },
+  careers: { tab: "careers", permissions: ["careers.view", "careers.manage", "careers.applications.view"] },
+  "cbse-notices": { tab: "cbseNotices", permissions: ["cbseNotices.view", "cbseNotices.create", "cbseNotices.edit", "cbseNotices.delete", "cbseNotices.publish"] },
+  settings: { tab: "settings", permissions: ["settings.view", "settings.manage"] },
+  news: { tab: "news", permissions: ["notices.view"] },
+  "calendar-notices": { tab: "calendar", permissions: ["calendar.view", "calendar.create", "calendar.edit", "calendar.delete", "calendar.publish", "calendar.manage"] },
+  "school-calendar": { tab: "calendar", permissions: ["calendar.view", "calendar.create", "calendar.edit", "calendar.delete", "calendar.publish", "calendar.manage"] },
+  uploads: { tab: "uploads", permissions: ["uploads.view", "uploads.manage"] },
+  gallery: { tab: "gallery", permissions: ["gallery.view", "gallery.create", "gallery.edit", "gallery.delete", "gallery.publish", "gallery.manage"] },
+  staff: { tab: "staff", permissions: ["staff.view", "staff.manage"] },
+  academics: { tab: "academics", permissions: ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics.")) },
+  "master-data": { tab: "masterData", permissions: ["masterData.view", "masterData.manage"] },
   roles: { tab: "roles", superadmin: true },
 };
 
@@ -38,9 +38,9 @@ export default async function AdminSectionPage({
   const access = await getAdminAccess(admin);
   if (config.superadmin && !access.superadmin) redirect("/403");
   if (
-    config.permission &&
+    config.permissions &&
     !access.superadmin &&
-    !access.permissions.includes(config.permission)
+    !config.permissions.some((permission) => access.permissions.includes(permission))
   )
     redirect("/403");
 

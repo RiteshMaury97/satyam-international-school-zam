@@ -25,7 +25,7 @@ async function count(query: Query) {
 }
 
 export async function GET(request: NextRequest) {
-  const authorization = await authorizeAdminPermission("cbseNotices");
+  const authorization = await authorizeAdminPermission("cbseNotices.view");
   if ("status" in authorization)
     return NextResponse.json(
       { error: authorization.error },
@@ -103,12 +103,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const authorization = await authorizeAdminPermission("cbseNotices");
-  if ("status" in authorization)
-    return NextResponse.json(
-      { error: authorization.error },
-      { status: authorization.status },
-    );
   let body: unknown;
   try {
     body = await readBoundedJson(request);
@@ -141,6 +135,8 @@ export async function PATCH(request: NextRequest) {
       { status: 400 },
     );
   const edited = parsed.data;
+  const authorization = await authorizeAdminPermission("cbseNotices.edit");
+  if ("status" in authorization) return NextResponse.json({ error: authorization.error }, { status: authorization.status });
   const ref = getFirebaseAdminFirestore()
     .collection(COLLECTION)
     .doc(input.id as string);
@@ -152,6 +148,10 @@ export async function PATCH(request: NextRequest) {
         { status: 404 },
       );
     const current = snapshot.data() ?? {};
+    if (current.status !== edited.status && (current.status === "published" || edited.status === "published" || edited.status === "unpublished")) {
+      const publishAuthorization = await authorizeAdminPermission("cbseNotices.publish");
+      if ("status" in publishAuthorization) return NextResponse.json({ error: publishAuthorization.error }, { status: publishAuthorization.status });
+    }
     const sourceTag = current.isAutomatic === true ? "CBSE" : "School";
     const tags = [
       sourceTag,
@@ -230,7 +230,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const authorization = await authorizeAdminPermission("cbseNotices");
+  const authorization = await authorizeAdminPermission("cbseNotices.delete");
   if ("status" in authorization)
     return NextResponse.json(
       { error: authorization.error },

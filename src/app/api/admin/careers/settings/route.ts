@@ -8,7 +8,7 @@ import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function GET() {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const doc = await getFirebaseAdminFirestore()
@@ -25,7 +25,7 @@ export async function GET() {
 });
 }
 export async function PATCH(request: NextRequest) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   let body: unknown;

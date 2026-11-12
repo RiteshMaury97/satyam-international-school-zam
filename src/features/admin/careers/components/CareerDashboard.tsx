@@ -11,9 +11,9 @@ import { zodFieldErrors } from "@/lib/validation/api-errors";
 import { readValidationFailure } from "@/lib/validation/client-errors";
 
 type Tab = "overview" | "vacancies" | "applications" | "interviews" | "reports" | "settings";
-export function CareerManagement() {
-  const [tab, setTab] = useState<Tab>("overview");
-  const tabs: { id: Tab; label: string }[] = [
+export function CareerManagement({ canManage, canViewApplications }: { canManage: boolean; canViewApplications: boolean }) {
+  const [tab, setTab] = useState<Tab>(canManage ? "overview" : "applications");
+  const allTabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "Dashboard" },
     { id: "vacancies", label: "Vacancies" },
     { id: "applications", label: "Applications" },
@@ -21,6 +21,9 @@ export function CareerManagement() {
     { id: "reports", label: "Reports" },
     { id: "settings", label: "Settings" },
   ];
+  const tabs = allTabs.filter((item) =>
+    item.id === "applications" ? canViewApplications : canManage,
+  );
   return (
     <section className="space-y-5">
       <header>
@@ -50,12 +53,12 @@ export function CareerManagement() {
           </button>
         ))}
       </nav>
-      {tab === "overview" && <Overview />}
-      {tab === "vacancies" && <VacanciesTab />}
-      {tab === "applications" && <ApplicationsTab />}
-      {tab === "interviews" && <InterviewsTab />}
-      {tab === "reports" && <ReportsTab />}
-      {tab === "settings" && <RecruitmentSettings />}
+      {tab === "overview" && canManage && <Overview />}
+      {tab === "vacancies" && canManage && <VacanciesTab />}
+      {tab === "applications" && canViewApplications && <ApplicationsTab canManage={canManage} />}
+      {tab === "interviews" && canManage && <InterviewsTab />}
+      {tab === "reports" && canManage && <ReportsTab />}
+      {tab === "settings" && canManage && <RecruitmentSettings />}
     </section>
   );
 }

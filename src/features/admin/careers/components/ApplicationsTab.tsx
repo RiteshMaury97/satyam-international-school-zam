@@ -9,7 +9,7 @@ import { Pagination } from "@/components/shared/ui/Pagination";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { Button } from "@/components/shared/ui/Button";
 
-export function ApplicationsTab() {
+export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
   const [apps, setApps] = useState<CareerApplication[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
@@ -99,6 +99,7 @@ export function ApplicationsTab() {
             key={app.id}
             application={app}
             onRefresh={() => void load()}
+            canManage={canManage}
           />
         ))}
         {apps.length === 0 && (

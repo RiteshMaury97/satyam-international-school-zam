@@ -6,7 +6,7 @@ import { careerEvaluationRequestSchema } from "@/lib/validation/admin-careers";
 
 export const runtime = "nodejs";
 export async function POST(request: NextRequest) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
 import {
   getFirebaseAdminAuth,
   getFirebaseAdminFirestore,
@@ -34,19 +35,23 @@ export async function POST(request: NextRequest) {
       "Check administrator details.",
       400,
     );
-  const { email, displayName, roleId } = parsed.data;
+  const { email, displayName, roleIds } = parsed.data;
 
   const auth = getFirebaseAdminAuth();
-  const roleRef = getFirebaseAdminFirestore()
-    .collection("adminRoles")
-    .doc(roleId);
-  const roleSnapshot = await roleRef.get();
-  if (!roleSnapshot.exists)
+  const db = getFirebaseAdminFirestore();
+  const roleSnapshots = await Promise.all(roleIds.map(async (roleId) => {
+    const role = await db.collection("roles").doc(roleId).get();
+    if (role.exists) return role;
+    return db.collection("adminRoles").doc(roleId).get();
+  }));
+  if (roleSnapshots.some((role) => !role.exists))
     return NextResponse.json(
-      { error: "That role was not found." },
+      { error: "One or more selected roles were not found." },
       { status: 404 },
     );
-  const roleName = String(roleSnapshot.data()?.name ?? "Administrator");
+  const roleNames = roleSnapshots.map((role) => String(role.data()?.name ?? "Administrator"));
+  if (roleSnapshots.some((role) => role.id === "super_admin" || role.data()?.key === "super_admin"))
+    return NextResponse.json({ error: "The super-admin role cannot be assigned to a new account." }, { status: 403 });
   let uid: string | null = null;
   try {
     const user = await auth.createUser({
@@ -56,7 +61,18 @@ export async function POST(request: NextRequest) {
       disabled: false,
     });
     uid = user.uid;
-    await auth.setCustomUserClaims(uid, { admin: true, roleId });
+    await auth.setCustomUserClaims(uid, { admin: true, roleIds, ...(roleIds.length === 1 ? { roleId: roleIds[0] } : {}), permissionVersion: 1 });
+    await db.collection("users").doc(uid).set({
+      email,
+      displayName,
+      roleIds,
+      extraPermissions: [],
+      deniedPermissions: [],
+      isActive: true,
+      createdAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+      createdBy: authorization.admin.uid,
+    }, { merge: true });
     const siteOrigin = (
       process.env.NEXT_PUBLIC_SITE_URL || "https://sischool.in"
     ).replace(/\/$/, "");
@@ -66,24 +82,25 @@ export async function POST(request: NextRequest) {
     await sendAdminInvitationEmail({
       to: email,
       name: displayName,
-      role: roleName,
+      role: roleNames.join(", "),
       resetLink,
     });
     await auditAdminAction(authorization.admin, "user.created", uid, {
       email,
-      roleId,
-      roleName,
+      roleIds: roleIds.join(","),
+      roleNames: roleNames.join(","),
     });
     return NextResponse.json(
       {
         created: true,
-        user: { uid, email, displayName, roleId, roleName },
+        user: { uid, email, displayName, roleIds, roleNames },
         invitationSent: true,
       },
       { status: 201 },
     );
   } catch (error) {
-    if (uid)
+    if (uid) {
+      await db.collection("users").doc(uid).delete().catch(() => undefined);
       await auth
         .deleteUser(uid)
         .catch((cleanupError) =>
@@ -92,6 +109,7 @@ export async function POST(request: NextRequest) {
             cleanupError,
           ),
         );
+    }
     const code =
       typeof error === "object" && error !== null && "code" in error
         ? String(error.code)

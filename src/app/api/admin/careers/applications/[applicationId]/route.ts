@@ -12,7 +12,7 @@ export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ applicationId: string }> },
 ) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.applications.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).applicationId });
@@ -73,7 +73,7 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ applicationId: string }> },
 ) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).applicationId });

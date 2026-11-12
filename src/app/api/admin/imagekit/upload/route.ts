@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { authorizeAnyAdminPermission } from "@/lib/admin-rbac";
 import { uploadImageKitFile } from "@/lib/imagekit";
 import {
   CBSE_DOCUMENT_MAX_BYTES,
@@ -64,14 +64,18 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
 
-  const permission = folder === "sis-school/notices"
-    ? "calendar"
-    : folder === "sis-school/teachers"
-      ? "academics"
-      : isCbseDocument
-        ? "academics"
-      : "uploads";
-  const authorization = await authorizeAdminPermission(permission);
+  const permissions = folder === "sis-school/notices"
+    ? ["notices.create", "notices.edit"] as const
+    : folder === "sis-school/staff"
+      ? ["staff.manage"] as const
+      : folder === "sis-school/teachers"
+        ? ["academics.teachers.create", "academics.teachers.edit", "academics.teachers.manage"] as const
+        : isCbseDocument
+          ? ["academics.cbseCurriculum.create", "academics.cbseCurriculum.edit", "academics.cbseCurriculum.manage", "academics.cbseSyllabus.create", "academics.cbseSyllabus.edit", "academics.cbseSyllabus.manage"] as const
+          : folder === "sis-school/images"
+            ? ["uploads.manage", "gallery.create", "gallery.edit", "gallery.manage"] as const
+            : ["uploads.manage"] as const;
+  const authorization = await authorizeAnyAdminPermission(permissions);
   if ("status" in authorization)
     return NextResponse.json(
       { error: authorization.error },

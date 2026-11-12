@@ -10,11 +10,19 @@ export function JsonRecordManager({
   title,
   fields,
   onSaved,
+  canCreate = true,
+  canEdit = true,
+  canDelete = true,
+  canPublish = true,
 }: {
   resource: string;
   title: string;
   fields: string[];
   onSaved: (type: string) => Promise<void>;
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canPublish?: boolean;
 }) {
   const [items, setItems] = useState<RecordData[]>([]);
   const [id, setId] = useState("");
@@ -47,8 +55,8 @@ export function JsonRecordManager({
 
   function choose(item: RecordData) {
     setId(String(item.id));
-    setRecord(
-      Object.fromEntries(
+    setRecord({
+      ...Object.fromEntries(
         fields.map((field) => [
           field,
           field === "photosJson"
@@ -56,7 +64,9 @@ export function JsonRecordManager({
             : (item[field] ?? ""),
         ]),
       ),
-    );
+      status: item.status ?? (item.published === true ? "published" : "draft"),
+      published: item.published === true,
+    });
     setNotice("");
     setError("");
   }
@@ -69,8 +79,8 @@ export function JsonRecordManager({
       const values: RecordData = {
         ...record,
         id,
-        status: "published",
-        published: true,
+        status: canPublish ? "published" : String(record.status ?? "draft"),
+        published: canPublish || record.published === true,
       };
       await api(`/api/admin/${resource}`, {
         method: "POST",
@@ -124,8 +134,8 @@ export function JsonRecordManager({
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
-      <div className="space-y-4">
-        {resource === "staff" && (
+      {(canCreate || canEdit) && <div className="space-y-4">
+        {resource === "staff" && (canCreate || canEdit) && (
           <FileUpload
             folder="sis-school/staff"
             accept="image/*"
@@ -148,6 +158,7 @@ export function JsonRecordManager({
               <textarea
                 rows={4}
                 value={String(record[field] ?? "")}
+                disabled={id ? !canEdit : !canCreate}
                 onChange={(e) =>
                   setRecord((current) => ({
                     ...current,
@@ -162,6 +173,7 @@ export function JsonRecordManager({
                   field === "order" || field === "bytes" ? "number" : "text"
                 }
                 value={String(record[field] ?? "")}
+                disabled={id ? !canEdit : !canCreate}
                 onChange={(e) =>
                   setRecord((current) => ({
                     ...current,
@@ -190,12 +202,12 @@ export function JsonRecordManager({
           <Button
             type="button"
             onClick={() => void save()}
-            disabled={saving}
+            disabled={saving || (id ? !canEdit : !canCreate)}
             className=""
           >
             {saving ? "Saving..." : id ? "Update record" : "Create record"}
           </Button>
-          {id && (
+          {id && canDelete && (
             <Button
               type="button"
               onClick={() => void remove()}
@@ -207,7 +219,7 @@ export function JsonRecordManager({
             </Button>
           )}
         </div>
-      </div>
+      </div>}
       <div>
         <h3 className="mb-3 font-semibold">Existing {title.toLowerCase()}</h3>
         {loading ? (
@@ -220,7 +232,7 @@ export function JsonRecordManager({
         ) : (
           <div className="space-y-2">
             {items.map((item) => (
-              <button
+              canEdit ? <button
                 key={String(item.id)}
                 type="button"
                 onClick={() => choose(item)}
@@ -232,7 +244,10 @@ export function JsonRecordManager({
                 <span className="mt-1 block text-xs text-text-muted">
                   Edit record
                 </span>
-              </button>
+              </button> : <div key={String(item.id)} className="block w-full rounded-xl border border-border bg-white p-4 text-left">
+                <span className="block font-semibold">{String(item.title ?? item.name ?? item.category ?? item.id)}</span>
+                <span className="mt-1 block text-xs text-text-muted">View record</span>
+              </div>
             ))}
           </div>
         )}

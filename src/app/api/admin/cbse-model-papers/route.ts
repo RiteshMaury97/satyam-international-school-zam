@@ -9,8 +9,8 @@ import {
 
 export const runtime = "nodejs";
 
-async function authorized() {
-  const result = await authorizeAdminPermission("academics");
+async function authorized(permission: "academics.modelPapers.view" | "academics.modelPapers.create") {
+  const result = await authorizeAdminPermission(permission);
   return "status" in result
     ? NextResponse.json({ error: result.error }, { status: result.status })
     : result.admin;
@@ -30,7 +30,7 @@ function handle(error: unknown) {
 }
 
 export async function GET(request: NextRequest) {
-  const admin = await authorized();
+  const admin = await authorized("academics.modelPapers.view");
   if (admin instanceof NextResponse) return admin;
   try {
     const p = request.nextUrl.searchParams;
@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const admin = await authorized();
+  const admin = await authorized("academics.modelPapers.create");
   if (admin instanceof NextResponse) return admin;
   try {
     const body = (await request.json()) as {

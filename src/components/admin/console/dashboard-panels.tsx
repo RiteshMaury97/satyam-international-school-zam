@@ -187,6 +187,8 @@ export function SubmissionsPanel({
   onSearch,
   onExport,
   onUpdateStatus,
+  canExport = true,
+  canUpdateStatus = () => true,
 }: {
   privacyMode?: boolean;
   loading: boolean;
@@ -201,6 +203,8 @@ export function SubmissionsPanel({
     row: Submission,
     status: Submission["status"],
   ) => Promise<void>;
+  canExport?: boolean;
+  canUpdateStatus?: (row: Submission) => boolean;
 }) {
   return (
     <section className="space-y-4">
@@ -246,19 +250,19 @@ export function SubmissionsPanel({
         <Button type="button" onClick={onSearch} variant="outline">
           Search
         </Button>
-        <Button
+        {canExport && <Button
           type="button"
           onClick={onExport}
           disabled={!submissions.length}
           className="disabled:opacity-70"
         >
           Export CSV
-        </Button>
+        </Button>}
       </div>
       {loading ? (
         <LoadingRows />
       ) : (
-        <SubmissionTable rows={submissions} onStatusChange={onUpdateStatus} />
+        <SubmissionTable rows={submissions} onStatusChange={onUpdateStatus} canUpdateStatus={canUpdateStatus} />
       )}
     </section>
   );
@@ -275,6 +279,9 @@ export function ContactEnquiriesPanel({
   onExport,
   onAddEnquiry,
   onAddNote,
+  canExport = true,
+  canAddEnquiry = true,
+  canUpdateStatus = () => true,
 }: {
   complaintMode?: boolean;
   studentComplaintMode?: boolean;
@@ -289,6 +296,9 @@ export function ContactEnquiriesPanel({
   onExport: () => void;
   onAddEnquiry: (data: RecordData) => Promise<void>;
   onAddNote: (row: Submission, note: string) => Promise<void>;
+  canExport?: boolean;
+  canAddEnquiry?: boolean;
+  canUpdateStatus?: (row: Submission) => boolean;
 }) {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
@@ -611,14 +621,14 @@ export function ContactEnquiriesPanel({
             </option>
           </select>
         </label>
-        <button
+        {canExport && <button
           type="button"
           onClick={onExport}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-500 bg-white px-4 py-2.5 text-sm font-bold text-orange-700 hover:bg-orange-50"
         >
           <DownloadSimple size={18} /> Export CSV
-        </button>
-        {!complaintMode && !privacyMode && (
+        </button>}
+        {!complaintMode && !privacyMode && canAddEnquiry && (
           <button
             type="button"
             onClick={() => {
@@ -918,7 +928,7 @@ export function ContactEnquiriesPanel({
                                       ? " to Parent"
                                       : ""}
                                 </a>
-                                <button
+                                {canUpdateStatus(row) && <button
                                   type="button"
                                   onClick={() =>
                                     void onUpdateStatus(row, "contacted")
@@ -927,8 +937,8 @@ export function ContactEnquiriesPanel({
                                 >
                                   <Clock className="mr-1 inline" size={16} />{" "}
                                   Mark In Progress
-                                </button>
-                                <button
+                                </button>}
+                                {canUpdateStatus(row) && <button
                                   type="button"
                                   onClick={() =>
                                     void onUpdateStatus(row, "closed")
@@ -942,8 +952,8 @@ export function ContactEnquiriesPanel({
                                   {privacyMode || allSubmissionsMode
                                     ? "Mark as Completed"
                                     : "Mark as Resolved"}
-                                </button>
-                                <button
+                                </button>}
+                                {canUpdateStatus(row) && <button
                                   type="button"
                                   onClick={() => {
                                     setNoteRow(
@@ -958,7 +968,7 @@ export function ContactEnquiriesPanel({
                                     size={16}
                                   />{" "}
                                   Add Note
-                                </button>
+                                </button>}
                               </div>
                               {noteRow === row.id && (
                                 <form

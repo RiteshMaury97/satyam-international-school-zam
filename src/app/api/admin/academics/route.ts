@@ -10,6 +10,7 @@ import {
 } from "@/features/academics/schema";
 import { z } from "zod";
 import { revalidateTag } from "next/cache";
+import type { Permission } from "@/lib/permissions";
 
 export const runtime = "nodejs";
 
@@ -153,8 +154,15 @@ async function validateReferences(
   return null;
 }
 
-async function authorize() {
-  const result = await authorizeAdminPermission("academics");
+const entityPermissions: Record<Entity, { view: Permission; create: Permission; edit: Permission; delete: Permission; manage: Permission }> = {
+  teachers: { view: "academics.teachers.view", create: "academics.teachers.create", edit: "academics.teachers.edit", delete: "academics.teachers.delete", manage: "academics.teachers.manage" },
+  classes: { view: "academics.classes.view", create: "academics.classes.create", edit: "academics.classes.edit", delete: "academics.classes.delete", manage: "academics.classes.manage" },
+  timetables: { view: "academics.timetables.view", create: "academics.timetables.create", edit: "academics.timetables.edit", delete: "academics.timetables.delete", manage: "academics.timetables.manage" },
+  examTimetables: { view: "academics.timetables.view", create: "academics.timetables.create", edit: "academics.timetables.edit", delete: "academics.timetables.delete", manage: "academics.timetables.manage" },
+};
+
+async function authorize(permission: Permission) {
+  const result = await authorizeAdminPermission(permission);
   if ("status" in result)
     return NextResponse.json(
       { error: result.error },
@@ -164,14 +172,58 @@ async function authorize() {
 }
 
 export async function GET(request: NextRequest) {
-  const denied = await authorize();
-  if (denied) return denied;
   const entity = request.nextUrl.searchParams.get("entity");
+  if (entity === "teacherData") {
+    const denied = await authorize("academics.teachers.view");
+    if (denied) return denied;
+    const db = getFirebaseAdminFirestore();
+    const [teachers, subjects] = await Promise.all([
+      db.collection("teachers").get(),
+      db.collection("subjects").get(),
+    ]);
+    return NextResponse.json({
+      items: teachers.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+      subjects: subjects.docs.map((doc) => {
+        const data = doc.data();
+        return { id: doc.id, name: data.name, code: data.code, isActive: data.isActive };
+      }),
+    });
+  }
+  if (entity === "timetableData") {
+    const denied = await authorize("academics.timetables.view");
+    if (denied) return denied;
+    const db = getFirebaseAdminFirestore();
+    const [teachers, subjects, classes, timetables, examTimetables] = await Promise.all([
+      db.collection("teachers").get(),
+      db.collection("subjects").get(),
+      db.collection("classes").get(),
+      db.collection("timetables").get(),
+      db.collection("examTimetables").get(),
+    ]);
+    return NextResponse.json({
+      teachers: teachers.docs.map((doc) => {
+        const data = doc.data();
+        return { id: doc.id, name: data.name, designation: data.designation, subjectIds: data.subjectIds, isActive: data.isActive };
+      }),
+      subjects: subjects.docs.map((doc) => {
+        const data = doc.data();
+        return { id: doc.id, name: data.name, code: data.code, isActive: data.isActive };
+      }),
+      classes: classes.docs.map((doc) => {
+        const data = doc.data();
+        return { id: doc.id, name: data.name, section: data.section, order: data.order, isActive: data.isActive };
+      }),
+      timetables: timetables.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+      examTimetables: examTimetables.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+    });
+  }
   if (!isEntity(entity))
     return NextResponse.json(
       { error: "Choose a valid record type." },
       { status: 400 },
     );
+  const denied = await authorize(entityPermissions[entity].view);
+  if (denied) return denied;
   const snapshot = await getFirebaseAdminFirestore().collection(entity).get();
   return NextResponse.json({
     items: snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
@@ -179,8 +231,6 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const denied = await authorize();
-  if (denied) return denied;
   let body: unknown;
   try {
     body = await request.json();
@@ -200,6 +250,9 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   const { entity } = body as { entity: Entity };
+  const action = (body as Record<string, unknown>).action;
+  const denied = await authorize(["copyDay", "duplicate", "import"].includes(String(action)) ? entityPermissions[entity].manage : entityPermissions[entity].create);
+  if (denied) return denied;
   const record = (body as Record<string, unknown>).data;
 
   if (
@@ -445,8 +498,6 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const denied = await authorize();
-  if (denied) return denied;
   let body: unknown;
   try {
     body = await request.json();
@@ -471,6 +522,8 @@ export async function PUT(request: NextRequest) {
       { error: "A valid record ID is required." },
       { status: 400 },
     );
+  const denied = await authorize(entityPermissions[input.entity].edit);
+  if (denied) return denied;
   const parsed = schemas[input.entity].safeParse(input.data);
   if (!parsed.success)
     return NextResponse.json(
@@ -533,8 +586,6 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const denied = await authorize();
-  if (denied) return denied;
   const entity = request.nextUrl.searchParams.get("entity");
   const id = request.nextUrl.searchParams.get("id");
   if (!isEntity(entity) || !id)
@@ -542,6 +593,8 @@ export async function DELETE(request: NextRequest) {
       { error: "A valid record ID is required." },
       { status: 400 },
     );
+  const denied = await authorize(entityPermissions[entity].delete);
+  if (denied) return denied;
   const db = getFirebaseAdminFirestore();
   if (entity === "teachers") {
     const [teacherDoc, schedules] = await Promise.all([

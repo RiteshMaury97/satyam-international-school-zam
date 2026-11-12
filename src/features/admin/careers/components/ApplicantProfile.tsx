@@ -16,14 +16,17 @@ const statuses: CareerStatus[] = [
 export function ApplicantProfile({
   application,
   onRefresh,
+  canManage = true,
 }: {
   application: CareerApplication;
   onRefresh: () => void;
+  canManage?: boolean;
 }) {
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
   const applicant = application.applicant;
   const docs = application.documents || [];
   async function update(data: Record<string, unknown>) {
+    if (!canManage) return;
     const r = await fetch(`/api/admin/careers/applications/${application.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -57,7 +60,7 @@ export function ApplicantProfile({
       </summary>
       <div className="space-y-5 border-t p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <select
+          {canManage && <select
             aria-label="Application status"
             defaultValue={application.status}
             onChange={(e) => void update({ status: e.target.value })}
@@ -68,7 +71,7 @@ export function ApplicantProfile({
                 {s.replaceAll("_", " ")}
               </option>
             ))}
-          </select>
+          </select>}
           <span className="text-xs text-slate-500">
             Received {new Date(application.submittedAt).toLocaleString("en-IN")}
           </span>
@@ -138,7 +141,7 @@ export function ApplicantProfile({
             records={detail?.emailLogs}
           />
         </section>
-        <label className="block text-sm font-semibold">
+        {canManage && <label className="block text-sm font-semibold">
           Private recruitment notes
           <textarea
             defaultValue={application.notes || ""}
@@ -146,8 +149,8 @@ export function ApplicantProfile({
             rows={3}
             className="mt-2 w-full rounded-lg border p-3"
           />
-        </label>
-        <button
+        </label>}
+        {canManage && <button
           onClick={() => {
             const node = document.getElementById(
               `note-${application.id}`,
@@ -157,9 +160,9 @@ export function ApplicantProfile({
           className="rounded-lg border px-3 py-2 text-sm font-bold"
         >
           Save internal note
-        </button>
-        <InterviewForm application={application} onSave={onRefresh} />
-        <EvaluationForm applicationId={application.id} />
+        </button>}
+        {canManage && <InterviewForm application={application} onSave={onRefresh} />}
+        {canManage && <EvaluationForm applicationId={application.id} />}
       </div>
     </details>
   );

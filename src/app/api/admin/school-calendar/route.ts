@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { authorizeAdminPermission, authorizeAllAdminPermissions } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
 import {
   listCalendarEvents,
@@ -31,7 +32,7 @@ function refreshCalendar() {
 }
 
 export async function GET() {
-  const auth = await authorizeAdminPermission("calendar");
+  const auth = await authorizeAdminPermission("calendar.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
@@ -46,9 +47,6 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const auth = await authorizeAdminPermission("calendar");
-  if ("status" in auth)
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
   let body: unknown;
   try {
     body = await request.json();
@@ -76,6 +74,9 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     const { action, ids } = parsedBulk.data;
+    const permission = action === "delete" ? "calendar.delete" : action === "publish" || action === "unpublish" ? "calendar.publish" : "calendar.edit";
+    const auth = await authorizeAdminPermission(permission);
+    if ("status" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
     try {
       if (action === "delete") await deleteCalendarEvents(ids);
       else if (action === "publish")
@@ -114,6 +115,18 @@ export async function POST(request: Request) {
       { error: parsed.error.issues[0]?.message || "Check the event fields." },
       { status: 400 },
     );
+  const existing = parsed.data.id
+    ? await getFirebaseAdminFirestore().collection("calendarEvents").doc(parsed.data.id).get()
+    : null;
+  const isExisting = existing?.exists === true;
+  const currentlyPublished = existing?.data()?.isPublished === true;
+  const publicationChanged = isExisting ? currentlyPublished !== parsed.data.isPublished : parsed.data.isPublished;
+  const basePermission = isExisting ? "calendar.edit" : "calendar.create";
+  const required = publicationChanged ? [basePermission, "calendar.publish"] as const : [basePermission] as const;
+  const auth = required.length > 1
+    ? await authorizeAllAdminPermissions(required)
+    : await authorizeAdminPermission(required[0]);
+  if ("status" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
     const saved = await saveCalendarEvent(parsed.data, auth.admin);
     await auditAdminAction(
@@ -142,7 +155,7 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const auth = await authorizeAdminPermission("calendar");
+  const auth = await authorizeAdminPermission("calendar.delete");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   let body: unknown;

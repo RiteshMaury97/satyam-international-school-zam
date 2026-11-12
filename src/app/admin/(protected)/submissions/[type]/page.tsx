@@ -23,7 +23,8 @@ export default async function AdminSubmissionTypePage({
   const admin = await verifyAdminSession();
   if (!admin) redirect("/admin/session-expired");
   const access = await getAdminAccess(admin);
-  if (!access.superadmin && !access.permissions.includes("submissions"))
+  const requiredPrefix = submissionType === "admissionEnquiries" ? "submissions.admission." : submissionType === "privacyRequests" ? "submissions.privacy." : submissionType.includes("Complaints") ? "submissions.complaints." : "submissions.enquiries.";
+  if (!access.superadmin && !access.permissions.some((permission) => permission.startsWith(requiredPrefix)))
     redirect("/403");
 
   return (

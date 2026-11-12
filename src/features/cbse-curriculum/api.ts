@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { authorizeAdminPermission, authorizeAllAdminPermissions } from "@/lib/admin-rbac";
 import {
   bulkCreateCbseSyllabi,
   bulkPublishCbseRecords,
@@ -35,8 +35,15 @@ async function readBody(request: NextRequest) {
   }
 }
 
-async function authorize() {
-  const result = await authorizeAdminPermission("academics");
+function permission(kind: Kind, action: "view" | "create" | "edit" | "delete" | "publish" | "manage") {
+  const module = kind === "curriculum" ? "academics.cbseCurriculum" : "academics.cbseSyllabus";
+  return `${module}.${action}` as import("@/lib/permissions").Permission;
+}
+
+async function authorize(permissions: readonly import("@/lib/permissions").Permission[], requireAll = false) {
+  const result = requireAll
+    ? await authorizeAllAdminPermissions(permissions)
+    : await authorizeAdminPermission(permissions[0]);
   if ("status" in result)
     return {
       response: NextResponse.json(
@@ -49,10 +56,10 @@ async function authorize() {
 }
 
 export async function cbseGET(kind: Kind, request: NextRequest) {
-  const auth = await authorize();
+  const action = request.nextUrl.searchParams.get("action");
+  const auth = await authorize([action === "orphaned-files" ? permission(kind, "manage") : permission(kind, "view")]);
   if (auth.response) return auth.response;
   try {
-    const action = request.nextUrl.searchParams.get("action");
     if (action === "completeness") {
       if (kind !== "syllabus")
         throw new CbseDataError(
@@ -76,10 +83,13 @@ export async function cbseGET(kind: Kind, request: NextRequest) {
 }
 
 export async function cbsePOST(kind: Kind, request: NextRequest) {
-  const auth = await authorize();
-  if (auth.response) return auth.response;
   try {
     const body = (await readBody(request)) as Record<string, unknown>;
+    const required = body.action === "create-published"
+      ? [permission(kind, "create"), permission(kind, "publish")]
+      : [permission(kind, "create")];
+    const auth = await authorize(required, body.action === "create-published");
+    if (auth.response) return auth.response;
     if (body.action === "copy-to-session") {
       const parsed = z
         .object({
@@ -145,10 +155,14 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
 }
 
 export async function cbsePATCH(kind: Kind, request: NextRequest) {
-  const auth = await authorize();
-  if (auth.response) return auth.response;
   try {
     const body = (await readBody(request)) as Record<string, unknown>;
+    const publishing = body.action === "bulk-publish" || body.action === "publish" || body.action === "unpublish" || (body.action === "update" && body.publish === true);
+    const required = body.action === "update" && body.publish === true
+      ? [permission(kind, "edit"), permission(kind, "publish")]
+      : [publishing ? permission(kind, "publish") : permission(kind, "edit")];
+    const auth = await authorize(required, body.action === "update" && body.publish === true);
+    if (auth.response) return auth.response;
     if (body.action === "bulk-publish") {
       const parsed = z.object({ ids: z.array(z.string().min(1)).min(1).max(300) }).safeParse(body);
       if (!parsed.success) throw new CbseDataError("Select records to publish.");
@@ -215,13 +229,13 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
 }
 
 export async function cbseDELETE(kind: Kind, request: NextRequest) {
-  const auth = await authorize();
-  if (auth.response) return auth.response;
   try {
     const parsed = z
       .object({ id: z.string().min(1) })
       .safeParse(await readBody(request));
     if (!parsed.success) throw new CbseDataError("Choose a record to delete.");
+    const auth = await authorize([permission(kind, "delete")]);
+    if (auth.response) return auth.response;
     const result = await deleteCbseRecord(kind, parsed.data.id);
     return NextResponse.json({
       deleted: true,

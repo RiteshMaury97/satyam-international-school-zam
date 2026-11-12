@@ -17,7 +17,7 @@ function iso(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 export async function GET(request: NextRequest) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.applications.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {

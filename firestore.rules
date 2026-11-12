@@ -2,10 +2,6 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null && request.auth.token.admin == true;
-    }
-
     function isPublished() {
       return resource.data.status == "published" || resource.data.published == true;
     }
@@ -92,32 +88,32 @@ service cloud.firestore {
     // the dedicated academics role permission before using the Admin SDK.
     match /teachers/{teacherId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /subjects/{subjectId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /classes/{classId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /timetables/{timetableId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /examTimetables/{examTimetableId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if false;
     }
 
     match /cbseModelPapers/{paperId} {
-      allow read: if resource.data.isPublished == true || isAdmin();
-      allow write: if isAdmin();
+      allow read: if resource.data.isPublished == true;
+      allow write: if false;
     }
 
     match /users/{uid} {
@@ -153,7 +149,13 @@ service cloud.firestore {
     match /adminRoles/{roleId} {
       allow read, write: if false;
     }
+    match /roles/{roleId} {
+      allow read, write: if false;
+    }
     match /adminAuditLogs/{logId} {
+      allow read, write: if false;
+    }
+    match /auditLogs/{logId} {
       allow read, write: if false;
     }
     match /adminSessions/{sessionId} {
@@ -161,23 +163,23 @@ service cloud.firestore {
     }
 
     match /admissionEnquiries/{enquiryId} {
-      allow read: if isAdmin();
+      allow read: if false;
       allow write: if false;
     }
     match /generalEnquiries/{enquiryId} {
-      allow read: if isAdmin();
+      allow read: if false;
       allow write: if false;
     }
     match /parentComplaints/{complaintId} {
-      allow read: if isAdmin();
+      allow read: if false;
       allow write: if false;
     }
     match /studentComplaints/{complaintId} {
-      allow read: if isAdmin();
+      allow read: if false;
       allow write: if false;
     }
     match /privacyRequests/{requestId} {
-      allow read: if isAdmin();
+      allow read: if false;
       allow write: if false;
     }
 
@@ -194,7 +196,7 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /mediaAssets/{id} {
-      allow read: if isAdmin();
+      allow read: if false;
       allow write: if false;
     }
 

@@ -14,8 +14,8 @@ import {
 
 export const runtime = "nodejs";
 
-async function authorize() {
-  const result = await authorizeAdminPermission("academics");
+async function authorize(permission: "masterData.view" | "masterData.manage") {
+  const result = await authorizeAdminPermission(permission);
   if ("status" in result)
     return NextResponse.json(
       { error: result.error },
@@ -51,7 +51,7 @@ function respondError(error: unknown) {
 }
 
 export async function GET(request: NextRequest) {
-  const denied = await authorize();
+  const denied = await authorize("masterData.view");
   if (denied) return denied;
   const type = request.nextUrl.searchParams.get("type");
   if (!type || !isMasterType(type))
@@ -60,33 +60,10 @@ export async function GET(request: NextRequest) {
       { status: 400 },
     );
   try {
-    const seedStatus = await ensureMasterDataDefaults();
     const items = await listMasterData(type);
     return NextResponse.json(
       {
         items,
-        seedWarnings:
-          type === "classGroups"
-            ? [
-                ...seedStatus.missingClassNames.map(
-                  (name) => `${name} not found. Add it, then re-run seed.`,
-                ),
-                ...seedStatus.conflicts,
-              ]
-            : [],
-        seeded:
-          type === "classGroups"
-            ? {
-                classGroups: items
-                  .filter((item) => seedStatus.seededGroupIds.includes(item.id))
-                  .map((item) => ({
-                    id: item.id,
-                    name: item.name,
-                    classIds: item.classIds,
-                  })),
-                streamIds: seedStatus.seededStreamIds,
-              }
-            : undefined,
       },
       { headers: { "Cache-Control": "private, no-store" } },
     );
@@ -96,13 +73,13 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const denied = await authorize();
+  const denied = await authorize("masterData.manage");
   if (denied) return denied;
   const body = await bodyOf(request);
   const parsed = z
     .object({
       type: z.string().refine(isMasterType),
-      action: z.enum(["create", "bulk"]).default("create"),
+      action: z.enum(["create", "bulk", "seed-defaults"]).default("create"),
       data: z.unknown().optional(),
       items: z.array(z.unknown()).max(500).optional(),
     })
@@ -113,6 +90,27 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   try {
+    if (parsed.data.action === "seed-defaults") {
+      const seedStatus = await ensureMasterDataDefaults();
+      revalidateTag("master-data");
+      revalidateTag("cbse-curriculum");
+      revalidatePath("/school-info/cbse-curriculum");
+      revalidatePath("/school-info/cbse-syllabus");
+      const items = await listMasterData(parsed.data.type);
+      return NextResponse.json({
+        items,
+        seedWarnings: [
+          ...seedStatus.missingClassNames.map((name) => `${name} not found. Add it, then re-run seed.`),
+          ...seedStatus.conflicts,
+        ],
+        seeded: {
+          classGroups: items
+            .filter((item) => seedStatus.seededGroupIds.includes(item.id))
+            .map((group) => ({ id: group.id, name: group.name, classIds: group.classIds })),
+          streamIds: seedStatus.seededStreamIds,
+        },
+      });
+    }
     if (parsed.data.action === "bulk") {
       const results = await bulkCreateMasterData(
         parsed.data.type,
@@ -135,7 +133,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const denied = await authorize();
+  const denied = await authorize("masterData.manage");
   if (denied) return denied;
   const body = await bodyOf(request);
   const parsed = z
@@ -160,7 +158,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const denied = await authorize();
+  const denied = await authorize("masterData.manage");
   if (denied) return denied;
   const parsed = z
     .object({ type: z.string().refine(isMasterType), id: z.string().min(1) })

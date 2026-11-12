@@ -8,14 +8,6 @@ import { validationErrorResponse } from "@/lib/validation/api-errors";
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
-  const authorization = await authorizeAdminPermission("submissions");
-  if ("status" in authorization) {
-    return NextResponse.json(
-      { error: authorization.error },
-      { status: authorization.status },
-    );
-  }
-
   const parsed = submissionAttachmentQuerySchema.safeParse({
     id: request.nextUrl.searchParams.get("id"),
     collection: request.nextUrl.searchParams.get("collection"),
@@ -23,6 +15,9 @@ export async function GET(request: NextRequest) {
   });
   if (!parsed.success) return validationErrorResponse(parsed.error, "A valid submission attachment is required.", 400);
   const { id, collection: collectionName, kind } = parsed.data;
+  const permission = collectionName === "admissionEnquiries" ? "submissions.admission.view" : "submissions.complaints.view";
+  const authorization = await authorizeAdminPermission(permission);
+  if ("status" in authorization) return NextResponse.json({ error: authorization.error }, { status: authorization.status });
 
   try {
     const snapshot = await getFirebaseAdminFirestore()

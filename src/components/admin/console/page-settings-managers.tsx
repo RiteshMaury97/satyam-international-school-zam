@@ -6,8 +6,10 @@ import { Button } from "@/components/shared/ui/Button";
 
 export function PagesManager({
   onSaved,
+  canEdit = true,
 }: {
   onSaved: (type: string, slug?: string) => Promise<void>;
+  canEdit?: boolean;
 }) {
   const [slug, setSlug] = useState("about-school");
   const [title, setTitle] = useState(pageLabels["about-school"]);
@@ -130,6 +132,7 @@ export function PagesManager({
           <input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
+            readOnly={!canEdit}
             className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm"
           />
         </label>
@@ -142,7 +145,7 @@ export function PagesManager({
             <h3 className="mb-3 font-semibold text-text-primary">
               Page content blocks
             </h3>
-            <BlockEditor value={blocks} onChange={setBlocks} />
+            {canEdit ? <BlockEditor value={blocks} onChange={setBlocks} /> : <pre className="max-h-96 overflow-auto rounded-xl bg-background-secondary p-4 text-xs">{JSON.stringify(blocks, null, 2)}</pre>}
           </div>
           {slug !== "about-school" &&
             slug !== "directors-desk" &&
@@ -151,14 +154,14 @@ export function PagesManager({
             slug !== "special-features" && (
               <label className="block text-sm font-semibold text-text-secondary">
                 Structured page data (JSON)
-                <textarea
+                {canEdit ? <textarea
                   value={contentJson}
                   onChange={(event) => setContentJson(event.target.value)}
                   rows={18}
                   spellCheck={false}
                   className="mt-2 w-full rounded-xl border border-border bg-brand-deep px-4 py-3 font-mono text-xs leading-6 text-white"
                   aria-describedby="page-json-help"
-                />
+                /> : <pre className="mt-2 max-h-96 overflow-auto rounded-xl bg-background-secondary p-4 text-xs">{contentJson}</pre>}
                 <span
                   id="page-json-help"
                   className="mt-2 block text-xs font-normal text-text-muted"
@@ -175,6 +178,7 @@ export function PagesManager({
               <input
                 value={portrait}
                 onChange={(event) => setPortrait(event.target.value)}
+                readOnly={!canEdit}
                 placeholder="sis-school/portrait"
                 className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm"
               />
@@ -190,14 +194,14 @@ export function PagesManager({
               {notice}
             </p>
           )}
-          <Button
+          {canEdit && <Button
             type="button"
             onClick={() => void save()}
             disabled={saving}
             className="disabled:opacity-70"
           >
             {saving ? "Saving..." : "Save page"}
-          </Button>
+          </Button>}
         </>
       )}
     </section>
@@ -206,8 +210,10 @@ export function PagesManager({
 
 export function SettingsManager({
   onSaved,
+  canManage = true,
 }: {
   onSaved: (type: string) => Promise<void>;
+  canManage?: boolean;
 }) {
   const [fields, setFields] = useState({
     feeStructure: "",
@@ -285,6 +291,7 @@ export function SettingsManager({
           rows={4}
           value={fields.feeStructure}
           onChange={(event) => update("feeStructure", event.target.value)}
+          readOnly={!canManage}
           placeholder="Enter approved fee information or leave blank until confirmed."
           className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
         />
@@ -293,6 +300,7 @@ export function SettingsManager({
         <input
           type="checkbox"
           checked={fields.admissionOpen}
+          disabled={!canManage}
           onChange={(event) => update("admissionOpen", event.target.checked)}
         />
         Admissions are currently open
@@ -302,6 +310,7 @@ export function SettingsManager({
         <input
           value={fields.heroTitle}
           onChange={(event) => update("heroTitle", event.target.value)}
+          readOnly={!canManage}
           className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
         />
       </label>
@@ -311,6 +320,7 @@ export function SettingsManager({
           rows={3}
           value={fields.heroDescription}
           onChange={(event) => update("heroDescription", event.target.value)}
+          readOnly={!canManage}
           className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
         />
       </label>
@@ -328,6 +338,7 @@ export function SettingsManager({
           <input
             value={fields[key]}
             onChange={(event) => update(key, event.target.value)}
+            readOnly={!canManage}
             className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
           />
         </label>
@@ -343,14 +354,14 @@ export function SettingsManager({
         </p>
       )}
       <div className="lg:col-span-2">
-        <Button
+        {canManage && <Button
           type="button"
           onClick={() => void save()}
           disabled={saving}
           className="disabled:opacity-70"
         >
           {saving ? "Saving..." : "Save settings"}
-        </Button>
+        </Button>}
       </div>
     </div>
   );

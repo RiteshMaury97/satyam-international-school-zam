@@ -85,7 +85,17 @@ const dateLabel = (date: string) => {
   });
 };
 
-export function SchoolCalendarManager() {
+export function SchoolCalendarManager({
+  canCreate = true,
+  canEdit = true,
+  canDelete = true,
+  canPublish = true,
+}: {
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canPublish?: boolean;
+}) {
   const { toast } = useToast();
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -190,6 +200,7 @@ export function SchoolCalendarManager() {
   );
 
   function openNew(date = todayInAsiaKolkata()) {
+    if (!canCreate) return;
     setEditingId("");
     setDraft({
       ...blankDraft(
@@ -201,6 +212,7 @@ export function SchoolCalendarManager() {
     setDialogOpen(true);
   }
   function openEdit(event: CalendarEvent) {
+    if (!canEdit) return;
     setEditingId(event.id);
     setDraft({
       title: event.title,
@@ -255,6 +267,7 @@ export function SchoolCalendarManager() {
 
   async function saveEvent(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (editingId ? !canEdit : !canCreate) return;
     if (duplicate) {
       toast(
         "An event with this title and date range already exists in this session.",
@@ -265,6 +278,7 @@ export function SchoolCalendarManager() {
     setSaving(true);
     try {
       const { singleDay, ...eventFields } = draft;
+      eventFields.isPublished = canPublish ? draft.isPublished : Boolean(editingId && draft.isPublished);
       const response = await fetch("/api/admin/school-calendar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -296,6 +310,7 @@ export function SchoolCalendarManager() {
   }
 
   async function runBulk(action: "delete" | "publish" | "unpublish") {
+    if (action === "delete" ? !canDelete : !canPublish) return;
     if (!selectedIds.length) return;
     if (
       action === "delete" &&
@@ -324,6 +339,7 @@ export function SchoolCalendarManager() {
     event: CalendarEvent,
     patch: Partial<CalendarEvent>,
   ) {
+    if (Object.hasOwn(patch, "isPublished") ? !canPublish : !canEdit) return;
     const response = await fetch("/api/admin/school-calendar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -440,10 +456,10 @@ export function SchoolCalendarManager() {
             on the public calendar.
           </p>
         </div>
-        <Button type="button" onClick={() => openNew()}>
+        {canCreate && <Button type="button" onClick={() => openNew()}>
           <Plus size={18} className="mr-1 inline" />
           Add event
-        </Button>
+        </Button>}
       </header>
       {error && (
         <p
@@ -501,29 +517,29 @@ export function SchoolCalendarManager() {
           {selectedIds.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg bg-blue-50 p-3 text-sm">
               <span className="mr-2">{selectedIds.length} selected</span>
-              <Button
+              {canPublish && <Button
                 size="sm"
                 type="button"
                 onClick={() => void runBulk("publish")}
               >
                 Publish
-              </Button>
-              <Button
+              </Button>}
+              {canPublish && <Button
                 size="sm"
                 variant="outline"
                 type="button"
                 onClick={() => void runBulk("unpublish")}
               >
                 Unpublish
-              </Button>
-              <Button
+              </Button>}
+              {canDelete && <Button
                 size="sm"
                 variant="outline"
                 type="button"
                 onClick={() => void runBulk("delete")}
               >
                 Delete
-              </Button>
+              </Button>}
             </div>
           )}
           <DataTable
@@ -534,15 +550,15 @@ export function SchoolCalendarManager() {
             emptyDescription="Add an event or change the filters."
             actions={(event) => (
               <div className="flex flex-wrap gap-2">
-                <Button
+                {canEdit && <Button
                   type="button"
                   size="sm"
                   variant="outline"
                   onClick={() => openEdit(event)}
                 >
                   Edit
-                </Button>
-                <Button
+                </Button>}
+                {canPublish && <Button
                   type="button"
                   size="sm"
                   variant="outline"
@@ -551,8 +567,8 @@ export function SchoolCalendarManager() {
                   }
                 >
                   {event.isPublished ? "Unpublish" : "Publish"}
-                </Button>
-                <Button
+                </Button>}
+                {canEdit && <Button
                   type="button"
                   size="sm"
                   variant="outline"
@@ -561,7 +577,7 @@ export function SchoolCalendarManager() {
                   }
                 >
                   {event.isActive ? "Deactivate" : "Activate"}
-                </Button>
+                </Button>}
               </div>
             )}
           />
@@ -618,7 +634,7 @@ export function SchoolCalendarManager() {
             selectedDate={previewSelectedDate}
             onSelectDate={(date) => {
               setPreviewSelectedDate(date);
-              openNew(date);
+              if (canCreate) openNew(date);
             }}
           />
           <p className="text-xs text-slate-500">
@@ -759,12 +775,11 @@ export function SchoolCalendarManager() {
               </div>
             )}
             <label className="flex items-center gap-2 text-sm">
-              <input
+              {canPublish && <input
                 type="checkbox"
                 checked={draft.isPublished}
                 onChange={(e) => updateDraft("isPublished", e.target.checked)}
-              />
-              Published
+              />}{canPublish ? "Published" : "Publication state unchanged"}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -814,9 +829,9 @@ export function SchoolCalendarManager() {
             >
               Cancel
             </Button>
-            <Button type="submit" loading={saving} disabled={duplicate}>
+            {(editingId ? canEdit : canCreate) && <Button type="submit" loading={saving} disabled={duplicate}>
               {editingId ? "Save changes" : "Create event"}
-            </Button>
+            </Button>}
           </div>
         </form>
       </Dialog>

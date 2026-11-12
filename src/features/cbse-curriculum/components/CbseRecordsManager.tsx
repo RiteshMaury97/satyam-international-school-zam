@@ -17,8 +17,16 @@ const input =
 
 export function CbseRecordsManager({
   kind,
+  canCreate = true,
+  canEdit = true,
+  canDelete = true,
+  canPublish = true,
 }: {
   kind: "curriculum" | "syllabus";
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canPublish?: boolean;
 }) {
   const endpoint = `/api/admin/cbse-${kind}`;
   const [items, setItems] = useState<Item[]>([]);
@@ -121,8 +129,9 @@ export function CbseRecordsManager({
   }
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (editing ? !canEdit : !canCreate) return;
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const publishOnSave = submitter?.value === "publish";
+    const publishOnSave = submitter?.value === "publish" && canPublish;
     setSaving(true);
     setError("");
     setNotice("");
@@ -268,7 +277,7 @@ export function CbseRecordsManager({
           {notice}
         </p>
       )}
-      <form
+      {(canCreate || (editing && canEdit)) && <form
         onSubmit={save}
         className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
       >
@@ -450,14 +459,14 @@ export function CbseRecordsManager({
           )}
         </fieldset>
         <div className="flex flex-wrap items-end gap-2">
-          <button
+          {(editing ? canEdit : canCreate) && <button
             type="submit"
             value="draft"
             disabled={saving}
             className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
             {saving ? "Saving…" : editing ? "Save changes" : "Add draft"}
-          </button>
+          </button>}
           {editing && (
             <button
               type="button"
@@ -467,16 +476,16 @@ export function CbseRecordsManager({
               Cancel edit
             </button>
           )}
-          <button
+          {canPublish && (editing ? canEdit : canCreate) && <button
             type="submit"
             value="publish"
             disabled={saving}
             className="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
             {saving ? "Saving…" : editing ? "Save & publish" : "Add & publish"}
-          </button>
+          </button>}
         </div>
-      </form>
+      </form>}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="bg-slate-50 text-slate-600">
@@ -522,13 +531,13 @@ export function CbseRecordsManager({
                         : "Draft"}
                   </td>
                   <td className="space-x-2 px-4 py-3">
-                    <button
+                    {canEdit && <button
                       className="text-blue-700"
                       onClick={() => edit(item)}
                     >
                       Edit
-                    </button>
-                    {item.isPublished === true ? (
+                    </button>}
+                    {canPublish && (item.isPublished === true ? (
                       <button
                         className="text-amber-700"
                         onClick={() => void action(item.id, "unpublish")}
@@ -542,13 +551,13 @@ export function CbseRecordsManager({
                       >
                         Publish
                       </button>
-                    )}
-                    <button
+                    ))}
+                    {canDelete && <button
                       className="text-red-700"
                       onClick={() => void remove(item.id)}
                     >
                       Delete
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               ))

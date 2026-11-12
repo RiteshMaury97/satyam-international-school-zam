@@ -1,0 +1,410 @@
+export const PERMISSIONS = {
+  overview: { view: "overview.view" },
+  submissions: {
+    admission: {
+      view: "submissions.admission.view",
+      manage: "submissions.admission.manage",
+      export: "submissions.admission.export",
+    },
+    enquiries: {
+      view: "submissions.enquiries.view",
+      manage: "submissions.enquiries.manage",
+      export: "submissions.enquiries.export",
+    },
+    complaints: {
+      view: "submissions.complaints.view",
+      assign: "submissions.complaints.assign",
+      resolve: "submissions.complaints.resolve",
+      export: "submissions.complaints.export",
+    },
+    privacy: {
+      view: "submissions.privacy.view",
+      resolve: "submissions.privacy.resolve",
+      export: "submissions.privacy.export",
+    },
+  },
+  careers: {
+    view: "careers.view",
+    manage: "careers.manage",
+    applicationsView: "careers.applications.view",
+  },
+  cbseNotices: {
+    view: "cbseNotices.view",
+    create: "cbseNotices.create",
+    edit: "cbseNotices.edit",
+    delete: "cbseNotices.delete",
+    publish: "cbseNotices.publish",
+  },
+  pages: {
+    view: "pages.view",
+    create: "pages.create",
+    edit: "pages.edit",
+    delete: "pages.delete",
+    publish: "pages.publish",
+  },
+  settings: { view: "settings.view", manage: "settings.manage" },
+  notices: {
+    view: "notices.view",
+    create: "notices.create",
+    edit: "notices.edit",
+    delete: "notices.delete",
+    publish: "notices.publish",
+  },
+  calendar: {
+    view: "calendar.view",
+    create: "calendar.create",
+    edit: "calendar.edit",
+    delete: "calendar.delete",
+    publish: "calendar.publish",
+    manage: "calendar.manage",
+  },
+  uploads: { view: "uploads.view", manage: "uploads.manage" },
+  gallery: {
+    view: "gallery.view",
+    create: "gallery.create",
+    edit: "gallery.edit",
+    delete: "gallery.delete",
+    publish: "gallery.publish",
+    manage: "gallery.manage",
+  },
+  staff: { view: "staff.view", manage: "staff.manage" },
+  academics: {
+    view: "academics.view",
+    manage: "academics.manage",
+    teachers: { view: "academics.teachers.view", create: "academics.teachers.create", edit: "academics.teachers.edit", delete: "academics.teachers.delete", manage: "academics.teachers.manage" },
+    subjects: { view: "academics.subjects.view", create: "academics.subjects.create", edit: "academics.subjects.edit", delete: "academics.subjects.delete", manage: "academics.subjects.manage" },
+    classes: { view: "academics.classes.view", create: "academics.classes.create", edit: "academics.classes.edit", delete: "academics.classes.delete", manage: "academics.classes.manage" },
+    timetables: { view: "academics.timetables.view", create: "academics.timetables.create", edit: "academics.timetables.edit", delete: "academics.timetables.delete", manage: "academics.timetables.manage" },
+    cbseCurriculum: { view: "academics.cbseCurriculum.view", create: "academics.cbseCurriculum.create", edit: "academics.cbseCurriculum.edit", delete: "academics.cbseCurriculum.delete", publish: "academics.cbseCurriculum.publish", manage: "academics.cbseCurriculum.manage" },
+    cbseSyllabus: { view: "academics.cbseSyllabus.view", create: "academics.cbseSyllabus.create", edit: "academics.cbseSyllabus.edit", delete: "academics.cbseSyllabus.delete", publish: "academics.cbseSyllabus.publish", manage: "academics.cbseSyllabus.manage" },
+    modelPapers: { view: "academics.modelPapers.view", create: "academics.modelPapers.create", edit: "academics.modelPapers.edit", delete: "academics.modelPapers.delete", publish: "academics.modelPapers.publish", manage: "academics.modelPapers.manage" },
+  },
+  masterData: { view: "masterData.view", manage: "masterData.manage" },
+  disclosure: { view: "disclosure.view", manage: "disclosure.manage" },
+  roles: { view: "roles.view", manage: "roles.manage", assign: "roles.assign" },
+  notifications: {
+    view: "notifications.view",
+    manage: "notifications.manage",
+    broadcast: "notifications.broadcast",
+    settings: "notifications.settings",
+  },
+} as const;
+
+type PermissionValue<T> = T extends string
+  ? T
+  : T extends object
+    ? PermissionValue<T[keyof T]>
+    : never;
+export type Permission = PermissionValue<typeof PERMISSIONS>;
+
+export type PermissionDefinition = {
+  id: Permission;
+  module: string;
+  action: string;
+  label: string;
+  description: string;
+};
+
+function permissionIds(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (typeof value !== "object" || value === null) return [];
+  return Object.values(value).flatMap(permissionIds);
+}
+
+function humanize(value: string): string {
+  return value
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[._]/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export const ALL_PERMISSIONS = permissionIds(PERMISSIONS) as Permission[];
+export const PERMISSION_CATALOG: PermissionDefinition[] = ALL_PERMISSIONS.map(
+  (id) => {
+    const parts = id.split(".");
+    const action = parts.pop() || "view";
+    const module = parts.join(".");
+    return {
+      id,
+      module,
+      action,
+      label: `${humanize(module)} · ${humanize(action)}`,
+      description: `Allows ${action} access to ${humanize(module)}.`,
+    };
+  },
+);
+
+export const SYSTEM_ROLE_KEYS = [
+  "super_admin",
+  "admin",
+  "principal",
+  "admissions_officer",
+  "front_office",
+  "academic_coordinator",
+  "hr_manager",
+  "content_editor",
+  "teacher",
+  "data_privacy_officer",
+] as const;
+export type SystemRoleKey = (typeof SYSTEM_ROLE_KEYS)[number];
+
+export const SYSTEM_ROLE_DEFAULTS: Record<
+  SystemRoleKey,
+  { name: string; description: string; permissions: Permission[] }
+> = {
+  super_admin: {
+    name: "Super Admin",
+    description: "Full access to all admin modules and permissions.",
+    permissions: ALL_PERMISSIONS,
+  },
+  admin: {
+    name: "Admin",
+    description:
+      "Manage school operations, excluding super-admin role controls.",
+    permissions: ALL_PERMISSIONS.filter(
+      (permission) =>
+        !permission.startsWith("roles.") &&
+        !permission.startsWith("notifications.settings"),
+    ),
+  },
+  principal: {
+    name: "Principal",
+    description: "Review school operations and academic activity.",
+    permissions: [
+      "overview.view",
+      "submissions.admission.view",
+      "submissions.complaints.view",
+      "submissions.complaints.resolve",
+      "careers.view",
+      "cbseNotices.view",
+      "notices.view",
+      "calendar.view",
+      "gallery.view",
+      "staff.view",
+      "academics.view",
+      "academics.timetables.view",
+      "academics.cbseCurriculum.view",
+      "academics.cbseSyllabus.view",
+      "academics.modelPapers.view",
+      "disclosure.view",
+      "notifications.view",
+    ],
+  },
+  admissions_officer: {
+    name: "Admissions Officer",
+    description: "Manage admission applications.",
+    permissions: [
+      "overview.view",
+      "submissions.admission.view",
+      "submissions.admission.manage",
+      "submissions.admission.export",
+      "notifications.view",
+    ],
+  },
+  front_office: {
+    name: "Front Office",
+    description: "Manage enquiries and complaints.",
+    permissions: [
+      "overview.view",
+      "submissions.enquiries.view",
+      "submissions.enquiries.manage",
+      "submissions.complaints.view",
+      "submissions.complaints.resolve",
+      "notifications.view",
+    ],
+  },
+  academic_coordinator: {
+    name: "Academic Coordinator",
+    description: "Manage academic records and timetables.",
+    permissions: [
+      "overview.view",
+      "academics.view",
+      "academics.manage",
+      "masterData.view",
+      "masterData.manage",
+      "notifications.view",
+    ],
+  },
+  hr_manager: {
+    name: "HR Manager",
+    description: "Manage careers and staff records.",
+    permissions: [
+      "overview.view",
+      "careers.view",
+      "careers.manage",
+      "careers.applications.view",
+      "staff.view",
+      "staff.manage",
+      "notifications.view",
+    ],
+  },
+  content_editor: {
+    name: "Content Editor",
+    description: "Manage school notices, gallery, calendar and CBSE notices.",
+    permissions: [
+      "overview.view",
+      "cbseNotices.view",
+      "cbseNotices.create",
+      "cbseNotices.edit",
+      "cbseNotices.publish",
+      "notices.view",
+      "notices.create",
+      "notices.edit",
+      "notices.publish",
+      "calendar.view",
+      "calendar.manage",
+      "gallery.view",
+      "gallery.manage",
+      "uploads.view",
+      "uploads.manage",
+      "pages.view",
+      "pages.edit",
+      "notifications.view",
+    ],
+  },
+  teacher: {
+    name: "Teacher",
+    description: "View teaching schedules and published academic papers.",
+    permissions: [
+      "academics.view",
+      "academics.timetables.view",
+      "academics.modelPapers.view",
+      "academics.cbseSyllabus.view",
+      "notifications.view",
+    ],
+  },
+  data_privacy_officer: {
+    name: "Data Privacy Officer",
+    description: "Review and resolve privacy requests.",
+    permissions: [
+      "overview.view",
+      "submissions.privacy.view",
+      "submissions.privacy.resolve",
+      "submissions.privacy.export",
+      "notifications.view",
+    ],
+  },
+};
+
+export const LEGACY_PERMISSION_MAP: Record<string, Permission[]> = {
+  overview: ["overview.view"],
+  submissions: [
+    "submissions.admission.view",
+    "submissions.admission.manage",
+    "submissions.enquiries.view",
+    "submissions.enquiries.manage",
+    "submissions.complaints.view",
+    "submissions.complaints.resolve",
+    "submissions.privacy.view",
+    "submissions.privacy.resolve",
+  ],
+  careers: ["careers.view", "careers.manage", "careers.applications.view"],
+  cbseNotices: [
+    "cbseNotices.view",
+    "cbseNotices.create",
+    "cbseNotices.edit",
+    "cbseNotices.delete",
+    "cbseNotices.publish",
+  ],
+  pages: [
+    "pages.view",
+    "pages.create",
+    "pages.edit",
+    "pages.delete",
+    "pages.publish",
+  ],
+  settings: ["settings.view", "settings.manage"],
+  news: [
+    "notices.view",
+    "notices.create",
+    "notices.edit",
+    "notices.delete",
+    "notices.publish",
+  ],
+  calendar: [
+    "calendar.view",
+    "calendar.manage",
+    "calendar.create",
+    "calendar.edit",
+    "calendar.delete",
+    "calendar.publish",
+  ],
+  uploads: ["uploads.view", "uploads.manage"],
+  gallery: [
+    "gallery.view",
+    "gallery.create",
+    "gallery.edit",
+    "gallery.delete",
+    "gallery.publish",
+    "gallery.manage",
+  ],
+  staff: ["staff.view", "staff.manage"],
+  academics: [
+    ...ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics.")),
+    "masterData.view",
+    "masterData.manage",
+  ],
+  disclosure: ["disclosure.view", "disclosure.manage"],
+};
+
+export function isPermission(value: unknown): value is Permission {
+  return (
+    typeof value === "string" && ALL_PERMISSIONS.includes(value as Permission)
+  );
+}
+
+export function normalizePermissions(values: unknown): Permission[] {
+  if (!Array.isArray(values)) return [];
+  const result = new Set<Permission>();
+  for (const value of values) {
+    if (isPermission(value)) {
+      result.add(value);
+      if (value.endsWith(".manage")) {
+        const prefix = value.slice(0, -"manage".length);
+        for (const related of ALL_PERMISSIONS) {
+          if (related.startsWith(prefix) && !(value === "notifications.manage" && related === "notifications.settings")) result.add(related);
+        }
+      }
+    }
+    else if (typeof value === "string")
+      LEGACY_PERMISSION_MAP[value]?.forEach((permission) =>
+        result.add(permission),
+      );
+  }
+  return [...result];
+}
+
+export function resolveEffectivePermissions(
+  rolePermissionSets: readonly unknown[],
+  extraPermissions: unknown,
+  deniedPermissions: unknown,
+): Permission[] {
+  const granted = new Set<Permission>();
+  for (const rolePermissions of rolePermissionSets) {
+    normalizePermissions(rolePermissions).forEach((permission) => granted.add(permission));
+  }
+  normalizePermissions(extraPermissions).forEach((permission) => granted.add(permission));
+  const denied = new Set(normalizePermissions(deniedPermissions));
+  return [...granted].filter((permission) => !denied.has(permission));
+}
+
+export function can(
+  user: { permissions?: readonly string[] } | null | undefined,
+  permission: Permission,
+): boolean {
+  return Boolean(user?.permissions?.includes(permission));
+}
+
+export function canAny(
+  user: { permissions?: readonly string[] } | null | undefined,
+  permissions: readonly Permission[],
+): boolean {
+  return permissions.some((permission) => can(user, permission));
+}
+
+export function canAll(
+  user: { permissions?: readonly string[] } | null | undefined,
+  permissions: readonly Permission[],
+): boolean {
+  return permissions.every((permission) => can(user, permission));
+}

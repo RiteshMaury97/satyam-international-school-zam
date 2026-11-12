@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
-import { authorizeAdminPermission } from "@/lib/admin-rbac";
+import { authorizeAnyAdminPermission } from "@/lib/admin-rbac";
 import { isAboutPageSlug, isInfoPageSlug } from "@/lib/page-content";
 import { revalidateRequestSchema } from "@/lib/validation/api-inputs";
 
@@ -38,15 +38,15 @@ export async function POST(request: NextRequest) {
     );
   }
   const permissionByType = {
-    page: "pages",
-    settings: "settings",
-    news: "news",
-    calendar: "calendar",
-    gallery: "gallery",
-    staff: "staff",
-    disclosure: "disclosure",
+    page: ["pages.create", "pages.edit", "pages.publish"],
+    settings: ["settings.manage"],
+    news: ["notices.create", "notices.edit", "notices.publish"],
+    calendar: ["calendar.create", "calendar.edit", "calendar.publish"],
+    gallery: ["gallery.create", "gallery.edit", "gallery.publish"],
+    staff: ["staff.manage"],
+    disclosure: ["disclosure.manage"],
   } as const;
-  const authorization = await authorizeAdminPermission(permissionByType[type]);
+  const authorization = await authorizeAnyAdminPermission(permissionByType[type]);
   if ("status" in authorization) {
     return NextResponse.json(
       { error: authorization.error },

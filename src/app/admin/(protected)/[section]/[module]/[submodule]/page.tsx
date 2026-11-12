@@ -20,7 +20,7 @@ export default async function AdminTimetablePage({
   const admin = await verifyAdminSession();
   if (!admin) redirect("/admin/session-expired");
   const access = await getAdminAccess(admin);
-  if (!access.superadmin && !access.permissions.includes("academics"))
+  if (!access.superadmin && !access.permissions.some((permission) => permission === "academics.view" || permission === "academics.manage" || permission.startsWith("academics.timetables.")))
     redirect("/403");
 
   return (

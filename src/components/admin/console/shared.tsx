@@ -196,12 +196,14 @@ export function SubmissionStatusBadge({ status }: { status: string }) {
 export function SubmissionTable({
   rows,
   onStatusChange,
+  canUpdateStatus = () => true,
 }: {
   rows: Submission[];
   onStatusChange: (
     row: Submission,
     status: Submission["status"],
   ) => Promise<void>;
+  canUpdateStatus?: (row: Submission) => boolean;
 }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-white">
@@ -301,7 +303,7 @@ export function SubmissionTable({
                 <SubmissionStatusBadge status={row.status || "new"} />
               </td>
               <td className="px-4 py-4">
-                <select
+                {canUpdateStatus(row) ? <select
                   aria-label={`Update status for ${displayName(row)}`}
                   value={row.status || "new"}
                   onChange={(event) =>
@@ -315,7 +317,7 @@ export function SubmissionTable({
                   <option value="new">New</option>
                   <option value="contacted">Contacted</option>
                   <option value="closed">Closed</option>
-                </select>
+                </select> : <span className="text-text-muted">—</span>}
               </td>
             </tr>
           ))}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CAREER_MAX_AGE, CAREER_MIN_AGE, dateOfBirthAgeSchema, emailSchema, indiaPhoneSchema, optionalScoreSchema, personNameSchema, pinCodeSchema } from "@/lib/validation/fields";
+import { CAREER_MAX_AGE, CAREER_MIN_AGE, dateOfBirthAgeSchema, emailSchema, indiaPhoneSchema, optionalScoreSchema, personNameSchema, pinCodeSchema } from "../../../lib/validation/fields.ts";
 
 const text = (max = 4000) => z.string().trim().max(max);
 const isoDate = text(10).refine((value) => !value || z.iso.date().safeParse(value).success, "Enter a valid date.");

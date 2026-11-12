@@ -5,7 +5,12 @@ import {
 } from "@/lib/firebase-admin";
 import {
   ALL_ADMIN_PERMISSIONS,
+  LEGACY_PERMISSION_MAP,
+  isPermission,
+  resolveEffectivePermissions,
   type AdminPermission,
+  type LegacyAdminPermission,
+  type Permission,
 } from "@/lib/admin-permissions";
 import { verifyAdminSession, type AdminSession } from "@/lib/admin-auth";
 
@@ -14,7 +19,7 @@ export type AdminAuthorization =
   | { status: 401 | 403; error: string };
 
 export async function authorizeAdminPermission(
-  permission: AdminPermission,
+  permission: AdminPermission | LegacyAdminPermission,
 ): Promise<AdminAuthorization> {
   const admin = await verifyAdminSession();
   if (!admin)
@@ -25,12 +30,34 @@ export async function authorizeAdminPermission(
   return { admin };
 }
 
+export async function authorizeAnyAdminPermission(
+  permissions: readonly (AdminPermission | LegacyAdminPermission)[],
+): Promise<AdminAuthorization> {
+  const admin = await verifyAdminSession();
+  if (!admin) return { status: 401, error: "Your administrator session has expired." };
+  for (const permission of permissions) {
+    if (await hasAdminPermission(admin, permission)) return { admin };
+  }
+  return { status: 403, error: "Your role does not allow this action." };
+}
+
+export async function authorizeAllAdminPermissions(
+  permissions: readonly (AdminPermission | LegacyAdminPermission)[],
+): Promise<AdminAuthorization> {
+  const admin = await verifyAdminSession();
+  if (!admin) return { status: 401, error: "Your administrator session has expired." };
+  for (const permission of permissions) {
+    if (!(await hasAdminPermission(admin, permission))) return { status: 403, error: "Your role does not allow this action." };
+  }
+  return { admin };
+}
+
 export async function authorizeSuperadmin(): Promise<AdminAuthorization> {
   const admin = await verifyAdminSession();
   if (!admin)
     return { status: 401, error: "Your administrator session has expired." };
-  const claims = await getCurrentClaims(admin);
-  if (claims?.superadmin !== true) {
+  const access = await getAdminAccess(admin);
+  if (!access.superadmin) {
     return {
       status: 403,
       error: "Only a superadmin can manage roles and administrators.",
@@ -39,45 +66,63 @@ export async function authorizeSuperadmin(): Promise<AdminAuthorization> {
   return { admin };
 }
 
-export async function getAdminPermissions(
-  session: AdminSession,
-): Promise<AdminPermission[]> {
-  const access = await getAdminAccess(session);
-  return access.permissions;
+export async function getAdminPermissions(session: AdminSession): Promise<Permission[]> {
+  return (await getAdminAccess(session)).permissions;
 }
 
 export async function getAdminAccess(session: AdminSession): Promise<{
   superadmin: boolean;
-  permissions: AdminPermission[];
+  permissions: Permission[];
 }> {
   const claims = await getCurrentClaims(session);
-  if (claims?.superadmin === true)
-    return { superadmin: true, permissions: ALL_ADMIN_PERMISSIONS };
+  if (claims?.superadmin === true) {
+    const authUser = await getFirebaseAdminAuth().getUser(session.uid).catch(() => null);
+    const profile = await getFirebaseAdminFirestore().collection("users").doc(session.uid).get();
+    if (!authUser || authUser.disabled || profile.data()?.isActive === false) return { superadmin: false, permissions: [] };
+    return { superadmin: true, permissions: ALL_ADMIN_PERMISSIONS as Permission[] };
+  }
   if (claims?.admin !== true) return { superadmin: false, permissions: [] };
 
-  // Existing administrators retain access until a superadmin assigns them a role.
-  const roleId = typeof claims.roleId === "string" ? claims.roleId : null;
-  if (!roleId) return { superadmin: false, permissions: ALL_ADMIN_PERMISSIONS };
+  const authUser = await getFirebaseAdminAuth().getUser(session.uid).catch(() => null);
+  if (!authUser || authUser.disabled) return { superadmin: false, permissions: [] };
+  const db = getFirebaseAdminFirestore();
+  const userSnapshot = await db.collection("users").doc(session.uid).get();
+  const userData = userSnapshot.data() ?? {};
+  if (userData.isActive === false) return { superadmin: false, permissions: [] };
 
-  const role = await getFirebaseAdminFirestore()
-    .collection("adminRoles")
-    .doc(roleId)
-    .get();
-  const permissions = role.data()?.permissions;
-  if (!Array.isArray(permissions))
-    return { superadmin: false, permissions: [] };
+  const claimRoleIds = Array.isArray(claims.roleIds)
+    ? claims.roleIds.filter((id): id is string => typeof id === "string")
+    : typeof claims.roleId === "string" ? [claims.roleId] : [];
+  const profileRoleIds = Array.isArray(userData.roleIds)
+    ? userData.roleIds.filter((id): id is string => typeof id === "string")
+    : [];
+  const roleIds = profileRoleIds.length ? profileRoleIds : claimRoleIds;
+  // Admin claims establish account eligibility, not application permissions.
+  // Every non-superadmin must have an explicitly assigned role or grant.
+  if (!roleIds.length) {
+    return {
+      superadmin: false,
+      permissions: resolveEffectivePermissions([], userData.extraPermissions, userData.deniedPermissions),
+    };
+  }
+
+  const roles = await Promise.all(roleIds.map(async (id) => {
+    const current = await db.collection("roles").doc(id).get();
+    if (current.exists) return current.data();
+    const legacy = await db.collection("adminRoles").doc(id).get();
+    return legacy.exists ? legacy.data() : undefined;
+  }));
   return {
     superadmin: false,
-    permissions: permissions.filter(
-      (permission): permission is AdminPermission =>
-        ALL_ADMIN_PERMISSIONS.includes(permission as AdminPermission),
+    permissions: resolveEffectivePermissions(
+      roles.map((role) => role?.permissions),
+      userData.extraPermissions,
+      userData.deniedPermissions,
     ),
   };
 }
 
-async function getCurrentClaims(
-  session: AdminSession,
-): Promise<Record<string, unknown> | null> {
+async function getCurrentClaims(session: AdminSession): Promise<Record<string, unknown> | null> {
   try {
     const user = await getFirebaseAdminAuth().getUser(session.uid);
     return user.customClaims ?? {};
@@ -88,8 +133,14 @@ async function getCurrentClaims(
 
 export async function hasAdminPermission(
   session: AdminSession,
-  permission: AdminPermission,
+  permission: AdminPermission | LegacyAdminPermission,
 ): Promise<boolean> {
   const permissions = await getAdminPermissions(session);
-  return permissions.includes(permission);
+  if (isPermission(permission)) return permissions.includes(permission);
+  const required = LEGACY_PERMISSION_MAP[permission];
+  return Boolean(required?.every((item) => permissions.includes(item)));
+}
+
+export async function requirePermission(permission: Permission): Promise<AdminAuthorization> {
+  return authorizeAdminPermission(permission);
 }

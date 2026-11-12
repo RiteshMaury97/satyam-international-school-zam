@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { authorizeAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
-import type { AdminPermission } from "@/lib/admin-permissions";
+import { authorizeAnyAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
+import { verifyAdminSession } from "@/lib/admin-auth";
+import type { AdminPermission, LegacyAdminPermission } from "@/lib/admin-permissions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { generalEnquirySchema } from "@/lib/contact-form-schemas";
@@ -66,39 +67,45 @@ function serialize(
   };
 }
 
-function permissionForResource(
+function permissionsForResource(
   resource: string,
-  operation: "read" | "write",
-): AdminPermission | null {
-  if (resource === "dashboard" && operation === "read") return "overview";
-  if (resource === "submissions" || resource === "submission-status")
-    return "submissions";
-  if (resource === "settings") return "settings";
-  if (resource === "calendarEvents" || resource === "notices")
-    return "calendar";
+  operation: "read" | "write" | "delete",
+): readonly (AdminPermission | LegacyAdminPermission)[] | null {
+  if (resource === "dashboard" && operation === "read") return ["overview.view"];
+  if (resource === "submissions") return operation === "read" ? [] : ["submissions.enquiries.manage"];
+  if (resource === "submission-status") return operation === "read" ? [] : ["submissions.admission.manage", "submissions.enquiries.manage", "submissions.complaints.resolve", "submissions.privacy.resolve"];
+  if (resource === "settings") return operation === "read" ? ["settings.view"] : ["settings.manage"];
   if (!isContentResource(resource)) return null;
-  if (resource === "mediaAssets") return "uploads";
-  const permissionByResource: Record<
-    Exclude<ContentResource, "mediaAssets">,
-    AdminPermission
-  > = {
-    pages: "pages",
-    news: "news",
-    calendarEvents: "calendar",
-    notices: "calendar",
-    gallery: "gallery",
-    galleryAlbums: "gallery",
-    galleryPhotos: "gallery",
-    staff: "staff",
-    disclosure: "disclosure",
+  if (resource === "mediaAssets") return operation === "read" ? ["uploads.view"] : ["uploads.manage"];
+  const required: Record<Exclude<ContentResource, "mediaAssets">, readonly AdminPermission[]> = {
+    pages: operation === "read" ? ["pages.view"] : operation === "delete" ? ["pages.delete"] : ["pages.create", "pages.edit"],
+    news: operation === "read" ? ["notices.view"] : operation === "delete" ? ["notices.delete"] : ["notices.create", "notices.edit"],
+    calendarEvents: operation === "read" ? ["calendar.view"] : operation === "delete" ? ["calendar.delete"] : ["calendar.create", "calendar.edit"],
+    notices: operation === "read" ? ["notices.view"] : operation === "delete" ? ["notices.delete"] : ["notices.create", "notices.edit"],
+    gallery: operation === "read" ? ["gallery.view"] : operation === "delete" ? ["gallery.delete"] : ["gallery.create", "gallery.edit"],
+    galleryAlbums: operation === "read" ? ["gallery.view"] : operation === "delete" ? ["gallery.delete"] : ["gallery.create", "gallery.edit"],
+    galleryPhotos: operation === "read" ? ["gallery.view"] : operation === "delete" ? ["gallery.delete"] : ["gallery.create", "gallery.edit"],
+    staff: operation === "read" ? ["staff.view"] : ["staff.manage"],
+    disclosure: operation === "read" ? ["disclosure.view"] : ["disclosure.manage"],
   };
-  return permissionByResource[
-    resource as Exclude<ContentResource, "mediaAssets">
-  ];
+  return required[resource as Exclude<ContentResource, "mediaAssets">];
 }
 
-async function requireAdmin(permission: AdminPermission) {
-  const authorization = await authorizeAdminPermission(permission);
+async function requireAdmin(permissions: readonly (AdminPermission | LegacyAdminPermission)[], allowSessionOnly = false, requireAll = false) {
+  if (!permissions.length) {
+    if (!allowSessionOnly) return { response: NextResponse.json({ error: "Your role does not allow this action." }, { status: 403 }) };
+    const admin = await verifyAdminSession();
+    return admin ? { admin } : { response: NextResponse.json({ error: "Your administrator session has expired." }, { status: 401 }) };
+  }
+  if (requireAll) {
+    const admin = await verifyAdminSession();
+    if (!admin) return { response: NextResponse.json({ error: "Your administrator session has expired." }, { status: 401 }) };
+    for (const permission of permissions) {
+      if (!(await hasAdminPermission(admin, permission))) return { response: NextResponse.json({ error: "Your role does not allow this action." }, { status: 403 }) };
+    }
+    return { admin };
+  }
+  const authorization = await authorizeAnyAdminPermission(permissions);
   if ("status" in authorization) {
     return {
       response: NextResponse.json(
@@ -117,13 +124,13 @@ export async function GET(
   const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
   if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
   const { resource } = resourceResult.data;
-  const permission = permissionForResource(resource, "read");
-  if (!permission)
+  const permissions = permissionsForResource(resource, "read");
+  if (!permissions)
     return NextResponse.json(
       { error: "Unknown admin resource." },
       { status: 404 },
     );
-  const auth = await requireAdmin(permission);
+  const auth = await requireAdmin(permissions, resource === "submissions");
   if ("response" in auth) return auth.response;
 
   const db = getFirebaseAdminFirestore();
@@ -232,8 +239,21 @@ export async function GET(
           ? (["generalEnquiries", "admissionEnquiries"] as const)
           : [type as (typeof submissionCollections)[number]]
         : submissionCollections;
+      const permissionByCollection = {
+        admissionEnquiries: "submissions.admission.view",
+        generalEnquiries: "submissions.enquiries.view",
+        parentComplaints: "submissions.complaints.view",
+        studentComplaints: "submissions.complaints.view",
+        privacyRequests: "submissions.privacy.view",
+      } as const;
+      const allowedCollections = [] as typeof submissionCollections[number][];
+      for (const collection of selectedCollections) {
+        if (await hasAdminPermission(auth.admin, permissionByCollection[collection])) allowedCollections.push(collection);
+      }
+      if (type && !allowedCollections.length) return NextResponse.json({ error: "Your role does not allow viewing those submissions." }, { status: 403 });
+      if (!type && !allowedCollections.length) return NextResponse.json({ error: "Your role does not allow viewing submissions." }, { status: 403 });
       const snapshots = await Promise.all(
-        selectedCollections.map((collection) =>
+        allowedCollections.map((collection) =>
           db.collection(collection).orderBy("createdAt", "desc").get(),
         ),
       );
@@ -242,7 +262,7 @@ export async function GET(
           snapshot.docs.map((doc) =>
             serialize(doc.id, {
               ...doc.data(),
-              submissionType: selectedCollections[index],
+              submissionType: allowedCollections[index],
             }),
           ),
         )
@@ -304,8 +324,8 @@ export async function POST(
   const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
   if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
   const { resource } = resourceResult.data;
-  const permission = permissionForResource(resource, "write");
-  if (!permission)
+  const permissions = permissionsForResource(resource, "write");
+  if (!permissions)
     return NextResponse.json(
       { error: "Unknown admin resource." },
       { status: 404 },
@@ -347,12 +367,38 @@ export async function POST(
     if (!parsed.success) return validationErrorResponse(parsed.error);
     data = parsed.data as Record<string, unknown>;
   }
-  const effectivePermission = resource === "mediaAssets" && data.folder === "sis-school/notices"
-    ? "calendar"
+  const effectivePermissions = resource === "submission-status" && typeof data.collection === "string"
+    ? data.collection === "admissionEnquiries" ? ["submissions.admission.manage"] as const
+      : data.collection === "generalEnquiries" ? ["submissions.enquiries.manage"] as const
+      : data.collection === "parentComplaints" || data.collection === "studentComplaints" ? ["submissions.complaints.resolve"] as const
+      : data.collection === "privacyRequests" ? ["submissions.privacy.resolve"] as const : permissions
+    : isContentResource(resource) && resource !== "mediaAssets" && !["staff", "disclosure"].includes(resource)
+      ? permissions.filter((permission) => typeof data.id === "string" ? permission.endsWith(".edit") : permission.endsWith(".create"))
+    : resource === "mediaAssets" && data.folder === "sis-school/notices"
+    ? ["notices.create", "notices.edit"] as const
     : resource === "mediaAssets" && data.folder === "sis-school/teachers"
-      ? "academics"
-      : permission;
-  const auth = await requireAdmin(effectivePermission);
+      ? ["academics.teachers.manage"] as const
+      : resource === "mediaAssets" && data.folder === "sis-school/cbse-curriculum"
+        ? ["academics.cbseCurriculum.manage", "academics.cbseSyllabus.manage"] as const
+        : permissions;
+  const publicationResources = ["pages", "news", "notices", "gallery", "galleryAlbums", "galleryPhotos", "calendarEvents"];
+  const isPublicationResource = publicationResources.includes(resource);
+  const existingRecord = isPublicationResource && isContentResource(resource) && resource !== "mediaAssets" && typeof data.id === "string"
+    ? await getFirebaseAdminFirestore().collection(contentCollections[resource]).doc(data.id).get()
+    : null;
+  const currentPublic = existingRecord?.exists === true && (
+    existingRecord.data()?.status === "published" || existingRecord.data()?.published === true || existingRecord.data()?.isPublished === true
+  );
+  const hasPublicationState = ["status", "published", "isPublished"].some((key) => Object.hasOwn(data, key));
+  const requestedPublic = data.status === "published" || data.published === true || data.isPublished === true;
+  const nextPublic = hasPublicationState ? requestedPublic : currentPublic;
+  const requiresPublish = isPublicationResource && currentPublic !== nextPublic;
+  const publishPermission = resource === "pages" ? "pages.publish"
+    : resource === "calendarEvents" ? "calendar.publish"
+    : resource.startsWith("gallery") ? "gallery.publish"
+    : "notices.publish";
+  const requiredPermissions = requiresPublish ? [...effectivePermissions, publishPermission] : effectivePermissions;
+  const auth = await requireAdmin(requiredPermissions, false, requiresPublish);
   if ("response" in auth) return auth.response;
   const db = getFirebaseAdminFirestore();
 
@@ -516,13 +562,13 @@ export async function DELETE(
   const resourceResult = adminResourceParamsSchema.safeParse(await context.params);
   if (!resourceResult.success) return NextResponse.json({ error: "Unknown admin resource." }, { status: 404 });
   const { resource } = resourceResult.data;
-  const permission = permissionForResource(resource, "write");
-  if (!permission)
+  const permissions = permissionsForResource(resource, "delete");
+  if (!permissions)
     return NextResponse.json(
       { error: "This item cannot be deleted." },
       { status: 404 },
     );
-  const auth = await requireAdmin(permission);
+  const auth = await requireAdmin(permissions);
   if ("response" in auth) return auth.response;
 
   if (!isContentResource(resource)) {

@@ -49,7 +49,17 @@ const empty: Draft = {
 const input =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm";
 
-export function ModelPapersManager() {
+export function ModelPapersManager({
+  canCreate = true,
+  canEdit = true,
+  canDelete = true,
+  canPublish = true,
+}: {
+  canCreate?: boolean;
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canPublish?: boolean;
+}) {
   const [masters, setMasters] = useState<{
     sessions: Master[];
     classes: Master[];
@@ -199,6 +209,7 @@ export function ModelPapersManager() {
     });
 
   function beginEdit(paper: Paper) {
+    if (!canEdit) return;
     setEditing(paper.id);
     setDraft({
       title: paper.title,
@@ -225,6 +236,7 @@ export function ModelPapersManager() {
   }
 
   function beginDuplicate(paper: Paper) {
+    if (!canCreate) return;
     beginEdit(paper);
     setEditing("");
     setDraft((old) => ({
@@ -237,12 +249,14 @@ export function ModelPapersManager() {
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (editing ? !canEdit : !canCreate) return;
     setSaving(true);
     setError("");
     setNotice("");
     try {
       const data = {
         ...draft,
+        isPublished: canPublish ? draft.isPublished : Boolean(editing && draft.isPublished),
         title: draft.title || generatedTitle,
         tags: draft.tagsText
           .split(/[,;]/)
@@ -294,6 +308,7 @@ export function ModelPapersManager() {
   }
 
   async function togglePublish(paper: Paper) {
+    if (!canPublish) return;
     const action = paper.isPublished ? "unpublish" : "publish";
     const response = await fetch(`/api/admin/cbse-model-papers/${paper.id}`, {
       method: "PATCH",
@@ -310,6 +325,7 @@ export function ModelPapersManager() {
   }
 
   async function remove(paper: Paper) {
+    if (!canDelete) return;
     if (!window.confirm(`Delete “${paper.title}” and its uploaded PDFs?`))
       return;
     const response = await fetch(`/api/admin/cbse-model-papers/${paper.id}`, {
@@ -330,7 +346,7 @@ export function ModelPapersManager() {
           <h1 className="text-2xl font-bold text-[#142456]">CBSE Model Papers</h1>
           <p className="mt-1 text-sm text-slate-600">Manage sample and practice papers with optional marking schemes.</p>
         </div>
-        <button type="button" onClick={() => setShowBulk((value) => !value)} className="rounded-lg border border-orange-300 px-4 py-2 text-sm font-semibold text-orange-800">{showBulk ? "Close bulk upload" : "Bulk upload"}</button>
+        {canCreate && <button type="button" onClick={() => setShowBulk((value) => !value)} className="rounded-lg border border-orange-300 px-4 py-2 text-sm font-semibold text-orange-800">{showBulk ? "Close bulk upload" : "Bulk upload"}</button>}
       </header>
       {error && (
         <p
@@ -348,13 +364,13 @@ export function ModelPapersManager() {
           {notice}
         </p>
       )}
-      {showBulk && <ModelPaperBulkUpload onDone={(message) => { setNotice(message); setShowBulk(false); void load(); }} />}
+      {canCreate && showBulk && <ModelPaperBulkUpload onDone={(message) => { setNotice(message); setShowBulk(false); void load(); }} />}
       {duplicateWarning && (
         <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
           A paper with this session, class, subject, and type is already listed. Check for an existing record before saving.
         </p>
       )}
-      <form
+      {(canCreate || (editing && canEdit)) && <form
         onSubmit={save}
         className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
       >
@@ -543,7 +559,7 @@ export function ModelPapersManager() {
             setDraft((old) => ({ ...old, markingScheme: value }))
           }
         />
-        <label className="flex items-center gap-2 text-sm font-semibold">
+        {canPublish && <label className="flex items-center gap-2 text-sm font-semibold">
           <input
             type="checkbox"
             checked={draft.isPublished}
@@ -552,14 +568,14 @@ export function ModelPapersManager() {
             }
           />
           Publish immediately
-        </label>
+        </label>}
         <div className="flex items-end gap-2">
-          <button
+          {(editing ? canEdit : canCreate) && <button
             disabled={saving}
             className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white"
           >
             {saving ? "Saving…" : editing ? "Save paper" : "Add paper"}
-          </button>
+          </button>}
           {editing && (
             <button
               type="button"
@@ -573,7 +589,7 @@ export function ModelPapersManager() {
             </button>
           )}
         </div>
-      </form>
+      </form>}
       <section className="space-y-3 rounded-2xl border bg-white p-4">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
           <input
@@ -681,25 +697,25 @@ export function ModelPapersManager() {
                     {paper.isPublished && (
                       <a href={`/student/model-papers/${paper.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-800 underline">View</a>
                     )}
-                    <button
+                    {canEdit && <button
                       className="text-blue-800 underline"
                       onClick={() => beginEdit(paper)}
                     >
                       Edit
-                    </button>
-                    <button className="text-blue-800 underline" onClick={() => beginDuplicate(paper)}>Duplicate</button>
-                    <button
+                    </button>}
+                    {canCreate && <button className="text-blue-800 underline" onClick={() => beginDuplicate(paper)}>Duplicate</button>}
+                    {canPublish && <button
                       className="text-green-800 underline"
                       onClick={() => void togglePublish(paper)}
                     >
                       {paper.isPublished ? "Unpublish" : "Publish"}
-                    </button>
-                    <button
+                    </button>}
+                    {canDelete && <button
                       className="text-red-700 underline"
                       onClick={() => void remove(paper)}
                     >
                       Delete
-                    </button>
+                    </button>}
                   </td>
                 </tr>
               ))}

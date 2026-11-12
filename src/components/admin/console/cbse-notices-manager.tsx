@@ -143,7 +143,17 @@ function toEditable(notice: CbseNotice): CbseNoticeEditable {
   };
 }
 
-export function CbseNoticesManager() {
+export function CbseNoticesManager({
+  canEdit = true,
+  canDelete = true,
+  canPublish = true,
+  canSync = true,
+}: {
+  canEdit?: boolean;
+  canDelete?: boolean;
+  canPublish?: boolean;
+  canSync?: boolean;
+}) {
   const [notices, setNotices] = useState<CbseNotice[]>([]);
   const [counts, setCounts] = useState(emptyCounts);
   const [sync, setSync] = useState(emptySync);
@@ -269,6 +279,7 @@ export function CbseNoticesManager() {
   ]);
 
   function openEditor(notice: CbseNotice) {
+    if (!canEdit) return;
     setSelected(notice);
     setForm(toEditable(notice));
     setError("");
@@ -277,6 +288,7 @@ export function CbseNoticesManager() {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canEdit || !selected || !form) return;
     if (!selected || !form) return;
     setSaving(true);
     setError("");
@@ -301,6 +313,7 @@ export function CbseNoticesManager() {
   }
 
   async function deleteNotice(notice: CbseNotice) {
+    if (!canDelete) return;
     if (
       // eslint-disable-next-line no-alert -- confirm before a permanent admin deletion.
       !window.confirm(
@@ -325,6 +338,7 @@ export function CbseNoticesManager() {
   }
 
   async function syncNow() {
+    if (!canSync) return;
     setSyncing(true);
     setError("");
     setNoticeMessage("");
@@ -388,7 +402,7 @@ export function CbseNoticesManager() {
             board.
           </p>
         </div>
-        <Button variant="custom"
+        {canSync && <Button variant="custom"
           type="button"
           onClick={() => void syncNow()}
           disabled={syncing || sync.running || !syncWindowOpen}
@@ -403,7 +417,7 @@ export function CbseNoticesManager() {
             : syncWindowOpen
               ? "Sync now"
               : "Available after 7 PM IST"}
-        </Button>
+        </Button>}
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([label, value, style]) => (
@@ -544,6 +558,7 @@ export function CbseNoticesManager() {
                   <td className="max-w-[280px] px-3 py-3">
                     <Button variant="custom"
                       type="button"
+                      disabled={!canEdit}
                       onClick={() => openEditor(notice)}
                       className="text-left font-semibold text-[#142456] hover:text-orange-700"
                     >
@@ -596,7 +611,7 @@ export function CbseNoticesManager() {
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex gap-1">
-                      <Button variant="custom"
+                      {canEdit && <Button variant="custom"
                         type="button"
                         title="Edit notice"
                         aria-label={`Edit ${notice.title}`}
@@ -604,8 +619,8 @@ export function CbseNoticesManager() {
                         className="rounded-lg p-2 text-slate-600 hover:bg-orange-50 hover:text-orange-700"
                       >
                         <PencilSimple size={17} />
-                      </Button>
-                      <Button variant="custom"
+                      </Button>}
+                      {canEdit && <Button variant="custom"
                         type="button"
                         title={notice.isPinned ? "Unpin notice" : "Pin notice"}
                         aria-label={
@@ -622,8 +637,8 @@ export function CbseNoticesManager() {
                           size={17}
                           weight={notice.isPinned ? "fill" : "regular"}
                         />
-                      </Button>
-                      <Button variant="custom"
+                      </Button>}
+                      {canEdit && <Button variant="custom"
                         type="button"
                         title={
                           notice.isFeatured
@@ -647,8 +662,8 @@ export function CbseNoticesManager() {
                           size={17}
                           weight={notice.isFeatured ? "fill" : "regular"}
                         />
-                      </Button>
-                      <Button variant="custom"
+                      </Button>}
+                      {canDelete && <Button variant="custom"
                         type="button"
                         title="Delete notice"
                         aria-label={`Delete ${notice.title}`}
@@ -656,7 +671,7 @@ export function CbseNoticesManager() {
                         className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-700"
                       >
                         <Trash size={17} />
-                      </Button>
+                      </Button>}
                     </div>
                   </td>
                 </tr>
@@ -786,7 +801,7 @@ export function CbseNoticesManager() {
                   setForm({ ...form, languages: toList(value) })
                 }
               />
-              <label className="text-sm font-semibold text-slate-700">
+              {canPublish && <label className="text-sm font-semibold text-slate-700">
                 Status
                 <select
                   value={form.status}
@@ -804,7 +819,7 @@ export function CbseNoticesManager() {
                   <option value="published">Published</option>
                   <option value="unpublished">Unpublished</option>
                 </select>
-              </label>
+              </label>}
               <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
                 Description
                 <textarea
@@ -913,13 +928,13 @@ export function CbseNoticesManager() {
               >
                 Cancel
               </Button>
-              <Button variant="custom"
+              {canEdit && <Button variant="custom"
                 type="submit"
                 disabled={saving}
                 className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
               >
                 {saving ? "Saving…" : "Save notice"}
-              </Button>
+              </Button>}
             </div>
           </form>
       </Dialog>

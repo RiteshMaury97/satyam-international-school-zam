@@ -23,16 +23,16 @@ export async function GET() {
     const auth = getFirebaseAdminAuth();
     const user = await auth.getUser(session.uid);
     const access = await getAdminAccess(session);
-    const roleId =
-      typeof user.customClaims?.roleId === "string"
-        ? user.customClaims.roleId
-        : null;
-    const role = roleId
-      ? await getFirebaseAdminFirestore()
-          .collection("adminRoles")
-          .doc(roleId)
-          .get()
-      : null;
+    if (!access.superadmin && access.permissions.length === 0)
+      return NextResponse.json({ error: "Your administrator access is inactive." }, { status: 403 });
+    const db = getFirebaseAdminFirestore();
+    const profile = (await db.collection("users").doc(session.uid).get()).data() ?? {};
+    const roleIds = Array.isArray(profile.roleIds) ? profile.roleIds.filter((id): id is string => typeof id === "string") : Array.isArray(user.customClaims?.roleIds) ? user.customClaims.roleIds.filter((id): id is string => typeof id === "string") : typeof user.customClaims?.roleId === "string" ? [user.customClaims.roleId] : [];
+    const roleSnapshots = await Promise.all(roleIds.map(async (roleId) => {
+      const current = await db.collection("roles").doc(roleId).get();
+      return current.exists ? current : db.collection("adminRoles").doc(roleId).get();
+    }));
+    const roleNames = roleSnapshots.filter((role) => role.exists).map((role) => String(role.data()?.name ?? "Administrator"));
     return NextResponse.json({
       uid: user.uid,
       email: user.email ?? "",
@@ -46,10 +46,7 @@ export async function GET() {
       role:
         user.customClaims?.superadmin === true
           ? "Superadmin"
-          : String(
-              role?.data()?.name ??
-                (user.customClaims?.admin === true ? "Administrator" : ""),
-            ),
+          : roleNames.length ? roleNames.join(", ") : user.customClaims?.admin === true ? "Administrator" : "",
       superadmin: user.customClaims?.superadmin === true,
       accessLevel: access.superadmin ? "Full access" : `${access.permissions.length} section${access.permissions.length === 1 ? "" : "s"}`,
       permissions: access.permissions.map((permission) => ({
@@ -73,6 +70,9 @@ export async function PATCH(request: NextRequest) {
       { error: "Your administrator session has expired." },
       { status: 401 },
     );
+  const access = await getAdminAccess(session);
+  if (!access.superadmin && access.permissions.length === 0)
+    return NextResponse.json({ error: "Your administrator access is inactive." }, { status: 403 });
   let body: unknown;
   try {
     body = await request.json();

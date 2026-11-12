@@ -10,7 +10,7 @@ import { validationErrorResponse } from "@/lib/validation/api-errors";
 
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {
@@ -36,7 +36,7 @@ export async function GET(request: NextRequest) {
   }
 }
 export async function POST(request: NextRequest) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {

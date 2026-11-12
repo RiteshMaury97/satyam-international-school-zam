@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import { Button } from "@/components/shared/ui/Button";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
@@ -36,11 +36,24 @@ const inputClass =
 export function AcademicsManager({
   initialSection,
   initialTimetableSection,
+  permissions = [],
+  superadmin = false,
 }: {
   initialSection?: Section;
   initialTimetableSection?: "weekly" | "exam";
+  permissions?: readonly string[];
+  superadmin?: boolean;
 }) {
-  const [section, setSection] = useState<Section>(initialSection || "teachers");
+  const has = (resource: string, action: string) => superadmin || permissions.includes(`academics.${resource}.${action}`);
+  const visibleSections = ( ["teachers", "classes", "timetables"] as const).filter((item) => has(item, "view"));
+  const [section, setSection] = useState<Section>(initialSection || visibleSections[0] || "teachers");
+  const canCreateTeacher = has("teachers", "create");
+  const canEditTeacher = has("teachers", "edit");
+  const canDeleteTeacher = has("teachers", "delete");
+  const canCreateClass = has("classes", "create");
+  const canEditClass = has("classes", "edit");
+  const canDeleteClass = has("classes", "delete");
+  const canWriteTimetables = has("timetables", "create") || has("timetables", "edit");
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -61,31 +74,22 @@ export function AcademicsManager({
   >([]);
   const [importing, setImporting] = useState(false);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const [teacherResponse, subjectResponse, classResponse] =
-        await Promise.all([
-          fetch("/api/admin/academics?entity=teachers", { cache: "no-store" }),
-          fetch("/api/admin/master-data?type=subjects", { cache: "no-store" }),
-          fetch("/api/admin/academics?entity=classes", { cache: "no-store" }),
-        ]);
-      const [teacherData, subjectData, classData] = await Promise.all([
-        teacherResponse.json(),
-        subjectResponse.json(),
-        classResponse.json(),
-      ]);
-      if (!teacherResponse.ok || !subjectResponse.ok || !classResponse.ok)
-        throw new Error(
-          teacherData.error ||
-            subjectData.error ||
-            classData.error ||
-            "Could not load academic records.",
-        );
-      setTeachers(teacherData.items);
-      setSubjects(subjectData.items);
-      setClasses(classData.items);
+      if (section === "teachers") {
+        const response = await fetch("/api/admin/academics?entity=teacherData", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load teachers.");
+        setTeachers(data.items);
+        setSubjects(data.subjects);
+      } else if (section === "classes") {
+        const response = await fetch("/api/admin/academics?entity=classes", { cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Could not load classes.");
+        setClasses(data.items);
+      }
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not load records.",
@@ -93,10 +97,10 @@ export function AcademicsManager({
     } finally {
       setLoading(false);
     }
-  }
+  }, [section]);
   useEffect(() => {
-    void load();
-  }, []);
+    if (section !== "timetables") void load();
+  }, [load, section]);
 
   const orderedTeachers = useMemo(
     () => [...teachers].sort((a, b) => a.name.localeCompare(b.name)),
@@ -104,6 +108,8 @@ export function AcademicsManager({
   );
 
   async function saveRecord(entity: string, data: unknown, id?: string) {
+    const resource = entity === "teachers" ? "teachers" : entity === "classes" ? "classes" : "timetables";
+    if (!has(resource, id ? "edit" : "create")) return false;
     setSaving(true);
     setError("");
     setNotice("");
@@ -130,6 +136,7 @@ export function AcademicsManager({
   }
 
   async function removeRecord(entity: string, id: string) {
+    if (!has(entity === "teachers" ? "teachers" : "classes", "delete")) return;
     setError("");
     setNotice("");
     try {
@@ -150,6 +157,7 @@ export function AcademicsManager({
   }
 
   function startTeacher(teacher?: Teacher) {
+    if (teacher ? !canEditTeacher : !canCreateTeacher) return;
     setError("");
     setNotice("");
     setEditingTeacher(teacher?.id || "");
@@ -335,7 +343,7 @@ export function AcademicsManager({
           role="tablist"
           aria-label="Academic management sections"
         >
-          {(["teachers", "classes", "timetables"] as const).map((item) => (
+          {visibleSections.map((item) => (
             <button
               key={item}
               role="tab"
@@ -380,9 +388,9 @@ export function AcademicsManager({
                     Manage teacher profiles and their subject links.
                   </p>
                 </div>
-                <Button type="button" onClick={() => startTeacher()}>
+                {canCreateTeacher && <Button type="button" onClick={() => startTeacher()}>
                   Add teacher
-                </Button>
+                </Button>}
               </div>
               <div className="mt-4 overflow-x-auto">
                 {loading ? (
@@ -421,15 +429,15 @@ export function AcademicsManager({
                           </td>
                           <td className="p-3">
                             <div className="flex gap-2">
-                              <Button
+                              {canEditTeacher && <Button
                                 size="sm"
                                 variant="outline"
                                 type="button"
                                 onClick={() => startTeacher(teacher)}
                               >
                                 Edit
-                              </Button>
-                              <Button
+                              </Button>}
+                              {canEditTeacher && <Button
                                 size="sm"
                                 variant="outline"
                                 type="button"
@@ -442,8 +450,8 @@ export function AcademicsManager({
                                 }
                               >
                                 {teacher.isActive ? "Deactivate" : "Activate"}
-                              </Button>
-                              <Button
+                              </Button>}
+                              {canDeleteTeacher && <Button
                                 size="sm"
                                 variant="outline"
                                 type="button"
@@ -452,7 +460,7 @@ export function AcademicsManager({
                                 }
                               >
                                 Delete
-                              </Button>
+                              </Button>}
                             </div>
                           </td>
                         </tr>
@@ -467,7 +475,7 @@ export function AcademicsManager({
                 )}
               </div>
             </section>
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            {canCreateTeacher && <section className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-bold">Import from spreadsheet</h2>
@@ -536,9 +544,9 @@ export function AcademicsManager({
                   </Button>
                 </>
               )}
-            </section>
+            </section>}
           </div>
-          <form
+          {(canCreateTeacher || (editingTeacher && canEditTeacher)) && <form
             onSubmit={(event) => void saveTeacher(event)}
             className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
           >
@@ -707,7 +715,7 @@ export function AcademicsManager({
                 </Button>
               )}
             </div>
-          </form>
+          </form>}
         </div>
       )}
       {section === "classes" && (
@@ -721,10 +729,13 @@ export function AcademicsManager({
           onSave={(event) => void saveReference("classes", event)}
           onDelete={(id) => void removeRecord("classes", id)}
           saving={saving}
+          canCreate={canCreateClass}
+          canEdit={canEditClass}
+          canDelete={canDeleteClass}
         />
       )}
       {section === "timetables" && (
-        <TimetableManager initialSection={initialTimetableSection} />
+        <TimetableManager initialSection={initialTimetableSection} canWrite={canWriteTimetables} />
       )}
     </section>
   );
@@ -740,6 +751,9 @@ function ReferenceManager({
   onSave,
   onDelete,
   saving,
+  canCreate,
+  canEdit,
+  canDelete,
 }: {
   title: string;
   rows: SchoolClass[];
@@ -750,6 +764,9 @@ function ReferenceManager({
   onSave: (event: React.FormEvent<HTMLFormElement>) => void;
   onDelete: (id: string) => void;
   saving: boolean;
+  canCreate: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
 }) {
   const values = draft as { name: string; section?: string; order?: number };
   return (
@@ -774,7 +791,7 @@ function ReferenceManager({
                   </td>
                   <td className="p-3">
                     <div className="flex gap-2">
-                      <Button
+                      {canEdit && <Button
                         size="sm"
                         variant="outline"
                         type="button"
@@ -788,15 +805,15 @@ function ReferenceManager({
                         }}
                       >
                         Edit
-                      </Button>
-                      <Button
+                      </Button>}
+                      {canDelete && <Button
                         size="sm"
                         variant="outline"
                         type="button"
                         onClick={() => onDelete(row.id)}
                       >
                         Delete
-                      </Button>
+                      </Button>}
                     </div>
                   </td>
                 </tr>
@@ -811,7 +828,7 @@ function ReferenceManager({
           )}
         </div>
       </section>
-      <form
+      {(canCreate || (editingId && canEdit)) && <form
         onSubmit={onSave}
         className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
       >
@@ -857,9 +874,9 @@ function ReferenceManager({
           />
         </label>
         <div className="flex gap-2">
-          <Button type="submit" loading={saving}>
+          {(editingId ? canEdit : canCreate) && <Button type="submit" loading={saving}>
             {editingId ? "Save" : "Add"}
-          </Button>
+          </Button>}
           {editingId && (
             <Button
               type="button"
@@ -873,7 +890,7 @@ function ReferenceManager({
             </Button>
           )}
         </div>
-      </form>
+      </form>}
     </div>
   );
 }

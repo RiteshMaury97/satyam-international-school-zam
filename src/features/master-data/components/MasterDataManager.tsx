@@ -164,8 +164,10 @@ const initialValue: Record<string, unknown> = {
 
 export function MasterDataManager({
   initialType,
+  canManage = true,
 }: {
   initialType?: MasterType;
+  canManage?: boolean;
 }) {
   const [selectedType, setSelectedType] = useState<MasterType>(
     initialType ?? "classes",
@@ -242,11 +244,13 @@ export function MasterDataManager({
   ];
 
   function startNew() {
+    if (!canManage) return;
     setEditing(null);
     setDraft({ ...initialValue });
     setQueryError("");
   }
   function startEdit(item: MasterItem) {
+    if (!canManage) return;
     setEditing(item);
     setDraft({ ...initialValue, ...item });
     setQueryError("");
@@ -257,6 +261,7 @@ export function MasterDataManager({
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    if (!canManage) return;
     setSaving(true);
     setQueryError("");
     try {
@@ -286,6 +291,7 @@ export function MasterDataManager({
   }
 
   async function remove(item: MasterItem, deactivate = false) {
+    if (!canManage) return;
     try {
       const response = deactivate
         ? await fetch("/api/admin/master-data", {
@@ -326,6 +332,7 @@ export function MasterDataManager({
   }
 
   async function setActive(item: MasterItem, active: boolean) {
+    if (!canManage) return;
     try {
       const response = await fetch("/api/admin/master-data", {
         method: "PATCH",
@@ -449,6 +456,7 @@ export function MasterDataManager({
   }
 
   async function submitBulk() {
+    if (!canManage) return;
     if (!bulkRows.length || bulkErrors.length) return;
     const items = bulkRows.map((row) => ({
       ...initialValue,
@@ -483,6 +491,22 @@ export function MasterDataManager({
       setBulkText("");
     }
     setBulkErrors(failedRows);
+    await refreshMasterData(selectedType);
+  }
+
+  async function seedDefaults() {
+    if (!canManage) return;
+    const response = await fetch("/api/admin/master-data", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: selectedType, action: "seed-defaults" }),
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      toast(result.error || "Could not seed master data defaults.", "error");
+      return;
+    }
+    toast("Master data defaults checked and seeded where needed.");
     await refreshMasterData(selectedType);
   }
 
@@ -543,9 +567,12 @@ export function MasterDataManager({
                 Manage active options used across the school website.
               </p>
             </div>
-            <Button type="button" onClick={startNew}>
-              Add {config.label.replace(/s$/, "")}
-            </Button>
+            <div className="flex gap-2">
+              {canManage && selectedType === "classGroups" && <Button type="button" variant="outline" onClick={() => void seedDefaults()}>Seed school defaults</Button>}
+              {canManage && <Button type="button" onClick={startNew}>
+                Add {config.label.replace(/s$/, "")}
+              </Button>}
+            </div>
           </div>
           <SearchInput
             label={`Search ${config.label.toLocaleLowerCase()}`}
@@ -590,7 +617,7 @@ export function MasterDataManager({
             loading={data.loading}
             emptyTitle={`No ${config.label.toLocaleLowerCase()} found`}
             emptyDescription="Add an item to make it available in connected forms and filters."
-            actions={(item) => (
+            actions={(item) => canManage ? (
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -621,12 +648,12 @@ export function MasterDataManager({
                   Delete
                 </Button>
               </div>
-            )}
+            ) : null}
           />
         </section>
 
         <div className="space-y-5">
-          <form
+          {canManage && <form
             onSubmit={(event) => void save(event)}
             className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
           >
@@ -707,9 +734,9 @@ export function MasterDataManager({
                 </Button>
               )}
             </div>
-          </form>
+          </form>}
 
-          <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
+          {canManage && <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
             <h2 className="text-lg font-bold">Bulk add preview</h2>
             <p className="text-sm text-slate-600">
               Paste tab/comma-separated values in this tab’s field order, or
@@ -765,7 +792,7 @@ export function MasterDataManager({
                 </Button>
               </>
             )}
-          </section>
+          </section>}
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
 import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
@@ -9,49 +10,54 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const authorization = await authorizeSuperadmin();
-  if ("status" in authorization) {
-    return NextResponse.json({ error: authorization.error }, { status: authorization.status });
-  }
-
+  if ("status" in authorization) return NextResponse.json({ error: authorization.error }, { status: authorization.status });
   let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Provide a user UID and role." }, { status: 400 });
-  }
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Provide a user UID and access settings." }, { status: 400 }); }
   const parsed = adminRoleAssignmentSchema.safeParse(body);
-  if (!parsed.success) return validationErrorResponse(parsed.error, "Provide a valid user UID and role selection.", 400);
-  const { uid, roleId } = parsed.data;
-
+  if (!parsed.success) return validationErrorResponse(parsed.error, "Provide valid administrator access settings.", 400);
+  const { uid, roleIds, extraPermissions, deniedPermissions, isActive } = parsed.data;
+  if (uid === authorization.admin.uid) return NextResponse.json({ error: "You cannot change your own administrator access." }, { status: 409 });
   try {
     const auth = getFirebaseAdminAuth();
+    const db = getFirebaseAdminFirestore();
     const user = await auth.getUser(uid);
-    if (user.customClaims?.superadmin === true) {
-      return NextResponse.json({ error: "Superadmin accounts cannot be changed through role assignment." }, { status: 409 });
-    }
+    if (user.customClaims?.superadmin === true) return NextResponse.json({ error: "Superadmin accounts cannot be changed through role assignment." }, { status: 409 });
+    const roles = await Promise.all(roleIds.map(async (id) => {
+      const current = await db.collection("roles").doc(id).get();
+      if (current.exists) return current;
+      return db.collection("adminRoles").doc(id).get();
+    }));
+    if (roles.some((role) => !role.exists)) return NextResponse.json({ error: "One or more selected roles were not found." }, { status: 404 });
+    if (roles.some((role) => role.id === "super_admin" || role.data()?.key === "super_admin")) return NextResponse.json({ error: "The super-admin role cannot be assigned." }, { status: 403 });
 
-    if (roleId) {
-      const role = await getFirebaseAdminFirestore().collection("adminRoles").doc(roleId).get();
-      if (!role.exists) return NextResponse.json({ error: "That role was not found." }, { status: 404 });
-      await auth.setCustomUserClaims(uid, {
-        ...(user.customClaims ?? {}),
-        admin: true,
-        roleId,
-      });
+    const before = (await db.collection("users").doc(uid).get()).data() ?? {};
+    const profile = {
+      email: user.email ?? "", displayName: user.displayName ?? "", roleIds,
+      extraPermissions, deniedPermissions, isActive,
+      updatedAt: FieldValue.serverTimestamp(), updatedBy: authorization.admin.uid,
+    };
+    await db.collection("users").doc(uid).set(profile, { merge: true });
+    const claims = { ...(user.customClaims ?? {}) };
+    if (roleIds.length) {
+      claims.admin = true;
+      claims.roleIds = roleIds;
+      claims.permissionVersion = 1;
+      if (roleIds.length === 1) claims.roleId = roleIds[0]; else delete claims.roleId;
     } else {
-      const claims = { ...(user.customClaims ?? {}) };
-      delete claims.admin;
-      delete claims.roleId;
-      await auth.setCustomUserClaims(uid, claims);
+      delete claims.admin; delete claims.roleId; delete claims.roleIds; delete claims.permissionVersion;
     }
-
-    await auditAdminAction(authorization.admin, "user.role_changed", uid, { roleId: roleId ?? "removed" });
-
-    return NextResponse.json({ assigned: true, uid, roleId, requiresSignIn: true });
+    await auth.setCustomUserClaims(uid, claims);
+    await auth.updateUser(uid, { disabled: !isActive });
+    await auditAdminAction(authorization.admin, "user.access_changed", uid, {
+      beforeRoleIds: Array.isArray(before.roleIds) ? before.roleIds.join(",") : "",
+      roleIds: roleIds.join(","), isActive,
+      extraPermissions: extraPermissions.join(","), deniedPermissions: deniedPermissions.join(","),
+    });
+    return NextResponse.json({ assigned: true, uid, roleIds, isActive, requiresSignIn: true });
   } catch (error) {
-    console.error("Admin role assignment failed:", error);
+    console.error("Admin access assignment failed:", error);
     const code = typeof error === "object" && error !== null && "code" in error ? error.code : "";
     if (code === "auth/user-not-found") return NextResponse.json({ error: "No Firebase Authentication user exists with that UID." }, { status: 404 });
-    return NextResponse.json({ error: "The role assignment could not be saved." }, { status: 500 });
+    return NextResponse.json({ error: "The access assignment could not be saved." }, { status: 500 });
   }
 }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/admin-auth";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { getAdminAccess } from "@/lib/admin-rbac";
 
 export const runtime = "nodejs";
 
@@ -12,11 +13,14 @@ export async function GET() {
       { status: 401 },
     );
   try {
-    const collection = getFirebaseAdminFirestore().collection("adminAuditLogs");
-    const snapshot = admin.superadmin
+    const access = await getAdminAccess(admin);
+    if (!access.superadmin && access.permissions.length === 0)
+      return NextResponse.json({ error: "Your role does not allow viewing activity logs." }, { status: 403 });
+    const collection = getFirebaseAdminFirestore().collection("auditLogs");
+    const snapshot = access.superadmin
       ? await collection.orderBy("createdAt", "desc").limit(50).get()
       : await collection
-          .where("actorUid", "==", admin.uid)
+          .where("actorId", "==", admin.uid)
           .orderBy("createdAt", "desc")
           .limit(50)
           .get();
@@ -31,8 +35,11 @@ export async function GET() {
           id: doc.id,
           actorEmail: String(data.actorEmail ?? ""),
           action: String(data.action ?? ""),
-          target: String(data.target ?? ""),
-          details: data.details ?? {},
+          target: String(data.targetId ?? data.target ?? ""),
+          targetType: String(data.targetType ?? ""),
+          before: data.before ?? null,
+          after: data.after ?? null,
+          details: data.after ?? data.details ?? {},
           createdAt,
         };
       })

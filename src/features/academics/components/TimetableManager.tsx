@@ -50,8 +50,10 @@ const emptyRecords: AcademicRecords = {
 
 export function TimetableManager({
   initialSection,
+  canWrite = true,
 }: {
   initialSection?: "weekly" | "exam";
+  canWrite?: boolean;
 }) {
   const [records, setRecords] = useState<AcademicRecords>(emptyRecords);
   const [loading, setLoading] = useState(true);
@@ -62,25 +64,16 @@ export function TimetableManager({
   async function load() {
     setLoading(true);
     try {
-      const entities = Object.keys(emptyRecords) as Array<
-        keyof AcademicRecords
-      >;
-      const responses = await Promise.all(
-        entities.map((entity) =>
-          fetch(`/api/admin/academics?entity=${entity}`, { cache: "no-store" }),
-        ),
-      );
-      const bodies = await Promise.all(
-        responses.map((response) => response.json()),
-      );
-      const failed = bodies.find((body, index) => !responses[index].ok);
-      if (failed)
-        throw new Error(failed.error || "Could not load academic records.");
-      setRecords(
-        Object.fromEntries(
-          entities.map((entity, index) => [entity, bodies[index].items]),
-        ) as AcademicRecords,
-      );
+      const response = await fetch("/api/admin/academics?entity=timetableData", { cache: "no-store" });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "Could not load timetables.");
+      setRecords({
+        teachers: body.teachers || [],
+        subjects: body.subjects || [],
+        classes: body.classes || [],
+        timetables: body.timetables || [],
+        examTimetables: body.examTimetables || [],
+      });
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Could not load records.",
@@ -160,12 +153,51 @@ export function TimetableManager({
       )}
       {loading ? (
         <Skeleton className="h-72 w-full" />
+      ) : !canWrite ? (
+        <ReadOnlyTimetables records={records} section={section} />
       ) : section === "weekly" ? (
         <WeeklyBuilder records={records} send={send} />
       ) : (
         <ExamBuilder records={records} send={send} />
       )}
     </section>
+  );
+}
+
+function ReadOnlyTimetables({ records, section }: { records: AcademicRecords; section: "weekly" | "exam" }) {
+  if (section === "weekly") return (
+    <div className="space-y-3">
+      {records.timetables.map((timetable) => (
+        <article key={timetable.id} className="rounded-xl border bg-white p-4">
+          <h3 className="font-semibold">{records.classes.find((item) => item.id === timetable.classId)?.name || timetable.classId} · {labels[timetable.day] || timetable.day}</h3>
+          <ul className="mt-2 divide-y text-sm">
+            {timetable.periods.map((period, index) => (
+              <li key={`${period.periodNo}-${index}`} className="py-2">
+                Period {period.periodNo} · {period.startTime}–{period.endTime} · {records.subjects.find((item) => item.id === period.subjectId)?.name || period.subjectId} · {records.teachers.find((item) => item.id === period.teacherId)?.name || period.teacherId}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+      {!records.timetables.length && <EmptyState title="No class timetables" />}
+    </div>
+  );
+  return (
+    <div className="space-y-3">
+      {records.examTimetables.map((timetable) => (
+        <article key={timetable.id} className="rounded-xl border bg-white p-4">
+          <h3 className="font-semibold">{records.classes.find((item) => item.id === timetable.classId)?.name || timetable.classId} · {timetable.examType} · {timetable.academicYear}</h3>
+          <ul className="mt-2 divide-y text-sm">
+            {timetable.entries.map((entry, index) => (
+              <li key={`${entry.date}-${index}`} className="py-2">
+                {entry.date} · {records.subjects.find((item) => item.id === entry.subjectId)?.name || entry.subjectId} · {entry.startTime}–{entry.endTime}
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+      {!records.examTimetables.length && <EmptyState title="No exam timetables" />}
+    </div>
   );
 }
 

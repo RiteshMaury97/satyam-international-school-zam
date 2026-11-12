@@ -8,7 +8,7 @@ import {
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const auth = await authorizeAdminPermission("academics");
+  const auth = await authorizeAdminPermission("academics.modelPapers.create");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   try {

@@ -27,14 +27,20 @@ export const adminProfileUpdateSchema = z
 
 export const adminRoleInputSchema = z
   .object({
+    key: z.string().trim().toLowerCase().min(2).max(80).regex(/^[a-z0-9_-]+$/),
     name: z.string().trim().min(2).max(60),
     description: z.string().trim().max(240),
     permissions: z.array(permissionSchema).max(100),
   })
   .strict();
 
-export const adminRoleUpdateSchema = adminRoleInputSchema
-  .extend({ id: boundedId })
+export const adminRoleUpdateSchema = z
+  .object({
+    id: boundedId,
+    name: z.string().trim().min(2).max(60),
+    description: z.string().trim().max(240),
+    permissions: z.array(permissionSchema).max(100),
+  })
   .strict();
 export const adminRoleIdSchema = z.object({ id: boundedId }).strict();
 
@@ -42,14 +48,17 @@ export const adminUserCreateSchema = z
   .object({
     email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
     displayName: personNameSchema,
-    roleId: boundedId,
+    roleIds: z.array(boundedId).min(1).max(10),
   })
   .strict();
 
 export const adminRoleAssignmentSchema = z
   .object({
     uid: boundedId,
-    roleId: boundedId.nullable(),
+    roleIds: z.array(boundedId).max(10),
+    extraPermissions: z.array(permissionSchema).max(100).default([]),
+    deniedPermissions: z.array(permissionSchema).max(100).default([]),
+    isActive: z.boolean().default(true),
   })
   .strict();
 

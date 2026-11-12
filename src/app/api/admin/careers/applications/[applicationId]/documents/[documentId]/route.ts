@@ -10,7 +10,7 @@ export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ applicationId: string; documentId: string }> },
 ) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.applications.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const parsed = careerDocumentRouteParamsSchema.safeParse(await context.params);

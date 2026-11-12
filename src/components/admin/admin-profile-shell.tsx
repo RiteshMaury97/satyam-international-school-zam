@@ -26,7 +26,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { getFirebaseAuth } from "@/lib/firebase-client";
-import type { AdminPermission } from "@/lib/admin-permissions";
+import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { tabs, type Tab } from "./console/shared";
 
 const icons = {
@@ -47,21 +47,21 @@ const icons = {
   roles: Shield,
 };
 
-const permissionByTab: Partial<Record<Tab, AdminPermission>> = {
-  careers: "careers",
-  overview: "overview",
-  submissions: "submissions",
-  cbseNotices: "cbseNotices",
-  content: "pages",
-  settings: "settings",
-  news: "calendar",
-  calendar: "calendar",
-  uploads: "uploads",
-  gallery: "gallery",
-  staff: "staff",
-  academics: "academics",
-  masterData: "academics",
-  disclosure: "disclosure",
+const permissionByTab: Partial<Record<Tab, string[]>> = {
+  careers: ["careers.view", "careers.manage", "careers.applications.view"],
+  overview: ["overview.view"],
+  submissions: ["submissions.admission.view", "submissions.enquiries.view", "submissions.complaints.view", "submissions.privacy.view"],
+  cbseNotices: ["cbseNotices.view"],
+  content: ["pages.view", "pages.edit"],
+  settings: ["settings.view", "settings.manage"],
+  news: ["notices.view"],
+  calendar: ["calendar.view", "calendar.manage"],
+  uploads: ["uploads.view", "uploads.manage"],
+  gallery: ["gallery.view", "gallery.manage"],
+  staff: ["staff.view", "staff.manage"],
+  academics: ["academics.view", "academics.manage", ...ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics."))],
+  masterData: ["masterData.view", "masterData.manage"],
+  disclosure: ["disclosure.view", "disclosure.manage"],
 };
 
 export function AdminProfileShell({
@@ -75,7 +75,7 @@ export function AdminProfileShell({
   children: ReactNode;
   email: string;
   role: string;
-  permissions: AdminPermission[];
+  permissions: string[];
   superadmin: boolean;
   activeSection?: "profile" | "roles";
 }) {
@@ -84,8 +84,7 @@ export function AdminProfileShell({
     item.id === "roles"
       ? superadmin
       : superadmin ||
-        (permissionByTab[item.id] !== undefined &&
-          permissions.includes(permissionByTab[item.id]!)),
+        (permissionByTab[item.id]?.some((permission) => permissions.includes(permission)) ?? false),
   );
   const destinations: Record<Tab, string> = {
     overview: "/admin",
@@ -170,7 +169,7 @@ export function AdminProfileShell({
                   </span>
                 </Link>
                 {item.id === "submissions" &&
-                  (superadmin || permissions.includes("submissions")) && (
+                  (superadmin || permissions.some((permission) => permission.startsWith("submissions."))) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {(
                         [
@@ -193,7 +192,7 @@ export function AdminProfileShell({
                     </div>
                   )}
                 {item.id === "academics" &&
-                  (superadmin || permissions.includes("academics")) && (
+                  (superadmin || permissions.some((permission) => permission.startsWith("academics."))) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {([
                         ["Teachers", "teachers"],
@@ -211,7 +210,7 @@ export function AdminProfileShell({
                     </div>
                   )}
                 {item.id === "masterData" &&
-                  (superadmin || permissions.includes("academics")) && (
+                  (superadmin || permissions.some((permission) => permission.startsWith("academics."))) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {([
                         ["Classes", "classes"], ["Sections", "sections"],

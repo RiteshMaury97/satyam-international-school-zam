@@ -12,7 +12,7 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ jobId: string }> },
 ) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).jobId });
@@ -59,7 +59,7 @@ export async function DELETE(
   _request: NextRequest,
   context: { params: Promise<{ jobId: string }> },
 ) {
-  const auth = await authorizeAdminPermission("careers");
+  const auth = await authorizeAdminPermission("careers.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const params = careerEntityRouteIdSchema.safeParse({ id: (await context.params).jobId });
