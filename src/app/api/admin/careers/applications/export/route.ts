@@ -11,10 +11,9 @@ import {
 import { getScopedDocuments } from "@/lib/workspace/scope";
 import { careerApplicationSearchSchema } from "@/lib/validation/admin-careers";
 import { logActivity } from "@/lib/services/activityLog";
+import { csvCell, csvExportRowLimit } from "@/lib/csv-export";
 
 export const runtime = "nodejs";
-const csvCell = (value: unknown) =>
-  `"${String(value ?? "").replace(/"/g, '""')}"`;
 function timestamp(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
   if (
@@ -28,7 +27,7 @@ function timestamp(value: unknown): string {
 }
 
 export async function GET(request: NextRequest) {
-  const auth = await authorizeAdminPermission("careers.applications.view");
+  const auth = await authorizeAdminPermission("careers.applications.export");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const parsed = careerApplicationSearchSchema.safeParse(
@@ -56,6 +55,10 @@ export async function GET(request: NextRequest) {
     const rows = allRows.filter((app) => {
       const applicant = (app.applicant ?? {}) as Record<string, unknown>;
       return (
+        (parsed.data.assignment === "all" ||
+          (parsed.data.assignment === "unassigned"
+            ? !Array.isArray(app.assignedToUid) || app.assignedToUid.length === 0
+            : Array.isArray(app.assignedToUid) && app.assignedToUid.length > 0)) &&
         (!parsed.data.status ||
           parsed.data.status === "all" ||
           app.status === parsed.data.status) &&
@@ -73,6 +76,8 @@ export async function GET(request: NextRequest) {
           ))
       );
     });
+    const maxRows = csvExportRowLimit();
+    const exportRows = rows.slice(0, maxRows);
     const columns = [
       "applicationId",
       "name",
@@ -85,7 +90,7 @@ export async function GET(request: NextRequest) {
     ] as const;
     const csv = [
       columns.map(csvCell).join(","),
-      ...rows.map((app) => {
+      ...exportRows.map((app) => {
         const applicant = (app.applicant ?? {}) as Record<string, unknown>;
         return [
           app.applicationId,
@@ -108,7 +113,12 @@ export async function GET(request: NextRequest) {
       targetType: "careerApplications",
       summary: "Exported scoped career applications",
       request,
-      metadata: { count: rows.length },
+      metadata: {
+        status: parsed.data.status ?? "all",
+        assignment: parsed.data.assignment,
+        hasSearch: Boolean(search),
+        count: exportRows.length,
+      },
     });
     return new NextResponse(`\uFEFF${csv}`, {
       headers: {

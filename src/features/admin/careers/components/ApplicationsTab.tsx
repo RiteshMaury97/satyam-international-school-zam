@@ -13,11 +13,12 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
   const [apps, setApps] = useState<CareerApplication[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [assignment, setAssignment] = useState<"all" | "unassigned" | "assigned">("all");
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 20;
   const load = useCallback(async () => {
-    const params = new URLSearchParams({ search, status });
+    const params = new URLSearchParams({ search, status, assignment });
     const response = await fetch(`/api/admin/careers/applications?${params}`);
     const data = (await response.json()) as {
       applications?: CareerApplication[];
@@ -25,7 +26,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
     };
     if (!response.ok) throw new Error(data.error);
     setApps(data.applications ?? []);
-  }, [search, status]);
+  }, [search, status, assignment]);
   useEffect(() => {
     void load().catch((e: unknown) =>
       setError(e instanceof Error ? e.message : "Applications unavailable."),
@@ -35,7 +36,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
   const shown = apps.slice(start, start + pageSize);
   const pageCount = Math.max(1, Math.ceil(apps.length / pageSize));
   async function exportCsv() {
-    const query = new URLSearchParams({ search, status });
+    const query = new URLSearchParams({ search, status, assignment });
     const response = await fetch(
       `/api/admin/careers/applications/export?${query}`,
       { cache: "no-store" },
@@ -83,6 +84,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
             setPage(1);
           }}
         />
+        <FilterSelect label="Assignment" value={assignment} allLabel="All work" options={[{ value: "unassigned", label: "Unassigned" }, { value: "assigned", label: "Assigned" }]} onChange={(value) => { setAssignment(value as typeof assignment); setPage(1); }} />
         <Button type="button" onClick={exportCsv}>
           Export CSV
         </Button>

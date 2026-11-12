@@ -336,6 +336,10 @@ export type Teacher = z.infer<typeof teacherSchema> & {
   id: string;
   createdAt?: string;
 };
+export type PublicTeacher = Pick<
+  Teacher,
+  "id" | "name" | "designation" | "photoUrl" | "subjectIds"
+>;
 export type Subject = z.infer<typeof masterSubjectSchema> & { id: string };
 export type SchoolClass = z.infer<typeof classSchema> & { id: string };
 export type Period = z.infer<typeof periodSchema>;

@@ -25,7 +25,6 @@ import {
   useSessions,
 } from "@/features/master-data/hooks/useMasterData";
 import {
-  CALENDAR_EVENT_TYPE_CONFIG,
   CALENDAR_EVENT_TYPE_OPTIONS,
   type CalendarEventType,
 } from "@/features/school-calendar/calendar-config";
@@ -107,6 +106,7 @@ export function SchoolCalendarManager({
   const [statusFilter, setStatusFilter] = useState("all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [editingId, setEditingId] = useState("");
   const [draft, setDraft] = useState<Draft>(
     blankDraft(todayInAsiaKolkata(), ""),
@@ -278,7 +278,9 @@ export function SchoolCalendarManager({
     setSaving(true);
     try {
       const { singleDay, ...eventFields } = draft;
-      eventFields.isPublished = canPublish ? draft.isPublished : Boolean(editingId && draft.isPublished);
+      eventFields.isPublished = canPublish
+        ? draft.isPublished
+        : Boolean(editingId && draft.isPublished);
       const response = await fetch("/api/admin/school-calendar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -312,11 +314,6 @@ export function SchoolCalendarManager({
   async function runBulk(action: "delete" | "publish" | "unpublish") {
     if (action === "delete" ? !canDelete : !canPublish) return;
     if (!selectedIds.length) return;
-    if (
-      action === "delete" &&
-      !window.confirm(`Delete ${selectedIds.length} selected event(s)?`)
-    )
-      return;
     const response = await fetch("/api/admin/school-calendar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -456,10 +453,12 @@ export function SchoolCalendarManager({
             on the public calendar.
           </p>
         </div>
-        {canCreate && <Button type="button" onClick={() => openNew()}>
-          <Plus size={18} className="mr-1 inline" />
-          Add event
-        </Button>}
+        {canCreate && (
+          <Button type="button" onClick={() => openNew()}>
+            <Plus size={18} className="mr-1 inline" />
+            Add event
+          </Button>
+        )}
       </header>
       {error && (
         <p
@@ -517,29 +516,35 @@ export function SchoolCalendarManager({
           {selectedIds.length > 0 && (
             <div className="flex flex-wrap items-center gap-2 rounded-lg bg-blue-50 p-3 text-sm">
               <span className="mr-2">{selectedIds.length} selected</span>
-              {canPublish && <Button
-                size="sm"
-                type="button"
-                onClick={() => void runBulk("publish")}
-              >
-                Publish
-              </Button>}
-              {canPublish && <Button
-                size="sm"
-                variant="outline"
-                type="button"
-                onClick={() => void runBulk("unpublish")}
-              >
-                Unpublish
-              </Button>}
-              {canDelete && <Button
-                size="sm"
-                variant="outline"
-                type="button"
-                onClick={() => void runBulk("delete")}
-              >
-                Delete
-              </Button>}
+              {canPublish && (
+                <Button
+                  size="sm"
+                  type="button"
+                  onClick={() => void runBulk("publish")}
+                >
+                  Publish
+                </Button>
+              )}
+              {canPublish && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  type="button"
+                  onClick={() => void runBulk("unpublish")}
+                >
+                  Unpublish
+                </Button>
+              )}
+              {canDelete && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  type="button"
+                  onClick={() => setConfirmBulkDelete(true)}
+                >
+                  Delete
+                </Button>
+              )}
             </div>
           )}
           <DataTable
@@ -550,34 +555,42 @@ export function SchoolCalendarManager({
             emptyDescription="Add an event or change the filters."
             actions={(event) => (
               <div className="flex flex-wrap gap-2">
-                {canEdit && <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => openEdit(event)}
-                >
-                  Edit
-                </Button>}
-                {canPublish && <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    void toggleEvent(event, { isPublished: !event.isPublished })
-                  }
-                >
-                  {event.isPublished ? "Unpublish" : "Publish"}
-                </Button>}
-                {canEdit && <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    void toggleEvent(event, { isActive: !event.isActive })
-                  }
-                >
-                  {event.isActive ? "Deactivate" : "Activate"}
-                </Button>}
+                {canEdit && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => openEdit(event)}
+                  >
+                    Edit
+                  </Button>
+                )}
+                {canPublish && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      void toggleEvent(event, {
+                        isPublished: !event.isPublished,
+                      })
+                    }
+                  >
+                    {event.isPublished ? "Unpublish" : "Publish"}
+                  </Button>
+                )}
+                {canEdit && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      void toggleEvent(event, { isActive: !event.isActive })
+                    }
+                  >
+                    {event.isActive ? "Deactivate" : "Activate"}
+                  </Button>
+                )}
               </div>
             )}
           />
@@ -775,11 +788,14 @@ export function SchoolCalendarManager({
               </div>
             )}
             <label className="flex items-center gap-2 text-sm">
-              {canPublish && <input
-                type="checkbox"
-                checked={draft.isPublished}
-                onChange={(e) => updateDraft("isPublished", e.target.checked)}
-              />}{canPublish ? "Published" : "Publication state unchanged"}
+              {canPublish && (
+                <input
+                  type="checkbox"
+                  checked={draft.isPublished}
+                  onChange={(e) => updateDraft("isPublished", e.target.checked)}
+                />
+              )}
+              {canPublish ? "Published" : "Publication state unchanged"}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -829,11 +845,45 @@ export function SchoolCalendarManager({
             >
               Cancel
             </Button>
-            {(editingId ? canEdit : canCreate) && <Button type="submit" loading={saving} disabled={duplicate}>
-              {editingId ? "Save changes" : "Create event"}
-            </Button>}
+            {(editingId ? canEdit : canCreate) && (
+              <Button type="submit" loading={saving} disabled={duplicate}>
+                {editingId ? "Save changes" : "Create event"}
+              </Button>
+            )}
           </div>
         </form>
+      </Dialog>
+      <Dialog
+        open={confirmBulkDelete}
+        onClose={() => setConfirmBulkDelete(false)}
+        title="Delete calendar events"
+        size="sm"
+      >
+        <div className="space-y-4 p-5">
+          <p>
+            Delete {selectedIds.length} selected event(s)? This action cannot be
+            undone.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setConfirmBulkDelete(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!canDelete}
+              onClick={() => {
+                setConfirmBulkDelete(false);
+                void runBulk("delete");
+              }}
+            >
+              Delete
+            </Button>
+          </div>
+        </div>
       </Dialog>
     </div>
   );

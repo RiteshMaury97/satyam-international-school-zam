@@ -5,41 +5,45 @@ service cloud.firestore {
     function isPublished() {
       return resource.data.status == "published" || resource.data.published == true;
     }
+    function onlyPublicFields(fields) {
+      return resource.data.keys().hasOnly(fields);
+    }
 
     match /pages/{pageId} {
-      allow read: if isPublished();
+      allow read: if false; // Server-rendered public page loader validates and projects fields.
       allow write: if false;
     }
 
     match /news/{newsId} {
-      allow read: if isPublished();
+      allow read: if isPublished() && onlyPublicFields(["title", "summary", "body", "category", "status", "published", "publishAt", "unpublishAt", "createdAt", "updatedAt", "isPinned", "sortOrder", "image", "imageUrl"]);
       allow write: if false;
     }
 
     match /gallery/{albumId} {
-      allow read: if isPublished();
+      allow read: if isPublished() && onlyPublicFields(["title", "date", "cover", "coverPhoto", "coverUrl", "coverTitle", "coverPublicId", "photos", "status", "published", "createdAt", "updatedAt"]);
       allow write: if false;
     }
 
     match /galleryAlbums/{albumId} {
-      allow read: if isPublished();
+      allow read: if isPublished() && onlyPublicFields(["title", "date", "cover", "coverPhoto", "coverUrl", "coverTitle", "coverPublicId", "photos", "status", "published", "createdAt", "updatedAt"]);
       allow write: if false;
     }
 
     match /galleryPhotos/{photoId} {
-      allow read: if isPublished();
+      allow read: if isPublished() && onlyPublicFields(["albumId", "title", "caption", "url", "imageUrl", "filePath", "alt", "sortOrder", "status", "published", "createdAt"]);
       allow write: if false;
     }
 
     match /socialPosts/{postId} {
       allow read: if resource.data.status == "published"
         && (!("publishAt" in resource.data) || resource.data.publishAt <= request.time)
-        && (!("unpublishAt" in resource.data) || resource.data.unpublishAt > request.time);
+        && (!("unpublishAt" in resource.data) || resource.data.unpublishAt > request.time)
+        && onlyPublicFields(["title", "caption", "platform", "url", "thumbnail", "category", "tags", "isPinned", "sortOrder", "postedAt", "status", "publishAt", "unpublishAt"]);
       allow write: if false;
     }
 
     match /documents/{documentId} {
-      allow read: if isPublished();
+      allow read: if isPublished() && onlyPublicFields(["title", "description", "category", "fileUrl", "url", "fileName", "mimeType", "status", "published", "createdAt", "updatedAt", "sortOrder"]);
       allow write: if false;
     }
 
@@ -54,6 +58,7 @@ service cloud.firestore {
         && resource.data.status == "published"
         && resource.data.classes is list
         && resource.data.classes.hasAny(["Class 8", "Class 9", "Class 10", "Class 11", "Class 12"])
+        && onlyPublicFields(["title", "description", "noticeNumber", "categories", "tags", "targetAudience", "classes", "subjects", "academicSession", "publicationDate", "effectiveDate", "attachments", "languages", "status", "isFeatured", "isPinned", "isPublished", "expiresAt", "favoriteCount", "sourceName", "sourcePageUrl", "originalNoticeUrl", "createdAt", "updatedAt"])
         && (("expiresAt" in resource.data && resource.data.expiresAt > request.time)
           || ("favoriteCount" in resource.data && resource.data.favoriteCount > 0));
       allow write: if false;
@@ -86,40 +91,47 @@ service cloud.firestore {
     match /careerSettings/{settingId} { allow read, write: if false; }
 
     match /staff/{staffId} {
-      allow read: if isPublished();
+      allow read: if false; // Raw HR records are server-only.
+      allow write: if false;
+    }
+    match /staffPublic/{staffId} {
+      allow read: if onlyPublicFields(["name", "designation", "subject", "photo"]);
       allow write: if false;
     }
 
-    // Academic directory and timetables are publicly readable; only signed-in
-    // administrators may write these records. Application APIs also enforce
-    // the dedicated academics role permission before using the Admin SDK.
+    // Raw teacher and staff records are server-only. Public directory projections
+    // expose only name, designation, subject, and photo.
     match /teachers/{teacherId} {
-      allow read: if true;
+      allow read: if false; // Raw directory contains private teacher fields.
+      allow write: if false;
+    }
+    match /teachersPublic/{teacherId} {
+      allow read: if onlyPublicFields(["name", "designation", "subject", "photo"]);
       allow write: if false;
     }
 
     match /subjects/{subjectId} {
-      allow read: if true;
+      allow read: if onlyPublicFields(["name", "code", "isActive", "order"]);
       allow write: if false;
     }
 
     match /classes/{classId} {
-      allow read: if true;
+      allow read: if onlyPublicFields(["name", "section", "order", "isActive"]);
       allow write: if false;
     }
 
     match /timetables/{timetableId} {
-      allow read: if true;
+      allow read: if onlyPublicFields(["classId", "day", "periods"]);
       allow write: if false;
     }
 
     match /examTimetables/{examTimetableId} {
-      allow read: if true;
+      allow read: if onlyPublicFields(["examType", "classId", "academicYear", "entries"]);
       allow write: if false;
     }
 
     match /cbseModelPapers/{paperId} {
-      allow read: if resource.data.isPublished == true;
+      allow read: if resource.data.isPublished == true && onlyPublicFields(["title", "description", "sessionId", "sessionName", "classId", "className", "subjectId", "subjectName", "paperType", "questionPaper", "markingScheme", "hasMarkingScheme", "difficulty", "tags", "isPublished", "updatedAt", "examTypeId", "maxMarks", "durationMinutes", "solutionVideoUrl"]);
       allow write: if false;
     }
 
@@ -127,18 +139,29 @@ service cloud.firestore {
       allow read, write: if false;
 
       match /savedPapers/{paperId} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow read, delete: if request.auth != null && request.auth.uid == uid
+          && resource.data.keys().hasOnly(["paperId", "createdAt"]);
         allow create, update: if request.auth != null
           && request.auth.uid == uid
-          && request.resource.data.paperId == paperId;
+          && request.resource.data.paperId == paperId
+          && request.resource.data.keys().hasOnly(["paperId", "createdAt"]);
       }
 
       match /paperAttempts/{attemptId} {
-        allow read, delete: if request.auth != null && request.auth.uid == uid;
+        allow read, delete: if request.auth != null && request.auth.uid == uid
+          && resource.data.keys().hasOnly(["paperId", "startedAt", "completedAt", "score", "answers", "updatedAt"]);
         allow create, update: if request.auth != null
           && request.auth.uid == uid
           && request.resource.data.paperId is string
-          && request.resource.data.startedAt is timestamp;
+          && request.resource.data.startedAt is timestamp
+          && request.resource.data.keys().hasOnly(["paperId", "startedAt", "completedAt", "score", "answers", "updatedAt"]);
+      }
+      match /cbseNoticeFavorites/{noticeId} {
+        allow read, delete: if request.auth != null && request.auth.uid == uid
+          && resource.data.keys().hasOnly(["noticeId", "createdAt"]);
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && request.resource.data.noticeId == noticeId
+          && request.resource.data.keys().hasOnly(["noticeId", "createdAt"]);
       }
     }
 
@@ -148,7 +171,8 @@ service cloud.firestore {
     match /notificationSettings/{typeKey} { allow read, write: if false; }
     match /notificationThrottles/{throttleId} { allow read, write: if false; }
     match /userNotifications/{uid}/items/{itemId} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+      allow read: if request.auth != null && request.auth.uid == uid
+        && resource.data.keys().hasOnly(["type", "severity", "title", "body", "href", "referenceId", "mandatory", "createdAt", "uid", "readAt", "archivedAt", "dedupeKey"]);
       allow create, delete: if false;
       allow update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["readAt", "archivedAt"])
@@ -156,17 +180,18 @@ service cloud.firestore {
         && (!('archivedAt' in request.resource.data) || request.resource.data.archivedAt == null || request.resource.data.archivedAt is timestamp);
     }
     match /userNotifications/{uid}/meta/{summaryId} {
-      allow read: if request.auth != null && request.auth.uid == uid && summaryId == "summary";
+      allow read: if request.auth != null && request.auth.uid == uid && summaryId == "summary"
+        && resource.data.keys().hasOnly(["unreadCount", "updatedAt"]);
       allow write: if false;
     }
 
     match /disclosure/{disclosureId} {
-      allow read: if isPublished();
+      allow read: if false; // Disclosure is projected by the server; rows can contain staff details.
       allow write: if false;
     }
 
     match /settings/{settingId} {
-      allow read: if true;
+      allow read: if false;
       allow write: if false;
     }
 

@@ -13,6 +13,7 @@ import {
 import { getScopedDocuments } from "@/lib/workspace/scope";
 import { adminSubmissionQuerySchema } from "@/lib/validation/admin";
 import { logActivity } from "@/lib/services/activityLog";
+import { csvCell, csvExportRowLimit } from "@/lib/csv-export";
 
 export const runtime = "nodejs";
 
@@ -43,8 +44,6 @@ const columns = [
   "message",
   "attachment",
 ] as const;
-const quote = (value: unknown) =>
-  `"${String(value ?? "").replace(/"/g, '""')}"`;
 function dateMillis(value: unknown): number {
   if (value instanceof Date) return value.getTime();
   if (
@@ -106,6 +105,10 @@ export async function GET(request: NextRequest) {
       ),
     );
     const search = parsed.data.search.toLowerCase();
+    const category = parsed.data.category?.toLowerCase() ?? "";
+    const cutoff = parsed.data.period === "7d" ? Date.now() - 7 * 86_400_000
+      : parsed.data.period === "30d" ? Date.now() - 30 * 86_400_000
+      : parsed.data.period === "year" ? Date.now() - 365 * 86_400_000 : 0;
     const allRows: Record<string, unknown>[] = snapshots.flatMap(
       (docs, index) =>
         docs.map((doc) => {
@@ -117,6 +120,12 @@ export async function GET(request: NextRequest) {
       .filter(
         (row) =>
           (parsed.data.status === "all" || row.status === parsed.data.status) &&
+          (parsed.data.assignment === "all" ||
+            (parsed.data.assignment === "unassigned"
+              ? !Array.isArray(row.assignedToUid) || row.assignedToUid.length === 0
+              : Array.isArray(row.assignedToUid) && row.assignedToUid.length > 0)) &&
+          (!category || String(row.category ?? row.requestType ?? row.subject ?? "").toLowerCase().includes(category)) &&
+          (!cutoff || dateMillis(row.createdAt) >= cutoff) &&
           (!search ||
             Object.entries(row)
               .filter(([key]) => key !== "hashedIp")
@@ -127,6 +136,8 @@ export async function GET(request: NextRequest) {
               )),
       )
       .sort((a, b) => dateMillis(b.createdAt) - dateMillis(a.createdAt));
+    const maxRows = csvExportRowLimit();
+    const exportRows = rows.slice(0, maxRows);
     await logActivity({
       actor: auth.admin,
       category: "submission",
@@ -134,15 +145,23 @@ export async function GET(request: NextRequest) {
       targetType: "submission",
       summary: "Exported scoped submissions",
       request,
-      metadata: { count: rows.length },
+      metadata: {
+        type: parsed.data.type ?? "all",
+        status: parsed.data.status,
+        assignment: parsed.data.assignment,
+        category: category || "all",
+        period: parsed.data.period,
+        hasSearch: Boolean(search),
+        count: exportRows.length,
+      },
     });
     const csv = [
-      columns.map(quote).join(","),
-      ...rows.map((row) =>
+      columns.map(csvCell).join(","),
+      ...exportRows.map((row) =>
         columns
           .map((column) => {
             const value = row[column];
-            return quote(
+            return csvCell(
               column === "attachment" &&
                 typeof value === "object" &&
                 value !== null &&

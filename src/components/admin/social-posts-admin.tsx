@@ -1,8 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { SocialPost } from "@/lib/social/types";
 import { FileUpload } from "@/components/shared/form/FileUpload";
-export function SocialPostsAdmin({ permissions, embedded = false }: { permissions: string[]; embedded?: boolean }) {
+export function SocialPostsAdmin({
+  permissions,
+  embedded = false,
+}: {
+  permissions: string[];
+  embedded?: boolean;
+}) {
   const [posts, setPosts] = useState<SocialPost[]>([]);
   const [editingId, setEditingId] = useState<string>();
   const [url, setUrl] = useState("");
@@ -68,14 +75,19 @@ export function SocialPostsAdmin({ permissions, embedded = false }: { permission
   return (
     <div className={embedded ? "" : "min-h-screen bg-slate-50 p-5 md:p-10"}>
       <div className="mx-auto max-w-6xl">
-        {!embedded && <><a href="/admin" className="text-sm text-orange-700">
-          ← Admin console
-        </a>
-        <h1 className="mt-4 text-3xl font-bold text-slate-900">Social Posts</h1>
-        <p className="mt-1 text-slate-600">
-          Manage the posts shown on the public Social Wall.
-        </p>
-        </>}
+        {!embedded && (
+          <>
+            <Link href="/admin" className="text-sm text-orange-700">
+              ← Admin console
+            </Link>
+            <h1 className="mt-4 text-3xl font-bold text-slate-900">
+              Social Posts
+            </h1>
+            <p className="mt-1 text-slate-600">
+              Manage the posts shown on the public Social Wall.
+            </p>
+          </>
+        )}
         <section className="mt-8 rounded-2xl border bg-white p-5 shadow-sm">
           <h2 className="text-lg font-semibold">Add a social post</h2>
           <label className="mt-4 block text-sm font-medium">

@@ -31,6 +31,7 @@ export const PERMISSIONS = {
   careers: {
     view: "careers.view",
     reportsView: "careers.reports.view",
+    applicationsExport: "careers.applications.export",
     manage: "careers.manage",
     applicationsView: "careers.applications.view",
   },
@@ -260,6 +261,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "submissions.complaints.resolve",
       "careers.view",
       "careers.reports.view",
+      "careers.applications.export",
       "cbseNotices.view",
       "notices.view",
       "calendar.view",
@@ -321,6 +323,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "careers.view",
       "careers.manage",
       "careers.applications.view",
+      "careers.applications.export",
       "careers.reports.view",
       "staff.view",
       "staff.manage",
@@ -488,6 +491,9 @@ export function normalizePermissions(values: unknown): Permission[] {
   for (const value of values) {
     if (isPermission(value)) {
       result.add(value);
+      // Before reports had a dedicated key, careers.view opened the reports tab.
+      // Preserve that access for roles stored before the new permission shipped.
+      if (value === "careers.view") result.add("careers.reports.view");
       if (value.endsWith(".manage")) {
         const prefix = value.slice(0, -"manage".length);
         for (const related of ALL_PERMISSIONS) {

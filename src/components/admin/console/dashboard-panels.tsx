@@ -198,7 +198,7 @@ export function SubmissionsPanel({
   onSearchChange: (value: string) => void;
   onStatusChange: (value: string) => void;
   onSearch: () => void;
-  onExport: () => void;
+  onExport: (filters?: { status?: string; search?: string; assignment?: string }) => void;
   onUpdateStatus: (
     row: Submission,
     status: Submission["status"],
@@ -206,6 +206,11 @@ export function SubmissionsPanel({
   canExport?: boolean;
   canUpdateStatus?: (row: Submission) => boolean;
 }) {
+  const [assignment, setAssignment] = useState("all");
+  const filteredSubmissions = submissions.filter((row) => {
+    const assigned = Array.isArray(row.assignedToUid) && row.assignedToUid.length > 0;
+    return assignment === "all" || (assignment === "assigned" ? assigned : !assigned);
+  });
   return (
     <section className="space-y-4">
       {privacyMode && (
@@ -247,13 +252,18 @@ export function SubmissionsPanel({
           <option value="contacted">Contacted</option>
           <option value="closed">Closed</option>
         </select>
+        <select aria-label="Filter by assignment" value={assignment} onChange={(event) => setAssignment(event.target.value)} className="rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold">
+          <option value="all">All assignment states</option>
+          <option value="unassigned">Unassigned</option>
+          <option value="assigned">Assigned</option>
+        </select>
         <Button type="button" onClick={onSearch} variant="outline">
           Search
         </Button>
         {canExport && <Button
           type="button"
-          onClick={onExport}
-          disabled={!submissions.length}
+          onClick={() => onExport({ status, search, assignment })}
+          disabled={!filteredSubmissions.length}
           className="disabled:opacity-70"
         >
           Export CSV
@@ -262,7 +272,7 @@ export function SubmissionsPanel({
       {loading ? (
         <LoadingRows />
       ) : (
-        <SubmissionTable rows={submissions} onStatusChange={onUpdateStatus} canUpdateStatus={canUpdateStatus} />
+        <SubmissionTable rows={filteredSubmissions} onStatusChange={onUpdateStatus} canUpdateStatus={canUpdateStatus} />
       )}
     </section>
   );
@@ -293,7 +303,7 @@ export function ContactEnquiriesPanel({
     row: Submission,
     status: Submission["status"],
   ) => Promise<void>;
-  onExport: () => void;
+  onExport: (filters?: { type?: string; status?: string; search?: string; assignment?: string; category?: string; period?: string }) => void;
   onAddEnquiry: (data: RecordData) => Promise<void>;
   onAddNote: (row: Submission, note: string) => Promise<void>;
   canExport?: boolean;
@@ -303,6 +313,7 @@ export function ContactEnquiriesPanel({
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [status, setStatus] = useState("all");
+  const [assignment, setAssignment] = useState("all");
   const [period, setPeriod] = useState("all");
   const [page, setPage] = useState(1);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -366,10 +377,11 @@ export function ContactEnquiriesPanel({
         matchesType &&
         matchesQuery &&
         (status === "all" || row.status === status) &&
+        (assignment === "all" || (assignment === "assigned" ? Array.isArray(row.assignedToUid) && row.assignedToUid.length > 0 : !Array.isArray(row.assignedToUid) || row.assignedToUid.length === 0)) &&
         (!cutoff || (Number.isFinite(received) && received >= cutoff))
       );
     });
-  }, [allSubmissionsMode, complaintMode, privacyMode, period, search, status, submissions, type]);
+  }, [allSubmissionsMode, assignment, complaintMode, privacyMode, period, search, status, submissions, type]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visibleRows = filtered.slice((page - 1) * pageSize, page * pageSize);
   const statCards = [
@@ -621,9 +633,16 @@ export function ContactEnquiriesPanel({
             </option>
           </select>
         </label>
+        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+          <select aria-label="Filter by assignment" value={assignment} onChange={(event) => { setAssignment(event.target.value); setPage(1); }} className="bg-transparent outline-none">
+            <option value="all">All assignment states</option>
+            <option value="unassigned">Unassigned</option>
+            <option value="assigned">Assigned</option>
+          </select>
+        </label>
         {canExport && <button
           type="button"
-          onClick={onExport}
+          onClick={() => onExport({ type: allSubmissionsMode ? (type === "admission" ? "admissionEnquiries" : type === "general" ? "generalEnquiries" : "contactEnquiries") : undefined, status, search, assignment, category: (!allSubmissionsMode && type !== "all") || type === "feedback" ? type : undefined, period })}
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-500 bg-white px-4 py-2.5 text-sm font-bold text-orange-700 hover:bg-orange-50"
         >
           <DownloadSimple size={18} /> Export CSV

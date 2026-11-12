@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { notify } from "@/lib/notifications/service";
-import { authorizeAdminPermission, authorizeAllAdminPermissions } from "@/lib/admin-rbac";
+import {
+  authorizeAdminPermission,
+  authorizeAllAdminPermissions,
+} from "@/lib/admin-rbac";
 import {
   bulkCreateCbseSyllabi,
   bulkPublishCbseRecords,
@@ -36,12 +39,21 @@ async function readBody(request: NextRequest) {
   }
 }
 
-function permission(kind: Kind, action: "view" | "create" | "edit" | "delete" | "publish" | "manage") {
-  const module = kind === "curriculum" ? "academics.cbseCurriculum" : "academics.cbseSyllabus";
-  return `${module}.${action}` as import("@/lib/permissions").Permission;
+function permission(
+  kind: Kind,
+  action: "view" | "create" | "edit" | "delete" | "publish" | "manage",
+) {
+  const permissionModule =
+    kind === "curriculum"
+      ? "academics.cbseCurriculum"
+      : "academics.cbseSyllabus";
+  return `${permissionModule}.${action}` as import("@/lib/permissions").Permission;
 }
 
-async function authorize(permissions: readonly import("@/lib/permissions").Permission[], requireAll = false) {
+async function authorize(
+  permissions: readonly import("@/lib/permissions").Permission[],
+  requireAll = false,
+) {
   const result = requireAll
     ? await authorizeAllAdminPermissions(permissions)
     : await authorizeAdminPermission(permissions[0]);
@@ -58,7 +70,11 @@ async function authorize(permissions: readonly import("@/lib/permissions").Permi
 
 export async function cbseGET(kind: Kind, request: NextRequest) {
   const action = request.nextUrl.searchParams.get("action");
-  const auth = await authorize([action === "orphaned-files" ? permission(kind, "manage") : permission(kind, "view")]);
+  const auth = await authorize([
+    action === "orphaned-files"
+      ? permission(kind, "manage")
+      : permission(kind, "view"),
+  ]);
   if (auth.response) return auth.response;
   try {
     if (action === "completeness") {
@@ -86,9 +102,10 @@ export async function cbseGET(kind: Kind, request: NextRequest) {
 export async function cbsePOST(kind: Kind, request: NextRequest) {
   try {
     const body = (await readBody(request)) as Record<string, unknown>;
-    const required = body.action === "create-published"
-      ? [permission(kind, "create"), permission(kind, "publish")]
-      : [permission(kind, "create")];
+    const required =
+      body.action === "create-published"
+        ? [permission(kind, "create"), permission(kind, "publish")]
+        : [permission(kind, "create")];
     const auth = await authorize(required, body.action === "create-published");
     if (auth.response) return auth.response;
     if (body.action === "copy-to-session") {
@@ -141,7 +158,10 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
         status: result.errors.length ? 400 : 201,
       });
     }
-    if (!(body.action === "create" || body.action === "create-published") || !("data" in body))
+    if (
+      !(body.action === "create" || body.action === "create-published") ||
+      !("data" in body)
+    )
       throw new CbseDataError("Choose a valid create action.");
     const id = await createCbseRecord(
       kind,
@@ -149,7 +169,16 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
       auth.admin!.email || auth.admin!.uid,
       body.action === "create-published",
     );
-    if (body.action === "create-published") void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: id, dedupeKey: `cbse-record-published:${kind}:${id}`, actorUid: auth.admin!.uid });
+    if (body.action === "create-published")
+      void notify({
+        type:
+          kind === "syllabus"
+            ? "academic.syllabus_published"
+            : "academic.curriculum_published",
+        referenceId: id,
+        dedupeKey: `cbse-record-published:${kind}:${id}`,
+        actorUid: auth.admin!.uid,
+      });
     return NextResponse.json({ id }, { status: 201 });
   } catch (error) {
     return sendError(error);
@@ -159,17 +188,38 @@ export async function cbsePOST(kind: Kind, request: NextRequest) {
 export async function cbsePATCH(kind: Kind, request: NextRequest) {
   try {
     const body = (await readBody(request)) as Record<string, unknown>;
-    const publishing = body.action === "bulk-publish" || body.action === "publish" || body.action === "unpublish" || (body.action === "update" && body.publish === true);
-    const required = body.action === "update" && body.publish === true
-      ? [permission(kind, "edit"), permission(kind, "publish")]
-      : [publishing ? permission(kind, "publish") : permission(kind, "edit")];
-    const auth = await authorize(required, body.action === "update" && body.publish === true);
+    const publishing =
+      body.action === "bulk-publish" ||
+      body.action === "publish" ||
+      body.action === "unpublish" ||
+      (body.action === "update" && body.publish === true);
+    const required =
+      body.action === "update" && body.publish === true
+        ? [permission(kind, "edit"), permission(kind, "publish")]
+        : [publishing ? permission(kind, "publish") : permission(kind, "edit")];
+    const auth = await authorize(
+      required,
+      body.action === "update" && body.publish === true,
+    );
     if (auth.response) return auth.response;
     if (body.action === "bulk-publish") {
-      const parsed = z.object({ ids: z.array(z.string().min(1)).min(1).max(300) }).safeParse(body);
-      if (!parsed.success) throw new CbseDataError("Select records to publish.");
+      const parsed = z
+        .object({ ids: z.array(z.string().min(1)).min(1).max(300) })
+        .safeParse(body);
+      if (!parsed.success)
+        throw new CbseDataError("Select records to publish.");
       const result = await bulkPublishCbseRecords(kind, parsed.data.ids);
-      if (parsed.data.ids.length) void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: parsed.data.ids[0], dedupeKey: `cbse-bulk-publish:${kind}:${parsed.data.ids.slice().sort().join(",")}`, digestCount: parsed.data.ids.length, actorUid: auth.admin!.uid });
+      if (parsed.data.ids.length)
+        void notify({
+          type:
+            kind === "syllabus"
+              ? "academic.syllabus_published"
+              : "academic.curriculum_published",
+          referenceId: parsed.data.ids[0],
+          dedupeKey: `cbse-bulk-publish:${kind}:${parsed.data.ids.slice().sort().join(",")}`,
+          digestCount: parsed.data.ids.length,
+          actorUid: auth.admin!.uid,
+        });
       return NextResponse.json(result);
     }
     if (body.action === "reorder") {
@@ -211,7 +261,16 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
         parsed.data.data,
         parsed.data.publish === true,
       );
-      if (parsed.data.publish === true) void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: parsed.data.id, dedupeKey: `cbse-record-published:${kind}:${parsed.data.id}`, actorUid: auth.admin!.uid });
+      if (parsed.data.publish === true)
+        void notify({
+          type:
+            kind === "syllabus"
+              ? "academic.syllabus_published"
+              : "academic.curriculum_published",
+          referenceId: parsed.data.id,
+          dedupeKey: `cbse-record-published:${kind}:${parsed.data.id}`,
+          actorUid: auth.admin!.uid,
+        });
       return NextResponse.json({
         updated: true,
         warning: result.cleanupWarning
@@ -226,7 +285,16 @@ export async function cbsePATCH(kind: Kind, request: NextRequest) {
       const value =
         parsed.data.action === "publish" || parsed.data.action === "activate";
       await setCbseRecordFlag(kind, parsed.data.id, flag, value);
-      if (flag === "isPublished" && value) void notify({ type: kind === "syllabus" ? "academic.syllabus_published" : "academic.curriculum_published", referenceId: parsed.data.id, dedupeKey: `cbse-record-published:${kind}:${parsed.data.id}`, actorUid: auth.admin!.uid });
+      if (flag === "isPublished" && value)
+        void notify({
+          type:
+            kind === "syllabus"
+              ? "academic.syllabus_published"
+              : "academic.curriculum_published",
+          referenceId: parsed.data.id,
+          dedupeKey: `cbse-record-published:${kind}:${parsed.data.id}`,
+          actorUid: auth.admin!.uid,
+        });
     }
     return NextResponse.json({ updated: true });
   } catch (error) {

@@ -325,8 +325,16 @@ export function AdminConsole({
   const canAddSubmission =
     initialSuperadmin ||
     initialPermissions.includes("submissions.enquiries.manage");
-  async function exportCsv() {
-    const response = await fetch("/api/admin/submissions/export", { cache: "no-store" });
+  async function exportCsv(filters?: { type?: string; status?: string; search?: string; assignment?: string; category?: string; period?: string }) {
+    const query = new URLSearchParams();
+    const type = filters?.type ?? initialSubmissionType;
+    if (type && type !== "all") query.set("type", type);
+    if (filters?.status) query.set("status", filters.status);
+    if (filters?.search) query.set("search", filters.search);
+    if (filters?.assignment) query.set("assignment", filters.assignment);
+    if (filters?.category) query.set("category", filters.category);
+    if (filters?.period) query.set("period", filters.period);
+    const response = await fetch(`/api/admin/submissions/export?${query}`, { cache: "no-store" });
     if (!response.ok) {
       setError("Submissions could not be exported.");
       return;

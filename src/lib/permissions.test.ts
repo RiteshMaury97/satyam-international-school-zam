@@ -40,6 +40,11 @@ test("legacy role powers migrate to granular permissions", () => {
   assert.ok(normalizePermissions(["news"]).includes("notices.publish"));
 });
 
+test("stored custom roles with careers.view retain historical reports access", () => {
+  const resolved = normalizePermissions(["careers.view"]);
+  assert.equal(resolved.includes("careers.reports.view"), true);
+});
+
 test("manage permission grants actions in its module, but notification preferences stay superadmin-only", () => {
   const academic = normalizePermissions(["academics.modelPapers.manage"]);
   assert.ok(academic.includes("academics.modelPapers.create"));

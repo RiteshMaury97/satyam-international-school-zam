@@ -8,6 +8,7 @@ export type NotificationTypeKey =
   | "complaint.parent_submitted"
   | "complaint.student_submitted"
   | "complaint.assigned"
+  | "work_item.assigned"
   | "complaint.escalated"
   | "complaint.resolved"
   | "complaint.unattended"
@@ -103,6 +104,12 @@ export const NOTIFICATION_TYPES: Record<
     "submissions.complaints.view",
     "/admin/submissions/complaints",
   ),
+  "work_item.assigned": def(
+    "Work item assigned",
+    "info",
+    "workspace.view.own",
+    "/admin",
+  ),
   "complaint.escalated": def(
     "Complaint escalated",
     "warning",
@@ -191,7 +198,12 @@ export const NOTIFICATION_TYPES: Record<
     "cbseNotices.view",
     "/admin/cbse-notices",
   ),
-  "social.post_published": def("Social post published", "info", "socialPosts.view", "/admin/social-posts"),
+  "social.post_published": def(
+    "Social post published",
+    "info",
+    "socialPosts.view",
+    "/admin/social-posts",
+  ),
   "school.notice_published": def(
     "School notice published",
     "info",

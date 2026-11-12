@@ -71,7 +71,11 @@ export async function GET(request: NextRequest) {
       )
       .filter((item) => {
         const applicant = item.applicant as Record<string, unknown>;
+        const assignees = Array.isArray(item.assignedToUid) ? item.assignedToUid : [];
+        const assignmentMatch = parsed.data.assignment === "all" ||
+          (parsed.data.assignment === "unassigned" ? assignees.length === 0 : assignees.length > 0);
         return (
+          assignmentMatch &&
           !search ||
           [
             item.applicationId,

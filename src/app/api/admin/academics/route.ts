@@ -59,6 +59,23 @@ function normalizedPhone(value: string) {
   return value.replace(/\D/g, "");
 }
 
+async function syncPublicTeacher(id: string, data: Record<string, unknown>) {
+  const db = getFirebaseAdminFirestore();
+  const ref = db.collection("teachersPublic").doc(id);
+  if (data.isActive === false) {
+    await ref.delete().catch(() => undefined);
+    return;
+  }
+  const subjectIds = Array.isArray(data.subjectIds) ? data.subjectIds.map(String) : [];
+  const subjects = await Promise.all(subjectIds.map((subjectId) => db.collection("subjects").doc(subjectId).get()));
+  await ref.set({
+    name: String(data.name ?? ""),
+    designation: String(data.designation ?? ""),
+    subject: subjects.map((subject) => String(subject.data()?.name ?? "")).filter(Boolean).join(", "),
+    photo: String(data.photoUrl ?? ""),
+  });
+}
+
 async function validateReferences(
   entity: Entity,
   data: Record<string, unknown>,
@@ -148,15 +165,13 @@ async function validateReferences(
     const existing = await db.collection("teachers").get();
     const email = teacher.email.toLowerCase();
     const phone = normalizedPhone(teacher.phone);
-    if (
-      existing.docs.some(
-        (doc) =>
-          doc.id !== id &&
-          ((email && String(doc.data().email || "").toLowerCase() === email) ||
-            (phone &&
-              normalizedPhone(String(doc.data().phone || "")) === phone)),
-      )
-    )
+    const existingPrivate = await Promise.all(existing.docs.map((doc) => doc.ref.collection("private").doc("details").get()));
+    if (existing.docs.some((doc, index) => {
+      const privateFields = existingPrivate[index].data() ?? {};
+      return doc.id !== id &&
+        ((email && String(privateFields.email ?? doc.data().email ?? "").toLowerCase() === email) ||
+          (phone && normalizedPhone(String(privateFields.phone ?? doc.data().phone ?? "")) === phone));
+    }))
       return "A teacher with this email or phone already exists.";
   }
   if (entity === "classes") {
@@ -188,11 +203,11 @@ const entityPermissions: Record<
   }
 > = {
   teachers: {
-    view: "academics.teachers.view",
-    create: "academics.teachers.create",
-    edit: "academics.teachers.edit",
-    delete: "academics.teachers.delete",
-    manage: "academics.teachers.manage",
+    view: "staff.manage",
+    create: "staff.manage",
+    edit: "staff.manage",
+    delete: "staff.manage",
+    manage: "staff.manage",
   },
   classes: {
     view: "academics.classes.view",
@@ -230,15 +245,16 @@ async function authorize(permission: Permission) {
 export async function GET(request: NextRequest) {
   const entity = request.nextUrl.searchParams.get("entity");
   if (entity === "teacherData") {
-    const denied = await authorize("academics.teachers.view");
+    const denied = await authorize("staff.manage");
     if (denied) return denied;
     const db = getFirebaseAdminFirestore();
     const [teachers, subjects] = await Promise.all([
       db.collection("teachers").get(),
       db.collection("subjects").get(),
     ]);
+    const privateData = await Promise.all(teachers.docs.map((doc) => doc.ref.collection("private").doc("details").get()));
     return NextResponse.json({
-      items: teachers.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+      items: teachers.docs.map((doc, index) => ({ id: doc.id, ...doc.data(), ...(privateData[index].data() ?? {}) })),
       subjects: subjects.docs.map((doc) => {
         const data = doc.data();
         return {
@@ -520,14 +536,15 @@ export async function POST(request: NextRequest) {
       db.collection("teachers").get(),
       db.collection("subjects").get(),
     ]);
+    const existingPrivate = await Promise.all(existingTeachers.docs.map((doc) => doc.ref.collection("private").doc("details").get()));
     const usedEmails = new Set(
       existingTeachers.docs
-        .map((doc) => String(doc.data().email || "").toLowerCase())
+        .map((doc, index) => String(existingPrivate[index].data()?.email ?? doc.data().email ?? "").toLowerCase())
         .filter(Boolean),
     );
     const usedPhones = new Set(
       existingTeachers.docs
-        .map((doc) => normalizedPhone(String(doc.data().phone || "")))
+        .map((doc, index) => normalizedPhone(String(existingPrivate[index].data()?.phone ?? doc.data().phone ?? "")))
         .filter(Boolean),
     );
     const subjectsByKey = new Map<string, string>();
@@ -569,11 +586,26 @@ export async function POST(request: NextRequest) {
       const teacherRef = db.collection("teachers").doc();
       const { subjectNames: _subjectNames, ...teacher } = row;
       void _subjectNames;
+      const { phone: privatePhone, email: privateEmail, joiningDate: privateJoiningDate, ...publicFields } = teacher;
       batch.set(teacherRef, {
-        ...teacher,
+        ...publicFields,
         subjectIds,
         isActive: true,
         createdAt: new Date(),
+      });
+      batch.set(teacherRef.collection("private").doc("details"), {
+        phone: privatePhone,
+        email: privateEmail,
+        joiningDate: privateJoiningDate,
+      });
+      const subjectNames = subjectIds.map((subjectId) =>
+        String(existingSubjects.docs.find((doc) => doc.id === subjectId)?.data().name ?? ""),
+      );
+      batch.set(db.collection("teachersPublic").doc(teacherRef.id), {
+        name: String(teacher.name ?? ""),
+        designation: String(teacher.designation ?? ""),
+        subject: subjectNames.filter(Boolean).join(", "),
+        photo: String(teacher.photoUrl ?? ""),
       });
       saved++;
     }
@@ -628,10 +660,21 @@ export async function POST(request: NextRequest) {
             `${(parsed.data as { classId: string }).classId}_${(parsed.data as { day: string }).day}`,
           )
       : db.collection(entity).doc();
+  const savedData = parsed.data as Record<string, unknown>;
+  const teacherPrivate = entity === "teachers"
+    ? Object.fromEntries(["phone", "email", "joiningDate"].filter((key) => Object.hasOwn(savedData, key)).map((key) => [key, savedData[key]]))
+    : {};
+  const teacherPublic = entity === "teachers"
+    ? Object.fromEntries(Object.entries(savedData).filter(([key]) => !["phone", "email", "joiningDate"].includes(key)))
+    : savedData;
   await ref.set({
-    ...parsed.data,
+    ...teacherPublic,
     ...(entity === "teachers" ? { createdAt: new Date() } : {}),
   });
+  if (entity === "teachers") {
+    await ref.collection("private").doc("details").set(teacherPrivate, { merge: true });
+    await syncPublicTeacher(ref.id, savedData);
+  }
   if (entity === "teachers")
     void verifyAdminSession()
       .then((actor) =>
@@ -708,8 +751,13 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: referenceError }, { status: 409 });
   const db = getFirebaseAdminFirestore();
   const ref = db.collection(input.entity).doc(input.id);
-  const old =
-    input.entity === "teachers" ? (await ref.get()).data() : undefined;
+  const oldSnapshot = input.entity === "teachers" ? await ref.get() : undefined;
+  const oldPrivate = oldSnapshot?.exists
+    ? await oldSnapshot.ref.collection("private").doc("details").get()
+    : undefined;
+  const old = oldSnapshot?.exists
+    ? { ...oldSnapshot.data(), ...(oldPrivate?.data() ?? {}) }
+    : undefined;
   if (
     input.entity === "teachers" &&
     (parsed.data as z.infer<typeof teacherSchema>).isActive === false
@@ -737,7 +785,16 @@ export async function PUT(request: NextRequest) {
     input.entity === "teachers"
       ? (parsed.data as z.infer<typeof teacherSchema>).photoFileId
       : undefined;
-  await ref.set(parsed.data, { merge: input.entity === "teachers" });
+  if (input.entity === "teachers") {
+    const teacherData = parsed.data as Record<string, unknown>;
+    const privateFields = Object.fromEntries(["phone", "email", "joiningDate"].filter((key) => Object.hasOwn(teacherData, key)).map((key) => [key, teacherData[key]]));
+    const publicFields = Object.fromEntries(Object.entries(teacherData).filter(([key]) => !["phone", "email", "joiningDate"].includes(key)));
+    await ref.set(publicFields, { merge: true });
+    await ref.collection("private").doc("details").set(privateFields, { merge: true });
+    await syncPublicTeacher(input.id, teacherData);
+  } else {
+    await ref.set(parsed.data);
+  }
   if (input.entity === "teachers")
     void verifyAdminSession()
       .then((actor) =>
@@ -816,8 +873,13 @@ export async function DELETE(request: NextRequest) {
         },
         { status: 409 },
       );
-    const photoFileId = teacherDoc.data()?.photoFileId;
+    const privateTeacher = await teacherDoc.ref.collection("private").doc("details").get();
+    const photoFileId = privateTeacher.data()?.photoFileId ?? teacherDoc.data()?.photoFileId;
     await db.collection(entity).doc(id).delete();
+    await Promise.all([
+      db.collection("teachersPublic").doc(id).delete(),
+      teacherDoc.ref.collection("private").doc("details").delete(),
+    ]);
     if (typeof photoFileId === "string" && photoFileId)
       await deleteImageKitFile(photoFileId).catch((error) =>
         console.error("Unable to remove teacher image:", error),

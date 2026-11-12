@@ -11,6 +11,8 @@ import {
 } from "@/features/cbse-model-papers/schema";
 import { FileOrLinkInput } from "./FileOrLinkInput";
 import { ModelPaperBulkUpload } from "./ModelPaperBulkUpload";
+import { Button } from "@/components/shared/ui/Button";
+import { Dialog } from "@/components/shared/ui/Dialog";
 
 type Master = { id: string; name: string; code?: string; isActive?: boolean };
 type Paper = Record<string, unknown> & {
@@ -73,6 +75,7 @@ export function ModelPapersManager({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<Paper>();
   const [notice, setNotice] = useState("");
   const [filters, setFilters] = useState({
     sessionId: "",
@@ -175,12 +178,13 @@ export function ModelPapersManager({
     draft.subjectId,
     draft.paperType,
   );
-  const duplicateWarning = items.some((paper) =>
-    paper.id !== editing &&
-    paper.sessionId === draft.sessionId &&
-    paper.classId === draft.classId &&
-    paper.subjectId === draft.subjectId &&
-    paper.paperType === draft.paperType,
+  const duplicateWarning = items.some(
+    (paper) =>
+      paper.id !== editing &&
+      paper.sessionId === draft.sessionId &&
+      paper.classId === draft.classId &&
+      paper.subjectId === draft.subjectId &&
+      paper.paperType === draft.paperType,
   );
   const updateTitleForMaster = (
     key: "sessionId" | "classId" | "subjectId",
@@ -242,7 +246,8 @@ export function ModelPapersManager({
     setDraft((old) => ({
       ...old,
       title: `Copy of ${paper.title}`.slice(0, 240),
-      paperType: (PAPER_TYPES.find((type) => type !== paper.paperType) || old.paperType) as CbseModelPaperInput["paperType"],
+      paperType: (PAPER_TYPES.find((type) => type !== paper.paperType) ||
+        old.paperType) as CbseModelPaperInput["paperType"],
       isPublished: false,
     }));
   }
@@ -256,7 +261,9 @@ export function ModelPapersManager({
     try {
       const data = {
         ...draft,
-        isPublished: canPublish ? draft.isPublished : Boolean(editing && draft.isPublished),
+        isPublished: canPublish
+          ? draft.isPublished
+          : Boolean(editing && draft.isPublished),
         title: draft.title || generatedTitle,
         tags: draft.tagsText
           .split(/[,;]/)
@@ -326,8 +333,6 @@ export function ModelPapersManager({
 
   async function remove(paper: Paper) {
     if (!canDelete) return;
-    if (!window.confirm(`Delete “${paper.title}” and its uploaded PDFs?`))
-      return;
     const response = await fetch(`/api/admin/cbse-model-papers/${paper.id}`, {
       method: "DELETE",
     });
@@ -335,6 +340,7 @@ export function ModelPapersManager({
     if (!response.ok) setError(data.error || "Could not delete the paper.");
     else {
       setNotice("Paper and uploaded files deleted.");
+      setPendingDelete(undefined);
       await load();
     }
   }
@@ -343,10 +349,22 @@ export function ModelPapersManager({
     <section className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#142456]">CBSE Model Papers</h1>
-          <p className="mt-1 text-sm text-slate-600">Manage sample and practice papers with optional marking schemes.</p>
+          <h1 className="text-2xl font-bold text-[#142456]">
+            CBSE Model Papers
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Manage sample and practice papers with optional marking schemes.
+          </p>
         </div>
-        {canCreate && <button type="button" onClick={() => setShowBulk((value) => !value)} className="rounded-lg border border-orange-300 px-4 py-2 text-sm font-semibold text-orange-800">{showBulk ? "Close bulk upload" : "Bulk upload"}</button>}
+        {canCreate && (
+          <button
+            type="button"
+            onClick={() => setShowBulk((value) => !value)}
+            className="rounded-lg border border-orange-300 px-4 py-2 text-sm font-semibold text-orange-800"
+          >
+            {showBulk ? "Close bulk upload" : "Bulk upload"}
+          </button>
+        )}
       </header>
       {error && (
         <p
@@ -364,232 +382,258 @@ export function ModelPapersManager({
           {notice}
         </p>
       )}
-      {canCreate && showBulk && <ModelPaperBulkUpload onDone={(message) => { setNotice(message); setShowBulk(false); void load(); }} />}
+      {canCreate && showBulk && (
+        <ModelPaperBulkUpload
+          onDone={(message) => {
+            setNotice(message);
+            setShowBulk(false);
+            void load();
+          }}
+        />
+      )}
       {duplicateWarning && (
-        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-          A paper with this session, class, subject, and type is already listed. Check for an existing record before saving.
+        <p
+          role="status"
+          className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+        >
+          A paper with this session, class, subject, and type is already listed.
+          Check for an existing record before saving.
         </p>
       )}
-      {(canCreate || (editing && canEdit)) && <form
-        onSubmit={save}
-        className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
-      >
-        <label className="text-sm font-semibold">
-          Academic session
-          <select
-            required
-            className={input}
-            value={draft.sessionId}
-            onChange={(e) => updateTitleForMaster("sessionId", e.target.value)}
-          >
-            <option value="">Choose session</option>
-            {masters.sessions
-              .filter((x) => x.isActive !== false)
-              .map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label className="text-sm font-semibold">
-          Class
-          <select
-            required
-            className={input}
-            value={draft.classId}
-            onChange={(e) => {
-              updateTitleForMaster("classId", e.target.value);
-              setDraft((old) => ({ ...old, streamId: null }));
-            }}
-          >
-            <option value="">Choose class</option>
-            {activeClasses.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {senior && (
+      {(canCreate || (editing && canEdit)) && (
+        <form
+          onSubmit={save}
+          className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
+        >
           <label className="text-sm font-semibold">
-            Stream (optional)
+            Academic session
             <select
+              required
               className={input}
-              value={draft.streamId || ""}
+              value={draft.sessionId}
               onChange={(e) =>
-                setDraft((old) => ({
-                  ...old,
-                  streamId: e.target.value || null,
-                }))
+                updateTitleForMaster("sessionId", e.target.value)
               }
             >
-              <option value="">No stream</option>
-              {activeStreams.map((x) => (
+              <option value="">Choose session</option>
+              {masters.sessions
+                .filter((x) => x.isActive !== false)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">
+            Class
+            <select
+              required
+              className={input}
+              value={draft.classId}
+              onChange={(e) => {
+                updateTitleForMaster("classId", e.target.value);
+                setDraft((old) => ({ ...old, streamId: null }));
+              }}
+            >
+              <option value="">Choose class</option>
+              {activeClasses.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name}
                 </option>
               ))}
             </select>
           </label>
-        )}
-        <label className="text-sm font-semibold">
-          Subject
-          <select
-            required
-            className={input}
-            value={draft.subjectId}
-            onChange={(e) => updateTitleForMaster("subjectId", e.target.value)}
-          >
-            <option value="">Choose subject</option>
-            {masters.subjects
-              .filter((x) => x.isActive !== false)
-              .map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.name}
-                  {x.code ? ` (${x.code})` : ""}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label className="text-sm font-semibold">
-          Paper type
-          <select
-            className={input}
-            value={draft.paperType}
-            onChange={(e) =>
-              setDraft((old) => {
-                const paperType = e.target
-                  .value as CbseModelPaperInput["paperType"];
-                const oldGenerated = titleFor(
-                  old.sessionId,
-                  old.classId,
-                  old.subjectId,
-                  old.paperType,
-                );
-                return {
-                  ...old,
-                  paperType,
-                  title:
-                    !old.title || old.title === oldGenerated
-                      ? titleFor(
-                          old.sessionId,
-                          old.classId,
-                          old.subjectId,
-                          paperType,
-                        )
-                      : old.title,
-                };
-              })
-            }
-          >
-            {PAPER_TYPES.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-semibold">
-          Difficulty
-          <select
-            className={input}
-            value={draft.difficulty}
-            onChange={(e) =>
-              setDraft((old) => ({
-                ...old,
-                difficulty: e.target.value as CbseModelPaperInput["difficulty"],
-              }))
-            }
-          >
-            {PAPER_DIFFICULTIES.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-semibold">
-          Description
-          <textarea
-            rows={3}
-            maxLength={5000}
-            className={input}
-            value={draft.description}
-            onChange={(e) =>
-              setDraft((old) => ({ ...old, description: e.target.value }))
-            }
-          />
-        </label>
-        <label className="text-sm font-semibold">
-          Tags (comma separated)
-          <input
-            className={input}
-            value={draft.tagsText}
-            onChange={(e) =>
-              setDraft((old) => ({ ...old, tagsText: e.target.value }))
-            }
-          />
-        </label>
-        <label className="text-sm font-semibold">
-          Solution video URL (optional)
-          <input
-            type="url"
-            className={input}
-            value={draft.solutionVideoUrl}
-            onChange={(e) =>
-              setDraft((old) => ({ ...old, solutionVideoUrl: e.target.value }))
-            }
-          />
-        </label>
-        <FileOrLinkInput
-          label="Question Paper"
-          required
-          value={draft.questionPaper}
-          sessionId={draft.sessionId}
-          classId={draft.classId}
-          subjectId={draft.subjectId}
-          onChange={(value) =>
-            setDraft((old) => ({ ...old, questionPaper: value }))
-          }
-        />
-        <FileOrLinkInput
-          label="Marking Scheme"
-          value={draft.markingScheme}
-          sessionId={draft.sessionId}
-          classId={draft.classId}
-          subjectId={draft.subjectId}
-          onChange={(value) =>
-            setDraft((old) => ({ ...old, markingScheme: value }))
-          }
-        />
-        {canPublish && <label className="flex items-center gap-2 text-sm font-semibold">
-          <input
-            type="checkbox"
-            checked={draft.isPublished}
-            onChange={(e) =>
-              setDraft((old) => ({ ...old, isPublished: e.target.checked }))
-            }
-          />
-          Publish immediately
-        </label>}
-        <div className="flex items-end gap-2">
-          {(editing ? canEdit : canCreate) && <button
-            disabled={saving}
-            className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white"
-          >
-            {saving ? "Saving…" : editing ? "Save paper" : "Add paper"}
-          </button>}
-          {editing && (
-            <button
-              type="button"
-              className="rounded-lg border px-4 py-2.5 text-sm"
-              onClick={() => {
-                setEditing("");
-                setDraft({ ...empty });
-              }}
-            >
-              Cancel edit
-            </button>
+          {senior && (
+            <label className="text-sm font-semibold">
+              Stream (optional)
+              <select
+                className={input}
+                value={draft.streamId || ""}
+                onChange={(e) =>
+                  setDraft((old) => ({
+                    ...old,
+                    streamId: e.target.value || null,
+                  }))
+                }
+              >
+                <option value="">No stream</option>
+                {activeStreams.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-        </div>
-      </form>}
+          <label className="text-sm font-semibold">
+            Subject
+            <select
+              required
+              className={input}
+              value={draft.subjectId}
+              onChange={(e) =>
+                updateTitleForMaster("subjectId", e.target.value)
+              }
+            >
+              <option value="">Choose subject</option>
+              {masters.subjects
+                .filter((x) => x.isActive !== false)
+                .map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name}
+                    {x.code ? ` (${x.code})` : ""}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">
+            Paper type
+            <select
+              className={input}
+              value={draft.paperType}
+              onChange={(e) =>
+                setDraft((old) => {
+                  const paperType = e.target
+                    .value as CbseModelPaperInput["paperType"];
+                  const oldGenerated = titleFor(
+                    old.sessionId,
+                    old.classId,
+                    old.subjectId,
+                    old.paperType,
+                  );
+                  return {
+                    ...old,
+                    paperType,
+                    title:
+                      !old.title || old.title === oldGenerated
+                        ? titleFor(
+                            old.sessionId,
+                            old.classId,
+                            old.subjectId,
+                            paperType,
+                          )
+                        : old.title,
+                  };
+                })
+              }
+            >
+              {PAPER_TYPES.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">
+            Difficulty
+            <select
+              className={input}
+              value={draft.difficulty}
+              onChange={(e) =>
+                setDraft((old) => ({
+                  ...old,
+                  difficulty: e.target
+                    .value as CbseModelPaperInput["difficulty"],
+                }))
+              }
+            >
+              {PAPER_DIFFICULTIES.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-semibold">
+            Description
+            <textarea
+              rows={3}
+              maxLength={5000}
+              className={input}
+              value={draft.description}
+              onChange={(e) =>
+                setDraft((old) => ({ ...old, description: e.target.value }))
+              }
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            Tags (comma separated)
+            <input
+              className={input}
+              value={draft.tagsText}
+              onChange={(e) =>
+                setDraft((old) => ({ ...old, tagsText: e.target.value }))
+              }
+            />
+          </label>
+          <label className="text-sm font-semibold">
+            Solution video URL (optional)
+            <input
+              type="url"
+              className={input}
+              value={draft.solutionVideoUrl}
+              onChange={(e) =>
+                setDraft((old) => ({
+                  ...old,
+                  solutionVideoUrl: e.target.value,
+                }))
+              }
+            />
+          </label>
+          <FileOrLinkInput
+            label="Question Paper"
+            required
+            value={draft.questionPaper}
+            sessionId={draft.sessionId}
+            classId={draft.classId}
+            subjectId={draft.subjectId}
+            onChange={(value) =>
+              setDraft((old) => ({ ...old, questionPaper: value }))
+            }
+          />
+          <FileOrLinkInput
+            label="Marking Scheme"
+            value={draft.markingScheme}
+            sessionId={draft.sessionId}
+            classId={draft.classId}
+            subjectId={draft.subjectId}
+            onChange={(value) =>
+              setDraft((old) => ({ ...old, markingScheme: value }))
+            }
+          />
+          {canPublish && (
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                checked={draft.isPublished}
+                onChange={(e) =>
+                  setDraft((old) => ({ ...old, isPublished: e.target.checked }))
+                }
+              />
+              Publish immediately
+            </label>
+          )}
+          <div className="flex items-end gap-2">
+            {(editing ? canEdit : canCreate) && (
+              <button
+                disabled={saving}
+                className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                {saving ? "Saving…" : editing ? "Save paper" : "Add paper"}
+              </button>
+            )}
+            {editing && (
+              <button
+                type="button"
+                className="rounded-lg border px-4 py-2.5 text-sm"
+                onClick={() => {
+                  setEditing("");
+                  setDraft({ ...empty });
+                }}
+              >
+                Cancel edit
+              </button>
+            )}
+          </div>
+        </form>
+      )}
       <section className="space-y-3 rounded-2xl border bg-white p-4">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
           <input
@@ -695,27 +739,47 @@ export function ModelPapersManager({
                   </td>
                   <td className="space-x-2 px-3 py-3">
                     {paper.isPublished && (
-                      <a href={`/student/model-papers/${paper.id}`} target="_blank" rel="noopener noreferrer" className="text-blue-800 underline">View</a>
+                      <a
+                        href={`/student/model-papers/${paper.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-800 underline"
+                      >
+                        View
+                      </a>
                     )}
-                    {canEdit && <button
-                      className="text-blue-800 underline"
-                      onClick={() => beginEdit(paper)}
-                    >
-                      Edit
-                    </button>}
-                    {canCreate && <button className="text-blue-800 underline" onClick={() => beginDuplicate(paper)}>Duplicate</button>}
-                    {canPublish && <button
-                      className="text-green-800 underline"
-                      onClick={() => void togglePublish(paper)}
-                    >
-                      {paper.isPublished ? "Unpublish" : "Publish"}
-                    </button>}
-                    {canDelete && <button
-                      className="text-red-700 underline"
-                      onClick={() => void remove(paper)}
-                    >
-                      Delete
-                    </button>}
+                    {canEdit && (
+                      <button
+                        className="text-blue-800 underline"
+                        onClick={() => beginEdit(paper)}
+                      >
+                        Edit
+                      </button>
+                    )}
+                    {canCreate && (
+                      <button
+                        className="text-blue-800 underline"
+                        onClick={() => beginDuplicate(paper)}
+                      >
+                        Duplicate
+                      </button>
+                    )}
+                    {canPublish && (
+                      <button
+                        className="text-green-800 underline"
+                        onClick={() => void togglePublish(paper)}
+                      >
+                        {paper.isPublished ? "Unpublish" : "Publish"}
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        className="text-red-700 underline"
+                        onClick={() => setPendingDelete(paper)}
+                      >
+                        Delete
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -735,6 +799,35 @@ export function ModelPapersManager({
           </button>
         )}
       </section>
+      <Dialog
+        open={Boolean(pendingDelete)}
+        onClose={() => setPendingDelete(undefined)}
+        title="Delete model paper"
+        size="sm"
+      >
+        <div className="space-y-4 p-5">
+          <p>
+            Delete “{pendingDelete?.title}” and its uploaded PDFs? This action
+            cannot be undone.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingDelete(undefined)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={!canDelete}
+              onClick={() => pendingDelete && void remove(pendingDelete)}
+            >
+              Delete
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </section>
   );
 }

@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type {
+  PublicTeacher,
   ExamTimetable,
   SchoolClass,
   Subject,
-  Teacher,
   WeeklyTimetable,
 } from "@/features/academics/schema";
 import { getMediaUrl } from "@/lib/media-url";
@@ -31,7 +31,7 @@ export function WeeklyTimetableView({
   classes: SchoolClass[];
   timetables: WeeklyTimetable[];
   subjects: Subject[];
-  teachers: Teacher[];
+  teachers: PublicTeacher[];
 }) {
   const [selectedClass, setSelectedClass] = useState("all");
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -172,9 +172,9 @@ export function ExamTimetableView({
   classes: SchoolClass[];
   subjects: Subject[];
 }) {
-  const [examType, setExamType] = useState<"half-yearly" | "annual" | "pre-board">(
-    "half-yearly",
-  );
+  const [examType, setExamType] = useState<
+    "half-yearly" | "annual" | "pre-board"
+  >("half-yearly");
   const [classId, setClassId] = useState("all");
   const visible = exams.filter(
     (exam) =>
@@ -196,7 +196,11 @@ export function ExamTimetableView({
             onClick={() => setExamType(kind)}
             className={`rounded-lg px-4 py-2 font-semibold ${examType === kind ? "bg-[#ed6a08] text-white" : "bg-white text-slate-700"}`}
           >
-            {kind === "annual" ? "Annual" : kind === "pre-board" ? "Pre-board" : "Half-Yearly"}
+            {kind === "annual"
+              ? "Annual"
+              : kind === "pre-board"
+                ? "Pre-board"
+                : "Half-Yearly"}
           </button>
         ))}
         <label className="ml-auto text-sm font-semibold">
@@ -271,7 +275,7 @@ export function TeacherDirectoryView({
   teachers,
   subjects,
 }: {
-  teachers: Teacher[];
+  teachers: PublicTeacher[];
   subjects: Subject[];
 }) {
   if (!teachers.length)
@@ -325,8 +329,8 @@ export function TeacherDetailView({
   classes,
   timetables,
 }: {
-  teacher: Teacher;
-  teachers: Teacher[];
+  teacher: PublicTeacher;
+  teachers: PublicTeacher[];
   subjects: Subject[];
   classes: SchoolClass[];
   timetables: WeeklyTimetable[];
@@ -364,12 +368,6 @@ export function TeacherDetailView({
         </div>
         <h1 className="text-2xl font-bold">{teacher.name}</h1>
         <p className="mt-1 text-slate-600">{teacher.designation}</p>
-        <dl className="mt-5 space-y-3 text-sm">
-          <Info label="Qualification" value={teacher.qualification} />
-          <Info label="Experience" value={teacher.experience} />
-          <Info label="Email" value={teacher.email} />
-          <Info label="Phone" value={teacher.phone} />
-        </dl>
         {subjectsTaught.length > 0 && (
           <div className="mt-5">
             <h2 className="font-semibold">Subjects taught</h2>
@@ -380,12 +378,6 @@ export function TeacherDetailView({
         )}
       </aside>
       <div className="space-y-7">
-        <section className={cardClass}>
-          <h2 className="text-xl font-bold">About {teacher.name}</h2>
-          <p className="mt-3 whitespace-pre-wrap leading-7 text-slate-700">
-            {teacher.bio || "Teacher profile information will be updated soon."}
-          </p>
-        </section>
         <section className={cardClass}>
           <h2 className="mb-4 text-xl font-bold">Weekly timetable</h2>
           {weekly.length ? (
@@ -461,26 +453,6 @@ export function TeacherDetailView({
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
-  return value ? (
-    <div>
-      <dt className="font-semibold text-slate-800">{label}</dt>
-      <dd className="mt-0.5 text-slate-600">
-        {label === "Email" ? (
-          <a className="underline" href={`mailto:${value}`}>
-            {value}
-          </a>
-        ) : label === "Phone" ? (
-          <a className="underline" href={`tel:${value}`}>
-            {value}
-          </a>
-        ) : (
-          value
-        )}
-      </dd>
-    </div>
-  ) : null;
-}
 function EmptyAcademic({ title }: { title: string }) {
   return (
     <div className={`${cardClass} py-12 text-center text-slate-600`}>

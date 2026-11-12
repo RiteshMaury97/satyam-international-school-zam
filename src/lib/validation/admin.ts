@@ -94,7 +94,10 @@ export const careerDocumentRouteParamsSchema = z
 
 export const careerApplicationRouteParamsSchema = z
   .object({
-    applicationId: z.string().regex(/^SIS-CAREER-\d{4}-[A-F0-9]{32}$/),
+    // Existing confirmation emails used 10 hex characters; new IDs use UUID entropy.
+    applicationId: z
+      .string()
+      .regex(/^SIS-CAREER-\d{4}-(?:[A-F0-9]{10}|[A-F0-9]{32})$/),
   })
   .strict();
 export const careerJobSlugSchema = z
@@ -383,6 +386,9 @@ export const adminDeleteContentQuerySchema = z
 export const adminSubmissionQuerySchema = z
   .object({
     search: z.string().trim().max(100).optional().default(""),
+    assignment: z.enum(["all", "unassigned", "assigned"]).optional().default("all"),
+    category: z.string().trim().max(80).optional(),
+    period: z.enum(["all", "7d", "30d", "year"]).optional().default("all"),
     status: z
       .enum(["all", "new", "contacted", "closed"])
       .optional()

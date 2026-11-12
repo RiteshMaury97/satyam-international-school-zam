@@ -12,8 +12,9 @@ export async function GET() {
   try {
     const visitor = await getCbseFavoriteVisitor();
     const snapshot = await getFirebaseAdminFirestore()
-      .collection("cbse_notice_favorites")
-      .where("visitorHash", "==", hashCbseFavoriteVisitor(visitor))
+      .collection("users")
+      .doc(hashCbseFavoriteVisitor(visitor))
+      .collection("cbseNoticeFavorites")
       .limit(500)
       .get();
     const response = NextResponse.json(

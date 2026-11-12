@@ -97,7 +97,14 @@ export const ADMIN_RESOURCE_REGISTRY = {
   },
   staff: {
     collection: "staff",
-    class: "C",
+    class: "D",
+    permissionBase: "staff",
+    scopeField: "ownerUid",
+    assignedField: "assignedToUid",
+  },
+  teachers: {
+    collection: "teachers",
+    class: "D",
     permissionBase: "staff",
     scopeField: "ownerUid",
     assignedField: "assignedToUid",

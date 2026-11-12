@@ -372,7 +372,14 @@ export async function GET(
           db.collection(contentCollections[resource]).limit(200).get(),
         );
       return NextResponse.json({
-        items: snapshot.docs.map((doc) => serialize(doc.id, doc.data())),
+        items: await Promise.all(snapshot.docs.map(async (doc) => {
+          const data = doc.data();
+          if (resource === "staff") {
+            const privateDetails = await doc.ref.collection("private").doc("details").get();
+            return serialize(doc.id, { ...data, ...(privateDetails.data() ?? {}) });
+          }
+          return serialize(doc.id, data);
+        })),
       });
     }
 
@@ -758,13 +765,32 @@ export async function POST(
         .collection(contentCollections[resource])
         .doc(id)
         .set(
-          {
-            ...fields,
-            updatedAt: FieldValue.serverTimestamp(),
-            updatedBy: auth.admin.uid,
-          },
+          resource === "staff"
+            ? {
+                name: fields.name,
+                status: fields.status,
+                published: fields.published,
+                updatedAt: FieldValue.serverTimestamp(),
+                updatedBy: auth.admin.uid,
+              }
+            : { ...fields, updatedAt: FieldValue.serverTimestamp(), updatedBy: auth.admin.uid },
           { merge: true },
         );
+      if (resource === "staff") {
+        const privateKeys = ["role", "department", "qualification", "experience", "photoAlt", "photoUrl", "photoPublicId"];
+        await db.collection("staff").doc(id).update(Object.fromEntries(privateKeys.map((key) => [key, FieldValue.delete()])));
+        await db.collection("staff").doc(id).collection("private").doc("details").set(Object.fromEntries(privateKeys.filter((key) => Object.hasOwn(fields, key)).map((key) => [key, fields[key]])), { merge: true });
+        if (requestedPublic) {
+          await db.collection("staffPublic").doc(id).set({
+            name: fields.name,
+            designation: fields.role,
+            subject: fields.department,
+            photo: fields.photoUrl,
+          });
+        } else {
+          await db.collection("staffPublic").doc(id).delete().catch(() => undefined);
+        }
+      }
       await auditAdminAction(auth.admin, "content.saved", `${resource}/${id}`);
       const wasPublic =
         existingRecord?.exists === true &&
@@ -859,10 +885,14 @@ export async function DELETE(
   const { id } = parsedQuery.data;
 
   try {
-    await getFirebaseAdminFirestore()
-      .collection(contentCollections[resource])
-      .doc(id)
-      .delete();
+    const deleteRef = getFirebaseAdminFirestore().collection(contentCollections[resource]).doc(id);
+    await deleteRef.delete();
+    if (resource === "staff") {
+      await Promise.all([
+        deleteRef.collection("private").doc("details").delete(),
+        getFirebaseAdminFirestore().collection("staffPublic").doc(id).delete(),
+      ]);
+    }
     await auditAdminAction(auth.admin, "content.deleted", `${resource}/${id}`);
     return NextResponse.json({ deleted: true });
   } catch (error) {

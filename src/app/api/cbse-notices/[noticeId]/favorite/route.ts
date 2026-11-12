@@ -4,7 +4,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import {
-  cbseFavoriteDocumentId,
   getCbseFavoriteVisitor,
   hashCbseFavoriteVisitor,
 } from "@/lib/cbse-notice-favorites";
@@ -55,8 +54,10 @@ export async function PATCH(
     const db = getFirebaseAdminFirestore();
     const noticeRef = db.collection("cbse_notices").doc(noticeId);
     const favoriteRef = db
-      .collection("cbse_notice_favorites")
-      .doc(cbseFavoriteDocumentId(visitor, noticeId));
+      .collection("users")
+      .doc(visitorHash)
+      .collection("cbseNoticeFavorites")
+      .doc(noticeId);
     const tombstoneRef = db.collection("cbse_notice_tombstones").doc(noticeId);
     const result = await db.runTransaction(async (transaction) => {
       const [notice, favorite] = await Promise.all([
@@ -84,7 +85,6 @@ export async function PATCH(
       if (parsed.data.favorite) {
         transaction.create(favoriteRef, {
           noticeId,
-          visitorHash,
           createdAt: FieldValue.serverTimestamp(),
         });
       } else {

@@ -4,9 +4,9 @@ import type { QuerySnapshot } from "firebase-admin/firestore";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import type {
   ExamTimetable,
+  PublicTeacher,
   SchoolClass,
   Subject,
-  Teacher,
   WeeklyTimetable,
 } from "@/features/academics/schema";
 
@@ -44,9 +44,31 @@ export const getAcademicsData = unstable_cache(
         db.collection("examTimetables").get(),
       ]);
     return {
-      teachers: rows<Teacher>(teachers),
-      subjects: rows<Subject>(subjects),
-      classes: rows<SchoolClass>(classes),
+      teachers: teachers.docs.map((doc) => {
+        const teacher = doc.data();
+        return {
+          id: doc.id,
+          name: String(teacher.name ?? ""),
+          designation: String(teacher.designation ?? ""),
+          photoUrl: String(teacher.photoUrl ?? ""),
+          subjectIds: Array.isArray(teacher.subjectIds)
+            ? teacher.subjectIds.map(String)
+            : [],
+        } satisfies PublicTeacher;
+      }),
+      subjects: subjects.docs.map((doc) => ({
+        id: doc.id,
+        name: String(doc.get("name") ?? ""),
+        code: String(doc.get("code") ?? ""),
+        isActive: doc.get("isActive") !== false,
+        order: Number(doc.get("order") ?? 0),
+      })) as Subject[],
+      classes: classes.docs.map((doc) => ({
+        id: doc.id,
+        name: String(doc.get("name") ?? ""),
+        section: String(doc.get("section") ?? ""),
+        order: Number(doc.get("order") ?? 0),
+      })) as SchoolClass[],
       timetables: rows<WeeklyTimetable>(timetables),
       examTimetables: rows<ExamTimetable>(examTimetables),
     };

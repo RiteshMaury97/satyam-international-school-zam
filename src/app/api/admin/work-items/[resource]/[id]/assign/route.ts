@@ -4,7 +4,6 @@ import { z } from "zod";
 import {
   authorizeAnyAdminPermission,
   getAdminScopeContext,
-  hasAdminPermission,
 } from "@/lib/admin-rbac";
 import {
   getAdminCollectionName,
@@ -14,7 +13,9 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { resolveNotificationRecipients } from "@/lib/notifications/service";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { logActivity } from "@/lib/services/activityLog";
+import { notify } from "@/lib/notifications/service";
 import { requireScopedAccess } from "@/lib/workspace/scope";
+import { hasModuleEditPermission, isEligibleAssignee } from "@/lib/workspace/assignment";
 import type { AdminPermission } from "@/lib/admin-permissions";
 
 export const runtime = "nodejs";
@@ -60,17 +61,13 @@ export async function POST(
   const permissions = [
     `${definition.permissionBase}.edit.own`,
     `${definition.permissionBase}.edit.all`,
-    `${definition.permissionBase}.manage`,
-    `${definition.permissionBase}.assign`,
-    `${definition.permissionBase}.resolve`,
-    ...(definition.permissionBase.startsWith("careers.")
-      ? ["careers.manage"]
-      : []),
+    `${definition.permissionBase}.edit`,
   ] as AdminPermission[];
   const auth = await authorizeAnyAdminPermission(permissions);
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  if (!getAdminCollectionName(params.data.resource))
+  const collectionName = getAdminCollectionName(params.data.resource);
+  if (!collectionName)
     return NextResponse.json(
       { error: "Record was not found." },
       { status: 404 },
@@ -78,7 +75,7 @@ export async function POST(
   try {
     const db = getFirebaseAdminFirestore();
     const ref = db
-      .collection(getAdminCollectionName(params.data.resource)!)
+      .collection(collectionName)
       .doc(params.data.id);
     const snapshot = await ref.get();
     const scopeUser = await getAdminScopeContext(auth.admin);
@@ -99,37 +96,12 @@ export async function POST(
     const eligible = await resolveNotificationRecipients(
       `${definition.permissionBase}.view`,
     );
-    if (!eligible.some((user) => user.uid === parsed.data.targetUid))
+    if (!isEligibleAssignee(eligible, parsed.data.targetUid, `${definition.permissionBase}.view`))
       return NextResponse.json(
         { error: "The selected administrator cannot access this work item." },
         { status: 400 },
       );
-    const canEdit = await Promise.all([
-      hasAdminPermission(
-        auth.admin,
-        `${definition.permissionBase}.edit.own` as AdminPermission,
-      ),
-      hasAdminPermission(
-        auth.admin,
-        `${definition.permissionBase}.edit.all` as AdminPermission,
-      ),
-      hasAdminPermission(
-        auth.admin,
-        `${definition.permissionBase}.manage` as AdminPermission,
-      ),
-      hasAdminPermission(
-        auth.admin,
-        `${definition.permissionBase}.assign` as AdminPermission,
-      ),
-      hasAdminPermission(
-        auth.admin,
-        `${definition.permissionBase}.resolve` as AdminPermission,
-      ),
-      definition.permissionBase.startsWith("careers.")
-        ? hasAdminPermission(auth.admin, "careers.manage")
-        : Promise.resolve(false),
-    ]);
-    if (!canEdit.some(Boolean))
+    if (!hasModuleEditPermission(scopeUser.permissions, definition.permissionBase))
       return NextResponse.json(
         { error: "Your role cannot assign this record." },
         { status: 403 },
@@ -154,6 +126,14 @@ export async function POST(
       summary: "Assigned a work item",
       request,
       metadata: { assignedToUid: parsed.data.targetUid },
+    });
+    await notify({
+      type: "work_item.assigned",
+      recipientUid: parsed.data.targetUid,
+      referenceId: params.data.id,
+      sourceCollection: collectionName,
+      actorUid: auth.admin.uid,
+      dedupeKey: `work-item-assigned:${params.data.resource}:${params.data.id}:${parsed.data.targetUid}:${Date.now()}`,
     });
     return NextResponse.json({ assigned: true });
   } catch (error) {

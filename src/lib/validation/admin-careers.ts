@@ -7,6 +7,7 @@ export const careerSettingsSchema = z.object({
 export const careerApplicationSearchSchema = z.object({
   status: z.enum(["all", "submitted", "under_review", "shortlisted", "interview_scheduled", "demo_scheduled", "on_hold", "selected", "rejected"]).optional(),
   search: z.string().trim().max(100).optional(),
+  assignment: z.enum(["all", "unassigned", "assigned"]).optional().default("all"),
 }).strict();
 export const careerJobSearchSchema = z.object({ status: z.enum(["draft", "published", "closed"]).optional() }).strict();
 

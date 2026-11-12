@@ -5,6 +5,7 @@ import {
   getFirebaseAdminFirestore,
 } from "@/lib/firebase-admin";
 import { logActivity } from "@/lib/services/activityLog";
+import { csvCell, csvExportRowLimit } from "@/lib/csv-export";
 
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
@@ -32,11 +33,12 @@ export async function GET(request: NextRequest) {
     const toTime = to ? Date.parse(to) : Number.NaN;
     const cursor = params.get("cursor");
     const exportCsv = params.get("format") === "csv";
+    const exportLimit = csvExportRowLimit();
     const db = getFirebaseAdminFirestore();
     let query = db
       .collection("activityLogs")
       .orderBy("createdAt", "desc")
-      .limit(exportCsv ? 1000 : 50);
+      .limit(exportCsv ? exportLimit : 50);
     if (uid) query = query.where("actorUid", "==", uid) as typeof query;
     if (category)
       query = query.where("category", "==", category) as typeof query;
@@ -95,7 +97,7 @@ export async function GET(request: NextRequest) {
           ))
       );
     });
-    const rows = filteredRows.slice(0, exportCsv ? 1000 : 50);
+    const rows = filteredRows.slice(0, exportCsv ? exportLimit : 50);
     const loginsToday = todayActivity.docs.filter(
       (doc) => doc.data().action === "login.success",
     ).length;
@@ -120,7 +122,9 @@ export async function GET(request: NextRequest) {
         ? "Exported system activity"
         : "Viewed system activity",
       request,
-      metadata: { count: rows.length },
+      metadata: exportCsv
+        ? { uid: uid ?? "all", category: category ?? "all", status: status ?? "all", action: action ?? "all", hasSearch: Boolean(search), hasIpFilter: Boolean(ip), hasDateRange: Boolean(from || to), count: rows.length }
+        : { count: rows.length },
     });
     if (exportCsv) {
       const columns = [
@@ -135,11 +139,9 @@ export async function GET(request: NextRequest) {
         "ip",
         "status",
       ] as const;
-      const quote = (value: unknown) =>
-        `"${String(value ?? "").replace(/"/g, '""')}"`;
       const csv = [
         columns.join(","),
-        ...rows.map((row) => columns.map((key) => quote(row[key])).join(",")),
+        ...rows.map((row) => columns.map((key) => csvCell(row[key])).join(",")),
       ].join("\r\n");
       return new NextResponse(csv, {
         headers: {

@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Button } from "@/components/shared/ui/Button";
+import { Dialog } from "@/components/shared/ui/Dialog";
 
 type Item = Record<string, unknown> & { id: string };
 type Master = Item & { name: string };
@@ -53,9 +55,10 @@ export function CbseRecordsManager({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [pendingDeleteId, setPendingDeleteId] = useState<string>();
   const [notice, setNotice] = useState("");
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -104,10 +107,10 @@ export function CbseRecordsManager({
     } finally {
       setLoading(false);
     }
-  }
+  }, [endpoint]);
   useEffect(() => {
     void load();
-  }, [endpoint]);
+  }, [load]);
 
   function reset() {
     setEditing("");
@@ -130,7 +133,8 @@ export function CbseRecordsManager({
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (editing ? !canEdit : !canCreate) return;
-    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const submitter = (e.nativeEvent as SubmitEvent)
+      .submitter as HTMLButtonElement | null;
     const publishOnSave = submitter?.value === "publish" && canPublish;
     setSaving(true);
     setError("");
@@ -230,7 +234,6 @@ export function CbseRecordsManager({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   async function remove(id: string) {
-    if (!window.confirm("Delete this record?")) return;
     try {
       const response = await fetch(endpoint, {
         method: "DELETE",
@@ -240,6 +243,7 @@ export function CbseRecordsManager({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Delete failed.");
       setNotice("Record deleted.");
+      setPendingDeleteId(undefined);
       await load();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Delete failed.");
@@ -277,215 +281,227 @@ export function CbseRecordsManager({
           {notice}
         </p>
       )}
-      {(canCreate || (editing && canEdit)) && <form
-        onSubmit={save}
-        className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
-      >
-        <label className="text-sm font-medium">
-          Title
-          <input
-            required
-            maxLength={240}
-            className={input}
-            value={String(draft.title || "")}
-            onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
-          />
-        </label>
-        <label className="text-sm font-medium">
-          Academic session
-          <select
-            required
-            className={input}
-            value={String(draft.sessionId || "")}
-            onChange={(e) =>
-              setDraft((d) => ({ ...d, sessionId: e.target.value }))
-            }
-          >
-            <option value="">Choose session</option>
-            {liveSessions.map((x) => (
-              <option key={x.id} value={x.id}>
-                {x.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        {kind === "curriculum" ? (
+      {(canCreate || (editing && canEdit)) && (
+        <form
+          onSubmit={save}
+          className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
+        >
           <label className="text-sm font-medium">
-            Class group
+            Title
+            <input
+              required
+              maxLength={240}
+              className={input}
+              value={String(draft.title || "")}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, title: e.target.value }))
+              }
+            />
+          </label>
+          <label className="text-sm font-medium">
+            Academic session
             <select
               required
               className={input}
-              value={String(draft.classGroupId || "")}
+              value={String(draft.sessionId || "")}
               onChange={(e) =>
-                setDraft((d) => ({ ...d, classGroupId: e.target.value }))
+                setDraft((d) => ({ ...d, sessionId: e.target.value }))
               }
             >
-              <option value="">Choose class group</option>
-              {liveGroups.map((x) => (
+              <option value="">Choose session</option>
+              {liveSessions.map((x) => (
                 <option key={x.id} value={x.id}>
                   {x.name}
                 </option>
               ))}
             </select>
           </label>
-        ) : (
-          <>
+          {kind === "curriculum" ? (
             <label className="text-sm font-medium">
-              Class
+              Class group
               <select
                 required
                 className={input}
-                value={String(draft.classId || "")}
+                value={String(draft.classGroupId || "")}
                 onChange={(e) =>
-                  setDraft((d) => ({ ...d, classId: e.target.value }))
+                  setDraft((d) => ({ ...d, classGroupId: e.target.value }))
                 }
               >
-                <option value="">Choose class</option>
-                {liveClasses.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                    {x.section ? ` - ${x.section}` : ""}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="text-sm font-medium">
-              Subject
-              <select
-                required
-                className={input}
-                value={String(draft.subjectId || "")}
-                onChange={(e) =>
-                  setDraft((d) => ({ ...d, subjectId: e.target.value }))
-                }
-              >
-                <option value="">Choose subject</option>
-                {liveSubjects.map((x) => (
+                <option value="">Choose class group</option>
+                {liveGroups.map((x) => (
                   <option key={x.id} value={x.id}>
                     {x.name}
                   </option>
                 ))}
               </select>
             </label>
-          </>
-        )}
-        <label className="text-sm font-medium">
-          Resource type
-          <select
-            className={input}
-            value={String(draft.resourceType || kind)}
-            onChange={(e) =>
-              setDraft((d) => ({ ...d, resourceType: e.target.value }))
-            }
-          >
-            {[
-              ["curriculum", "Curriculum"],
-              ["syllabus", "Syllabus"],
-              ["course-structure", "Course structure"],
-              ["scheme-of-assessment", "Scheme of assessment"],
-              ["other", "Other"],
-            ].map(([id, label]) => (
-              <option key={id} value={id}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-sm font-medium">
-          Description
-          <textarea
-            rows={3}
-            maxLength={5000}
-            className={input}
-            value={String(draft.description || "")}
-            onChange={(e) =>
-              setDraft((d) => ({ ...d, description: e.target.value }))
-            }
-          />
-        </label>
-        <fieldset className="space-y-2 text-sm">
-          <legend className="font-medium">Document source</legend>
-          <div className="flex gap-4">
-            <label>
-              <input
-                type="radio"
-                checked={draft.source === "file"}
-                onChange={() =>
-                  setDraft((d) => ({ ...d, source: "file", externalUrl: "" }))
-                }
-              />{" "}
-              Upload document
-            </label>
-            <label>
-              <input
-                type="radio"
-                checked={draft.source === "link"}
-                onChange={() =>
-                  setDraft((d) => ({ ...d, source: "link", file: null }))
-                }
-              />{" "}
-              HTTPS link
-            </label>
-          </div>
-          {draft.source === "file" ? (
-            <>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                className="block text-sm"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void upload(f);
-                }}
-              />
-              <p className="text-xs text-slate-500">
-                PDF, DOC, or DOCX up to 20 MB.{" "}
-                {draft.file
-                  ? `Uploaded: ${(draft.file as FileRef).fileName}`
-                  : ""}
-              </p>
-            </>
           ) : (
-            <input
-              type="url"
-              required
-              placeholder="https://..."
+            <>
+              <label className="text-sm font-medium">
+                Class
+                <select
+                  required
+                  className={input}
+                  value={String(draft.classId || "")}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, classId: e.target.value }))
+                  }
+                >
+                  <option value="">Choose class</option>
+                  {liveClasses.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                      {x.section ? ` - ${x.section}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-sm font-medium">
+                Subject
+                <select
+                  required
+                  className={input}
+                  value={String(draft.subjectId || "")}
+                  onChange={(e) =>
+                    setDraft((d) => ({ ...d, subjectId: e.target.value }))
+                  }
+                >
+                  <option value="">Choose subject</option>
+                  {liveSubjects.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
+          )}
+          <label className="text-sm font-medium">
+            Resource type
+            <select
               className={input}
-              value={String(draft.externalUrl || "")}
+              value={String(draft.resourceType || kind)}
               onChange={(e) =>
-                setDraft((d) => ({ ...d, externalUrl: e.target.value }))
+                setDraft((d) => ({ ...d, resourceType: e.target.value }))
+              }
+            >
+              {[
+                ["curriculum", "Curriculum"],
+                ["syllabus", "Syllabus"],
+                ["course-structure", "Course structure"],
+                ["scheme-of-assessment", "Scheme of assessment"],
+                ["other", "Other"],
+              ].map(([id, label]) => (
+                <option key={id} value={id}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-medium">
+            Description
+            <textarea
+              rows={3}
+              maxLength={5000}
+              className={input}
+              value={String(draft.description || "")}
+              onChange={(e) =>
+                setDraft((d) => ({ ...d, description: e.target.value }))
               }
             />
-          )}
-        </fieldset>
-        <div className="flex flex-wrap items-end gap-2">
-          {(editing ? canEdit : canCreate) && <button
-            type="submit"
-            value="draft"
-            disabled={saving}
-            className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-          >
-            {saving ? "Saving…" : editing ? "Save changes" : "Add draft"}
-          </button>}
-          {editing && (
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-lg border px-4 py-2.5 text-sm"
-            >
-              Cancel edit
-            </button>
-          )}
-          {canPublish && (editing ? canEdit : canCreate) && <button
-            type="submit"
-            value="publish"
-            disabled={saving}
-            className="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
-          >
-            {saving ? "Saving…" : editing ? "Save & publish" : "Add & publish"}
-          </button>}
-        </div>
-      </form>}
+          </label>
+          <fieldset className="space-y-2 text-sm">
+            <legend className="font-medium">Document source</legend>
+            <div className="flex gap-4">
+              <label>
+                <input
+                  type="radio"
+                  checked={draft.source === "file"}
+                  onChange={() =>
+                    setDraft((d) => ({ ...d, source: "file", externalUrl: "" }))
+                  }
+                />{" "}
+                Upload document
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  checked={draft.source === "link"}
+                  onChange={() =>
+                    setDraft((d) => ({ ...d, source: "link", file: null }))
+                  }
+                />{" "}
+                HTTPS link
+              </label>
+            </div>
+            {draft.source === "file" ? (
+              <>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx"
+                  className="block text-sm"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void upload(f);
+                  }}
+                />
+                <p className="text-xs text-slate-500">
+                  PDF, DOC, or DOCX up to 20 MB.{" "}
+                  {draft.file
+                    ? `Uploaded: ${(draft.file as FileRef).fileName}`
+                    : ""}
+                </p>
+              </>
+            ) : (
+              <input
+                type="url"
+                required
+                placeholder="https://..."
+                className={input}
+                value={String(draft.externalUrl || "")}
+                onChange={(e) =>
+                  setDraft((d) => ({ ...d, externalUrl: e.target.value }))
+                }
+              />
+            )}
+          </fieldset>
+          <div className="flex flex-wrap items-end gap-2">
+            {(editing ? canEdit : canCreate) && (
+              <button
+                type="submit"
+                value="draft"
+                disabled={saving}
+                className="rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              >
+                {saving ? "Saving…" : editing ? "Save changes" : "Add draft"}
+              </button>
+            )}
+            {editing && (
+              <button
+                type="button"
+                onClick={reset}
+                className="rounded-lg border px-4 py-2.5 text-sm"
+              >
+                Cancel edit
+              </button>
+            )}
+            {canPublish && (editing ? canEdit : canCreate) && (
+              <button
+                type="submit"
+                value="publish"
+                disabled={saving}
+                className="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+              >
+                {saving
+                  ? "Saving…"
+                  : editing
+                    ? "Save & publish"
+                    : "Add & publish"}
+              </button>
+            )}
+          </div>
+        </form>
+      )}
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="bg-slate-50 text-slate-600">
@@ -531,33 +547,38 @@ export function CbseRecordsManager({
                         : "Draft"}
                   </td>
                   <td className="space-x-2 px-4 py-3">
-                    {canEdit && <button
-                      className="text-blue-700"
-                      onClick={() => edit(item)}
-                    >
-                      Edit
-                    </button>}
-                    {canPublish && (item.isPublished === true ? (
+                    {canEdit && (
                       <button
-                        className="text-amber-700"
-                        onClick={() => void action(item.id, "unpublish")}
+                        className="text-blue-700"
+                        onClick={() => edit(item)}
                       >
-                        Unpublish
+                        Edit
                       </button>
-                    ) : (
+                    )}
+                    {canPublish &&
+                      (item.isPublished === true ? (
+                        <button
+                          className="text-amber-700"
+                          onClick={() => void action(item.id, "unpublish")}
+                        >
+                          Unpublish
+                        </button>
+                      ) : (
+                        <button
+                          className="text-green-700"
+                          onClick={() => void action(item.id, "publish")}
+                        >
+                          Publish
+                        </button>
+                      ))}
+                    {canDelete && (
                       <button
-                        className="text-green-700"
-                        onClick={() => void action(item.id, "publish")}
+                        className="text-red-700"
+                        onClick={() => setPendingDeleteId(item.id)}
                       >
-                        Publish
+                        Delete
                       </button>
-                    ))}
-                    {canDelete && <button
-                      className="text-red-700"
-                      onClick={() => void remove(item.id)}
-                    >
-                      Delete
-                    </button>}
+                    )}
                   </td>
                 </tr>
               ))
@@ -571,6 +592,31 @@ export function CbseRecordsManager({
           </tbody>
         </table>
       </div>
+      <Dialog
+        open={Boolean(pendingDeleteId)}
+        onClose={() => setPendingDeleteId(undefined)}
+        title="Delete CBSE record"
+        size="sm"
+      >
+        <div className="space-y-4 p-5">
+          <p>Delete this record? This action cannot be undone.</p>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingDeleteId(undefined)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={() => pendingDeleteId && void remove(pendingDeleteId)}
+            >
+              Delete
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </section>
   );
 }
