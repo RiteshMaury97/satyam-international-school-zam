@@ -36,6 +36,8 @@ import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { Can } from "@/components/admin/can";
 import { NotificationBell } from "@/components/admin/notifications/notification-bell";
 import { NotificationCenter } from "@/components/admin/notifications/notification-center";
+import { SystemActivity } from "@/components/admin/system-activity";
+import { SecuritySettings } from "@/components/admin/security-settings";
 import { SocialPostsAdmin } from "@/components/admin/social-posts-admin";
 import Image from "next/image";
 import {
@@ -67,6 +69,7 @@ export function AdminConsole({
   initialAcademicSection,
   initialTimetableSection,
   initialMasterDataType,
+  initialNotificationMode,
 }: {
   initialAdminEmail: string;
   initialPermissions: string[];
@@ -82,6 +85,7 @@ export function AdminConsole({
     | "cbse-model-papers";
   initialTimetableSection?: "weekly" | "exam";
   initialMasterDataType?: MasterType;
+  initialNotificationMode?: "list" | "preferences" | "settings" | "broadcast";
 }) {
   const tabPermission: Partial<Record<Tab, string[]>> = {
     academics: [
@@ -134,10 +138,12 @@ export function AdminConsole({
       "socialPosts.publish",
     ],
     disclosure: ["disclosure.view", "disclosure.manage"],
-    notifications: ["notifications.view"],
+    notifications: ["notifications.view", "notifications.settings", "notifications.broadcast"],
+    activity: ["activity.view"],
+    securitySettings: [],
   };
   const visibleTabs = tabs.filter((item) =>
-    item.id === "roles"
+    item.id === "roles" || item.id === "securitySettings"
       ? initialSuperadmin
       : initialSuperadmin ||
         (tabPermission[item.id]?.some((permission) =>
@@ -175,6 +181,8 @@ export function AdminConsole({
     disclosure: BookOpen,
     roles: Shield,
     notifications: Bell,
+    activity: ClipboardText,
+    securitySettings: Shield,
   };
 
   const loadDashboard = useCallback(async () => {
@@ -323,7 +331,14 @@ export function AdminConsole({
   const canAddSubmission =
     initialSuperadmin ||
     initialPermissions.includes("submissions.enquiries.manage");
-  async function exportCsv(filters?: { type?: string; status?: string; search?: string; assignment?: string; category?: string; period?: string }) {
+  async function exportCsv(filters?: {
+    type?: string;
+    status?: string;
+    search?: string;
+    assignment?: string;
+    category?: string;
+    period?: string;
+  }) {
     const query = new URLSearchParams();
     const type = filters?.type ?? initialSubmissionType;
     if (type && type !== "all") query.set("type", type);
@@ -332,7 +347,9 @@ export function AdminConsole({
     if (filters?.assignment) query.set("assignment", filters.assignment);
     if (filters?.category) query.set("category", filters.category);
     if (filters?.period) query.set("period", filters.period);
-    const response = await fetch(`/api/admin/submissions/export?${query}`, { cache: "no-store" });
+    const response = await fetch(`/api/admin/submissions/export?${query}`, {
+      cache: "no-store",
+    });
     if (!response.ok) {
       setError("Submissions could not be exported.");
       return;
@@ -456,6 +473,8 @@ export function AdminConsole({
               disclosure: "/admin/disclosure",
               roles: "/admin/user-roles",
               notifications: "/admin/notifications",
+              activity: "/admin/system-activity",
+              securitySettings: "/admin/security-settings",
             };
             const Icon = navIcons[item.id];
             const selected = tab === item.id && !initialSubmissionType;
@@ -798,7 +817,7 @@ export function AdminConsole({
               </p>
             )}
             <div
-              className={`mb-6 ${tab === "submissions" && (!initialSubmissionType || initialSubmissionType === "privacyRequests") ? "hidden" : ""}`}
+              className={`mb-6 ${tab === "careers" || tab === "notifications" || tab === "activity" || tab === "securitySettings" || (tab === "submissions" && (!initialSubmissionType || initialSubmissionType === "privacyRequests")) ? "hidden" : ""}`}
             >
               <h1 className="text-3xl font-semibold leading-9">
                 {initialSubmissionType
@@ -886,9 +905,13 @@ export function AdminConsole({
                       </Link>
                     </Can>
                   </nav>
-                  <NotificationCenter />
+                  <NotificationCenter mode={initialNotificationMode ?? "list"} />
                 </section>
               )}
+
+            {tab === "activity" && (initialSuperadmin || initialPermissions.includes("activity.view")) && <SystemActivity canExport={initialSuperadmin || initialPermissions.includes("activity.export")} />}
+
+            {tab === "securitySettings" && initialSuperadmin && <SecuritySettings />}
 
             {tab === "submissions" &&
               (initialSuperadmin ||

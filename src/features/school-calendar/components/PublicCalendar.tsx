@@ -243,9 +243,9 @@ export function PublicCalendar({
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-      <section className="mb-6 grid gap-3 sm:grid-cols-2">
-        <article className="rounded-xl border border-orange-100 bg-white p-4">
+    <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mb-5 grid gap-3 sm:grid-cols-2">
+        <article className="flex items-center gap-4 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Holidays this session
           </p>
@@ -253,7 +253,7 @@ export function PublicCalendar({
             {holidays.length}
           </p>
         </article>
-        <article className="rounded-xl border border-orange-100 bg-white p-4">
+        <article className="flex items-center gap-4 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-white p-5 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Next holiday or event
           </p>
@@ -271,7 +271,7 @@ export function PublicCalendar({
         </article>
       </section>
 
-      <FilterBar className="mb-5 grid gap-3 rounded-xl border border-slate-200 bg-white p-4 lg:grid-cols-[minmax(0,1fr)_220px]">
+      <FilterBar className="mb-5 grid gap-3 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm lg:grid-cols-[minmax(0,1fr)_260px]">
         <ClassSectionSessionFilter
           showClass
           showSession
@@ -289,16 +289,12 @@ export function PublicCalendar({
 
       <section
         aria-label="Academic calendar"
-        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+        className="space-y-4 rounded-2xl border border-orange-200 bg-white p-4 shadow-sm sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-orange-700">
-              {monthName(viewMonth)}
-            </p>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
-              School events and holidays
-            </h2>
+            <p className="m-0 flex items-center gap-2 text-xl font-extrabold text-[#142b50]"><span className="text-2xl text-orange-600">▦</span>{monthName(viewMonth)}</p>
+            <h2 className="mt-1 text-sm font-medium text-slate-600">School events and holidays</h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -485,9 +481,9 @@ export function PublicCalendar({
           </span>
         </div>
         {holidays.length ? (
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-xl border border-orange-100 bg-white">
             <table className="w-full min-w-[540px] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-600">
+              <thead className="bg-orange-50 text-xs uppercase text-[#142b50]">
                 <tr>
                   <th className="p-3">Date</th>
                   <th className="p-3">Day</th>
@@ -523,6 +519,16 @@ export function PublicCalendar({
             description="Published holidays for this session will appear here."
           />
         )}
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm" aria-labelledby="calendar-notes-title">
+        <h2 id="calendar-notes-title" className="flex items-center gap-3 text-xl font-extrabold text-[#142b50]"><span className="text-2xl text-orange-600">ⓘ</span>Important Notes</h2>
+        <ul className="mt-4 grid gap-3 border-t border-orange-100 pt-4 text-sm leading-6 text-slate-700 sm:grid-cols-2">
+          <li className="flex gap-2"><span className="text-orange-600">●</span>Calendar events are shown for the selected academic session and filters.</li>
+          <li className="flex gap-2"><span className="text-orange-600">●</span>Dates may change as school requirements evolve.</li>
+          <li className="flex gap-2"><span className="text-orange-600">●</span>Please check this page regularly for updates.</li>
+          <li className="flex gap-2"><span className="text-orange-600">●</span>Examination dates and detailed schedules may be published separately.</li>
+        </ul>
       </section>
 
       <Dialog

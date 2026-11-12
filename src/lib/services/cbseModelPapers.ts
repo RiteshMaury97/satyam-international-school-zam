@@ -242,10 +242,41 @@ export async function setModelPaperPublished(id: string, isPublished: boolean) {
 export async function listModelPapers(filters: ModelPaperFilters = {}) {
   const db = getFirebaseAdminFirestore();
   const collection = db.collection(COLLECTION);
+  // Public discovery should continue working even when a deployment has not
+  // yet provisioned the composite isPublished + updatedAt index. Filter the
+  // public result set in memory and apply a stable cursor over the sorted IDs.
+  if (filters.status === "published") {
+    const snapshot = await collection.where("isPublished", "==", true).get();
+    const search = filters.search?.trim().toLocaleLowerCase();
+    const records: Array<Record<string, unknown> & { id: string }> = snapshot.docs
+      .map((doc): Record<string, unknown> & { id: string } => ({ id: doc.id, ...doc.data() }))
+      .filter((record) =>
+        (!filters.sessionId || record.sessionId === filters.sessionId) &&
+        (!filters.classId || record.classId === filters.classId) &&
+        (!filters.subjectId || record.subjectId === filters.subjectId) &&
+        (!filters.paperType || record.paperType === filters.paperType) &&
+        (!filters.difficulty || record.difficulty === filters.difficulty) &&
+        (!filters.hasMarkingScheme || Boolean(record.hasMarkingScheme ?? record.markingScheme)) &&
+        (!search || String(record.titleSearch || record.title || "").toLocaleLowerCase().includes(search)),
+      )
+      .sort((a, b) =>
+        String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")) ||
+        a.id.localeCompare(b.id),
+      );
+    const pageSize = Math.min(Math.max(filters.pageSize || 20, 1), MAX_PAGE_SIZE);
+    const cursorIndex = filters.cursor
+      ? records.findIndex((record) => record.id === filters.cursor)
+      : -1;
+    const start = cursorIndex >= 0 ? cursorIndex + 1 : 0;
+    const items = records.slice(start, start + pageSize);
+    return {
+      items,
+      nextCursor: start + pageSize < records.length ? items.at(-1)?.id || null : null,
+    };
+  }
   let query: Query = collection;
   const where: Array<[string, FirebaseFirestore.WhereFilterOp, unknown]> = [];
-  if (filters.status === "published") where.push(["isPublished", "==", true]);
-  else if (filters.status === "draft") where.push(["isPublished", "==", false]);
+  if (filters.status === "draft") where.push(["isPublished", "==", false]);
   if (filters.sessionId) where.push(["sessionId", "==", filters.sessionId]);
   if (filters.classId) where.push(["classId", "==", filters.classId]);
   if (filters.subjectId) where.push(["subjectId", "==", filters.subjectId]);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
+import { BookOpen, CheckCircle, UsersThree, UserMinus } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/shared/ui/Button";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
@@ -378,9 +379,20 @@ export function AcademicsManager({
         </p>
       )}
       {section === "teachers" && (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
+        <div className="space-y-5">
+          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#fffaf6] py-1">
+            <div><p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Academics · Teacher Directory</p><h1 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">Teacher Management</h1><p className="mb-0 mt-1 text-sm text-slate-600">Manage teacher profiles, subject assignments and public directory details.</p></div>
+            {canCreateTeacher && <Button type="button" onClick={() => startTeacher()}>Add teacher</Button>}
+          </header>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <SummaryMetric label="Total Teachers" value={teachers.length} icon={UsersThree} tone="bg-blue-100 text-blue-700"/>
+            <SummaryMetric label="Subjects" value={subjects.length} icon={BookOpen} tone="bg-amber-100 text-amber-700"/>
+            <SummaryMetric label="Active Teachers" value={teachers.filter((teacher) => teacher.isActive).length} icon={CheckCircle} tone="bg-emerald-100 text-emerald-700"/>
+            <SummaryMetric label="Inactive Teachers" value={teachers.filter((teacher) => !teacher.isActive).length} icon={UserMinus} tone="bg-red-100 text-red-700"/>
+          </div>
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(320px,0.7fr)]">
           <div className="space-y-5">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+            <section id="teacher-directory" className="rounded-2xl border border-slate-200 bg-white p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-lg font-bold">Teacher directory</h2>
@@ -388,9 +400,6 @@ export function AcademicsManager({
                     Manage teacher profiles and their subject links.
                   </p>
                 </div>
-                {canCreateTeacher && <Button type="button" onClick={() => startTeacher()}>
-                  Add teacher
-                </Button>}
               </div>
               <div className="mt-4 overflow-x-auto">
                 {loading ? (
@@ -717,28 +726,44 @@ export function AcademicsManager({
             </div>
           </form>}
         </div>
+        </div>
       )}
       {section === "classes" && (
-        <ReferenceManager
-          title="Classes"
-          rows={classes}
-          editingId={editingRef}
-          setEditingId={setEditingRef}
-          draft={classDraft}
-          setDraft={setClassDraft}
-          onSave={(event) => void saveReference("classes", event)}
-          onDelete={(id) => void removeRecord("classes", id)}
-          saving={saving}
-          canCreate={canCreateClass}
-          canEdit={canEditClass}
-          canDelete={canDeleteClass}
-        />
+        <div className="space-y-5">
+          <header className="rounded-2xl bg-[#fffaf6] py-1">
+            <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Academics · Class Directory</p>
+            <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">Class Management</h1>
+            <p className="mb-0 mt-1 text-sm text-slate-600">Manage classes, sections and class details.</p>
+          </header>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <SummaryMetric label="Total Classes" value={classes.length} icon={BookOpen} tone="bg-blue-100 text-blue-700" />
+            <SummaryMetric label="Total Sections" value={classes.reduce((total, schoolClass) => total + schoolClass.section.split(",").filter((item) => item.trim()).length, 0)} icon={UsersThree} tone="bg-amber-100 text-amber-700" />
+          </div>
+          <ReferenceManager
+            title="Classes"
+            rows={classes}
+            editingId={editingRef}
+            setEditingId={setEditingRef}
+            draft={classDraft}
+            setDraft={setClassDraft}
+            onSave={(event) => void saveReference("classes", event)}
+            onDelete={(id) => void removeRecord("classes", id)}
+            saving={saving}
+            canCreate={canCreateClass}
+            canEdit={canEditClass}
+            canDelete={canDeleteClass}
+          />
+        </div>
       )}
       {section === "timetables" && (
         <TimetableManager initialSection={initialTimetableSection} canWrite={canWriteTimetables} />
       )}
     </section>
   );
+}
+
+function SummaryMetric({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof UsersThree; tone: string }) {
+  return <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm"><span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={24} weight="duotone" aria-hidden="true"/></span><div><p className="m-0 text-xs font-semibold text-slate-600">{label}</p><p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">{value}</p></div></article>;
 }
 
 function ReferenceManager({

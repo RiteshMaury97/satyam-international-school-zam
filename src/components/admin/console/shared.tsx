@@ -21,7 +21,9 @@ export type Tab =
   | "masterData"
   | "disclosure"
   | "roles"
-  | "notifications";
+  | "notifications"
+  | "activity"
+  | "securitySettings";
 export type RecordData = Record<string, unknown>;
 export type Submission = RecordData & {
   id: string;
@@ -63,6 +65,8 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "masterData", label: "Master Data" },
   { id: "roles", label: "Users & roles" },
   { id: "notifications", label: "Notifications" },
+  { id: "activity", label: "System Activity" },
+  { id: "securitySettings", label: "Security Settings" },
 ];
 
 export const pageLabels: Record<string, string> = {

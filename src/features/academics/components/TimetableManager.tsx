@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CalendarDots, CheckCircle, GraduationCap, Stack, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/shared/ui/Button";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
@@ -32,6 +33,10 @@ const blankPeriod = (periodNo: number): Period => ({
   subjectId: "",
   teacherId: "",
 });
+
+function TimetableMetric({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof CalendarDots; tone: string }) {
+  return <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm"><span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={24} weight="duotone" aria-hidden="true" /></span><div><p className="m-0 text-xs font-semibold text-slate-600">{label}</p><p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">{value}</p></div></article>;
+}
 
 type AcademicRecords = {
   teachers: Teacher[];
@@ -113,6 +118,25 @@ export function TimetableManager({
 
   return (
     <section className="space-y-5">
+      <header className="rounded-2xl bg-[#fffaf6] py-1">
+        <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Academics · Timetable Management</p>
+        <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">
+          {section === "weekly" ? "Class Timetable Management" : "Exam Timetable Management"}
+        </h1>
+        <p className="mb-0 mt-1 text-sm text-slate-600">
+          {section === "weekly"
+            ? "Manage class schedules, periods and teacher assignments."
+            : "Manage examination schedules for each class and academic session."}
+        </p>
+      </header>
+      {section === "weekly" && !loading && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        <TimetableMetric label="Total Timetables" value={records.timetables.length} icon={CalendarDots} tone="bg-blue-100 text-blue-700" />
+        <TimetableMetric label="Days Scheduled" value={new Set(records.timetables.map((item) => `${item.classId}:${item.day}`)).size} icon={CheckCircle} tone="bg-emerald-100 text-emerald-700" />
+        <TimetableMetric label="Classes" value={records.classes.length} icon={Stack} tone="bg-purple-100 text-purple-700" />
+        <TimetableMetric label="Sections" value={records.classes.reduce((total, item) => total + (item.section || "").split(",").filter((sectionName) => sectionName.trim()).length, 0)} icon={UsersThree} tone="bg-cyan-100 text-cyan-700" />
+        <TimetableMetric label="Teachers" value={records.teachers.length} icon={GraduationCap} tone="bg-amber-100 text-amber-700" />
+        <TimetableMetric label="Subjects" value={records.subjects.length} icon={Stack} tone="bg-sky-100 text-sky-700" />
+      </div>}
       {!initialSection && <div
         className="flex flex-wrap gap-2"
         role="tablist"
@@ -217,9 +241,14 @@ function WeeklyBuilder({
   const [periods, setPeriods] = useState<Period[]>([]);
   const [copyTargets, setCopyTargets] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!classId && records.classes[0]) setClassId(records.classes[0].id);
+  }, [classId, records.classes]);
   const timetable = records.timetables.find(
     (item) => item.classId === classId && item.day === day,
   );
+  const classSchedules = records.timetables.filter((item) => item.classId === classId);
+  const maxPeriod = Math.max(0, ...classSchedules.flatMap((item) => item.periods.map((period) => period.periodNo)));
   useEffect(() => {
     setPeriods(timetable ? timetable.periods : [blankPeriod(1)]);
   }, [classId, day, timetable]);
@@ -250,7 +279,11 @@ function WeeklyBuilder({
 
   return (
     <div className="space-y-5">
-      <section className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+      <section className="grid items-end gap-4 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm sm:grid-cols-[minmax(220px,1fr)_minmax(220px,1fr)]">
+        <div className="sm:col-span-2">
+          <h2 className="m-0 text-xl font-extrabold text-[#10234f]">Select Timetable</h2>
+          <p className="mb-0 mt-1 text-sm text-slate-600">Choose a class and day to review or update its schedule.</p>
+        </div>
         <label className="text-sm font-semibold">
           Class
           <select
@@ -289,10 +322,31 @@ function WeeklyBuilder({
         />
       ) : (
         <>
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(360px,0.9fr)]">
+          <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+            <div className="mb-4">
+              <h2 className="m-0 text-xl font-extrabold text-[#10234f]">{records.classes.find((item) => item.id === classId)?.name || "Class"} · Weekly Timetable</h2>
+              <p className="mb-0 mt-1 text-sm text-slate-600">Subjects and teachers assigned across the school week.</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[760px] border-separate border-spacing-0 text-center text-sm">
+                <thead><tr className="bg-orange-50 text-[#10234f]"><th className="rounded-tl-lg p-3">Period</th>{days.map((weekday, index) => <th key={weekday} className={`p-3 ${index === days.length - 1 ? "rounded-tr-lg" : ""}`}>{labels[weekday]}</th>)}</tr></thead>
+                <tbody>
+                  {Array.from({ length: maxPeriod }, (_, index) => index + 1).map((periodNo) => <tr key={periodNo} className="even:bg-orange-50/40"><th className="border-b border-orange-100 p-3">{periodNo}</th>{days.map((weekday) => {
+                    const slot = classSchedules.find((entry) => entry.day === weekday)?.periods.find((period) => period.periodNo === periodNo);
+                    const subject = slot ? records.subjects.find((entry) => entry.id === slot.subjectId)?.name : "";
+                    const teacher = slot ? records.teachers.find((entry) => entry.id === slot.teacherId)?.name : "";
+                    return <td key={weekday} className="border-b border-orange-100 p-2">{slot ? <span title={teacher} className="inline-flex rounded-lg bg-blue-100 px-3 py-2 font-semibold text-blue-900">{subject || "Subject"}</span> : <span className="text-slate-300">—</span>}</td>;
+                  })}</tr>)}
+                  {!maxPeriod && <tr><td colSpan={days.length + 1} className="p-6 text-slate-500">No periods saved for this class yet. Add periods below.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold">{labels[day]} periods</h2>
+                <h2 className="text-lg font-bold">Add / Update Periods · {labels[day]}</h2>
                 <p className="text-sm text-slate-600">
                   Choose a subject and teacher for each period. Teacher clashes
                   across classes are blocked.
@@ -329,7 +383,7 @@ function WeeklyBuilder({
                 return (
                   <div
                     key={`${index}-${period.periodNo}`}
-                    className="grid gap-2 rounded-xl bg-slate-50 p-3 md:grid-cols-[75px_1fr_1fr_1fr_1fr_auto]"
+                    className="grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-2"
                   >
                     <label className="text-xs font-semibold">
                       Period
@@ -486,6 +540,7 @@ function WeeklyBuilder({
               )}
             </div>
           </section>
+          </div>
           {timetable && (
             <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5">
               <h3 className="mb-3 font-bold">Saved schedule preview</h3>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { BookOpen, CheckCircle, FileText, GraduationCap, Stack, Lightbulb } from "@phosphor-icons/react/dist/ssr";
 import type {
   CbseModelPaperInput,
   ModelPaperFile,
@@ -50,6 +51,10 @@ const empty: Draft = {
 };
 const input =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm";
+
+function ModelPaperMetric({ label, value, icon: Icon, tone }: { label: string; value: number | string; icon: typeof FileText; tone: string }) {
+  return <article className="flex min-h-[78px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm"><span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={24} weight="duotone" aria-hidden="true" /></span><div><p className="m-0 text-xs font-semibold text-slate-600">{label}</p><p className="mb-0 mt-1 text-xl font-black leading-none text-[#10234f]">{value}</p></div></article>;
+}
 
 export function ModelPapersManager({
   canCreate = true,
@@ -347,12 +352,13 @@ export function ModelPapersManager({
 
   return (
     <section className="space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#fffaf6] py-1">
         <div>
-          <h1 className="text-2xl font-bold text-[#142456]">
+          <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Academics · Examination Resources</p>
+          <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">
             CBSE Model Papers
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mb-0 mt-1 text-sm text-slate-600">
             Manage sample and practice papers with optional marking schemes.
           </p>
         </div>
@@ -366,6 +372,14 @@ export function ModelPapersManager({
           </button>
         )}
       </header>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        <ModelPaperMetric label="Papers Loaded" value={`${items.length}${nextCursor ? "+" : ""}`} icon={FileText} tone="bg-blue-100 text-blue-700" />
+        <ModelPaperMetric label="Published" value={items.filter((paper) => paper.isPublished).length} icon={CheckCircle} tone="bg-emerald-100 text-emerald-700" />
+        <ModelPaperMetric label="Drafts" value={items.filter((paper) => !paper.isPublished).length} icon={BookOpen} tone="bg-amber-100 text-amber-700" />
+        <ModelPaperMetric label="Subjects" value={masters.subjects.filter((item) => item.isActive !== false).length} icon={Stack} tone="bg-purple-100 text-purple-700" />
+        <ModelPaperMetric label="Classes" value={activeClasses.length} icon={GraduationCap} tone="bg-cyan-100 text-cyan-700" />
+        <ModelPaperMetric label="Academic Session" value={masters.sessions.find((session) => (session as Master & { isCurrent?: boolean }).isCurrent)?.name || masters.sessions[0]?.name || "—"} icon={FileText} tone="bg-sky-100 text-sky-700" />
+      </div>
       {error && (
         <p
           role="alert"
@@ -400,11 +414,16 @@ export function ModelPapersManager({
           Check for an existing record before saving.
         </p>
       )}
+      <div className={`grid items-start gap-5 ${canCreate || (editing && canEdit) ? "xl:grid-cols-[minmax(0,1.7fr)_minmax(280px,0.7fr)]" : ""}`}>
       {(canCreate || (editing && canEdit)) && (
         <form
           onSubmit={save}
-          className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
+          className="grid gap-4 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm md:grid-cols-2"
         >
+          <div className="md:col-span-2">
+            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">{editing ? "Update" : "Add / Update"} CBSE Model Paper</h2>
+            <p className="mb-0 mt-1 text-sm text-slate-600">Upload and manage sample papers, practice papers, and optional marking schemes.</p>
+          </div>
           <label className="text-sm font-semibold">
             Academic session
             <select
@@ -634,12 +653,36 @@ export function ModelPapersManager({
           </div>
         </form>
       )}
-      <section className="space-y-3 rounded-2xl border bg-white p-4">
+      <aside className="space-y-4">
+        <section className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#10234f]"><Lightbulb size={24} className="text-orange-600" aria-hidden="true" />Guidelines</h2>
+          <ul className="mt-3 space-y-2 pl-5 text-sm text-slate-700">
+            <li>Upload CBSE sample or practice papers.</li>
+            <li>Use clear file names for each class and subject.</li>
+            <li>Question papers must be PDF files under 15 MB.</li>
+            <li>Add a marking scheme when available.</li>
+            <li>Review details before publishing.</li>
+          </ul>
+        </section>
+        <section className="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+          <h2 className="mb-3 text-lg font-extrabold text-[#10234f]">Quick Actions</h2>
+          {canCreate && <button type="button" onClick={() => setShowBulk((value) => !value)} className="w-full rounded-lg border border-orange-300 px-4 py-2.5 text-left text-sm font-semibold text-orange-800 hover:bg-orange-50">{showBulk ? "Close bulk upload" : "Bulk upload papers"}</button>}
+          <a href="/student/model-papers" target="_blank" rel="noopener noreferrer" className="mt-2 block rounded-lg border border-orange-300 px-4 py-2.5 text-sm font-semibold text-orange-800 hover:bg-orange-50">View model papers on website</a>
+        </section>
+      </aside>
+      </div>
+      <section className="space-y-3 overflow-hidden rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">CBSE Model Papers ({items.length}{nextCursor ? "+" : ""})</h2>
+            <p className="mb-0 mt-1 text-sm text-slate-600">View, manage and publish sample and practice papers.</p>
+          </div>
+        </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
           <input
             aria-label="Search titles"
-            placeholder="Search title"
-            className="rounded-lg border px-3 py-2"
+            placeholder="Search by title, subject or tags..."
+            className="rounded-lg border border-slate-300 px-3 py-2"
             value={filters.search}
             onChange={(e) =>
               setFilters((x) => ({ ...x, search: e.target.value }))
@@ -656,7 +699,7 @@ export function ModelPapersManager({
               <select
                 key={key}
                 aria-label={`Filter by ${key}`}
-                className="rounded-lg border px-3 py-2"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2"
                 value={filters[key]}
                 onChange={(e) =>
                   setFilters((x) => ({ ...x, [key]: e.target.value }))
@@ -673,7 +716,7 @@ export function ModelPapersManager({
           })}
           <select
             aria-label="Filter by paper type"
-            className="rounded-lg border px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2"
             value={filters.paperType}
             onChange={(e) =>
               setFilters((x) => ({ ...x, paperType: e.target.value }))
@@ -686,7 +729,7 @@ export function ModelPapersManager({
           </select>
           <select
             aria-label="Filter by publication status"
-            className="rounded-lg border px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2"
             value={filters.status}
             onChange={(e) =>
               setFilters((x) => ({ ...x, status: e.target.value }))
@@ -698,8 +741,8 @@ export function ModelPapersManager({
           </select>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+          <table className="w-full min-w-[1100px] text-left text-sm">
+            <thead className="bg-orange-50 text-slate-700">
               <tr>
                 {[
                   "Title",
@@ -720,17 +763,17 @@ export function ModelPapersManager({
             </thead>
             <tbody>
               {items.map((paper) => (
-                <tr key={paper.id} className="border-t">
+                <tr key={paper.id} className="border-t border-orange-100">
                   <td className="px-3 py-3 font-semibold">{paper.title}</td>
                   <td className="px-3 py-3">{paper.sessionName}</td>
                   <td className="px-3 py-3">{paper.className}</td>
                   <td className="px-3 py-3">{paper.subjectName}</td>
                   <td className="px-3 py-3">{paper.paperType}</td>
                   <td className="px-3 py-3">
-                    {paper.hasMarkingScheme ? "✓" : "—"}
+                    {paper.hasMarkingScheme ? <span className="font-semibold text-emerald-700">✓ Available</span> : "—"}
                   </td>
                   <td className="px-3 py-3">
-                    {paper.isPublished ? "Published" : "Draft"}
+                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${paper.isPublished ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{paper.isPublished ? "Published" : "Draft"}</span>
                   </td>
                   <td className="px-3 py-3">
                     {paper.updatedAt

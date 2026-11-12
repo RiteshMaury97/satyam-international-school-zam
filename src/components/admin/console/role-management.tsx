@@ -88,6 +88,15 @@ export function RoleManagementPanel({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [showRoleList, setShowRoleList] = useState(false);
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>(
+    () =>
+      Object.fromEntries(
+        [...new Set(ADMIN_PERMISSION_CATALOG.map((item) => item.module))].map(
+          (module) => [module, true],
+        ),
+      ),
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -139,6 +148,7 @@ export function RoleManagementPanel({
     setDescription("");
     setPermissions([]);
     setRestrictAssignedCreated(false);
+    setPermissionSearch("");
     setError("");
     setNotice("");
   }
@@ -176,6 +186,16 @@ export function RoleManagementPanel({
   function copyRolePermissions(roleId: string) {
     const source = roles.find((role) => role.id === roleId);
     if (source) setPermissions([...source.permissions]);
+  }
+
+  function setAllModulesExpanded(expanded: boolean) {
+    setExpandedModules(
+      Object.fromEntries(
+        [...new Set(ADMIN_PERMISSION_CATALOG.map((item) => item.module))].map(
+          (module) => [module, expanded],
+        ),
+      ),
+    );
   }
 
   async function saveRole(event: React.FormEvent<HTMLFormElement>) {
@@ -441,6 +461,29 @@ export function RoleManagementPanel({
 
   return (
     <div className="space-y-6">
+      {mode === "roles" && (
+        <header className="flex flex-wrap items-start justify-between gap-4 py-1">
+          <div className="flex items-start gap-4">
+            <span className="mt-1 h-14 w-1.5 rounded-full bg-orange-600" />
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#111b3b]">
+                User Roles Management
+              </h1>
+              <p className="mt-1 text-sm text-slate-600">
+                Create, edit and manage user roles to control access and permissions across the school system.
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="custom"
+            type="button"
+            onClick={resetRoleForm}
+            className="rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-orange-700"
+          >
+            + Add New Role
+          </Button>
+        </header>
+      )}
       <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm leading-6 text-orange-950">
         {mode === "users"
           ? "Create an administrator account and send a secure password setup invitation, or assign roles to an existing Firebase account."
@@ -467,28 +510,28 @@ export function RoleManagementPanel({
         className={`grid items-start gap-6 ${mode === "all" ? "xl:grid-cols-[minmax(0,1fr)_minmax(340px,.8fr)]" : "xl:grid-cols-1"}`}
       >
         {mode !== "users" && (
-          <section className="space-y-5 rounded-2xl border border-border bg-white p-5 sm:p-6">
+          <section className={`space-y-5 rounded-2xl border border-orange-200 bg-white p-4 sm:p-5 ${mode === "roles" ? "xl:col-span-1" : ""}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold text-text-primary">
-                  Role powers
+                <h2 className="text-xl font-extrabold text-[#111b3b]">
+                  Role Details
                 </h2>
-                <p className="mt-1 text-sm text-text-muted">
-                  Select the admin sections this role can use.
+                <p className="mt-1 text-sm text-slate-600">
+                  Enter the basic information for the user role.
                 </p>
               </div>
               <Button
                 variant="custom"
                 type="button"
-                onClick={resetRoleForm}
-                className="rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-background-secondary"
+                onClick={() => setShowRoleList((current) => !current)}
+                className="rounded-lg border border-orange-300 px-3 py-2 text-sm font-semibold text-orange-700 hover:bg-orange-50"
               >
-                New role
+                {showRoleList ? "Hide Roles" : "View Roles"}
               </Button>
             </div>
 
-            {roles.length > 0 && (
-              <div className="flex flex-wrap gap-2">
+            {showRoleList && roles.length > 0 && (
+              <div className="flex flex-wrap gap-2 rounded-xl border border-orange-100 bg-orange-50/40 p-3">
                 {roles.map((role) => (
                   <Button
                     variant="custom"
@@ -496,7 +539,7 @@ export function RoleManagementPanel({
                     type="button"
                     onClick={() => editRole(role)}
                     aria-pressed={selectedId === role.id}
-                    className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${selectedId === role.id ? "border-brand-deep bg-brand-deep text-white" : "border-border bg-white text-text-secondary hover:bg-background-secondary"}`}
+                    className={`rounded-full border px-3 py-1.5 text-sm font-semibold ${selectedId === role.id ? "border-orange-600 bg-orange-600 text-white" : "border-orange-200 bg-white text-slate-700 hover:bg-orange-50"}`}
                   >
                     {role.name}
                     {role.isSystem ? " (built in)" : ""}
@@ -513,65 +556,72 @@ export function RoleManagementPanel({
                   message,
                 }))}
               />
-              <FormField
-                label="Username"
-                htmlFor="username"
-                required
-                error={fieldErrors.username}
-              >
-                <input
-                  id="username"
-                  autoComplete="off"
-                  value={newUsername}
-                  onChange={(event) =>
-                    setNewUsername(event.target.value.toLowerCase())
-                  }
-                  placeholder="name.surname"
-                  className={inputClassName}
-                />
-              </FormField>
-              <FormField
-                label="Role name"
-                htmlFor="name"
-                required
-                error={fieldErrors.name}
-              >
-                <input
-                  id="name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="For example, Content editor"
-                  className={inputClassName}
-                />
-              </FormField>
-              <FormField
-                label="Role key"
-                htmlFor="key"
-                required
-                error={fieldErrors.key}
-              >
-                <input
-                  id="key"
-                  value={key}
-                  onChange={(event) => setKey(event.target.value)}
-                  placeholder="content_editor"
-                  className={inputClassName}
-                  disabled={Boolean(selectedRole)}
-                />
-              </FormField>
+              <div className="grid gap-4 md:grid-cols-2">
+                <FormField
+                  label="Role name"
+                  htmlFor="name"
+                  required
+                  error={fieldErrors.name}
+                >
+                  <input
+                    id="name"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                    placeholder="e.g. Principal, Teacher"
+                    className={inputClassName}
+                  />
+                </FormField>
+                <FormField
+                  label="Role slug"
+                  htmlFor="key"
+                  required
+                  error={fieldErrors.key}
+                >
+                  <input
+                    id="key"
+                    value={key}
+                    onChange={(event) => setKey(event.target.value)}
+                    placeholder="e.g. principal, teacher"
+                    className={inputClassName}
+                    disabled={Boolean(selectedRole)}
+                  />
+                </FormField>
+              </div>
               <FormField
                 label="Description"
                 htmlFor="description"
                 error={fieldErrors.description}
               >
-                <input
+                <textarea
                   id="description"
+                  rows={2}
+                  maxLength={240}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Describe what this role is responsible for"
-                  className={inputClassName}
+                  placeholder="Describe the purpose and access scope of this role…"
+                  className={`${inputClassName} min-h-20 resize-y`}
                 />
+                <span className="mt-1 block text-right text-xs text-slate-500">{description.length} / 240</span>
               </FormField>
+              <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm">
+                <p className="font-bold text-[#111b3b]">Select the permissions to grant to this role.</p>
+                <p className="text-xs text-slate-700">Permissions are grouped by modules. Enable only the access this role requires. You can update these anytime later.</p>
+              </div>
+              <section className="space-y-3 rounded-xl border border-orange-200 bg-white p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-[#111b3b]">Quick Permissions <span className="text-xs font-normal text-slate-500">(Optional)</span></h3>
+                    <p className="text-xs text-slate-600">Choose an existing role to copy its permissions, then customize them below.</p>
+                  </div>
+                  <select value="" onChange={(event) => copyRolePermissions(event.target.value)} className={`${inputClassName} max-w-xs`} aria-label="Choose a permission preset">
+                    <option value="">Choose a preset…</option>
+                    {roles.filter((role) => role.id !== selectedId && role.key !== "super_admin").map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
+                  </select>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {roles.filter((role) => role.id !== selectedId && role.key !== "super_admin").slice(0, 7).map((role) => <Button key={role.id} variant="custom" type="button" onClick={() => copyRolePermissions(role.id)} className="rounded-lg border border-orange-200 bg-orange-50/50 px-3 py-1.5 text-xs font-semibold text-orange-800 hover:bg-orange-100">{role.name}</Button>)}
+                </div>
+              </section>
               <label className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
                 <input
                   type="checkbox"
@@ -601,70 +651,27 @@ export function RoleManagementPanel({
                 </span>
               </label>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="text-sm font-semibold">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <label className="min-w-[240px] flex-1 text-sm font-semibold">
                   Search permissions
                   <input
                     value={permissionSearch}
-                    onChange={(event) =>
-                      setPermissionSearch(event.target.value)
-                    }
+                    onChange={(event) => setPermissionSearch(event.target.value)}
                     className={`${inputClassName} mt-1`}
                     placeholder="Search by permission or action"
                   />
                 </label>
-                <label className="text-sm font-semibold">
-                  Copy from role
-                  <select
-                    value=""
-                    onChange={(event) =>
-                      copyRolePermissions(event.target.value)
-                    }
-                    className={`${inputClassName} mt-1`}
-                  >
-                    <option value="">Choose a role</option>
-                    {roles
-                      .filter((role) => role.id !== selectedId)
-                      .map((role) => (
-                        <option key={role.id} value={role.id}>
-                          {role.name}
-                        </option>
-                      ))}
-                  </select>
+                <label className="inline-flex items-center gap-2 px-2 py-2 text-xs font-semibold">
+                  <input
+                    type="checkbox"
+                    checked={ADMIN_PERMISSION_CATALOG.every((item) => permissions.includes(item.id))}
+                    onChange={() => togglePermissionSet(ADMIN_PERMISSION_CATALOG.map((item) => item.id))}
+                    className="accent-orange-600"
+                  />
+                  Select All
                 </label>
-              </div>
-              <div
-                className="flex flex-wrap gap-2"
-                aria-label="Select permission action groups"
-              >
-                {[
-                  ...new Set(
-                    ADMIN_PERMISSION_CATALOG.map((item) => item.action),
-                  ),
-                ].map((action) => {
-                  const actionPermissions = ADMIN_PERMISSION_CATALOG.filter(
-                    (item) => item.action === action,
-                  ).map((item) => item.id);
-                  return (
-                    <label
-                      key={action}
-                      className="rounded-lg border border-border px-2 py-1 text-xs"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={
-                          actionPermissions.length > 0 &&
-                          actionPermissions.every((id) =>
-                            permissions.includes(id),
-                          )
-                        }
-                        onChange={() => togglePermissionSet(actionPermissions)}
-                        className="mr-1 accent-orange-600"
-                      />
-                      All {action}
-                    </label>
-                  );
-                })}
+                <Button variant="custom" type="button" onClick={() => setAllModulesExpanded(true)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Expand All</Button>
+                <Button variant="custom" type="button" onClick={() => setAllModulesExpanded(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Collapse All</Button>
               </div>
               <div className="space-y-3">
                 {Object.entries(
@@ -682,23 +689,22 @@ export function RoleManagementPanel({
                 ).map(([module, items]) => {
                   const ids = items.map((item) => item.id);
                   return (
-                    <fieldset
-                      key={module}
-                      className="rounded-xl border border-border p-3"
-                    >
-                      <legend className="px-1 text-sm font-bold text-text-primary">
-                        {module}
-                      </legend>
-                      <label className="mb-2 inline-flex items-center gap-2 text-xs font-semibold">
-                        <input
-                          type="checkbox"
-                          checked={ids.every((id) => permissions.includes(id))}
-                          onChange={() => togglePermissionSet(ids)}
-                          className="accent-orange-600"
-                        />
-                        Select all in {module}
-                      </label>
-                      <div className="grid gap-2 sm:grid-cols-2">
+                    <section key={module} className="overflow-hidden rounded-xl border border-orange-300">
+                      <div className="flex flex-wrap items-center justify-between gap-3 bg-orange-50/70 px-3 py-2.5">
+                        <button type="button" onClick={() => setExpandedModules((current) => ({ ...current, [module]: !current[module] }))} aria-expanded={expandedModules[module] !== false} className="text-left">
+                          <span className="block text-sm font-bold text-[#111b3b]">{module}</span>
+                          <span className="text-xs text-slate-600">Manage {module.toLowerCase()} and related records.</span>
+                        </button>
+                        <div className="flex items-center gap-3">
+                          <span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-800">{ids.filter((id) => permissions.includes(id)).length} selected / {ids.length}</span>
+                          <label className="inline-flex items-center gap-2 text-xs font-semibold">
+                            <input type="checkbox" checked={ids.length > 0 && ids.every((id) => permissions.includes(id))} onChange={() => togglePermissionSet(ids)} className="accent-orange-600" />
+                            Select all
+                          </label>
+                          <button type="button" onClick={() => setExpandedModules((current) => ({ ...current, [module]: !current[module] }))} aria-label={`${expandedModules[module] !== false ? "Collapse" : "Expand"} ${module}`} className="px-1 font-bold text-orange-700">{expandedModules[module] !== false ? "⌄" : "›"}</button>
+                        </div>
+                      </div>
+                      {expandedModules[module] !== false && <div className="grid gap-2 border-t border-orange-100 p-3 sm:grid-cols-2">
                         {items.map((item) => (
                           <label
                             key={item.id}
@@ -727,24 +733,34 @@ export function RoleManagementPanel({
                             </span>
                           </label>
                         ))}
-                      </div>
-                    </fieldset>
+                      </div>}
+                    </section>
                   );
                 })}
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-orange-100 pt-4">
+                <Button
+                  variant="custom"
+                  type="button"
+                  disabled={saving}
+                  onClick={resetRoleForm}
+                  className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  {selectedId ? "Cancel" : "Reset Form"}
+                </Button>
+                <div className="flex flex-wrap gap-2">
                 <Button
                   variant="custom"
                   type="submit"
                   disabled={saving || selectedRole?.isSystem === true}
-                  className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+                  className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-60"
                 >
                   {saving
                     ? "Saving…"
                     : selectedId
-                      ? "Save role"
-                      : "Create role"}
+                      ? "Save Role"
+                      : "Create Role"}
                 </Button>
                 {selectedRole && (
                   <Button
@@ -752,11 +768,12 @@ export function RoleManagementPanel({
                     type="button"
                     disabled={saving || selectedRole.isSystem === true}
                     onClick={() => void deleteRole(selectedRole)}
-                    className="rounded-lg border border-status-danger px-4 py-2.5 text-sm font-semibold text-status-danger disabled:opacity-60"
+                    className="rounded-lg border border-red-300 px-4 py-2.5 text-sm font-semibold text-red-700 disabled:opacity-60"
                   >
                     {selectedRole.isSystem ? "Built-in role" : "Delete role"}
                   </Button>
                 )}
+                </div>
               </div>
             </form>
           </section>

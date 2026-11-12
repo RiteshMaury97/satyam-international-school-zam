@@ -27,17 +27,10 @@ export default async function AcademicCalendarPage() {
     error = "Calendar events could not be loaded.";
   }
   return (
-    <main id="main-content" className="min-h-[70vh] bg-background-primary">
-      <header className="bg-brand-deep px-5 py-14 text-white sm:px-[max(1.25rem,calc((100vw-1180px)/2))] sm:py-16">
-        <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-brand-accent">
-          School Information
-        </p>
-        <h1 className="m-0 text-[clamp(2.6rem,6vw,4.5rem)] font-semibold tracking-[-.055em]">
-          Academic Calendar
-        </h1>
-        <p className="mt-4 max-w-[680px] text-base leading-7 text-white/75">
-          Important academic dates, school events, and holidays.
-        </p>
+    <main id="main-content" className="min-h-[70vh] bg-[#fffaf7]">
+      <header className="relative mx-auto mt-5 max-w-7xl overflow-hidden rounded-[28px] bg-gradient-to-r from-[#fff7f1] via-white to-orange-50 px-6 py-8 sm:px-9 sm:py-10">
+        <div className="relative z-10 max-w-2xl"><p className="mb-2 text-sm font-extrabold uppercase tracking-[.14em] text-orange-700">School Information <span className="text-orange-400">—</span></p><h1 className="m-0 text-4xl font-black tracking-tight text-[#142b50] sm:text-5xl">Academic <span className="text-orange-600">Calendar</span></h1><p className="mt-3 max-w-[650px] text-base leading-7 text-slate-600">Important academic dates, school events, examinations, holidays and other key activities for the academic session.</p></div>
+        <svg viewBox="0 0 300 180" aria-hidden="true" className="absolute bottom-0 right-8 hidden h-48 w-72 text-orange-500 sm:block"><circle cx="150" cy="91" r="82" fill="#fff0e6"/><path d="M65 143h173M98 132l14-81h119l14 81H98Z" fill="#fff" stroke="currentColor" strokeWidth="5" strokeLinejoin="round"/><path d="M112 53h119" stroke="currentColor" strokeWidth="7"/><path d="M130 43V32m28 11V32m28 11V32m28 11V32" stroke="#15264a" strokeWidth="6" strokeLinecap="round"/><path d="M120 74h24v19h-24zm37 0h24v19h-24zm37 0h24v19h-24zm-74 30h24v19h-24zm37 0h24v19h-24zm37 0h24v19h-24z" fill="#ffe0ce"/><rect x="153" y="99" width="28" height="25" rx="5" fill="currentColor"/><path d="m159 111 5 5 11-12" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="m54 122 7-37 14 37m164-2 15-44 14 44" fill="none" stroke="#f4ae00" strokeWidth="5" strokeLinecap="round"/></svg>
       </header>
       <PublicCalendar initialEvents={events} initialSessionId={initialSessionId} initialError={error} />
     </main>

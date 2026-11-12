@@ -25,18 +25,30 @@ export async function GET(request: NextRequest) {
     const category = params.get("category")?.slice(0, 40);
     const status = params.get("status")?.slice(0, 20);
     const action = params.get("action")?.slice(0, 100);
+    const roleId = params.get("role")?.slice(0, 128);
     const ip = params.get("ip")?.slice(0, 80)?.toLowerCase();
     const search = params.get("q")?.slice(0, 100)?.toLowerCase();
     const from = params.get("from");
     const to = params.get("to");
     const fromTime = from ? Date.parse(from) : Number.NaN;
-    const toTime = to ? Date.parse(to) : Number.NaN;
+    const toTime = to ? Date.parse(to) + 24 * 60 * 60 * 1000 - 1 : Number.NaN;
+    const allTime = params.get("all") === "1";
+    const rangeStart = allTime
+      ? new Date(0)
+      : Number.isFinite(fromTime)
+      ? new Date(fromTime)
+      : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const rangeEnd = Number.isFinite(toTime)
+      ? new Date(toTime)
+      : new Date();
     const cursor = params.get("cursor");
     const exportCsv = params.get("format") === "csv";
     const exportLimit = csvExportRowLimit();
     const db = getFirebaseAdminFirestore();
     let query = db
       .collection("activityLogs")
+      .where("createdAt", ">=", rangeStart)
+      .where("createdAt", "<=", rangeEnd)
       .orderBy("createdAt", "desc")
       .limit(exportCsv ? exportLimit : 50);
     if (uid) query = query.where("actorUid", "==", uid) as typeof query;
@@ -48,7 +60,7 @@ export async function GET(request: NextRequest) {
     }
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
-    const [snapshot, users, sessions, todayActivity, selectedSessions] =
+    const [snapshot, users, sessions, todayActivity, rangeActivity, selectedSessions] =
       await Promise.all([
         query.get(),
         getFirebaseAdminAuth().listUsers(1000),
@@ -60,6 +72,13 @@ export async function GET(request: NextRequest) {
           .collection("activityLogs")
           .where("createdAt", ">=", todayStart)
           .get(),
+        cursor
+          ? Promise.resolve(null)
+          : db
+              .collection("activityLogs")
+              .where("createdAt", ">=", rangeStart)
+              .where("createdAt", "<=", rangeEnd)
+              .get(),
         uid
           ? db.collection("adminSessions").where("uid", "==", uid).get()
           : Promise.resolve(null),
@@ -71,11 +90,14 @@ export async function GET(request: NextRequest) {
         createdAt: doc.data().createdAt?.toDate?.().toISOString?.() ?? "",
       }),
     );
-    const filteredRows = allRows.filter((row) => {
+    const matchesFilters = (row: Record<string, unknown>) => {
       const time = Date.parse(String(row.createdAt ?? ""));
       return (
+        (!uid || row.actorUid === uid) &&
+        (!category || row.category === category) &&
         (!status || row.status === status) &&
         (!action || row.action === action) &&
+        (!roleId || (Array.isArray(row.actorRoleIds) && row.actorRoleIds.includes(roleId))) &&
         (!ip ||
           String(row.ip ?? "")
             .toLowerCase()
@@ -90,13 +112,18 @@ export async function GET(request: NextRequest) {
             row.action,
             row.summary,
             row.targetId,
+            row.targetType,
           ].some((value) =>
             String(value ?? "")
               .toLowerCase()
               .includes(search),
           ))
       );
-    });
+    };
+    const filteredRows = allRows.filter(matchesFilters);
+    const scopedActivity = (rangeActivity?.docs ?? [])
+      .map((doc) => doc.data())
+      .filter(matchesFilters);
     const rows = filteredRows.slice(0, exportCsv ? exportLimit : 50);
     const loginsToday = todayActivity.docs.filter(
       (doc) => doc.data().action === "login.success",
@@ -161,6 +188,9 @@ export async function GET(request: NextRequest) {
         username: String(profiles[index].data()?.username ?? ""),
         email: user.email ?? "",
         displayName: user.displayName ?? "",
+        roleIds: Array.isArray(profiles[index].data()?.roleIds)
+          ? profiles[index].data()?.roleIds.filter((role: unknown): role is string => typeof role === "string")
+          : [],
       })),
       selectedUser: uid
         ? (() => {
@@ -184,6 +214,10 @@ export async function GET(request: NextRequest) {
           })()
         : null,
       summary: {
+        totalActivities: scopedActivity.length,
+        uniqueUsers: new Set(scopedActivity.map((row) => String(row.actorUid ?? "")).filter(Boolean)).size,
+        successfulActions: scopedActivity.filter((row) => row.status === "success").length,
+        failedBlocked: scopedActivity.filter((row) => row.status !== "success").length,
         loginsToday,
         failedLoginsToday,
         activeSessions: sessions.size,

@@ -42,6 +42,8 @@ const icons = {
   disclosure: BookOpen,
   roles: Shield,
   notifications: Bell,
+  activity: ClipboardText,
+  securitySettings: Gear,
 };
 
 const permissionByTab: Partial<Record<Tab, string[]>> = {
@@ -76,6 +78,8 @@ const permissionByTab: Partial<Record<Tab, string[]>> = {
   masterData: ["masterData.view", "masterData.manage"],
   disclosure: ["disclosure.view", "disclosure.manage"],
   notifications: ["notifications.view"],
+  activity: ["activity.view"],
+  securitySettings: [],
 };
 
 export function AdminProfileShell({
@@ -119,6 +123,8 @@ export function AdminProfileShell({
     disclosure: "/admin/disclosure",
     roles: "/admin/user-roles",
     notifications: "/admin/notifications",
+    activity: "/admin/system-activity",
+    securitySettings: "/admin/security-settings",
   };
 
   async function logout() {

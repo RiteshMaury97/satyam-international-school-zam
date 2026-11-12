@@ -18,11 +18,18 @@ import { useToast } from "@/components/shared/ui/Toast/ToastProvider";
 import { MasterSelect } from "@/features/master-data/components/MasterSelect";
 import type { MasterItem, MasterType } from "@/lib/services/masterDataService";
 import { readSpreadsheetRows } from "@/lib/spreadsheet";
+import {
+  Books,
+  Stack,
+  Plus,
+  UploadSimple,
+  ArrowClockwise,
+} from "@phosphor-icons/react/dist/ssr";
 
 type Field = {
   key: string;
   label: string;
-  type?: "text" | "number" | "date" | "checkbox" | "multiselect";
+  type?: "text" | "number" | "date" | "time" | "checkbox" | "multiselect";
   optionsType?: MasterType;
   required?: boolean;
 };
@@ -139,8 +146,8 @@ const configs: Config[] = [
         type: "number",
         required: true,
       },
-      { key: "startTime", label: "Start time" },
-      { key: "endTime", label: "End time" },
+      { key: "startTime", label: "Start time", type: "time", required: true },
+      { key: "endTime", label: "End time", type: "time", required: true },
       { key: "order", label: "Display order", type: "number" },
       { key: "isActive", label: "Active", type: "checkbox" },
     ],
@@ -182,10 +189,33 @@ export function MasterDataManager({
   const [bulkRows, setBulkRows] = useState<Record<string, unknown>[]>([]);
   const [bulkErrors, setBulkErrors] = useState<string[]>([]);
   const [bulkText, setBulkText] = useState("");
+  const isClassGroups = selectedType === "classGroups";
+  const isStreams = selectedType === "streams";
+  const isClasses = selectedType === "classes";
+  const isSections = selectedType === "sections";
+  const isSessions = selectedType === "sessions";
+  const isSubjects = selectedType === "subjects";
+  const isExamTypes = selectedType === "examTypes";
+  const isDesignations = selectedType === "designations";
+  const isWeekdays = selectedType === "weekdays";
+  const isPeriodSlots = selectedType === "periodSlots";
+  const isFocusedLayout =
+    isClassGroups ||
+    isStreams ||
+    isClasses ||
+    isSections ||
+    isSessions ||
+    isSubjects ||
+    isExamTypes ||
+    isDesignations ||
+    isWeekdays ||
+    isPeriodSlots;
   const config = configs.find((item) => item.type === selectedType)!;
   const data = useMasterData(selectedType, false);
   const sectionOptions = useMasterData("sections", false);
   const classOptions = useMasterData("classes", false);
+  const subjectOptions = useMasterData("subjects", false);
+  const sessionOptions = useMasterData("sessions", false);
   const { toast } = useToast();
   const filtered = useMemo(
     () =>
@@ -208,11 +238,12 @@ export function MasterDataManager({
           field.key === "sectionIds" || field.key === "classIds"
             ? Array.isArray(item[field.key])
               ? (item[field.key] as string[])
-                  .map((id) =>
-                    (field.key === "sectionIds"
-                      ? sectionOptions.items
-                      : classOptions.items
-                    ).find((option) => option.id === id)?.name || id,
+                  .map(
+                    (id) =>
+                      (field.key === "sectionIds"
+                        ? sectionOptions.items
+                        : classOptions.items
+                      ).find((option) => option.id === id)?.name || id,
                   )
                   .join(", ") || "—"
               : "—"
@@ -558,27 +589,276 @@ export function MasterDataManager({
         </div>
       )}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(300px,.65fr)]">
-        <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+      {(isExamTypes || isDesignations || isWeekdays || isPeriodSlots) && (
+        <header className="flex items-start gap-4 py-1">
+          <span className="mt-1 h-14 w-1.5 rounded-full bg-orange-600" />
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#111b3b]">
+              {isPeriodSlots
+                ? "Period Slots Management"
+                : isWeekdays
+                ? "Weekdays Management"
+                : isDesignations
+                  ? "Designations Management"
+                  : "Exam Types Management"}
+            </h1>
+            <p className="mt-1 text-sm text-slate-600">
+              {isPeriodSlots
+                ? "Create, edit and manage period slots (e.g., Period 1, Period 2, Break, etc.) with their time and order for timetables."
+                : isWeekdays
+                ? "Create, edit and manage weekdays (Monday to Sunday) used for timetables, class routines and other academic modules."
+                : isDesignations
+                  ? "Create, edit and manage staff designations (e.g., Principal, Vice-Principal, Teacher, Coordinator, etc.) used across the school website and HR modules."
+                  : "Create, edit and manage exam types (Half-Yearly, Annual, Unit Test, Pre-board, etc.) used across the academic modules."}
+            </p>
+          </div>
+        </header>
+      )}
+
+      {(isExamTypes || isDesignations || isWeekdays || isPeriodSlots) && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            [
+              isPeriodSlots
+                ? "Total Period Slots"
+                : isWeekdays
+                ? "Total Weekdays"
+                : isDesignations
+                  ? "Total Designations"
+                  : "Total Exam Types",
+              data.items.length,
+              "border-orange-200 bg-orange-50/60",
+              "text-orange-700",
+            ],
+            [
+              "Active",
+              data.items.filter((item) => item.isActive !== false).length,
+              "border-emerald-200 bg-emerald-50/60",
+              "text-emerald-700",
+            ],
+            [
+              "Inactive",
+              data.items.filter((item) => item.isActive === false).length,
+              "border-amber-200 bg-amber-50/60",
+              "text-amber-700",
+            ],
+            [
+              "Next Display Order",
+              Math.max(
+                0,
+                ...data.items.map((item) => Number(item.order) || 0),
+              ) + 1,
+              "border-purple-200 bg-purple-50/60",
+              "text-purple-700",
+            ],
+          ].map(([label, value, tone, color]) => (
+            <div
+              key={String(label)}
+              className={`rounded-xl border p-4 ${tone}`}
+            >
+              <p className="text-xs font-semibold text-slate-600">{label}</p>
+              <p className={`mt-1 text-2xl font-extrabold ${color}`}>{value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {isClassGroups && (
+        <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-4">
+          {[
+            ["Total Class Groups", data.items.length, Stack],
+            ["Total Classes", classOptions.items.length, Books],
+            ["Total Subjects", subjectOptions.items.length, Books],
+            [
+              "Academic Session",
+              sessionOptions.items.find((item) => item.isCurrent)?.name ||
+                "Not set",
+              Books,
+            ],
+          ].map(([label, value, Icon]: any, index) => (
+            <div
+              key={label}
+              className="flex items-center gap-3 border-r border-slate-100 px-3 last:border-0"
+            >
+              <span
+                className={`grid h-12 w-12 place-items-center rounded-xl ${index === 0 ? "bg-purple-50 text-purple-700" : index === 1 ? "bg-sky-50 text-sky-700" : index === 2 ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}
+              >
+                <Icon size={25} weight="bold" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold text-slate-600">{label}</p>
+                <p className="text-xl font-extrabold text-[#171a3a]">{value}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <div
+        className={`grid items-start gap-4 ${isFocusedLayout ? "xl:grid-cols-[minmax(0,1.85fr)_minmax(360px,1fr)]" : "xl:grid-cols-[minmax(0,1fr)_minmax(300px,.65fr)]"}`}
+      >
+        <section
+          className={`space-y-4 rounded-2xl border bg-white p-5 ${isFocusedLayout ? "border-orange-200 shadow-sm" : "border-slate-200"}`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold">{config.label}</h2>
-              <p className="text-sm text-slate-600">
-                Manage active options used across the school website.
-              </p>
+              <div className="flex items-center gap-3">
+                {isFocusedLayout && (
+                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange-50 text-orange-600">
+                    <Stack size={27} weight="bold" />
+                  </span>
+                )}
+                <div>
+                  <h2 className="text-lg font-bold">
+                    {isPeriodSlots
+                      ? "Period Slots Directory"
+                      : isWeekdays
+                      ? "Weekdays Directory"
+                      : isDesignations
+                        ? "Designations Directory"
+                        : isExamTypes
+                          ? "Exam Types Directory"
+                          : isSubjects
+                            ? "Subjects Directory"
+                            : isSessions
+                              ? "Academic Sessions Directory"
+                              : isSections
+                                ? "Sections Directory"
+                                : isStreams
+                                  ? "Streams Management"
+                                  : isClasses
+                                    ? "Classes Directory"
+                                    : isClassGroups
+                                      ? "Class Groups"
+                                      : config.label}
+                  </h2>
+                  <p className="text-sm text-slate-600">
+                    {isPeriodSlots
+                      ? "List of all period slots with time, order and status."
+                      : isWeekdays
+                      ? "List of all weekdays with short code, display order and status."
+                      : isDesignations
+                        ? "List of all designations with display order and status."
+                        : isExamTypes
+                          ? "List of all exam types with display order and status."
+                          : isSubjects
+                            ? "Manage all subjects used in the school curriculum."
+                            : isSessions
+                              ? "Manage all academic sessions, their duration, status and current session flag."
+                              : isSections
+                                ? "Create, edit and manage sections used to organize classes across the school."
+                                : isStreams
+                                  ? "Create, edit and manage academic streams (e.g., Science, Commerce, Humanities) used in higher classes."
+                                  : isClasses
+                                    ? "Manage all classes, set available sections, display order and status."
+                                    : isClassGroups
+                                      ? "Manage class group categories (e.g., Primary, Middle, Secondary) used across the school website."
+                                      : "Manage active options used across the school website."}
+                  </p>
+                </div>
+              </div>
             </div>
             <div className="flex gap-2">
-              {canManage && selectedType === "classGroups" && <Button type="button" variant="outline" onClick={() => void seedDefaults()}>Seed school defaults</Button>}
-              {canManage && <Button type="button" onClick={startNew}>
-                Add {config.label.replace(/s$/, "")}
-              </Button>}
+              {canManage && selectedType === "classGroups" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void seedDefaults()}
+                >
+                  <ArrowClockwise size={17} className="mr-2" />
+                  Seed School Defaults
+                </Button>
+              )}
+              {canManage && isStreams && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Stream
+                </Button>
+              )}
+              {canManage && isClasses && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Class
+                </Button>
+              )}
+              {canManage && isSections && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Section
+                </Button>
+              )}
+              {canManage && isSessions && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Session
+                </Button>
+              )}
+              {canManage && isSubjects && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Subject
+                </Button>
+              )}
+              {canManage && isExamTypes && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Exam Type
+                </Button>
+              )}
+              {canManage && isDesignations && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Designation
+                </Button>
+              )}
+              {canManage && isWeekdays && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Weekday
+                </Button>
+              )}
+              {canManage && isPeriodSlots && (
+                <Button type="button" onClick={startNew}>
+                  <Plus size={18} className="mr-2" />
+                  Add Period Slot
+                </Button>
+              )}
+              {canManage &&
+                !isStreams &&
+                !isClasses &&
+                !isSections &&
+                !isSessions &&
+                !isSubjects &&
+                !isExamTypes &&
+                !isDesignations &&
+                !isWeekdays &&
+                !isPeriodSlots && (
+                  <Button type="button" onClick={startNew}>
+                    <Plus size={18} className="mr-2" />
+                    Add {config.label.replace(/s$/, "")}
+                  </Button>
+                )}
             </div>
           </div>
           <SearchInput
             label={`Search ${config.label.toLocaleLowerCase()}`}
             value={search}
             onChange={setSearch}
-            placeholder={`Search ${config.label.toLocaleLowerCase()}…`}
+            placeholder={
+              isPeriodSlots
+                ? "Search period slots…"
+                : isWeekdays
+                ? "Search weekdays…"
+                : isDesignations
+                  ? "Search designations…"
+                  : isExamTypes
+                    ? "Search exam types…"
+                    : isSubjects
+                      ? "Search subjects (e.g., Mathematics, Science)…"
+                      : isSessions
+                        ? "Search sessions (e.g., 2026-2027)…"
+                        : isClasses
+                          ? "Search classes (e.g., Class 1, Nursery)…"
+                          : `Search ${config.label.toLocaleLowerCase()}…`
+            }
           />
           {selectedType === "classGroups" && data.warning && (
             <div
@@ -617,182 +897,341 @@ export function MasterDataManager({
             loading={data.loading}
             emptyTitle={`No ${config.label.toLocaleLowerCase()} found`}
             emptyDescription="Add an item to make it available in connected forms and filters."
-            actions={(item) => canManage ? (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => startEdit(item)}
-                >
-                  Edit
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => void setActive(item, item.isActive === false)}
-                >
-                  {" "}
-                  {item.isActive === false ? "Activate" : "Deactivate"}
-                </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setDialogItem(item);
-                    setUsageError("");
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
-            ) : null}
+            actions={(item) =>
+              canManage ? (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => startEdit(item)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      void setActive(item, item.isActive === false)
+                    }
+                  >
+                    {" "}
+                    {item.isActive === false ? "Activate" : "Deactivate"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setDialogItem(item);
+                      setUsageError("");
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              ) : null
+            }
           />
         </section>
 
-        <div className="space-y-5">
-          {canManage && <form
-            onSubmit={(event) => void save(event)}
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
-          >
-            <h2 className="text-lg font-bold">
-              {editing
-                ? `Edit ${config.label.replace(/s$/, "")}`
-                : `Add ${config.label.replace(/s$/, "")}`}
-            </h2>
-            {config.fields.map((field) =>
-              field.type === "multiselect" ? (
-                <MasterSelect
-                  key={field.key}
-                  type="sections"
-                  label={field.label}
-                  value={
-                    Array.isArray(draft[field.key])
-                      ? (draft[field.key] as string[])
-                      : []
-                  }
-                  multiple
-                  onChange={(value) => update(field.key, value)}
-                />
-              ) : field.type === "checkbox" ? (
-                <label
-                  key={field.key}
-                  className="flex items-center gap-2 text-sm font-medium"
-                >
-                  <input
-                    type="checkbox"
-                    checked={Boolean(draft[field.key])}
-                    onChange={(event) =>
-                      update(field.key, event.target.checked)
+        <div className="space-y-4">
+          {canManage && (
+            <form
+              onSubmit={(event) => void save(event)}
+              className={`space-y-4 rounded-2xl border bg-white p-5 ${isFocusedLayout ? "border-orange-200 shadow-sm" : "border-slate-200"}`}
+            >
+              <h2 className="text-lg font-bold">
+                {isPeriodSlots
+                  ? editing
+                    ? "Edit Period Slot"
+                    : "Add New Period Slot"
+                  : isWeekdays
+                  ? editing
+                    ? "Edit Weekday"
+                    : "Add New Weekday"
+                  : isDesignations
+                    ? editing
+                      ? "Edit Designation"
+                      : "Add New Designation"
+                    : isExamTypes
+                      ? editing
+                        ? "Edit Exam Type"
+                        : "Add Exam Type"
+                      : isSubjects
+                        ? editing
+                          ? "Edit Subject"
+                          : "Add New Subject"
+                        : isSessions
+                          ? editing
+                            ? "Edit Academic Session"
+                            : "Add New Academic Session"
+                          : isSections
+                            ? editing
+                              ? "Edit Section"
+                              : "Add New Section"
+                            : isClasses
+                              ? editing
+                                ? "Edit Class"
+                                : "Add New Class"
+                              : isStreams
+                                ? editing
+                                  ? "Edit Stream"
+                                  : "Add New Stream"
+                                : editing
+                                  ? `Edit ${config.label.replace(/s$/, "")}`
+                                  : `Add ${config.label.replace(/s$/, "")}`}
+              </h2>
+              {config.fields.map((field) =>
+                field.type === "multiselect" ? (
+                  <MasterSelect
+                    key={field.key}
+                    type={field.optionsType || "sections"}
+                    label={field.label}
+                    value={
+                      Array.isArray(draft[field.key])
+                        ? (draft[field.key] as string[])
+                        : []
                     }
+                    multiple
+                    onChange={(value) => update(field.key, value)}
                   />
-                  {field.label}
-                </label>
-              ) : (
-                <FormField
-                  key={field.key}
-                  htmlFor={`master-${selectedType}-${field.key}`}
-                  label={field.label}
-                  required={field.required}
-                >
-                  <input
+                ) : field.type === "checkbox" ? (
+                  <label
+                    key={field.key}
+                    className="flex items-center gap-2 text-sm font-medium"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(draft[field.key])}
+                      onChange={(event) =>
+                        update(field.key, event.target.checked)
+                      }
+                    />
+                    {field.label}
+                  </label>
+                ) : (
+                  <FormField
+                    key={field.key}
+                    htmlFor={`master-${selectedType}-${field.key}`}
+                    label={field.label}
                     required={field.required}
-                    type={field.type || "text"}
-                    id={`master-${selectedType}-${field.key}`}
-                    min={field.type === "number" ? 0 : undefined}
-                    value={String(draft[field.key] ?? "")}
-                    onChange={(event) =>
-                      update(
-                        field.key,
-                        field.type === "number"
-                          ? Number(event.target.value)
-                          : event.target.value,
-                      )
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"
-                  />
-                </FormField>
-              ),
-            )}
-            {queryError && (
-              <p
-                role="alert"
-                className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
-              >
-                {queryError}
-              </p>
-            )}
-            <div className="flex gap-2">
-              <Button type="submit" loading={saving}>
-                {editing ? "Save changes" : "Add item"}
-              </Button>
-              {editing && (
-                <Button type="button" variant="outline" onClick={startNew}>
-                  Cancel
-                </Button>
+                  >
+                    <input
+                      required={field.required}
+                      type={field.type || "text"}
+                      id={`master-${selectedType}-${field.key}`}
+                      min={field.type === "number" ? 0 : undefined}
+                      value={String(draft[field.key] ?? "")}
+                      onChange={(event) =>
+                        update(
+                          field.key,
+                          field.type === "number"
+                            ? Number(event.target.value)
+                            : event.target.value,
+                        )
+                      }
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"
+                    />
+                  </FormField>
+                ),
               )}
-            </div>
-          </form>}
-
-          {canManage && <section className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5">
-            <h2 className="text-lg font-bold">Bulk add preview</h2>
-            <p className="text-sm text-slate-600">
-              Paste tab/comma-separated values in this tab’s field order, or
-              upload an Excel/CSV file with field-name headers.
-            </p>
-            <textarea
-              rows={4}
-              value={bulkText}
-              onChange={(event) => setBulkText(event.target.value)}
-              className="w-full rounded-lg border border-slate-300 p-3 text-sm"
-              placeholder="Name, code, order…"
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={previewPaste}>
-                Preview pasted rows
-              </Button>
-              <label className="btn btn-outline inline-flex cursor-pointer items-center px-3 py-2 text-sm">
-                Upload Excel / CSV
-                <input
-                  type="file"
-                  accept=".xlsx,.xls,.csv"
-                  className="sr-only"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (file) void readSheet(file);
-                  }}
-                />
-              </label>
-            </div>
-            {bulkRows.length > 0 && (
-              <>
-                <p className="text-sm">
-                  {bulkRows.length} rows · {bulkErrors.length} validation errors
+              {queryError && (
+                <p
+                  role="alert"
+                  className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
+                >
+                  {queryError}
                 </p>
-                {bulkErrors.map((error) => (
-                  <p key={error} className="text-xs text-red-700">
-                    {error}
+              )}
+              <div className="flex gap-2">
+                <Button type="submit" loading={saving}>
+                  {isPeriodSlots
+                    ? editing
+                      ? "Save Changes"
+                      : "Add Period Slot"
+                    : isWeekdays
+                    ? editing
+                      ? "Save Changes"
+                      : "Add Weekday"
+                    : isDesignations
+                      ? editing
+                        ? "Save Changes"
+                        : "Add Designation"
+                      : isExamTypes
+                        ? editing
+                          ? "Save Changes"
+                          : "Add Exam Type"
+                        : isSubjects
+                          ? editing
+                            ? "Save Changes"
+                            : "Add Subject"
+                          : isSessions
+                            ? editing
+                              ? "Save Changes"
+                              : "Add Session"
+                            : isSections
+                              ? editing
+                                ? "Save Changes"
+                                : "Add Section"
+                              : isClasses
+                                ? editing
+                                  ? "Save Changes"
+                                  : "Add Class"
+                                : isStreams
+                                  ? editing
+                                    ? "Save Changes"
+                                    : "Add Stream"
+                                  : editing
+                                    ? "Save changes"
+                                    : "Add item"}
+                </Button>
+                {editing && (
+                  <Button type="button" variant="outline" onClick={startNew}>
+                    Cancel
+                  </Button>
+                )}
+              </div>
+            </form>
+          )}
+
+          {canManage && (
+            <section
+              className={`space-y-3 rounded-2xl border bg-white p-5 ${isFocusedLayout ? "border-orange-200 shadow-sm" : "border-slate-200"}`}
+            >
+              <div className="flex items-center gap-3">
+                {isFocusedLayout && (
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-orange-50 text-orange-600">
+                    <UploadSimple size={24} weight="bold" />
+                  </span>
+                )}
+                <div>
+                  <h2 className="text-lg font-bold">
+                    {isPeriodSlots
+                      ? "Bulk Add Period Slots"
+                      : isWeekdays
+                      ? "Bulk Add Weekdays"
+                      : isDesignations
+                        ? "Bulk Add Designations"
+                        : isExamTypes
+                          ? "Bulk Add Exam Types"
+                          : isSubjects
+                            ? "Bulk Add Subjects"
+                            : isSessions
+                              ? "Bulk Add Sessions"
+                              : isSections
+                                ? "Bulk Add Sections"
+                                : isClasses
+                                  ? "Bulk Add Classes"
+                                  : isStreams
+                                    ? "Bulk Add Streams"
+                                    : isClassGroups
+                                      ? "Bulk Add / Update Class Groups"
+                                      : "Bulk add preview"}
+                  </h2>
+                  {isFocusedLayout && (
+                    <p className="text-xs text-slate-600">
+                      {isPeriodSlots
+                        ? "Add multiple period slots at once using a list or Excel/CSV file."
+                        : isWeekdays
+                        ? "Add multiple weekdays at once using a list or Excel/CSV file."
+                        : isDesignations
+                          ? "Add multiple designations at once using a list or Excel/CSV file."
+                          : isExamTypes
+                            ? "Add multiple exam types at once using a list or Excel/CSV file."
+                            : isSubjects
+                              ? "Add multiple subjects at once using paste data or an Excel/CSV file."
+                              : isSessions
+                                ? "Add multiple academic sessions at once using paste data or an Excel/CSV file."
+                                : isSections
+                                  ? "Add multiple sections at once using paste data or an Excel/CSV file."
+                                  : isClasses
+                                    ? "Add multiple classes at once using paste data or an Excel/CSV file."
+                                    : isStreams
+                                      ? "Add multiple streams at once using paste data or an Excel/CSV file."
+                                      : "Upload an Excel/CSV file or paste data to add multiple class groups."}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <p className="text-sm text-slate-600">
+                Paste tab/comma-separated values in this tab’s field order, or
+                upload an Excel/CSV file with field-name headers.
+              </p>
+              <textarea
+                rows={4}
+                value={bulkText}
+                onChange={(event) => setBulkText(event.target.value)}
+                className="w-full rounded-lg border border-slate-300 p-3 text-sm"
+                placeholder={
+                  isPeriodSlots
+                    ? "Slot name, period number, start time, end time, display order (one per line)\ne.g. Period 1, 1, 08:00, 08:45, 1"
+                    : isWeekdays
+                    ? "Weekday, short code, display order (one per line)\ne.g. Monday, Mon, 1"
+                    : isDesignations
+                      ? "Designation, display order (one per line)\ne.g. Teacher, 5"
+                      : isExamTypes
+                        ? "Exam type, display order (one per line)\ne.g. Quarterly, 5"
+                        : isSubjects
+                          ? "Subject Name, Subject Code, Display Order"
+                          : isSessions
+                            ? "Session, Start Date, End Date, Display Order"
+                            : isClasses
+                              ? "Class Name, Sections, Display Order"
+                              : isStreams
+                                ? "Stream Name, Display Order"
+                                : isSections
+                                  ? "Section Name, Display Order"
+                                  : "Name, code, order…"
+                }
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" onClick={previewPaste}>
+                  Preview pasted rows
+                </Button>
+                <label className="btn btn-outline inline-flex cursor-pointer items-center px-3 py-2 text-sm">
+                  Upload Excel / CSV
+                  <input
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    className="sr-only"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void readSheet(file);
+                    }}
+                  />
+                </label>
+              </div>
+              {bulkRows.length > 0 && (
+                <>
+                  <p className="text-sm">
+                    {bulkRows.length} rows · {bulkErrors.length} validation
+                    errors
                   </p>
-                ))}
-                <div className="max-h-48 overflow-auto rounded-lg border p-2 text-xs">
-                  {bulkRows.slice(0, 20).map((row, index) => (
-                    <p key={index}>
-                      {index + 1}. {JSON.stringify(row)}
+                  {bulkErrors.map((error) => (
+                    <p key={error} className="text-xs text-red-700">
+                      {error}
                     </p>
                   ))}
-                </div>
-                <Button
-                  type="button"
-                  disabled={bulkErrors.length > 0}
-                  onClick={() => void submitBulk()}
-                >
-                  Import valid rows
-                </Button>
-              </>
-            )}
-          </section>}
+                  <div className="max-h-48 overflow-auto rounded-lg border p-2 text-xs">
+                    {bulkRows.slice(0, 20).map((row, index) => (
+                      <p key={index}>
+                        {index + 1}. {JSON.stringify(row)}
+                      </p>
+                    ))}
+                  </div>
+                  <Button
+                    type="button"
+                    disabled={bulkErrors.length > 0}
+                    onClick={() => void submitBulk()}
+                  >
+                    Import valid rows
+                  </Button>
+                </>
+              )}
+            </section>
+          )}
         </div>
       </div>
 

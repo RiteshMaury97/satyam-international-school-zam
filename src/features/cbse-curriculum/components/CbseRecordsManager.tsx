@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { BookOpen, CheckCircle, FileText, Stack, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/shared/ui/Button";
 import { Dialog } from "@/components/shared/ui/Dialog";
 
@@ -16,6 +17,15 @@ type FileRef = {
 };
 const input =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm";
+
+function SummaryCard({ label, value, icon: Icon, tone }: { label: string; value: number | string; icon: typeof BookOpen; tone: string }) {
+  return (
+    <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm">
+      <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={24} weight="duotone" aria-hidden="true" /></span>
+      <div><p className="m-0 text-xs font-semibold text-slate-600">{label}</p><p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">{value}</p></div>
+    </article>
+  );
+}
 
 export function CbseRecordsManager({
   kind,
@@ -57,6 +67,10 @@ export function CbseRecordsManager({
   const [error, setError] = useState("");
   const [pendingDeleteId, setPendingDeleteId] = useState<string>();
   const [notice, setNotice] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [groupFilter, setGroupFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -253,18 +267,40 @@ export function CbseRecordsManager({
     liveClasses = classes.filter((x) => x.isActive !== false),
     liveSubjects = subjects.filter((x) => x.isActive !== false),
     liveSessions = sessions.filter((x) => x.isActive !== false);
+  const publishedCount = items.filter((item) => item.isPublished === true && item.isActive !== false).length;
+  const draftCount = items.filter((item) => item.isPublished !== true && item.isActive !== false).length;
+  const filteredItems = items.filter((item) => {
+    const needle = search.trim().toLowerCase();
+    const matchesSearch = !needle || [item.title, item.description, item.resourceType]
+      .some((value) => String(value || "").toLowerCase().includes(needle));
+    const matchesStatus = statusFilter === "all" ||
+      (statusFilter === "published" && item.isPublished === true && item.isActive !== false) ||
+      (statusFilter === "draft" && item.isPublished !== true && item.isActive !== false) ||
+      (statusFilter === "inactive" && item.isActive === false);
+    const matchesGroup = kind !== "curriculum" || groupFilter === "all" || item.classGroupId === groupFilter;
+    const matchesType = typeFilter === "all" || item.resourceType === typeFilter;
+    return matchesSearch && matchesStatus && matchesGroup && matchesType;
+  });
 
   return (
     <section className="space-y-5">
-      <header>
-        <h1 className="text-2xl font-bold text-[#142456]">
-          CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"}
+      <header className="rounded-2xl bg-[#fffaf6] py-1">
+        <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Academics · CBSE Resources</p>
+        <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">
+          CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"} Management
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Add and manage CBSE {kind} documents. Save a draft or publish a record
-          immediately.
+        <p className="mb-0 mt-1 text-sm text-slate-600">
+          Add and manage CBSE {kind} documents. Save a draft or publish a record immediately.
         </p>
       </header>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+        <SummaryCard label={`Total ${kind === "curriculum" ? "Curricula" : "Syllabi"}`} value={items.length} icon={BookOpen} tone="bg-blue-100 text-blue-700" />
+        <SummaryCard label="Published" value={publishedCount} icon={CheckCircle} tone="bg-emerald-100 text-emerald-700" />
+        <SummaryCard label="Drafts" value={draftCount} icon={FileText} tone="bg-amber-100 text-amber-700" />
+        <SummaryCard label={kind === "curriculum" ? "Class Groups" : "Subjects"} value={kind === "curriculum" ? liveGroups.length : liveSubjects.length} icon={Stack} tone="bg-purple-100 text-purple-700" />
+        {kind === "syllabus" && <SummaryCard label="Classes" value={liveClasses.length} icon={Stack} tone="bg-cyan-100 text-cyan-700" />}
+        <SummaryCard label="Academic Session" value={sessions.find((session) => session.isCurrent)?.name || sessions[0]?.name || "—"} icon={FileText} tone="bg-sky-100 text-sky-700" />
+      </div>
       {error && (
         <p
           role="alert"
@@ -284,8 +320,12 @@ export function CbseRecordsManager({
       {(canCreate || (editing && canEdit)) && (
         <form
           onSubmit={save}
-          className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 md:grid-cols-2"
+          className="grid gap-4 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm md:grid-cols-2"
         >
+          <div className="md:col-span-2">
+            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">{editing ? "Update" : "Add / Update"} CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"}</h2>
+            <p className="mb-0 mt-1 text-sm text-slate-600">{kind === "curriculum" ? "Create or update curriculum documents for a class group and academic session." : "Upload and manage subject-wise CBSE syllabus for a class and academic session."}</p>
+          </div>
           <label className="text-sm font-medium">
             Title
             <input
@@ -502,11 +542,31 @@ export function CbseRecordsManager({
           </div>
         </form>
       )}
-      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-        <table className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-slate-50 text-slate-600">
+      <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-orange-100 p-5">
+          <div>
+            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"} List ({items.length})</h2>
+            <p className="mb-0 mt-1 text-sm text-slate-600">View, manage and publish CBSE {kind} documents.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <label className="relative">
+              <MagnifyingGlass size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input className="w-64 rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm" placeholder="Search by title or description..." value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search CBSE records" />
+            </label>
+            <select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter records by status">
+              <option value="all">All Status</option><option value="published">Published</option><option value="draft">Draft</option><option value="inactive">Inactive</option>
+            </select>
+            {kind === "curriculum" && <select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} aria-label="Filter by class group"><option value="all">All Class Groups</option>{liveGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select>}
+            <select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Filter by resource type">
+              <option value="all">All Resource Types</option>{[["curriculum", "Curriculum"], ["syllabus", "Syllabus"], ["course-structure", "Course structure"], ["scheme-of-assessment", "Scheme of assessment"], ["other", "Other"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </div>
+        </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[900px] text-left text-sm">
+          <thead className="bg-orange-50 text-slate-700">
             <tr>
-              {["Title", "Session", "Scope", "Type", "Status", "Actions"].map(
+              {["Title", "Session", kind === "curriculum" ? "Class Group" : "Class / Subject", "Type", "Description", "File / Link", "Status", "Actions"].map(
                 (x) => (
                   <th key={x} className="px-4 py-3">
                     {x}
@@ -518,12 +578,12 @@ export function CbseRecordsManager({
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={6} className="p-5">
+                <td colSpan={8} className="p-5">
                   Loading records…
                 </td>
               </tr>
-            ) : items.length ? (
-              items.map((item) => (
+            ) : filteredItems.length ? (
+              filteredItems.map((item) => (
                 <tr key={item.id} className="border-t">
                   <td className="px-4 py-3 font-medium">
                     {String(item.title)}
@@ -538,6 +598,16 @@ export function CbseRecordsManager({
                   </td>
                   <td className="px-4 py-3">
                     {String(item.resourceType || kind)}
+                  </td>
+                  <td className="max-w-56 px-4 py-3 text-slate-600">
+                    {String(item.description || "—")}
+                  </td>
+                  <td className="px-4 py-3">
+                    {item.file && typeof item.file === "object" ? (
+                      <a className="font-semibold text-blue-700 underline" href={String((item.file as Record<string, unknown>).url || "#")} target="_blank" rel="noreferrer">{String((item.file as Record<string, unknown>).fileName || "View file")}</a>
+                    ) : item.externalUrl ? (
+                      <a className="font-semibold text-blue-700 underline" href={String(item.externalUrl)} target="_blank" rel="noreferrer">View link</a>
+                    ) : "—"}
                   </td>
                   <td className="px-4 py-3">
                     {item.isActive === false
@@ -584,14 +654,15 @@ export function CbseRecordsManager({
               ))
             ) : (
               <tr>
-                <td colSpan={6} className="p-5 text-slate-500">
-                  No records yet. Add a document above.
+                <td colSpan={8} className="p-5 text-slate-500">
+                  {search || statusFilter !== "all" || groupFilter !== "all" || typeFilter !== "all" ? "No records match your search or filters." : "No records yet. Add a document above."}
                 </td>
               </tr>
             )}
           </tbody>
         </table>
       </div>
+      </section>
       <Dialog
         open={Boolean(pendingDeleteId)}
         onClose={() => setPendingDeleteId(undefined)}

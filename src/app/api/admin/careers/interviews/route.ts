@@ -30,9 +30,36 @@ export async function GET() {
       scopeUser,
       getAdminResource("careerInterviews")!,
     );
-    return NextResponse.json({
-      interviews: snapshot.map((doc) => ({ id: doc.id, ...doc.data() })),
-    });
+    const db = getFirebaseAdminFirestore();
+    const interviewRows = await Promise.all(snapshot.map(async (doc) => {
+      const interview = doc.data();
+      const applicationId = String(interview.applicationId || "");
+      const applicationSnapshot = applicationId
+        ? await db.collection(getAdminCollectionName("careerApplications")!).doc(applicationId).get()
+        : null;
+      const application = applicationSnapshot?.data();
+      const canReadApplication = Boolean(
+        applicationSnapshot?.exists && application && requireScopedAccess(
+          scopeUser,
+          getAdminResource("careerApplications")!.permissionBase,
+          application,
+          "ownerUid",
+          "B",
+        ),
+      );
+      const applicant = canReadApplication && application?.applicant && typeof application.applicant === "object"
+        ? application.applicant as Record<string, unknown>
+        : {};
+      return {
+        id: doc.id,
+        ...interview,
+        applicantName: String(applicant.fullName || "Applicant"),
+        applicantEmail: String(applicant.email || ""),
+        jobTitle: canReadApplication ? String(application?.jobTitle || "") : "",
+        department: canReadApplication ? String(application?.department || "") : "",
+      };
+    }));
+    return NextResponse.json({ interviews: interviewRows });
   } catch (error) {
     console.error("Career interviews could not be loaded:", error);
     return NextResponse.json(

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { FieldValue } from "firebase-admin/firestore";
 import { requirePermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { randomUUID } from "node:crypto";
-import { notify } from "@/lib/notifications/service";
+import { notify, resolveNotificationRecipients } from "@/lib/notifications/service";
 import {
   NOTIFICATION_TYPES,
   type NotificationTypeKey,
@@ -58,15 +59,39 @@ export async function POST(request: NextRequest) {
   const auth = await requirePermission("notifications.broadcast");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
-  void request;
+  const body = (await request.json().catch(() => ({}))) as {
+    title?: unknown;
+    message?: unknown;
+    category?: unknown;
+  };
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  const category = typeof body.category === "string" ? body.category.trim() : "General Announcement";
+  const allowedCategories = new Set(["General Announcement", "Academic", "Examinations", "Careers", "Admissions", "Notices"]);
+  if (!title || title.length > 120 || !message || message.length > 2000 || !allowedCategories.has(category))
+    return NextResponse.json({ error: "Enter a title and a message (up to 2,000 characters)." }, { status: 400 });
   const referenceId = randomUUID();
+  const recipients = await resolveNotificationRecipients("notifications.view", auth.admin.uid);
+  const recipientCount = recipients.filter((recipient) => recipient.prefs?.["broadcast.custom"] !== false).length;
+  await getFirebaseAdminFirestore().collection("adminBroadcasts").doc(referenceId).set({
+    title,
+    message,
+    category,
+    audience: "Administrators with notification access",
+    recipientCount,
+    status: "sent",
+    sentAt: FieldValue.serverTimestamp(),
+    sentBy: auth.admin.uid,
+  });
   await notify({
     type: "broadcast.custom",
     referenceId,
     dedupeKey: `broadcast:${referenceId}`,
     actorUid: auth.admin.uid,
+    titleOverride: title,
+    bodyOverride: message,
   });
-  return NextResponse.json({ sent: true, referenceId }, { status: 201 });
+  return NextResponse.json({ sent: true, referenceId, recipientCount }, { status: 201 });
 }
 
 export type NotificationType = NotificationTypeKey;

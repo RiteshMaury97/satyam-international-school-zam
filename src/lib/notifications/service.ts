@@ -20,6 +20,8 @@ export type NotifyInput = {
   actorUid?: string;
   recipientUid?: string;
   sourceCollection?: string;
+  titleOverride?: string;
+  bodyOverride?: string;
   /** Optional, privacy-safe aggregate text. Never pass source form content. */
   digestCount?: number;
   throttleKey?: string;
@@ -288,11 +290,12 @@ export async function notify(input: NotifyInput): Promise<void> {
     );
     if (!eligible.length) return;
     const referenceId = safeReference(input.referenceId);
-    const title = definition.trigger;
+    const title = input.titleOverride?.trim().slice(0, 120) || definition.trigger;
     const body =
-      input.digestCount && input.digestCount > 1
+      input.bodyOverride?.trim().slice(0, 2000) ||
+      (input.digestCount && input.digestCount > 1
         ? `${input.digestCount} records. Reference ${referenceId}.`
-        : `Reference ${referenceId}.`;
+        : `Reference ${referenceId}.`);
     const createdAt = FieldValue.serverTimestamp();
     const metadata = {
       type: input.type,

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 export default function CbseSyllabusPage({
   searchParams,
 }: {
-  searchParams: Promise<{ session?: string }>;
+  searchParams: Promise<{ session?: string; class?: string; section?: string }>;
 }) {
   return <PublicCbseDocuments kind="syllabus" searchParams={searchParams} />;
 }

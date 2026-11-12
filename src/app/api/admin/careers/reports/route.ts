@@ -11,6 +11,12 @@ import {
 import { getScopedDocuments } from "@/lib/workspace/scope";
 
 export const runtime = "nodejs";
+function iso(value: unknown): string {
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "object" && value !== null && "toDate" in value && typeof value.toDate === "function") return (value.toDate() as Date).toISOString();
+  if (typeof value === "string") return value;
+  return "";
+}
 export async function GET() {
   const auth = await authorizeAdminPermission("careers.reports.view");
   if ("status" in auth)
@@ -30,6 +36,26 @@ export async function GET() {
     const byPosition: Record<string, number> = {};
     const byDepartment: Record<string, number> = {};
     const byMonth: Record<string, number> = {};
+    const applications = apps.map((doc) => {
+      const data = doc.data();
+      const applicant = data.applicant && typeof data.applicant === "object" ? data.applicant as Record<string, unknown> : {};
+      const qualifications = Array.isArray(applicant.qualifications) ? applicant.qualifications : [];
+      const interview = data.interview && typeof data.interview === "object" ? data.interview as Record<string, unknown> : {};
+      return {
+        id: doc.id,
+        applicationId: String(data.applicationId || doc.id),
+        applicantName: String(applicant.fullName || "Applicant"),
+        jobTitle: String(data.jobTitle || "Unknown"),
+        department: String(data.department || "Unknown"),
+        status: String(data.status || "unknown"),
+        submittedAt: iso(data.submittedAt),
+        qualification: qualifications.map((item) => {
+          const record = item && typeof item === "object" ? item as Record<string, unknown> : {};
+          return [record.qualification, record.specialization].filter(Boolean).join(" ");
+        }).filter(Boolean).join(", "),
+        interviewDate: String(interview.date || ""),
+      };
+    });
     for (const doc of apps) {
       const data = doc.data();
       const status = String(data.status || "unknown");
@@ -61,6 +87,8 @@ export async function GET() {
     }).length;
     return NextResponse.json({
       totalApplications: apps.length,
+      totalVacancies: jobs.size,
+      applications,
       byStatus,
       byPosition,
       byDepartment,

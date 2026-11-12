@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { verifyAdminSession } from "@/lib/admin-auth";
 import { getAdminAccess } from "@/lib/admin-rbac";
-import { NotificationCenter } from "@/components/admin/notifications/notification-center";
+import { AdminConsole } from "@/components/admin/admin-console";
 export default async function NotificationPreferencesPage() {
   const admin = await verifyAdminSession();
   if (!admin) redirect("/admin/login");
@@ -9,9 +9,12 @@ export default async function NotificationPreferencesPage() {
   if (!access.superadmin && !access.permissions.includes("notifications.view"))
     redirect("/admin");
   return (
-    <main className="mx-auto max-w-4xl space-y-5 p-6">
-      <h1 className="text-2xl font-bold">Notification preferences</h1>
-      <NotificationCenter mode="preferences" />
-    </main>
+    <AdminConsole
+      initialAdminEmail={admin.email || "School administrator"}
+      initialPermissions={access.permissions}
+      initialSuperadmin={access.superadmin}
+      initialTab="notifications"
+      initialNotificationMode="preferences"
+    />
   );
 }

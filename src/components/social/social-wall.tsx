@@ -11,6 +11,7 @@ declare global {
 }
 export function SocialWall({ posts }: { posts: SocialPost[] }) {
   const [active, setActive] = useState<SocialPost | null>(null);
+  const [copied, setCopied] = useState(false);
   const modalRef = useRef<HTMLElement>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   function open(post: SocialPost) {
@@ -22,6 +23,11 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
     });
   }
   const close = () => setActive(null);
+  async function sharePost() {
+    if (!active) return;
+    try { await navigator.clipboard.writeText(active.url); setCopied(true); window.setTimeout(() => setCopied(false), 1800); }
+    catch { window.open(active.url, "_blank", "noopener,noreferrer"); }
+  }
   useEffect(() => {
     if (!active) {
       returnFocusRef.current?.focus();
@@ -109,23 +115,19 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="social-modal-title"
-            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-5"
+            className="relative max-h-[94vh] w-full max-w-7xl overflow-y-auto rounded-2xl border border-orange-100 bg-white p-5 shadow-2xl sm:p-7"
           >
             <button
               autoFocus
               onClick={close}
-              className="absolute right-4 top-3 rounded p-2 text-2xl"
+              className="absolute right-4 top-4 grid size-12 place-items-center rounded-xl border border-orange-300 text-2xl text-orange-700 hover:bg-orange-50"
               aria-label="Close embed"
             >
               ×
             </button>
-            <h2 id="social-modal-title" className="pr-10 text-xl font-bold">
-              {active.title}
-            </h2>
-            <p className="my-3 text-xs text-slate-600">
-              Content loaded from {active.platform}, which may set its own
-              cookies.
-            </p>
+            <header className="mb-6 flex items-center gap-4 pr-16"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-50 text-3xl font-black capitalize text-orange-600">{active.platform === "youtube" ? "▶" : active.platform === "facebook" ? "f" : active.platform === "linkedin" ? "in" : active.platform === "instagram" ? "◎" : "𝕏"}</span><span className="h-12 w-1 rounded-full bg-orange-500"/><div><h2 id="social-modal-title" className="text-xl font-extrabold capitalize text-[#142b50] sm:text-2xl">{active.platform} Post</h2><p className="mt-1 text-sm text-slate-600">Content from our official {active.platform} handle.</p></div></header>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,.9fr)]">
+            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 sm:p-4">
             {active.platform === "instagram" ? (
               <>
                 <Script src="https://www.instagram.com/embed.js" strategy="lazyOnload" onLoad={() => window.instgrm?.Embeds.process()} />
@@ -151,6 +153,16 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                 to view it.
               </div>
             )}
+            </div>
+            <aside className="flex flex-col border-orange-100 lg:border-l lg:pl-6">
+              <div className="w-fit rounded-xl bg-orange-50 px-4 py-3 text-sm font-bold capitalize text-orange-700">▦　{active.category || "School Update"}</div>
+              <h3 className="mt-5 text-2xl font-black leading-tight text-[#142b50]">{active.title}</h3>
+              {active.caption && <p className="mt-3 text-base leading-7 text-slate-600">{active.caption}</p>}
+              <div className="my-5 space-y-3 border-y border-orange-100 py-5 text-sm"><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">▦</span><span className="text-slate-600">Posted on</span><span className="font-semibold text-[#142b50]">{active.postedAt ? new Date(active.postedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}</span></div><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">◎</span><span className="text-slate-600">Platform</span><span className="font-semibold capitalize text-[#142b50]">{active.platform}</span></div><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">♡</span><span className="text-slate-600">Views</span><span className="font-semibold text-[#142b50]">{active.viewCount.toLocaleString()}</span></div><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">↗</span><span className="text-slate-600">Link visits</span><span className="font-semibold text-[#142b50]">{active.clickCount.toLocaleString()}</span></div></div>
+              <div className="mt-auto flex flex-wrap gap-3"><button type="button" onClick={sharePost} className="min-h-12 rounded-xl border border-orange-500 px-4 font-bold text-[#142b50] hover:bg-orange-50">♧ {copied ? "Link copied" : "Share"}</button></div>
+              <p className="mt-4 text-xs leading-5 text-slate-500">The embedded post is provided by {active.platform} and may use its own cookies.</p>
+            </aside>
+            </div>
             <a
               href={active.url}
               target="_blank"
@@ -162,7 +174,7 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                   body: JSON.stringify({ id: active.id, kind: "clickCount" }),
                 })
               }
-              className="mt-4 inline-flex rounded-lg bg-orange-600 px-4 py-2 font-semibold text-white"
+              className="mt-4 inline-flex rounded-xl bg-orange-600 px-5 py-3 font-bold text-white hover:bg-orange-700"
             >
               Open on {active.platform}
             </a>
