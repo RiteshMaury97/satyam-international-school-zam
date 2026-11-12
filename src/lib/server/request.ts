@@ -1,9 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import type { NextRequest } from "next/server";
-
-export function getClientIp(request: NextRequest): string {
+export function getClientIp(request: Request): string {
   // Optional trusted platform header hook. Enable only when the host guarantees it.
   // return request.headers.get("cf-connecting-ip")?.trim() || "unknown";
 

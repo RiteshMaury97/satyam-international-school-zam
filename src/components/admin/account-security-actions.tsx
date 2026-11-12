@@ -3,18 +3,8 @@
 import { Button } from "@/components/shared/ui/Button";
 
 import { useEffect, useState } from "react";
-import {
-  EmailAuthProvider,
-  reauthenticateWithCredential,
-  signOut,
-  updatePassword,
-} from "firebase/auth";
-import { getFirebaseAuth } from "@/lib/firebase-client";
 import { formatSchoolDate } from "@/lib/format/date";
-import { FormField, inputClassName } from "@/components/shared/form/FormField";
-import { FormErrorSummary } from "@/components/shared/form/FormErrorSummary";
-import { changePasswordSchema } from "@/lib/validation/fields";
-import { zodFieldErrors } from "@/lib/validation/api-errors";
+import { inputClassName } from "@/components/shared/form/FormField";
 
 type Session = {
   id: string;
@@ -77,7 +67,6 @@ export function ActiveAdminSessions() {
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.error || "Sessions could not be revoked.");
-      await signOut(getFirebaseAuth()).catch(() => undefined);
       window.location.assign("/admin/login");
     } catch (cause) {
       setError(
@@ -86,6 +75,30 @@ export function ActiveAdminSessions() {
           : "Sessions could not be revoked.",
       );
       setWorking(false);
+    }
+  }
+
+  async function revokeOne(id: string) {
+    setError("");
+    try {
+      const response = await fetch(
+        `/api/admin/sessions?id=${encodeURIComponent(id)}`,
+        { method: "DELETE" },
+      );
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.error || "Session could not be revoked.");
+      if (sessions.find((session) => session.id === id)?.current) {
+        window.location.assign("/admin/login");
+        return;
+      }
+      await load();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Session could not be revoked.",
+      );
     }
   }
 
@@ -127,7 +140,7 @@ export function ActiveAdminSessions() {
               key={session.id}
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-3"
             >
-              <span>
+              <span className="min-w-0">
                 <strong className="block text-sm text-[#142456]">
                   {session.device}
                   {session.current ? " · This device" : ""}
@@ -137,6 +150,16 @@ export function ActiveAdminSessions() {
                   {dateLabel(session.expiresAt)}
                 </span>
               </span>
+              {!session.current && (
+                <Button
+                  variant="custom"
+                  type="button"
+                  onClick={() => void revokeOne(session.id)}
+                  className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700"
+                >
+                  Revoke
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -156,54 +179,33 @@ export function ChangeAdminPassword({ email }: { email: string }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
-    const parsed = changePasswordSchema.safeParse({
-      currentPassword,
-      newPassword,
-    });
-    if (!parsed.success) {
-      const nextErrors = zodFieldErrors(parsed.error);
-      setFieldErrors(nextErrors);
-      const first = Object.keys(nextErrors)[0];
-      if (first) document.getElementById(first)?.focus();
-      return;
-    }
-    setFieldErrors({});
-    const user = getFirebaseAuth().currentUser;
-    if (!user || !email) {
-      setError("Sign in again before changing your password.");
+    if (newPassword.length < 12) {
+      setError("Use at least 12 characters for your new password.");
       return;
     }
     setSaving(true);
     try {
-      const credential = EmailAuthProvider.credential(
-        email,
-        parsed.data.currentPassword,
-      );
-      await reauthenticateWithCredential(user, credential);
-      await updatePassword(user, parsed.data.newPassword);
+      const response = await fetch("/api/admin/password/change", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const result = await response.json();
+      if (!response.ok)
+        throw new Error(result.error || "Password could not be changed.");
       setCurrentPassword("");
       setNewPassword("");
-      setNotice(
-        "Password updated. Use the new password next time you sign in.",
-      );
+      setNotice("Password updated. Sign in again with your new password.");
+      window.setTimeout(() => window.location.assign("/admin/login"), 900);
     } catch (cause) {
-      const code =
-        cause && typeof cause === "object" && "code" in cause
-          ? String(cause.code)
-          : "";
       setError(
-        code === "auth/wrong-password" || code === "auth/invalid-credential"
-          ? "The current password is incorrect."
-          : code === "auth/requires-recent-login"
-            ? "Please sign in again, then retry."
-            : cause instanceof Error
-              ? cause.message
-              : "Password could not be changed.",
+        cause instanceof Error
+          ? cause.message
+          : "Password could not be changed.",
       );
     } finally {
       setSaving(false);
@@ -215,24 +217,11 @@ export function ChangeAdminPassword({ email }: { email: string }) {
         Change password
       </h3>
       <p className="mt-1 text-sm text-slate-600">
-        Confirm your current password before saving a new one.
+        Confirm your current password before saving a new one for {email}.
       </p>
       <form noValidate onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
-        <FormErrorSummary
-          errors={Object.entries(fieldErrors).map(([id, message]) => ({
-            id,
-            label:
-              id === "currentPassword" ? "Current password" : "New password",
-            message,
-          }))}
-        />
-        <FormField
-          label="Current password"
-          htmlFor="currentPassword"
-          required
-          error={fieldErrors.currentPassword}
-          labelClassName="text-sm font-semibold"
-        >
+        <label className="text-sm font-semibold">
+          Current password
           <input
             id="currentPassword"
             type="password"
@@ -241,14 +230,9 @@ export function ChangeAdminPassword({ email }: { email: string }) {
             onChange={(event) => setCurrentPassword(event.target.value)}
             className={inputClassName}
           />
-        </FormField>
-        <FormField
-          label="New password"
-          htmlFor="newPassword"
-          required
-          error={fieldErrors.newPassword}
-          labelClassName="text-sm font-semibold"
-        >
+        </label>
+        <label className="text-sm font-semibold">
+          New password
           <input
             id="newPassword"
             type="password"
@@ -257,7 +241,7 @@ export function ChangeAdminPassword({ email }: { email: string }) {
             onChange={(event) => setNewPassword(event.target.value)}
             className={inputClassName}
           />
-        </FormField>
+        </label>
         <Button
           variant="custom"
           type="submit"

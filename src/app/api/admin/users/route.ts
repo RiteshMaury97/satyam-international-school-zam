@@ -10,6 +10,12 @@ import { auditAdminAction } from "@/lib/admin-audit";
 import { adminUserCreateSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
 import { notify } from "@/lib/notifications/service";
+import { createPasswordSetupLink } from "@/lib/auth/password-setup";
+import {
+  normalizeEmail,
+  reserveEmailTransaction,
+  reserveUsernameTransaction,
+} from "@/lib/auth/username-core";
 
 export const runtime = "nodejs";
 
@@ -36,23 +42,35 @@ export async function POST(request: NextRequest) {
       "Check administrator details.",
       400,
     );
-  const { email, displayName, roleIds } = parsed.data;
+  const { username, email, displayName, roleIds } = parsed.data;
+  const normalizedEmail = normalizeEmail(email);
 
   const auth = getFirebaseAdminAuth();
   const db = getFirebaseAdminFirestore();
-  const roleSnapshots = await Promise.all(roleIds.map(async (roleId) => {
-    const role = await db.collection("roles").doc(roleId).get();
-    if (role.exists) return role;
-    return db.collection("adminRoles").doc(roleId).get();
-  }));
+  const roleSnapshots = await Promise.all(
+    roleIds.map(async (roleId) => {
+      const role = await db.collection("roles").doc(roleId).get();
+      if (role.exists) return role;
+      return db.collection("adminRoles").doc(roleId).get();
+    }),
+  );
   if (roleSnapshots.some((role) => !role.exists))
     return NextResponse.json(
       { error: "One or more selected roles were not found." },
       { status: 404 },
     );
-  const roleNames = roleSnapshots.map((role) => String(role.data()?.name ?? "Administrator"));
-  if (roleSnapshots.some((role) => role.id === "super_admin" || role.data()?.key === "super_admin"))
-    return NextResponse.json({ error: "The super-admin role cannot be assigned to a new account." }, { status: 403 });
+  const roleNames = roleSnapshots.map((role) =>
+    String(role.data()?.name ?? "Administrator"),
+  );
+  if (
+    roleSnapshots.some(
+      (role) => role.id === "super_admin" || role.data()?.key === "super_admin",
+    )
+  )
+    return NextResponse.json(
+      { error: "The super-admin role cannot be assigned to a new account." },
+      { status: 403 },
+    );
   let uid: string | null = null;
   try {
     const user = await auth.createUser({
@@ -62,24 +80,58 @@ export async function POST(request: NextRequest) {
       disabled: false,
     });
     uid = user.uid;
-    await auth.setCustomUserClaims(uid, { admin: true, roleIds, ...(roleIds.length === 1 ? { roleId: roleIds[0] } : {}), permissionVersion: 1 });
-    await db.collection("users").doc(uid).set({
-      email,
-      displayName,
+    await auth.setCustomUserClaims(uid, {
+      admin: true,
       roleIds,
-      extraPermissions: [],
-      deniedPermissions: [],
-      isActive: true,
-      createdAt: FieldValue.serverTimestamp(),
-      updatedAt: FieldValue.serverTimestamp(),
-      createdBy: authorization.admin.uid,
-    }, { merge: true });
-    const siteOrigin = (
-      process.env.NEXT_PUBLIC_SITE_URL || "https://sischool.in"
-    ).replace(/\/$/, "");
-    const resetLink = await auth.generatePasswordResetLink(email, {
-      url: `${siteOrigin}/admin/login`,
+      ...(roleIds.length === 1 ? { roleId: roleIds[0] } : {}),
+      permissionVersion: 1,
     });
+    await db.runTransaction(async (transaction) => {
+      const usernameRef = db.collection("usernames").doc(username);
+      const emailRef = db.collection("userEmails").doc(normalizedEmail);
+      await reserveUsernameTransaction(username, uid!, {
+        getUid: async () => {
+          const snapshot = await transaction.get(usernameRef);
+          return snapshot.data()?.uid as string | undefined;
+        },
+        createMapping: () =>
+          transaction.create(usernameRef, {
+            uid,
+            createdAt: FieldValue.serverTimestamp(),
+          }),
+      });
+      await reserveEmailTransaction(normalizedEmail, uid!, {
+        getUid: async () => {
+          const snapshot = await transaction.get(emailRef);
+          return snapshot.data()?.uid as string | undefined;
+        },
+        createMapping: () =>
+          transaction.create(emailRef, {
+            uid,
+            createdAt: FieldValue.serverTimestamp(),
+          }),
+      });
+      transaction.set(
+        db.collection("users").doc(uid!),
+        {
+          username,
+          email,
+          displayName,
+          roleIds,
+          extraPermissions: [],
+          deniedPermissions: [],
+          isActive: true,
+          mustChangePassword: true,
+          failedLoginCount: 0,
+          lockedUntil: 0,
+          createdAt: FieldValue.serverTimestamp(),
+          updatedAt: FieldValue.serverTimestamp(),
+          createdBy: authorization.admin.uid,
+        },
+        { merge: true },
+      );
+    });
+    const resetLink = await createPasswordSetupLink(email);
     await sendAdminInvitationEmail({
       to: email,
       name: displayName,
@@ -91,7 +143,12 @@ export async function POST(request: NextRequest) {
       roleIds: roleIds.join(","),
       roleNames: roleNames.join(","),
     });
-    void notify({ type: "user.access_changed", referenceId: uid, dedupeKey: `user:created:${uid}`, actorUid: authorization.admin.uid });
+    void notify({
+      type: "user.access_changed",
+      referenceId: uid,
+      dedupeKey: `user:created:${uid}`,
+      actorUid: authorization.admin.uid,
+    });
     return NextResponse.json(
       {
         created: true,
@@ -102,7 +159,21 @@ export async function POST(request: NextRequest) {
     );
   } catch (error) {
     if (uid) {
-      await db.collection("users").doc(uid).delete().catch(() => undefined);
+      await db
+        .collection("users")
+        .doc(uid)
+        .delete()
+        .catch(() => undefined);
+      for (const collection of ["usernames", "userEmails"]) {
+        const key = collection === "usernames" ? username : normalizedEmail;
+        const mappingRef = db.collection(collection).doc(key);
+        await db
+          .runTransaction(async (transaction) => {
+            const mapping = await transaction.get(mappingRef);
+            if (mapping.data()?.uid === uid) transaction.delete(mappingRef);
+          })
+          .catch(() => undefined);
+      }
       await auth
         .deleteUser(uid)
         .catch((cleanupError) =>
@@ -116,6 +187,16 @@ export async function POST(request: NextRequest) {
       typeof error === "object" && error !== null && "code" in error
         ? String(error.code)
         : "";
+    if (error instanceof Error && error.message === "username-taken")
+      return NextResponse.json(
+        { error: "That username is already in use." },
+        { status: 409 },
+      );
+    if (error instanceof Error && error.message === "email-taken")
+      return NextResponse.json(
+        { error: "An account already exists for this email address." },
+        { status: 409 },
+      );
     if (code === "auth/email-already-exists")
       return NextResponse.json(
         { error: "An account already exists for this email address." },

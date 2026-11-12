@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import {
+  getFirebaseAdminAuth,
+  getFirebaseAdminFirestore,
+} from "@/lib/firebase-admin";
 import { authorizeSuperadmin } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { adminRoleAssignmentSchema } from "@/lib/validation/admin";
@@ -11,31 +14,79 @@ export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   const authorization = await authorizeSuperadmin();
-  if ("status" in authorization) return NextResponse.json({ error: authorization.error }, { status: authorization.status });
+  if ("status" in authorization)
+    return NextResponse.json(
+      { error: authorization.error },
+      { status: authorization.status },
+    );
   let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "Provide a user UID and access settings." }, { status: 400 }); }
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Provide a user UID and access settings." },
+      { status: 400 },
+    );
+  }
   const parsed = adminRoleAssignmentSchema.safeParse(body);
-  if (!parsed.success) return validationErrorResponse(parsed.error, "Provide valid administrator access settings.", 400);
-  const { uid, roleIds, extraPermissions, deniedPermissions, isActive } = parsed.data;
-  if (uid === authorization.admin.uid) return NextResponse.json({ error: "You cannot change your own administrator access." }, { status: 409 });
+  if (!parsed.success)
+    return validationErrorResponse(
+      parsed.error,
+      "Provide valid administrator access settings.",
+      400,
+    );
+  const { uid, roleIds, extraPermissions, deniedPermissions, isActive } =
+    parsed.data;
+  if (uid === authorization.admin.uid)
+    return NextResponse.json(
+      { error: "You cannot change your own administrator access." },
+      { status: 409 },
+    );
   try {
     const auth = getFirebaseAdminAuth();
     const db = getFirebaseAdminFirestore();
     const user = await auth.getUser(uid);
-    if (user.customClaims?.superadmin === true) return NextResponse.json({ error: "Superadmin accounts cannot be changed through role assignment." }, { status: 409 });
-    const roles = await Promise.all(roleIds.map(async (id) => {
-      const current = await db.collection("roles").doc(id).get();
-      if (current.exists) return current;
-      return db.collection("adminRoles").doc(id).get();
-    }));
-    if (roles.some((role) => !role.exists)) return NextResponse.json({ error: "One or more selected roles were not found." }, { status: 404 });
-    if (roles.some((role) => role.id === "super_admin" || role.data()?.key === "super_admin")) return NextResponse.json({ error: "The super-admin role cannot be assigned." }, { status: 403 });
+    if (user.customClaims?.superadmin === true)
+      return NextResponse.json(
+        {
+          error:
+            "Superadmin accounts cannot be changed through role assignment.",
+        },
+        { status: 409 },
+      );
+    const roles = await Promise.all(
+      roleIds.map(async (id) => {
+        const current = await db.collection("roles").doc(id).get();
+        if (current.exists) return current;
+        return db.collection("adminRoles").doc(id).get();
+      }),
+    );
+    if (roles.some((role) => !role.exists))
+      return NextResponse.json(
+        { error: "One or more selected roles were not found." },
+        { status: 404 },
+      );
+    if (
+      roles.some(
+        (role) =>
+          role.id === "super_admin" || role.data()?.key === "super_admin",
+      )
+    )
+      return NextResponse.json(
+        { error: "The super-admin role cannot be assigned." },
+        { status: 403 },
+      );
 
     const before = (await db.collection("users").doc(uid).get()).data() ?? {};
     const profile = {
-      email: user.email ?? "", displayName: user.displayName ?? "", roleIds,
-      extraPermissions, deniedPermissions, isActive,
-      updatedAt: FieldValue.serverTimestamp(), updatedBy: authorization.admin.uid,
+      email: user.email ?? "",
+      displayName: user.displayName ?? "",
+      roleIds,
+      extraPermissions,
+      deniedPermissions,
+      isActive,
+      updatedAt: FieldValue.serverTimestamp(),
+      updatedBy: authorization.admin.uid,
     };
     await db.collection("users").doc(uid).set(profile, { merge: true });
     const claims = { ...(user.customClaims ?? {}) };
@@ -43,23 +94,73 @@ export async function POST(request: NextRequest) {
       claims.admin = true;
       claims.roleIds = roleIds;
       claims.permissionVersion = 1;
-      if (roleIds.length === 1) claims.roleId = roleIds[0]; else delete claims.roleId;
+      if (roleIds.length === 1) claims.roleId = roleIds[0];
+      else delete claims.roleId;
     } else {
-      delete claims.admin; delete claims.roleId; delete claims.roleIds; delete claims.permissionVersion;
+      delete claims.admin;
+      delete claims.roleId;
+      delete claims.roleIds;
+      delete claims.permissionVersion;
     }
     await auth.setCustomUserClaims(uid, claims);
     await auth.updateUser(uid, { disabled: !isActive });
+    if (
+      !isActive ||
+      JSON.stringify(before.roleIds ?? []) !== JSON.stringify(roleIds)
+    ) {
+      await auth.revokeRefreshTokens(uid);
+      const sessions = await db
+        .collection("adminSessions")
+        .where("uid", "==", uid)
+        .get();
+      for (let offset = 0; offset < sessions.docs.length; offset += 450) {
+        const batch = db.batch();
+        sessions.docs.slice(offset, offset + 450).forEach((doc) =>
+          batch.update(doc.ref, {
+            revokedAt: Date.now(),
+            revokedBy: authorization.admin.uid,
+            revokeReason: !isActive ? "account_deactivated" : "role_changed",
+          }),
+        );
+        await batch.commit();
+      }
+    }
     await auditAdminAction(authorization.admin, "user.access_changed", uid, {
-      beforeRoleIds: Array.isArray(before.roleIds) ? before.roleIds.join(",") : "",
-      roleIds: roleIds.join(","), isActive,
-      extraPermissions: extraPermissions.join(","), deniedPermissions: deniedPermissions.join(","),
+      beforeRoleIds: Array.isArray(before.roleIds)
+        ? before.roleIds.join(",")
+        : "",
+      roleIds: roleIds.join(","),
+      isActive,
+      extraPermissions: extraPermissions.join(","),
+      deniedPermissions: deniedPermissions.join(","),
     });
-    void notify({ type: "user.access_changed", referenceId: uid, dedupeKey: `user:access:${uid}:${Date.now()}`, actorUid: authorization.admin.uid });
-    return NextResponse.json({ assigned: true, uid, roleIds, isActive, requiresSignIn: true });
+    void notify({
+      type: "user.access_changed",
+      referenceId: uid,
+      dedupeKey: `user:access:${uid}:${Date.now()}`,
+      actorUid: authorization.admin.uid,
+    });
+    return NextResponse.json({
+      assigned: true,
+      uid,
+      roleIds,
+      isActive,
+      requiresSignIn: true,
+    });
   } catch (error) {
     console.error("Admin access assignment failed:", error);
-    const code = typeof error === "object" && error !== null && "code" in error ? error.code : "";
-    if (code === "auth/user-not-found") return NextResponse.json({ error: "No Firebase Authentication user exists with that UID." }, { status: 404 });
-    return NextResponse.json({ error: "The access assignment could not be saved." }, { status: 500 });
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : "";
+    if (code === "auth/user-not-found")
+      return NextResponse.json(
+        { error: "No Firebase Authentication user exists with that UID." },
+        { status: 404 },
+      );
+    return NextResponse.json(
+      { error: "The access assignment could not be saved." },
+      { status: 500 },
+    );
   }
 }

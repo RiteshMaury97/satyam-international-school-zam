@@ -11,8 +11,28 @@ import {
   listMasterData,
   updateMasterData,
 } from "@/lib/services/masterDataService";
+import { verifyAdminSession } from "@/lib/admin-auth";
+import { logActivity } from "@/lib/services/activityLog";
 
 export const runtime = "nodejs";
+
+async function recordMasterActivity(
+  request: NextRequest,
+  action: string,
+  target: string,
+) {
+  const actor = await verifyAdminSession();
+  if (actor)
+    await logActivity({
+      actor,
+      category: "content",
+      action,
+      targetType: "masterData",
+      targetId: target,
+      summary: `Master data ${action.split(".").at(-1)}`,
+      request,
+    });
+}
 
 async function authorize(permission: "masterData.view" | "masterData.manage") {
   const result = await authorizeAdminPermission(permission);
@@ -34,7 +54,9 @@ async function bodyOf(request: NextRequest) {
 
 function revalidateMasterData(type: string) {
   revalidateTag("master-data");
-  if (["classes", "classGroups", "streams", "sessions", "subjects"].includes(type)) {
+  if (
+    ["classes", "classGroups", "streams", "sessions", "subjects"].includes(type)
+  ) {
     revalidateTag("cbse-curriculum");
     revalidatePath("/school-info/cbse-curriculum");
     revalidatePath("/school-info/cbse-syllabus");
@@ -100,13 +122,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         items,
         seedWarnings: [
-          ...seedStatus.missingClassNames.map((name) => `${name} not found. Add it, then re-run seed.`),
+          ...seedStatus.missingClassNames.map(
+            (name) => `${name} not found. Add it, then re-run seed.`,
+          ),
           ...seedStatus.conflicts,
         ],
         seeded: {
           classGroups: items
             .filter((item) => seedStatus.seededGroupIds.includes(item.id))
-            .map((group) => ({ id: group.id, name: group.name, classIds: group.classIds })),
+            .map((group) => ({
+              id: group.id,
+              name: group.name,
+              classIds: group.classIds,
+            })),
           streamIds: seedStatus.seededStreamIds,
         },
       });
@@ -117,6 +145,7 @@ export async function POST(request: NextRequest) {
         parsed.data.items || [],
       );
       revalidateMasterData(parsed.data.type);
+      await recordMasterActivity(request, "record.created", parsed.data.type);
       return NextResponse.json({ results });
     }
     if (parsed.data.data === undefined)
@@ -126,6 +155,11 @@ export async function POST(request: NextRequest) {
       );
     const id = await createMasterData(parsed.data.type, parsed.data.data);
     revalidateMasterData(parsed.data.type);
+    await recordMasterActivity(
+      request,
+      "record.created",
+      `${parsed.data.type}/${id}`,
+    );
     return NextResponse.json({ id }, { status: 201 });
   } catch (error) {
     return respondError(error);
@@ -151,6 +185,11 @@ export async function PATCH(request: NextRequest) {
   try {
     await updateMasterData(parsed.data.type, parsed.data.id, parsed.data.data);
     revalidateMasterData(parsed.data.type);
+    await recordMasterActivity(
+      request,
+      "record.updated",
+      `${parsed.data.type}/${parsed.data.id}`,
+    );
     return NextResponse.json({ updated: true });
   } catch (error) {
     return respondError(error);
@@ -171,6 +210,11 @@ export async function DELETE(request: NextRequest) {
   try {
     await deleteMasterData(parsed.data.type, parsed.data.id);
     revalidateMasterData(parsed.data.type);
+    await recordMasterActivity(
+      request,
+      "record.deleted",
+      `${parsed.data.type}/${parsed.data.id}`,
+    );
     return NextResponse.json({ deleted: true });
   } catch (error) {
     return respondError(error);

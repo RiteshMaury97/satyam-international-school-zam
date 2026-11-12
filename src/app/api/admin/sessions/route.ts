@@ -8,7 +8,7 @@ import {
 import { auditAdminAction } from "@/lib/admin-audit";
 
 export const runtime = "nodejs";
-const SESSION_ID_COOKIE = "__sis_admin_session_id";
+const SESSION_ID_COOKIE = "__Host-sis_admin_session_id";
 
 export async function GET() {
   const admin = await verifyAdminSession();
@@ -22,23 +22,28 @@ export async function GET() {
     const snapshot = await getFirebaseAdminFirestore()
       .collection("adminSessions")
       .where("uid", "==", admin.uid)
-      .where("expiresAt", ">", new Date())
+      .where("expiresAt", ">", Date.now())
       .limit(25)
       .get();
     const sessions = snapshot.docs
+      .filter((doc) => !doc.data().revokedAt)
       .map((doc) => {
         const data = doc.data();
         const createdAt =
           data.createdAt && typeof data.createdAt.toDate === "function"
             ? data.createdAt.toDate().toISOString()
-            : "";
+            : typeof data.createdAt === "number"
+              ? new Date(data.createdAt).toISOString()
+              : "";
         const expiresAt =
           data.expiresAt && typeof data.expiresAt.toDate === "function"
             ? data.expiresAt.toDate().toISOString()
-            : "";
+            : typeof data.expiresAt === "number"
+              ? new Date(data.expiresAt).toISOString()
+              : "";
         return {
           id: doc.id,
-          device: String(data.device ?? "Browser session"),
+          device: String(data.deviceLabel ?? data.device ?? "Browser session"),
           createdAt,
           expiresAt,
           current: doc.id === currentId,
@@ -55,7 +60,7 @@ export async function GET() {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
   const admin = await verifyAdminSession();
   if (!admin)
     return NextResponse.json(
@@ -63,6 +68,37 @@ export async function DELETE() {
       { status: 401 },
     );
   try {
+    const currentId = (await cookies()).get(SESSION_ID_COOKIE)?.value ?? "";
+    const targetId = new URL(request.url).searchParams.get("id");
+    if (targetId) {
+      const target = await getFirebaseAdminFirestore()
+        .collection("adminSessions")
+        .doc(targetId)
+        .get();
+      if (!target.exists || target.data()?.uid !== admin.uid)
+        return NextResponse.json(
+          { error: "Session not found." },
+          { status: 404 },
+        );
+      await target.ref.update({
+        revokedAt: Date.now(),
+        revokedBy: admin.uid,
+        revokeReason: "user_revoked",
+      });
+      await auditAdminAction(admin, "session.revoked", targetId);
+      const response = NextResponse.json({ revoked: true });
+      if (targetId === currentId) {
+        for (const cookie of [ADMIN_SESSION_COOKIE, SESSION_ID_COOKIE])
+          response.cookies.set(cookie, "", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "strict",
+            path: "/",
+            maxAge: 0,
+          });
+      }
+      return response;
+    }
     await getFirebaseAdminAuth().revokeRefreshTokens(admin.uid);
     const db = getFirebaseAdminFirestore();
     const snapshot = await db
@@ -73,7 +109,13 @@ export async function DELETE() {
       const batch = db.batch();
       snapshot.docs
         .slice(offset, offset + 450)
-        .forEach((doc) => batch.delete(doc.ref));
+        .forEach((doc) =>
+          batch.update(doc.ref, {
+            revokedAt: Date.now(),
+            revokedBy: admin.uid,
+            revokeReason: "logout_everywhere",
+          }),
+        );
       await batch.commit();
     }
     await auditAdminAction(admin, "sessions.revoked_all", admin.uid, {

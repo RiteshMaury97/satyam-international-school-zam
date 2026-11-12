@@ -84,6 +84,7 @@ test("only the approved types are mandatory", () => {
     "privacy.requested",
     "privacy.status_changed",
     "role.changed",
+    "session.revoked_by_admin",
     "system.error",
     "user.access_changed",
   ]);

@@ -38,6 +38,7 @@ export type NotificationTypeKey =
   | "upload.failed"
   | "broadcast.custom"
   | "auth.failed_logins"
+  | "session.revoked_by_admin"
   | "system.error";
 
 export type NotificationDefinition = {
@@ -282,6 +283,13 @@ export const NOTIFICATION_TYPES: Record<
     "critical",
     "roles.view",
     "/admin/users",
+    true,
+  ),
+  "session.revoked_by_admin": def(
+    "Administrator session revoked by a super admin",
+    "warning",
+    "roles.view",
+    "/admin/user-roles",
     true,
   ),
   "system.error": def(

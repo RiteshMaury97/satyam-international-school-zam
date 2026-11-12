@@ -186,6 +186,16 @@ service cloud.firestore {
     match /adminSessions/{sessionId} {
       allow read, write: if false;
     }
+    match /authChallenges/{challengeId} { allow read, write: if false; }
+    match /usernames/{username} { allow read, write: if false; }
+    match /userEmails/{email} { allow read, write: if false; }
+    match /activityLogs/{activityId} { allow read, write: if false; }
+    match /adminSecuritySettings/{id} { allow read, write: if false; }
+    match /emailChangeChallenges/{id} { allow read, write: if false; }
+    match /passwordResetChallenges/{id} { allow read, write: if false; }
+    match /passwordResetGrants/{id} { allow read, write: if false; }
+    match /adminAuthRateLimits/{id} { allow read, write: if false; }
+    match /adminAuthFailureBuckets/{id} { allow read, write: if false; }
 
     match /admissionEnquiries/{enquiryId} {
       allow read: if false;

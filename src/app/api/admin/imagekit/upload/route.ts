@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authorizeAnyAdminPermission } from "@/lib/admin-rbac";
 import { uploadImageKitFile } from "@/lib/imagekit";
 import { notifyUploadFailure } from "@/lib/notifications/service";
+import { logActivity } from "@/lib/services/activityLog";
 import {
   CBSE_DOCUMENT_MAX_BYTES,
   validateCbseDocumentSignature,
@@ -56,7 +57,9 @@ export async function POST(request: NextRequest) {
   const maxBytes = isCbseDocument ? CBSE_DOCUMENT_MAX_BYTES : 50 * 1024 * 1024;
   if (!(file instanceof File) || file.size <= 0 || file.size > maxBytes)
     return NextResponse.json(
-      { error: `Choose a non-empty file no larger than ${isCbseDocument ? "20" : "50"} MB.` },
+      {
+        error: `Choose a non-empty file no larger than ${isCbseDocument ? "20" : "50"} MB.`,
+      },
       { status: 400 },
     );
   if (file.name.length > 180 || /[\\/\u0000-\u001f\u007f]/.test(file.name))
@@ -65,17 +68,34 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
 
-  const permissions = folder === "sis-school/notices"
-    ? ["notices.create", "notices.edit"] as const
-    : folder === "sis-school/staff"
-      ? ["staff.manage"] as const
-      : folder === "sis-school/teachers"
-        ? ["academics.teachers.create", "academics.teachers.edit", "academics.teachers.manage"] as const
-        : isCbseDocument
-          ? ["academics.cbseCurriculum.create", "academics.cbseCurriculum.edit", "academics.cbseCurriculum.manage", "academics.cbseSyllabus.create", "academics.cbseSyllabus.edit", "academics.cbseSyllabus.manage"] as const
-          : folder === "sis-school/images"
-            ? ["uploads.manage", "gallery.create", "gallery.edit", "gallery.manage"] as const
-            : ["uploads.manage"] as const;
+  const permissions =
+    folder === "sis-school/notices"
+      ? (["notices.create", "notices.edit"] as const)
+      : folder === "sis-school/staff"
+        ? (["staff.manage"] as const)
+        : folder === "sis-school/teachers"
+          ? ([
+              "academics.teachers.create",
+              "academics.teachers.edit",
+              "academics.teachers.manage",
+            ] as const)
+          : isCbseDocument
+            ? ([
+                "academics.cbseCurriculum.create",
+                "academics.cbseCurriculum.edit",
+                "academics.cbseCurriculum.manage",
+                "academics.cbseSyllabus.create",
+                "academics.cbseSyllabus.edit",
+                "academics.cbseSyllabus.manage",
+              ] as const)
+            : folder === "sis-school/images"
+              ? ([
+                  "uploads.manage",
+                  "gallery.create",
+                  "gallery.edit",
+                  "gallery.manage",
+                ] as const)
+              : (["uploads.manage"] as const);
   const authorization = await authorizeAnyAdminPermission(permissions);
   if ("status" in authorization)
     return NextResponse.json(
@@ -100,7 +120,11 @@ export async function POST(request: NextRequest) {
     (!isCbseDocument && !hasValidFileSignature(file.type, buffer))
   )
     return NextResponse.json(
-      { error: cbseFileError || "The selected file content does not match its file type." },
+      {
+        error:
+          cbseFileError ||
+          "The selected file content does not match its file type.",
+      },
       { status: 400 },
     );
 
@@ -111,6 +135,16 @@ export async function POST(request: NextRequest) {
       folder,
       false,
     );
+    await logActivity({
+      actor: authorization.admin,
+      category: "upload",
+      action: "file.uploaded",
+      targetType: "imagekit",
+      targetId: asset.filePath,
+      summary: "An administrator uploaded a file",
+      request,
+      metadata: { bytes: asset.size, folder },
+    });
     return NextResponse.json({
       secure_url: asset.url,
       public_id: asset.filePath,

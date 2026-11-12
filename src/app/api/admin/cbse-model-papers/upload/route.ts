@@ -5,6 +5,7 @@ import {
   uploadModelPaperPdf,
 } from "@/lib/services/cbseModelPapers";
 import { notifyUploadFailure } from "@/lib/notifications/service";
+import { logActivity } from "@/lib/services/activityLog";
 
 export const runtime = "nodejs";
 
@@ -28,9 +29,19 @@ export async function POST(request: NextRequest) {
       classId,
       subjectId,
     );
+    await logActivity({
+      actor: auth.admin,
+      category: "upload",
+      action: "file.uploaded",
+      targetType: "cbseModelPaper",
+      targetId: asset.fileId ?? "",
+      summary: "CBSE model paper file uploaded",
+      request,
+    });
     return NextResponse.json(asset, { status: 201 });
   } catch (error) {
-    if (!(error instanceof ModelPaperError)) void notifyUploadFailure("model-paper-upload", auth.admin.uid);
+    if (!(error instanceof ModelPaperError))
+      void notifyUploadFailure("model-paper-upload", auth.admin.uid);
     const status = error instanceof ModelPaperError ? error.status : 503;
     if (!(error instanceof ModelPaperError))
       console.error("CBSE model paper PDF upload failed:", error);

@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { signOut } from "firebase/auth";
 import {
   Bell,
   BellRinging,
@@ -24,7 +23,6 @@ import {
   UserCircle,
   X,
 } from "@phosphor-icons/react";
-import { getFirebaseAuth } from "@/lib/firebase-client";
 import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { tabs, type Tab } from "./console/shared";
 
@@ -50,16 +48,33 @@ const icons = {
 const permissionByTab: Partial<Record<Tab, string[]>> = {
   careers: ["careers.view", "careers.manage", "careers.applications.view"],
   overview: ["overview.view"],
-  submissions: ["submissions.admission.view", "submissions.enquiries.view", "submissions.complaints.view", "submissions.privacy.view"],
+  submissions: [
+    "submissions.admission.view",
+    "submissions.enquiries.view",
+    "submissions.complaints.view",
+    "submissions.privacy.view",
+  ],
   cbseNotices: ["cbseNotices.view"],
   content: ["pages.view", "pages.edit"],
   settings: ["settings.view", "settings.manage"],
   news: ["notices.view"],
   calendar: ["calendar.view", "calendar.manage"],
   uploads: ["uploads.view", "uploads.manage"],
-  socialPosts: ["socialPosts.view", "socialPosts.create", "socialPosts.edit", "socialPosts.delete", "socialPosts.publish"],
+  socialPosts: [
+    "socialPosts.view",
+    "socialPosts.create",
+    "socialPosts.edit",
+    "socialPosts.delete",
+    "socialPosts.publish",
+  ],
   staff: ["staff.view", "staff.manage"],
-  academics: ["academics.view", "academics.manage", ...ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics."))],
+  academics: [
+    "academics.view",
+    "academics.manage",
+    ...ALL_PERMISSIONS.filter((permission) =>
+      permission.startsWith("academics."),
+    ),
+  ],
   masterData: ["masterData.view", "masterData.manage"],
   disclosure: ["disclosure.view", "disclosure.manage"],
   notifications: ["notifications.view"],
@@ -85,7 +100,10 @@ export function AdminProfileShell({
     item.id === "roles"
       ? superadmin
       : superadmin ||
-        (permissionByTab[item.id]?.some((permission) => permissions.includes(permission)) ?? false),
+        (permissionByTab[item.id]?.some((permission) =>
+          permissions.includes(permission),
+        ) ??
+          false),
   );
   const destinations: Record<Tab, string> = {
     overview: "/admin",
@@ -108,7 +126,6 @@ export function AdminProfileShell({
 
   async function logout() {
     await fetch("/api/admin/session", { method: "DELETE" });
-    await signOut(getFirebaseAuth()).catch(() => undefined);
     window.location.assign("/admin/login");
   }
 
@@ -172,12 +189,27 @@ export function AdminProfileShell({
                 </Link>
                 {item.id === "roles" && superadmin && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                    <Link href="/admin/user-roles" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">User roles</Link>
-                    <Link href="/admin/add-user" onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">Add administrator</Link>
+                    <Link
+                      href="/admin/user-roles"
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    >
+                      User roles
+                    </Link>
+                    <Link
+                      href="/admin/add-user"
+                      onClick={() => setMobileOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    >
+                      Add administrator
+                    </Link>
                   </div>
                 )}
                 {item.id === "submissions" &&
-                  (superadmin || permissions.some((permission) => permission.startsWith("submissions."))) && (
+                  (superadmin ||
+                    permissions.some((permission) =>
+                      permission.startsWith("submissions."),
+                    )) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {(
                         [
@@ -200,33 +232,57 @@ export function AdminProfileShell({
                     </div>
                   )}
                 {item.id === "academics" &&
-                  (superadmin || permissions.some((permission) => permission.startsWith("academics."))) && (
+                  (superadmin ||
+                    permissions.some((permission) =>
+                      permission.startsWith("academics."),
+                    )) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                      {([
-                        ["Teachers", "teachers"],
-                        ["Classes", "classes"],
-                        ["Class timetable", "timetables/class"],
-                        ["Exam timetable", "timetables/exam"],
-                        ["CBSE Curriculum", "curriculum"],
-                        ["CBSE Syllabus", "syllabus"],
-                        ["CBSE Model Papers", "cbse-model-papers"],
-                      ] as const).map(([label, section]) => (
-                        <Link key={section} href={`/admin/academics/${section}`} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+                      {(
+                        [
+                          ["Teachers", "teachers"],
+                          ["Classes", "classes"],
+                          ["Class timetable", "timetables/class"],
+                          ["Exam timetable", "timetables/exam"],
+                          ["CBSE Curriculum", "curriculum"],
+                          ["CBSE Syllabus", "syllabus"],
+                          ["CBSE Model Papers", "cbse-model-papers"],
+                        ] as const
+                      ).map(([label, section]) => (
+                        <Link
+                          key={section}
+                          href={`/admin/academics/${section}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                        >
                           {label}
                         </Link>
                       ))}
                     </div>
                   )}
                 {item.id === "masterData" &&
-                  (superadmin || permissions.some((permission) => permission.startsWith("academics."))) && (
+                  (superadmin ||
+                    permissions.some((permission) =>
+                      permission.startsWith("academics."),
+                    )) && (
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                      {([
-                        ["Classes", "classes"], ["Sections", "sections"],
-                        ["Sessions", "sessions"], ["Subjects", "subjects"],
-                        ["Designations", "designations"], ["Exam types", "exam-types"],
-                        ["Weekdays", "weekdays"], ["Period slots", "period-slots"],
-                      ] as const).map(([label, slug]) => (
-                        <Link key={slug} href={`/admin/master-data/${slug}`} onClick={() => setMobileOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">
+                      {(
+                        [
+                          ["Classes", "classes"],
+                          ["Sections", "sections"],
+                          ["Sessions", "sessions"],
+                          ["Subjects", "subjects"],
+                          ["Designations", "designations"],
+                          ["Exam types", "exam-types"],
+                          ["Weekdays", "weekdays"],
+                          ["Period slots", "period-slots"],
+                        ] as const
+                      ).map(([label, slug]) => (
+                        <Link
+                          key={slug}
+                          href={`/admin/master-data/${slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                        >
                           {label}
                         </Link>
                       ))}
@@ -235,6 +291,26 @@ export function AdminProfileShell({
               </div>
             );
           })}
+          {superadmin && (
+            <>
+              <Link
+                href="/admin/system-activity"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white"
+              >
+                <Shield size={19} />
+                <span>System activity</span>
+              </Link>
+              <Link
+                href="/admin/security-settings"
+                onClick={() => setMobileOpen(false)}
+                className="flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-200 hover:bg-white/10 hover:text-white"
+              >
+                <Gear size={19} />
+                <span>Security settings</span>
+              </Link>
+            </>
+          )}
           <Link
             href="/admin/profile"
             aria-current={activeSection === "profile" ? "page" : undefined}

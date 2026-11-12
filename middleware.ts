@@ -80,9 +80,17 @@ export function middleware(request: NextRequest) {
   };
 
   if (isApi) return continueResponse();
-  if (path === "/admin/login") return continueResponse();
+  if (
+    path === "/admin/login" ||
+    path === "/admin/set-password" ||
+    path === "/admin/forgot-password"
+  )
+    return continueResponse();
 
-  const hasSession = Boolean(request.cookies.get("__sis_admin_session")?.value);
+  const hasSession = Boolean(
+    request.cookies.get("__Host-sis_admin_session")?.value &&
+    request.cookies.get("__Host-sis_admin_session_id")?.value,
+  );
   if (!hasSession) {
     const loginUrl = new URL("/admin/login", request.url);
     loginUrl.searchParams.set("next", request.nextUrl.pathname);

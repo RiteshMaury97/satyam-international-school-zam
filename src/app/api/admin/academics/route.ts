@@ -13,8 +13,29 @@ import { revalidateTag } from "next/cache";
 import type { Permission } from "@/lib/permissions";
 import { notify } from "@/lib/notifications/service";
 import { verifyAdminSession } from "@/lib/admin-auth";
+import { logActivity } from "@/lib/services/activityLog";
 
 export const runtime = "nodejs";
+async function recordAcademicActivity(
+  request: NextRequest,
+  action: string,
+  entity: Entity,
+  id: string,
+  metadata: Record<string, string | number | boolean | null> = {},
+) {
+  const actor = await verifyAdminSession();
+  if (actor)
+    await logActivity({
+      actor,
+      category: "content",
+      action,
+      targetType: entity,
+      targetId: id,
+      summary: `Academic ${entity} ${action.split(".").at(-1)}`,
+      request,
+      metadata,
+    });
+}
 
 const schemas = {
   teachers: teacherSchema,
@@ -156,11 +177,44 @@ async function validateReferences(
   return null;
 }
 
-const entityPermissions: Record<Entity, { view: Permission; create: Permission; edit: Permission; delete: Permission; manage: Permission }> = {
-  teachers: { view: "academics.teachers.view", create: "academics.teachers.create", edit: "academics.teachers.edit", delete: "academics.teachers.delete", manage: "academics.teachers.manage" },
-  classes: { view: "academics.classes.view", create: "academics.classes.create", edit: "academics.classes.edit", delete: "academics.classes.delete", manage: "academics.classes.manage" },
-  timetables: { view: "academics.timetables.view", create: "academics.timetables.create", edit: "academics.timetables.edit", delete: "academics.timetables.delete", manage: "academics.timetables.manage" },
-  examTimetables: { view: "academics.timetables.view", create: "academics.timetables.create", edit: "academics.timetables.edit", delete: "academics.timetables.delete", manage: "academics.timetables.manage" },
+const entityPermissions: Record<
+  Entity,
+  {
+    view: Permission;
+    create: Permission;
+    edit: Permission;
+    delete: Permission;
+    manage: Permission;
+  }
+> = {
+  teachers: {
+    view: "academics.teachers.view",
+    create: "academics.teachers.create",
+    edit: "academics.teachers.edit",
+    delete: "academics.teachers.delete",
+    manage: "academics.teachers.manage",
+  },
+  classes: {
+    view: "academics.classes.view",
+    create: "academics.classes.create",
+    edit: "academics.classes.edit",
+    delete: "academics.classes.delete",
+    manage: "academics.classes.manage",
+  },
+  timetables: {
+    view: "academics.timetables.view",
+    create: "academics.timetables.create",
+    edit: "academics.timetables.edit",
+    delete: "academics.timetables.delete",
+    manage: "academics.timetables.manage",
+  },
+  examTimetables: {
+    view: "academics.timetables.view",
+    create: "academics.timetables.create",
+    edit: "academics.timetables.edit",
+    delete: "academics.timetables.delete",
+    manage: "academics.timetables.manage",
+  },
 };
 
 async function authorize(permission: Permission) {
@@ -187,7 +241,12 @@ export async function GET(request: NextRequest) {
       items: teachers.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
       subjects: subjects.docs.map((doc) => {
         const data = doc.data();
-        return { id: doc.id, name: data.name, code: data.code, isActive: data.isActive };
+        return {
+          id: doc.id,
+          name: data.name,
+          code: data.code,
+          isActive: data.isActive,
+        };
       }),
     });
   }
@@ -195,28 +254,49 @@ export async function GET(request: NextRequest) {
     const denied = await authorize("academics.timetables.view");
     if (denied) return denied;
     const db = getFirebaseAdminFirestore();
-    const [teachers, subjects, classes, timetables, examTimetables] = await Promise.all([
-      db.collection("teachers").get(),
-      db.collection("subjects").get(),
-      db.collection("classes").get(),
-      db.collection("timetables").get(),
-      db.collection("examTimetables").get(),
-    ]);
+    const [teachers, subjects, classes, timetables, examTimetables] =
+      await Promise.all([
+        db.collection("teachers").get(),
+        db.collection("subjects").get(),
+        db.collection("classes").get(),
+        db.collection("timetables").get(),
+        db.collection("examTimetables").get(),
+      ]);
     return NextResponse.json({
       teachers: teachers.docs.map((doc) => {
         const data = doc.data();
-        return { id: doc.id, name: data.name, designation: data.designation, subjectIds: data.subjectIds, isActive: data.isActive };
+        return {
+          id: doc.id,
+          name: data.name,
+          designation: data.designation,
+          subjectIds: data.subjectIds,
+          isActive: data.isActive,
+        };
       }),
       subjects: subjects.docs.map((doc) => {
         const data = doc.data();
-        return { id: doc.id, name: data.name, code: data.code, isActive: data.isActive };
+        return {
+          id: doc.id,
+          name: data.name,
+          code: data.code,
+          isActive: data.isActive,
+        };
       }),
       classes: classes.docs.map((doc) => {
         const data = doc.data();
-        return { id: doc.id, name: data.name, section: data.section, order: data.order, isActive: data.isActive };
+        return {
+          id: doc.id,
+          name: data.name,
+          section: data.section,
+          order: data.order,
+          isActive: data.isActive,
+        };
       }),
       timetables: timetables.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
-      examTimetables: examTimetables.docs.map((doc) => ({ id: doc.id, ...doc.data() })),
+      examTimetables: examTimetables.docs.map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+      })),
     });
   }
   if (!isEntity(entity))
@@ -253,7 +333,11 @@ export async function POST(request: NextRequest) {
     );
   const { entity } = body as { entity: Entity };
   const action = (body as Record<string, unknown>).action;
-  const denied = await authorize(["copyDay", "duplicate", "import"].includes(String(action)) ? entityPermissions[entity].manage : entityPermissions[entity].create);
+  const denied = await authorize(
+    ["copyDay", "duplicate", "import"].includes(String(action))
+      ? entityPermissions[entity].manage
+      : entityPermissions[entity].create,
+  );
   if (denied) return denied;
   const record = (body as Record<string, unknown>).data;
 
@@ -325,8 +409,27 @@ export async function POST(request: NextRequest) {
       );
     }
     await batch.commit();
-    void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: input.data.classId, dedupeKey: `timetable-copy:${input.data.classId}:${input.data.targetDays.slice().sort().join(",")}:${Date.now()}`, actorUid: actor?.uid, digestCount: input.data.targetDays.length })).catch((error) => console.error("Timetable notification hook failed:", error));
+    void verifyAdminSession()
+      .then((actor) =>
+        notify({
+          type: "timetable.changed",
+          referenceId: input.data.classId,
+          dedupeKey: `timetable-copy:${input.data.classId}:${input.data.targetDays.slice().sort().join(",")}:${Date.now()}`,
+          actorUid: actor?.uid,
+          digestCount: input.data.targetDays.length,
+        }),
+      )
+      .catch((error) =>
+        console.error("Timetable notification hook failed:", error),
+      );
     revalidateTag("school-academics");
+    await recordAcademicActivity(
+      request,
+      "record.updated",
+      entity,
+      input.data.classId,
+      { count: input.data.targetDays.length },
+    );
     return NextResponse.json({ copied: input.data.targetDays.length });
   }
 
@@ -368,8 +471,20 @@ export async function POST(request: NextRequest) {
     if (referenceError)
       return NextResponse.json({ error: referenceError }, { status: 409 });
     const ref = await db.collection("examTimetables").add(duplicate.data);
-    void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: ref.id, dedupeKey: `timetable-duplicate:${ref.id}`, actorUid: actor?.uid })).catch((error) => console.error("Timetable notification hook failed:", error));
+    void verifyAdminSession()
+      .then((actor) =>
+        notify({
+          type: "timetable.changed",
+          referenceId: ref.id,
+          dedupeKey: `timetable-duplicate:${ref.id}`,
+          actorUid: actor?.uid,
+        }),
+      )
+      .catch((error) =>
+        console.error("Timetable notification hook failed:", error),
+      );
     revalidateTag("school-academics");
+    await recordAcademicActivity(request, "record.created", entity, ref.id);
     return NextResponse.json({ id: ref.id }, { status: 201 });
   }
 
@@ -464,8 +579,27 @@ export async function POST(request: NextRequest) {
     }
     if (saved) {
       await batch.commit();
-      void verifyAdminSession().then(actor => notify({ type: "staff.changed", referenceId: "teacher-import", dedupeKey: `teacher-import:${Date.now()}`, actorUid: actor?.uid, digestCount: saved })).catch((error) => console.error("Staff notification hook failed:", error));
+      void verifyAdminSession()
+        .then((actor) =>
+          notify({
+            type: "staff.changed",
+            referenceId: "teacher-import",
+            dedupeKey: `teacher-import:${Date.now()}`,
+            actorUid: actor?.uid,
+            digestCount: saved,
+          }),
+        )
+        .catch((error) =>
+          console.error("Staff notification hook failed:", error),
+        );
       revalidateTag("school-academics");
+      await recordAcademicActivity(
+        request,
+        "record.created",
+        entity,
+        "teacher-import",
+        { count: saved },
+      );
     }
     return NextResponse.json({ saved, skipped });
   }
@@ -498,9 +632,34 @@ export async function POST(request: NextRequest) {
     ...parsed.data,
     ...(entity === "teachers" ? { createdAt: new Date() } : {}),
   });
-  if (entity === "teachers") void verifyAdminSession().then(actor => notify({ type: "staff.changed", referenceId: ref.id, dedupeKey: `teacher-create:${ref.id}`, actorUid: actor?.uid })).catch((error) => console.error("Staff notification hook failed:", error));
-  if (entity === "timetables" || entity === "examTimetables") void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: ref.id, dedupeKey: `timetable-create:${ref.id}:${Date.now()}`, actorUid: actor?.uid })).catch((error) => console.error("Timetable notification hook failed:", error));
+  if (entity === "teachers")
+    void verifyAdminSession()
+      .then((actor) =>
+        notify({
+          type: "staff.changed",
+          referenceId: ref.id,
+          dedupeKey: `teacher-create:${ref.id}`,
+          actorUid: actor?.uid,
+        }),
+      )
+      .catch((error) =>
+        console.error("Staff notification hook failed:", error),
+      );
+  if (entity === "timetables" || entity === "examTimetables")
+    void verifyAdminSession()
+      .then((actor) =>
+        notify({
+          type: "timetable.changed",
+          referenceId: ref.id,
+          dedupeKey: `timetable-create:${ref.id}:${Date.now()}`,
+          actorUid: actor?.uid,
+        }),
+      )
+      .catch((error) =>
+        console.error("Timetable notification hook failed:", error),
+      );
   revalidateTag("school-academics");
+  await recordAcademicActivity(request, "record.created", entity, ref.id);
   return NextResponse.json({ id: ref.id }, { status: 201 });
 }
 
@@ -579,8 +738,32 @@ export async function PUT(request: NextRequest) {
       ? (parsed.data as z.infer<typeof teacherSchema>).photoFileId
       : undefined;
   await ref.set(parsed.data, { merge: input.entity === "teachers" });
-  if (input.entity === "teachers") void verifyAdminSession().then(actor => notify({ type: "staff.changed", referenceId: String(input.id), dedupeKey: `teacher-update:${input.id}:${Date.now()}`, actorUid: actor?.uid })).catch((error) => console.error("Staff notification hook failed:", error));
-  if (input.entity === "timetables" || input.entity === "examTimetables") void verifyAdminSession().then(actor => notify({ type: "timetable.changed", referenceId: String(input.id), dedupeKey: `timetable-update:${input.id}:${Date.now()}`, actorUid: actor?.uid })).catch((error) => console.error("Timetable notification hook failed:", error));
+  if (input.entity === "teachers")
+    void verifyAdminSession()
+      .then((actor) =>
+        notify({
+          type: "staff.changed",
+          referenceId: String(input.id),
+          dedupeKey: `teacher-update:${input.id}:${Date.now()}`,
+          actorUid: actor?.uid,
+        }),
+      )
+      .catch((error) =>
+        console.error("Staff notification hook failed:", error),
+      );
+  if (input.entity === "timetables" || input.entity === "examTimetables")
+    void verifyAdminSession()
+      .then((actor) =>
+        notify({
+          type: "timetable.changed",
+          referenceId: String(input.id),
+          dedupeKey: `timetable-update:${input.id}:${Date.now()}`,
+          actorUid: actor?.uid,
+        }),
+      )
+      .catch((error) =>
+        console.error("Timetable notification hook failed:", error),
+      );
   revalidateTag("school-academics");
   if (
     input.entity === "teachers" &&
@@ -591,6 +774,12 @@ export async function PUT(request: NextRequest) {
     await deleteImageKitFile(old.photoFileId).catch((error) =>
       console.error("Unable to remove replaced teacher image:", error),
     );
+  await recordAcademicActivity(
+    request,
+    "record.updated",
+    input.entity,
+    String(input.id),
+  );
   return NextResponse.json({ ok: true });
 }
 
@@ -658,5 +847,6 @@ export async function DELETE(request: NextRequest) {
     await db.collection(entity).doc(id).delete();
   }
   revalidateTag("school-academics");
+  await recordAcademicActivity(request, "record.deleted", entity, id);
   return NextResponse.json({ ok: true });
 }

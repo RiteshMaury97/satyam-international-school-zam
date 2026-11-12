@@ -27,7 +27,13 @@ export const adminProfileUpdateSchema = z
 
 export const adminRoleInputSchema = z
   .object({
-    key: z.string().trim().toLowerCase().min(2).max(80).regex(/^[a-z0-9_-]+$/),
+    key: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(2)
+      .max(80)
+      .regex(/^[a-z0-9_-]+$/),
     name: z.string().trim().min(2).max(60),
     description: z.string().trim().max(240),
     permissions: z.array(permissionSchema).max(100),
@@ -46,6 +52,13 @@ export const adminRoleIdSchema = z.object({ id: boundedId }).strict();
 
 export const adminUserCreateSchema = z
   .object({
+    username: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(3)
+      .max(30)
+      .regex(/^[a-z0-9._-]{3,30}$/),
     email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
     displayName: personNameSchema,
     roleIds: z.array(boundedId).min(1).max(10),
@@ -90,7 +103,9 @@ export const careerJobSlugSchema = z
       .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   })
   .strict();
-export const careerApplicationQuerySchema = z.object({ job: z.string().trim().max(128).optional().default("") }).strict();
+export const careerApplicationQuerySchema = z
+  .object({ job: z.string().trim().max(128).optional().default("") })
+  .strict();
 export const noticeRouteParamsSchema = z
   .object({ noticeId: z.string().regex(/^[a-f0-9]{64}$/) })
   .strict();
@@ -151,7 +166,10 @@ export const adminLegacyCalendarEventSchema = z
   .strict();
 
 const realCalendarDate = z.iso.date();
-const calendarTime = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/).or(z.literal(""));
+const calendarTime = z
+  .string()
+  .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/)
+  .or(z.literal(""));
 export const adminCalendarEventSchema = z
   .object({
     id: boundedId.optional(),
@@ -178,7 +196,8 @@ export const adminCalendarEventSchema = z
     { message: "Enter both times for a timed event.", path: ["startTime"] },
   )
   .refine(
-    (event) => !event.startTime || !event.endTime || event.endTime > event.startTime,
+    (event) =>
+      !event.startTime || !event.endTime || event.endTime > event.startTime,
     { message: "End time must be later than start time.", path: ["endTime"] },
   );
 
@@ -276,21 +295,46 @@ export const adminDisclosureSchema = z
   })
   .strict();
 
-export const adminGalleryAlbumSchema = z.object({
-  ...recordBase, title: boundedText(200).min(1), date: optionalText(40),
-  coverTitle: optionalText(200), coverPublicId: optionalText(240),
-  coverUrl: z.union([z.literal(""), z.url()]).optional().default(""),
-}).strict();
-export const adminGalleryPhotoRecordSchema = z.object({
-  ...recordBase, albumId: boundedId, ...adminGalleryPhotoSchema.shape,
-}).strict();
-export const adminMediaAssetSchema = z.object({
-  secure_url: z.url().max(2048), public_id: boundedText(240).min(1),
-  file_id: boundedText(128).optional(),
-  format: boundedText(40), resource_type: z.enum(["image", "video", "raw"]),
-  bytes: z.number().int().min(1).max(50 * 1024 * 1024),
-  folder: z.enum(["sis-school/images", "sis-school/staff", "sis-school/notices", "sis-school/teachers"]),
-}).strict();
+export const adminGalleryAlbumSchema = z
+  .object({
+    ...recordBase,
+    title: boundedText(200).min(1),
+    date: optionalText(40),
+    coverTitle: optionalText(200),
+    coverPublicId: optionalText(240),
+    coverUrl: z
+      .union([z.literal(""), z.url()])
+      .optional()
+      .default(""),
+  })
+  .strict();
+export const adminGalleryPhotoRecordSchema = z
+  .object({
+    ...recordBase,
+    albumId: boundedId,
+    ...adminGalleryPhotoSchema.shape,
+  })
+  .strict();
+export const adminMediaAssetSchema = z
+  .object({
+    secure_url: z.url().max(2048),
+    public_id: boundedText(240).min(1),
+    file_id: boundedText(128).optional(),
+    format: boundedText(40),
+    resource_type: z.enum(["image", "video", "raw"]),
+    bytes: z
+      .number()
+      .int()
+      .min(1)
+      .max(50 * 1024 * 1024),
+    folder: z.enum([
+      "sis-school/images",
+      "sis-school/staff",
+      "sis-school/notices",
+      "sis-school/teachers",
+    ]),
+  })
+  .strict();
 
 const noticeCategories = [
   "General",
@@ -321,11 +365,13 @@ export const adminSchoolNoticeSchema = z
   })
   .strict();
 
-export const adminNoticeArchiveSchema = z.object({
-  id: boundedId,
-  type: z.literal("School"),
-  archived: z.boolean(),
-}).strict();
+export const adminNoticeArchiveSchema = z
+  .object({
+    id: boundedId,
+    type: z.literal("School"),
+    archived: z.boolean(),
+  })
+  .strict();
 
 export const adminDeleteContentQuerySchema = z
   .object({ id: boundedId })
@@ -350,12 +396,14 @@ export const adminSubmissionQuerySchema = z
   })
   .strict();
 export const adminSubmissionStatusSchema = z.union([
-  z.object({
-    action: z.literal("assign"),
-    id: boundedId,
-    collection: z.enum(["parentComplaints", "studentComplaints"]),
-    assignedTo: boundedId,
-  }).strict(),
+  z
+    .object({
+      action: z.literal("assign"),
+      id: boundedId,
+      collection: z.enum(["parentComplaints", "studentComplaints"]),
+      assignedTo: boundedId,
+    })
+    .strict(),
   z
     .object({
       action: z.literal("add-note"),

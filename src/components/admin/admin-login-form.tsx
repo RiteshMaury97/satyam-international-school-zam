@@ -1,294 +1,540 @@
 "use client";
 
-import { Button } from "@/components/shared/ui/Button";
-import { FormField, inputClassName } from "@/components/shared/form/FormField";
-import { FormErrorSummary } from "@/components/shared/form/FormErrorSummary";
-
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
+  linkWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  type UserCredential,
+  type OAuthCredential,
 } from "firebase/auth";
-import {
-  ArrowRight,
-  EnvelopeSimple,
-  Eye,
-  EyeSlash,
-  LockKey,
-} from "@phosphor-icons/react/dist/ssr";
-import { Turnstile } from "@marsidev/react-turnstile";
+import type { FirebaseError } from "firebase/app";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import Link from "next/link";
+import { Button } from "@/components/shared/ui/Button";
+import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { OtpInput } from "@/components/admin/otp-input";
 import { getFirebaseAuth } from "@/lib/firebase-client";
-import { adminLoginSchema } from "@/lib/validation/fields";
-import { zodFieldErrors } from "@/lib/validation/api-errors";
 
-function getSignInErrorMessage(cause: unknown, fallback: string) {
-  if (cause instanceof Error && "code" in cause) {
-    const code = String(cause.code);
-    if (code === "auth/too-many-requests") {
-      return "Sign in is temporarily locked after repeated attempts. Wait a few minutes, then try again.";
-    }
-    if (code === "auth/invalid-credential") {
-      return "The email or password is incorrect.";
-    }
-    if (code === "auth/internal-error") {
-      return "Firebase Authentication could not complete sign in. Check that the Firebase web API key is current and that this sign-in method is enabled, then try again.";
-    }
-    if (code === "auth/unauthorized-domain") {
-      return "This website domain is not authorized for Firebase Authentication. Add it to the Firebase project's authorized domains.";
-    }
-    if (code === "auth/operation-not-allowed") {
-      return "This sign-in method is not enabled in Firebase Authentication.";
-    }
-    if (code === "auth/popup-closed-by-user") {
-      return "Google sign in was cancelled.";
-    }
-  }
-  return cause instanceof Error ? cause.message : fallback;
-}
+const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
 export function AdminLoginForm() {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [token, setToken] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaState, setCaptchaState] = useState<
+    "loading" | "verifying" | "ready" | "error"
+  >("loading");
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const [code, setCode] = useState("");
+  const [challengeId, setChallengeId] = useState("");
+  const [maskedEmail, setMaskedEmail] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [googleError, setGoogleError] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [resendSeconds, setResendSeconds] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [googleEnabled, setGoogleEnabled] = useState(true);
+  const [pendingGoogleCredential, setPendingGoogleCredential] =
+    useState<OAuthCredential | null>(null);
+  const [linkingEmail, setLinkingEmail] = useState("");
+  const resendCaptcha = useRef<TurnstileInstance>(null);
+  const loginCaptcha = useRef<TurnstileInstance>(null);
+  const pendingPasswordError = useRef(false);
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timer = window.setTimeout(
+      () => setResendSeconds((value) => value - 1),
+      1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [resendSeconds]);
+  useEffect(() => {
+    if (!siteKey || (captchaState !== "loading" && captchaState !== "verifying")) return;
+    const timer = window.setTimeout(() => {
+      setCaptchaState("error");
+      setCaptchaToken("");
+      setPasswordError("");
+    }, 15_000);
+    return () => window.clearTimeout(timer);
+  }, [captchaKey, captchaState]);
+  useEffect(() => {
+    void fetch("/api/auth/methods", { cache: "no-store" })
+      .then(async (response) => {
+        if (response.ok) {
+          const data = (await response.json()) as { googleEnabled?: boolean };
+          setGoogleEnabled(data.googleEnabled !== false);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
 
-  async function finishSignIn(credential: UserCredential) {
-    const idToken = await credential.user.getIdToken(true);
-    const response = await fetch("/api/admin/session", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken, turnstileToken: token }),
-    });
-    const result: { error?: string } = await response.json();
-
-    if (!response.ok) {
-      await signOut(getFirebaseAuth());
-      if (response.status === 429)
-        throw new Error(
-          "Too many sign-in attempts. Wait 15 minutes before trying again.",
-        );
-      throw new Error(result.error || "You could not be signed in.");
-    }
-
-    window.location.assign("/admin");
+  async function acceptChallenge(response: Response) {
+    const result = (await response.json()) as {
+      error?: string;
+      challengeId?: string;
+      maskedEmail?: string;
+    };
+    if (!response.ok || !result.challengeId)
+      throw new Error(result.error || "Invalid credentials");
+    setChallengeId(result.challengeId);
+    setMaskedEmail(result.maskedEmail ?? "");
+    setPassword("");
+    setCode("");
+    setResendSeconds(60);
+    setPasswordError("");
+    setCaptchaToken("");
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
-    const parsed = adminLoginSchema.safeParse({ email, password });
-    if (!parsed.success) {
-      const nextErrors = zodFieldErrors(parsed.error);
-      setFieldErrors(nextErrors);
-      const first = Object.keys(nextErrors)[0];
-      if (first) document.getElementById(`admin-${first}`)?.focus();
+    setPasswordError("");
+    setGoogleError("");
+    pendingPasswordError.current = false;
+    if (!challengeId && !captchaToken) {
+      setPasswordError(
+        captchaState === "error"
+          ? "The security check could not load. Retry it before continuing."
+          : "Complete the security check before continuing.",
+      );
       return;
     }
-    setFieldErrors({});
-    if (!token) {
-      setError("Complete the security check before continuing.");
-      return;
-    }
-
-    setLoading(true);
+    setPasswordBusy(true);
     try {
-      const credential = await signInWithEmailAndPassword(
-        getFirebaseAuth(),
-        parsed.data.email,
-        parsed.data.password,
-      );
-      await finishSignIn(credential);
-    } catch (cause) {
-      void fetch("/api/admin/auth-failure", { method: "POST", keepalive: true }).catch(() => undefined);
-      if (
-        (cause instanceof Error &&
-          cause.message.startsWith("Too many sign-in attempts")) ||
-        (cause &&
-          typeof cause === "object" &&
-          "code" in cause &&
-          cause.code === "auth/too-many-requests")
-      ) {
-        window.location.assign("/429");
-        return;
+      if (!challengeId) {
+        if (pendingGoogleCredential) {
+          const auth = getFirebaseAuth();
+          try {
+            const existing = await signInWithEmailAndPassword(
+              auth,
+              linkingEmail,
+              password,
+            );
+            await linkWithCredential(existing.user, pendingGoogleCredential);
+            await signOut(auth);
+            const provider = new GoogleAuthProvider();
+            provider.setCustomParameters({
+              prompt: "select_account",
+              login_hint: linkingEmail,
+            });
+            const linked = await signInWithPopup(auth, provider);
+            const idToken = await linked.user.getIdToken(true);
+            const response = await fetch("/api/auth/google", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ idToken }),
+            });
+            await acceptChallenge(response);
+            setPendingGoogleCredential(null);
+          } finally {
+            await signOut(auth).catch(() => undefined);
+          }
+          return;
+        }
+        const response = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            identifier: identifier.trim(),
+            password,
+            captchaToken,
+          }),
+        });
+        await acceptChallenge(response);
+      } else {
+        const response = await fetch("/api/auth/verify-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ challengeId, code }),
+        });
+        const result = (await response.json()) as {
+          error?: string;
+          mustChangePassword?: boolean;
+        };
+        if (!response.ok)
+          throw new Error(
+            result.error || "Verification code is invalid or expired.",
+          );
+        window.location.assign(
+          result.mustChangePassword ? "/admin/change-password" : "/admin",
+        );
       }
-      setError(
-        getSignInErrorMessage(cause, "Sign in failed. Please try again."),
-      );
-      setToken("");
+    } catch {
+      pendingPasswordError.current = true;
+      setPasswordError("");
+      setCaptchaToken("");
+      setCaptchaState("loading");
+      setCaptchaKey((key) => key + 1);
     } finally {
-      setLoading(false);
+      setPasswordBusy(false);
     }
   }
 
-  async function signInWithGoogle() {
-    setError("");
-    if (!token) {
-      setError("Complete the security check before continuing.");
+  function googleSignIn() {
+    setGoogleError("");
+    setPasswordError("");
+    setGoogleBusy(true);
+    const auth = getFirebaseAuth();
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const popup = signInWithPopup(auth, provider);
+    void finishGoogleSignIn(popup, auth);
+  }
+
+  async function finishGoogleSignIn(
+    popup: ReturnType<typeof signInWithPopup>,
+    auth: ReturnType<typeof getFirebaseAuth>,
+  ) {
+    try {
+      const credential = await popup;
+      const idToken = await credential.user.getIdToken(true);
+      const response = await fetch("/api/auth/google", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      });
+      await acceptChallenge(response);
+    } catch (cause) {
+      const code =
+        cause && typeof cause === "object" && "code" in cause
+          ? String(cause.code)
+          : "";
+      if (code === "auth/account-exists-with-different-credential") {
+        const pending = GoogleAuthProvider.credentialFromError(
+          cause as FirebaseError,
+        );
+        const customData =
+          cause && typeof cause === "object" && "customData" in cause
+            ? cause.customData
+            : undefined;
+        const email =
+          customData && typeof customData === "object" && "email" in customData
+            ? String(customData.email)
+            : "";
+        if (pending && email) {
+          setPendingGoogleCredential(pending);
+          setLinkingEmail(email.trim().toLowerCase());
+          setIdentifier(email.trim().toLowerCase());
+          setPassword("");
+          setGoogleError(
+            "This Google address already belongs to a school account. Enter that account password to link Google securely.",
+          );
+        } else
+          setGoogleError("Google sign-in could not be completed. Try again.");
+      } else if (code === "auth/popup-closed-by-user")
+        setGoogleError(
+          "Google sign-in was closed before it finished. Try again when ready.",
+        );
+      else if (code === "auth/popup-blocked")
+        setGoogleError(
+          "Your browser blocked the Google sign-in popup. Allow popups for this site and try again.",
+        );
+      else
+        setGoogleError(
+          cause instanceof Error &&
+            cause.message.startsWith("Sign-in could not be completed")
+            ? cause.message
+            : "Google sign-in could not be completed. Check that this is an authorised school account and try again.",
+        );
+    } finally {
+      await signOut(auth).catch(() => undefined);
+      setGoogleBusy(false);
+    }
+  }
+
+  async function resend() {
+    setPasswordError("");
+    setGoogleError("");
+    if (!siteKey || !resendCaptcha.current) {
+      setPasswordError(
+        "The security check is unavailable. Retry it before continuing.",
+      );
       return;
     }
-
-    setLoading(true);
+    setPasswordBusy(true);
     try {
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-      const credential = await signInWithPopup(getFirebaseAuth(), provider);
-      await finishSignIn(credential);
+      resendCaptcha.current.reset();
+      resendCaptcha.current.execute();
+      const captcha = await resendCaptcha.current.getResponsePromise(30_000);
+      const response = await fetch("/api/auth/resend-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ challengeId, captchaToken: captcha }),
+      });
+      const result = (await response.json()) as { error?: string };
+      if (!response.ok)
+        throw new Error(result.error || "A new code could not be sent.");
+      setPasswordError("A new verification code was sent.");
+      setResendSeconds(60);
     } catch (cause) {
-      void fetch("/api/admin/auth-failure", { method: "POST", keepalive: true }).catch(() => undefined);
-      setError(
-        getSignInErrorMessage(
-          cause,
-          "Google sign in failed. Please try again.",
-        ),
+      setPasswordError(
+        cause instanceof Error
+          ? cause.message
+          : "A new code could not be sent.",
       );
-      setToken("");
     } finally {
-      setLoading(false);
+      resendCaptcha.current?.reset();
+      setPasswordBusy(false);
     }
   }
 
   return (
     <div>
-      <form noValidate onSubmit={submit} className="space-y-4">
-        <div>
-          <FormField
-            htmlFor="admin-email"
-            label="Email address"
-            required
-            error={fieldErrors.email}
-            labelClassName="mb-1.5 block text-sm font-semibold text-text-primary"
-          >
-            <div className="relative">
-              <EnvelopeSimple
-                size={19}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
-              <input
-                id="admin-email"
-                type="email"
-                autoComplete="username"
-                placeholder="Enter your official email"
+      <form
+        noValidate
+        onSubmit={submit}
+        className="space-y-4"
+        aria-live="polite"
+      >
+        {!challengeId ? (
+          <>
+            {pendingGoogleCredential ? (
+              <p className="text-sm text-slate-600">
+                Linking verified Google account <strong>{linkingEmail}</strong>{" "}
+                to the existing school profile.
+              </p>
+            ) : (
+              <FormField
+                htmlFor="admin-identifier"
+                label="Username or email"
                 required
-                aria-required="true"
-                aria-invalid={Boolean(fieldErrors.email)}
-                aria-describedby={
-                  fieldErrors.email ? "admin-email-error" : undefined
-                }
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                className={`${inputClassName} py-3 pl-11 pr-4 text-sm`}
-              />
-            </div>
-          </FormField>
-        </div>
-        <div>
-          <FormField
-            htmlFor="admin-password"
-            label="Password"
-            required
-            error={fieldErrors.password}
-            labelClassName="mb-1.5 block text-sm font-semibold text-text-primary"
-          >
-            <div className="relative">
-              <LockKey
-                size={19}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
-              />
-              <input
-                id="admin-password"
-                type={showPassword ? "text" : "password"}
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                required
-                aria-required="true"
-                aria-invalid={Boolean(fieldErrors.password)}
-                aria-describedby={
-                  fieldErrors.password ? "admin-password-error" : undefined
-                }
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className={`${inputClassName} py-3 pl-11 pr-12 text-sm`}
-              />
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => setShowPassword((shown) => !shown)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100"
               >
-                {showPassword ? (
-                  <EyeSlash size={19} aria-hidden="true" />
-                ) : (
-                  <Eye size={19} aria-hidden="true" />
+                <input
+                  id="admin-identifier"
+                  type="text"
+                  autoComplete="username"
+                  placeholder="Enter username or email"
+                  required
+                  value={identifier}
+                  onChange={(event) => setIdentifier(event.target.value)}
+                  className={`${inputClassName} py-3`}
+                />
+              </FormField>
+            )}
+            <FormField
+              htmlFor="admin-password"
+              label={
+                pendingGoogleCredential
+                  ? "Existing account password"
+                  : "Password"
+              }
+              required
+            >
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Enter your password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className={`${inputClassName} py-3 pr-16`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((current) => !current)}
+                  className="absolute inset-y-0 right-3 text-sm font-semibold text-slate-600"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </FormField>
+            {siteKey ? (
+              <>
+                <Turnstile
+                  key={captchaKey}
+                  ref={loginCaptcha}
+                  siteKey={siteKey}
+                  onLoadScript={() => setCaptchaState("verifying")}
+                  onWidgetLoad={() => setCaptchaState("verifying")}
+                  onSuccess={(token) => {
+                    setCaptchaToken(token);
+                    setCaptchaState("ready");
+                    setPasswordError(
+                      pendingPasswordError.current ? "Invalid credentials" : "",
+                    );
+                    pendingPasswordError.current = false;
+                  }}
+                  onExpire={() => {
+                    setCaptchaToken("");
+                    setCaptchaState("verifying");
+                    setPasswordError("");
+                  }}
+                  onError={() => {
+                    setCaptchaToken("");
+                    setCaptchaState("error");
+                    setPasswordError("");
+                  }}
+                  onTimeout={() => {
+                    setCaptchaToken("");
+                    setCaptchaState("error");
+                    setPasswordError("");
+                  }}
+                />
+                {captchaState === "error" && (
+                  <div className="text-sm text-red-700" role="status">
+                    <p>
+                      The security check is taking too long or could not load.
+                      Retry it to continue with password sign-in.
+                    </p>
+                    <Button
+                      variant="custom"
+                      type="button"
+                      onClick={() => {
+                        setPasswordError("");
+                        setCaptchaToken("");
+                        setCaptchaState("loading");
+                        setCaptchaKey((key) => key + 1);
+                      }}
+                    >
+                      Retry security check
+                    </Button>
+                  </div>
                 )}
-              </Button>
-            </div>
-          </FormField>
-        </div>
-
-        <Turnstile
-          siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""}
-          onSuccess={setToken}
-          onExpire={() => setToken("")}
-          onError={() => setToken("")}
-        />
-        <FormErrorSummary
-          errors={Object.entries(fieldErrors).map(([name, message]) => ({
-            id: `admin-${name}`,
-            label: name === "email" ? "Email address" : "Password",
-            message,
-          }))}
-        />
-        {error && (
+                {captchaState === "loading" && (
+                  <p className="text-xs text-slate-500" role="status">
+                    Loading security check…
+                  </p>
+                )}
+                {captchaState === "verifying" && (
+                  <p className="text-xs text-slate-500" role="status">
+                    Verifying security check…
+                  </p>
+                )}
+              </>
+            ) : (
+              <p role="alert" className="text-sm text-red-700">
+                The security check is not configured. Password sign-in is
+                unavailable until it is configured.
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-slate-600">
+              Enter the six-digit code sent to <strong>{maskedEmail}</strong>.
+              It expires in 10 minutes. Never share this code.
+            </p>
+            <FormField
+              htmlFor="admin-otp"
+              label="Email verification code"
+              required
+            >
+              <OtpInput value={code} onChange={setCode} />
+            </FormField>
+            <Turnstile
+              ref={resendCaptcha}
+              siteKey={siteKey}
+              options={{
+                size: "invisible",
+                execution: "execute",
+                appearance: "execute",
+              }}
+            />
+            <Button
+              variant="custom"
+              type="button"
+              disabled={passwordBusy || resendSeconds > 0}
+              onClick={() => void resend()}
+              className="text-sm font-semibold text-orange-700"
+            >
+              {resendSeconds > 0
+                ? `Resend code in ${resendSeconds}s`
+                : "Resend code"}
+            </Button>
+          </>
+        )}
+        {passwordError && (
           <p
             role="alert"
+            aria-live="assertive"
             className="rounded-xl bg-status-danger-bg px-4 py-3 text-sm text-status-danger"
           >
-            {error}
+            {passwordError}
           </p>
         )}
         <Button
           variant="custom"
           type="submit"
-          disabled={loading || !token}
-          className="flex w-full min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 font-semibold text-white shadow-md shadow-orange-500/20 transition hover:from-orange-600 hover:to-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={
+            passwordBusy ||
+            (!challengeId && !captchaToken) ||
+            (Boolean(challengeId) && code.length !== 6)
+          }
+          className="flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 font-semibold text-white disabled:opacity-60"
         >
-          {loading ? (
-            "Signing in…"
-          ) : (
-            <>
-              Sign In <ArrowRight size={20} weight="bold" aria-hidden="true" />
-            </>
-          )}
+          {passwordBusy
+            ? "Please wait…"
+            : challengeId
+              ? "Verify and sign in"
+              : pendingGoogleCredential
+                ? "Link Google and continue"
+                : "Continue"}
         </Button>
+        {challengeId && (
+          <button
+            type="button"
+            className="w-full text-sm text-slate-600 underline"
+            onClick={() => {
+              setChallengeId("");
+              setCode("");
+              setPasswordError("");
+            }}
+          >
+            Use a different username or email
+          </button>
+        )}
+        {!challengeId && !pendingGoogleCredential && (
+          <Link
+            href="/admin/forgot-password"
+            className="block text-center text-sm font-medium text-blue-700 underline"
+          >
+            Forgot password?
+          </Link>
+        )}
       </form>
-
-      <div className="my-5 flex items-center gap-3 text-sm font-medium text-slate-500">
-        <span className="h-px flex-1 bg-slate-200" />
-        or
-        <span className="h-px flex-1 bg-slate-200" />
-      </div>
-      <Button
-        variant="custom"
-        type="button"
-        onClick={signInWithGoogle}
-        disabled={loading || !token}
-        className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <GoogleMark /> Continue with Google
-      </Button>
-      <p className="mt-3 text-center text-xs leading-5 text-slate-500">
-        Use your authorised school account. Google sign in requires an
-        administrator-enabled account.
-      </p>
+      {!challengeId && googleEnabled && (
+        <>
+          <div className="my-5 flex items-center gap-3 text-sm font-medium text-slate-500">
+            <span className="h-px flex-1 bg-slate-200" />
+            or
+            <span className="h-px flex-1 bg-slate-200" />
+          </div>
+          <Button
+            variant="custom"
+            type="button"
+            onClick={googleSignIn}
+            disabled={googleBusy}
+            className="flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-800 transition hover:bg-slate-50 disabled:opacity-60"
+          >
+            <GoogleMark />{" "}
+            {googleBusy && (
+              <span
+                aria-hidden="true"
+                className="size-4 animate-spin rounded-full border-2 border-slate-300 border-t-orange-600"
+              />
+            )}{" "}
+            {googleBusy ? "Connecting to Google…" : "Continue with Google"}
+          </Button>
+          {googleError && (
+            <p
+              role="alert"
+              aria-live="assertive"
+              className="mt-3 rounded-xl bg-status-danger-bg px-4 py-3 text-sm text-status-danger"
+            >
+              {googleError}
+            </p>
+          )}
+          <p className="mt-3 text-center text-xs leading-5 text-slate-500">
+            Use your authorised school account. Google sign in requires an
+            administrator-enabled account.
+          </p>
+        </>
+      )}
     </div>
   );
 }

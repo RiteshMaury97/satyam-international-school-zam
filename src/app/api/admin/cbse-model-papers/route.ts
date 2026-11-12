@@ -6,10 +6,13 @@ import {
   listModelPapers,
   ModelPaperError,
 } from "@/lib/services/cbseModelPapers";
+import { logActivity } from "@/lib/services/activityLog";
 
 export const runtime = "nodejs";
 
-async function authorized(permission: "academics.modelPapers.view" | "academics.modelPapers.create") {
+async function authorized(
+  permission: "academics.modelPapers.view" | "academics.modelPapers.create",
+) {
   const result = await authorizeAdminPermission(permission);
   return "status" in result
     ? NextResponse.json({ error: result.error }, { status: result.status })
@@ -74,11 +77,30 @@ export async function POST(request: NextRequest) {
         body.rows,
         admin.email || admin.uid,
       );
+      await logActivity({
+        actor: admin,
+        category: "content",
+        action: "record.created",
+        targetType: "cbseModelPapers",
+        targetId: body.classId,
+        summary: "CBSE model papers created in bulk",
+        request,
+        metadata: { count: created },
+      });
       return NextResponse.json({ created }, { status: 201 });
     }
     if (!body || !("data" in body))
       throw new ModelPaperError("Enter the paper details.");
     const id = await createModelPaper(body.data, admin.email || admin.uid);
+    await logActivity({
+      actor: admin,
+      category: "content",
+      action: "record.created",
+      targetType: "cbseModelPaper",
+      targetId: id,
+      summary: "CBSE model paper created",
+      request,
+    });
     return NextResponse.json({ id }, { status: 201 });
   } catch (error) {
     return handle(error);

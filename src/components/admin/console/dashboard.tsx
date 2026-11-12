@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { signOut } from "firebase/auth";
 import Link from "next/link";
-import { getFirebaseAuth } from "@/lib/firebase-client";
 import { FileUpload } from "@/components/shared/form/FileUpload";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Button } from "@/components/shared/ui/Button";
@@ -386,7 +384,6 @@ export function AdminConsole({
 
   async function logout() {
     await fetch("/api/admin/session", { method: "DELETE" });
-    await signOut(getFirebaseAuth()).catch(() => undefined);
     window.location.assign("/admin/login");
   }
 
@@ -523,8 +520,20 @@ export function AdminConsole({
                 </Link>
                 {item.id === "roles" && initialSuperadmin && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                    <Link href="/admin/user-roles" onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">User roles</Link>
-                    <Link href="/admin/add-user" onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">Add administrator</Link>
+                    <Link
+                      href="/admin/user-roles"
+                      onClick={() => setMobileNavOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    >
+                      User roles
+                    </Link>
+                    <Link
+                      href="/admin/add-user"
+                      onClick={() => setMobileNavOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    >
+                      Add administrator
+                    </Link>
                   </div>
                 )}
                 {item.id === "submissions" &&
@@ -1284,7 +1293,9 @@ export function AdminConsole({
                   />
                 </div>
               )}
-            {tab === "roles" && initialSuperadmin && <RoleManagementPanel mode="roles" />}
+            {tab === "roles" && initialSuperadmin && (
+              <RoleManagementPanel mode="roles" />
+            )}
           </main>
         </div>
       </div>

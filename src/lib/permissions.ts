@@ -67,18 +67,69 @@ export const PERMISSIONS = {
     publish: "gallery.publish",
     manage: "gallery.manage",
   },
-  socialPosts: { view: "socialPosts.view", create: "socialPosts.create", edit: "socialPosts.edit", delete: "socialPosts.delete", publish: "socialPosts.publish" },
+  socialPosts: {
+    view: "socialPosts.view",
+    create: "socialPosts.create",
+    edit: "socialPosts.edit",
+    delete: "socialPosts.delete",
+    publish: "socialPosts.publish",
+  },
   staff: { view: "staff.view", manage: "staff.manage" },
   academics: {
     view: "academics.view",
     manage: "academics.manage",
-    teachers: { view: "academics.teachers.view", create: "academics.teachers.create", edit: "academics.teachers.edit", delete: "academics.teachers.delete", manage: "academics.teachers.manage" },
-    subjects: { view: "academics.subjects.view", create: "academics.subjects.create", edit: "academics.subjects.edit", delete: "academics.subjects.delete", manage: "academics.subjects.manage" },
-    classes: { view: "academics.classes.view", create: "academics.classes.create", edit: "academics.classes.edit", delete: "academics.classes.delete", manage: "academics.classes.manage" },
-    timetables: { view: "academics.timetables.view", create: "academics.timetables.create", edit: "academics.timetables.edit", delete: "academics.timetables.delete", manage: "academics.timetables.manage" },
-    cbseCurriculum: { view: "academics.cbseCurriculum.view", create: "academics.cbseCurriculum.create", edit: "academics.cbseCurriculum.edit", delete: "academics.cbseCurriculum.delete", publish: "academics.cbseCurriculum.publish", manage: "academics.cbseCurriculum.manage" },
-    cbseSyllabus: { view: "academics.cbseSyllabus.view", create: "academics.cbseSyllabus.create", edit: "academics.cbseSyllabus.edit", delete: "academics.cbseSyllabus.delete", publish: "academics.cbseSyllabus.publish", manage: "academics.cbseSyllabus.manage" },
-    modelPapers: { view: "academics.modelPapers.view", create: "academics.modelPapers.create", edit: "academics.modelPapers.edit", delete: "academics.modelPapers.delete", publish: "academics.modelPapers.publish", manage: "academics.modelPapers.manage" },
+    teachers: {
+      view: "academics.teachers.view",
+      create: "academics.teachers.create",
+      edit: "academics.teachers.edit",
+      delete: "academics.teachers.delete",
+      manage: "academics.teachers.manage",
+    },
+    subjects: {
+      view: "academics.subjects.view",
+      create: "academics.subjects.create",
+      edit: "academics.subjects.edit",
+      delete: "academics.subjects.delete",
+      manage: "academics.subjects.manage",
+    },
+    classes: {
+      view: "academics.classes.view",
+      create: "academics.classes.create",
+      edit: "academics.classes.edit",
+      delete: "academics.classes.delete",
+      manage: "academics.classes.manage",
+    },
+    timetables: {
+      view: "academics.timetables.view",
+      create: "academics.timetables.create",
+      edit: "academics.timetables.edit",
+      delete: "academics.timetables.delete",
+      manage: "academics.timetables.manage",
+    },
+    cbseCurriculum: {
+      view: "academics.cbseCurriculum.view",
+      create: "academics.cbseCurriculum.create",
+      edit: "academics.cbseCurriculum.edit",
+      delete: "academics.cbseCurriculum.delete",
+      publish: "academics.cbseCurriculum.publish",
+      manage: "academics.cbseCurriculum.manage",
+    },
+    cbseSyllabus: {
+      view: "academics.cbseSyllabus.view",
+      create: "academics.cbseSyllabus.create",
+      edit: "academics.cbseSyllabus.edit",
+      delete: "academics.cbseSyllabus.delete",
+      publish: "academics.cbseSyllabus.publish",
+      manage: "academics.cbseSyllabus.manage",
+    },
+    modelPapers: {
+      view: "academics.modelPapers.view",
+      create: "academics.modelPapers.create",
+      edit: "academics.modelPapers.edit",
+      delete: "academics.modelPapers.delete",
+      publish: "academics.modelPapers.publish",
+      manage: "academics.modelPapers.manage",
+    },
   },
   masterData: { view: "masterData.view", manage: "masterData.manage" },
   disclosure: { view: "disclosure.view", manage: "disclosure.manage" },
@@ -89,6 +140,7 @@ export const PERMISSIONS = {
     broadcast: "notifications.broadcast",
     settings: "notifications.settings",
   },
+  activity: { view: "activity.view", export: "activity.export" },
 } as const;
 
 type PermissionValue<T> = T extends string
@@ -124,13 +176,13 @@ export const PERMISSION_CATALOG: PermissionDefinition[] = ALL_PERMISSIONS.map(
   (id) => {
     const parts = id.split(".");
     const action = parts.pop() || "view";
-    const module = parts.join(".");
+    const moduleName = parts.join(".");
     return {
       id,
-      module,
+      module: moduleName,
       action,
-      label: `${humanize(module)} · ${humanize(action)}`,
-      description: `Allows ${action} access to ${humanize(module)}.`,
+      label: `${humanize(moduleName)} · ${humanize(action)}`,
+      description: `Allows ${action} access to ${humanize(moduleName)}.`,
     };
   },
 );
@@ -165,7 +217,8 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
     permissions: ALL_PERMISSIONS.filter(
       (permission) =>
         !permission.startsWith("roles.") &&
-        !permission.startsWith("notifications.settings"),
+        !permission.startsWith("notifications.settings") &&
+        !permission.startsWith("activity."),
     ),
   },
   principal: {
@@ -241,7 +294,8 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
   },
   content_editor: {
     name: "Content Editor",
-    description: "Manage school notices, gallery, social posts, calendar and CBSE notices.",
+    description:
+      "Manage school notices, gallery, social posts, calendar and CBSE notices.",
     permissions: [
       "overview.view",
       "cbseNotices.view",
@@ -256,7 +310,10 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "calendar.manage",
       "gallery.view",
       "gallery.manage",
-      "socialPosts.view", "socialPosts.create", "socialPosts.edit", "socialPosts.publish",
+      "socialPosts.view",
+      "socialPosts.create",
+      "socialPosts.edit",
+      "socialPosts.publish",
       "uploads.view",
       "uploads.manage",
       "pages.view",
@@ -342,7 +399,9 @@ export const LEGACY_PERMISSION_MAP: Record<string, Permission[]> = {
   ],
   staff: ["staff.view", "staff.manage"],
   academics: [
-    ...ALL_PERMISSIONS.filter((permission) => permission.startsWith("academics.")),
+    ...ALL_PERMISSIONS.filter((permission) =>
+      permission.startsWith("academics."),
+    ),
     "masterData.view",
     "masterData.manage",
   ],
@@ -364,11 +423,17 @@ export function normalizePermissions(values: unknown): Permission[] {
       if (value.endsWith(".manage")) {
         const prefix = value.slice(0, -"manage".length);
         for (const related of ALL_PERMISSIONS) {
-          if (related.startsWith(prefix) && !(value === "notifications.manage" && related === "notifications.settings")) result.add(related);
+          if (
+            related.startsWith(prefix) &&
+            !(
+              value === "notifications.manage" &&
+              related === "notifications.settings"
+            )
+          )
+            result.add(related);
         }
       }
-    }
-    else if (typeof value === "string")
+    } else if (typeof value === "string")
       LEGACY_PERMISSION_MAP[value]?.forEach((permission) =>
         result.add(permission),
       );
@@ -383,9 +448,13 @@ export function resolveEffectivePermissions(
 ): Permission[] {
   const granted = new Set<Permission>();
   for (const rolePermissions of rolePermissionSets) {
-    normalizePermissions(rolePermissions).forEach((permission) => granted.add(permission));
+    normalizePermissions(rolePermissions).forEach((permission) =>
+      granted.add(permission),
+    );
   }
-  normalizePermissions(extraPermissions).forEach((permission) => granted.add(permission));
+  normalizePermissions(extraPermissions).forEach((permission) =>
+    granted.add(permission),
+  );
   const denied = new Set(normalizePermissions(deniedPermissions));
   return [...granted].filter((permission) => !denied.has(permission));
 }

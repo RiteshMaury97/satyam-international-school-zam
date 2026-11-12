@@ -24,6 +24,7 @@ type ManagedRole = {
 
 type ManagedUser = {
   uid: string;
+  username: string;
   email: string;
   displayName: string;
   disabled: boolean;
@@ -49,7 +50,11 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
   const [uid, setUid] = useState("");
   const [newUserRoleIds, setNewUserRoleIds] = useState<string[]>([]);
   const [newUserName, setNewUserName] = useState("");
+  const [newUsername, setNewUsername] = useState("");
   const [newUserEmail, setNewUserEmail] = useState("");
+  const [pendingUsername, setPendingUsername] = useState<Record<string, string>>({});
+  const [pendingEmail, setPendingEmail] = useState<Record<string, string>>({});
+  const [emailVerificationCode, setEmailVerificationCode] = useState<Record<string, string>>({});
   const [createUserRoleIds, setCreateUserRoleIds] = useState<string[]>([]);
   const [pendingRoles, setPendingRoles] = useState<Record<string, string[]>>({});
   const [pendingExtras, setPendingExtras] = useState<Record<string, AdminPermission[]>>({});
@@ -232,7 +237,7 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
   async function createAdministrator(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(""); setNotice("");
-    const parsed = adminUserCreateSchema.safeParse({ displayName: newUserName, email: newUserEmail, roleIds: createUserRoleIds });
+    const parsed = adminUserCreateSchema.safeParse({ username: newUsername, displayName: newUserName, email: newUserEmail, roleIds: createUserRoleIds });
     if (!parsed.success) {
       const nextErrors = zodFieldErrors(parsed.error);
       setFieldErrors(nextErrors);
@@ -244,10 +249,43 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
     setFieldErrors({}); setSaving(true);
     try {
       await api("/api/admin/users", { method: "POST", body: JSON.stringify(parsed.data) });
-      setNewUserName(""); setNewUserEmail(""); setCreateUserRoleIds([]);
+      setNewUserName(""); setNewUsername(""); setNewUserEmail(""); setCreateUserRoleIds([]);
       setNotice("Administrator account created. A password setup invitation was sent by email.");
       await load();
     } catch (cause) { if (cause instanceof ApiRequestError) setFieldErrors(cause.errors); setError(cause instanceof Error ? cause.message : "Administrator account could not be created."); }
+    finally { setSaving(false); }
+  }
+
+  async function saveIdentity(user: ManagedUser) {
+    const username = pendingUsername[user.uid] ?? user.username;
+    const email = pendingEmail[user.uid] ?? user.email;
+    const code = emailVerificationCode[user.uid] ?? "";
+    setError(""); setNotice(""); setSaving(true);
+    try {
+      if (email !== user.email && !code) {
+        await api(`/api/admin/users/${encodeURIComponent(user.uid)}/email-verification`, { method: "POST", body: JSON.stringify({ email }) });
+        setNotice(`Verification code sent to ${email}. Enter it to confirm the email change.`);
+        return;
+      }
+      await api(`/api/admin/users/${encodeURIComponent(user.uid)}`, { method: "PATCH", body: JSON.stringify({ ...(username !== user.username ? { username } : {}), ...(email !== user.email ? { email, emailCode: code } : {}) }) });
+      setNotice("Administrator details updated. Email changes require a new sign in.");
+      setEmailVerificationCode((current) => ({ ...current, [user.uid]: "" }));
+      await load();
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Administrator details could not be updated."); }
+    finally { setSaving(false); }
+  }
+
+  async function sendResetLink(user: ManagedUser) {
+    setSaving(true); setError(""); setNotice("");
+    try { await api(`/api/admin/users/${encodeURIComponent(user.uid)}/reset-password`, { method: "POST" }); setNotice(`Password setup/reset email sent to ${user.email}.`); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Password reset email could not be sent."); }
+    finally { setSaving(false); }
+  }
+
+  async function unlockUser(user: ManagedUser) {
+    setSaving(true); setError(""); setNotice("");
+    try { await api(`/api/admin/users/${encodeURIComponent(user.uid)}/unlock`, { method: "POST" }); setNotice(`${user.username || user.email} was unlocked.`); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : "Account could not be unlocked."); }
     finally { setSaving(false); }
   }
 
@@ -322,6 +360,7 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
 
           <form noValidate onSubmit={saveRole} className="space-y-4">
             <FormErrorSummary errors={Object.entries(fieldErrors).map(([id, message]) => ({ id, label: id, message }))} />
+            <FormField label="Username" htmlFor="username" required error={fieldErrors.username}><input id="username" autoComplete="off" value={newUsername} onChange={(event) => setNewUsername(event.target.value.toLowerCase())} placeholder="name.surname" className={inputClassName} /></FormField>
             <FormField label="Role name" htmlFor="name" required error={fieldErrors.name}><input id="name" value={name} onChange={(event) => setName(event.target.value)} placeholder="For example, Content editor" className={inputClassName} /></FormField>
             <FormField label="Role key" htmlFor="key" required error={fieldErrors.key}><input id="key" value={key} onChange={(event) => setKey(event.target.value)} placeholder="content_editor" className={inputClassName} disabled={Boolean(selectedRole)} /></FormField>
             <FormField label="Description" htmlFor="description" error={fieldErrors.description}><input id="description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Describe what this role is responsible for" className={inputClassName} /></FormField>
@@ -458,6 +497,12 @@ export function RoleManagementPanel({ mode = "all" }: { mode?: "all" | "roles" |
                       </span>
                     ) : null}
                   </div>
+                  {!user.superadmin && <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label className="text-xs font-semibold">Username<input className="mt-1 w-full rounded border p-2" value={pendingUsername[user.uid] ?? user.username} onChange={(event) => setPendingUsername((current) => ({ ...current, [user.uid]: event.target.value.toLowerCase() }))} /></label>
+                    <label className="text-xs font-semibold">Email<input type="email" className="mt-1 w-full rounded border p-2" value={pendingEmail[user.uid] ?? user.email} onChange={(event) => setPendingEmail((current) => ({ ...current, [user.uid]: event.target.value.toLowerCase() }))} /></label>
+                    {(pendingEmail[user.uid] ?? user.email) !== user.email && <label className="text-xs font-semibold">Email verification code<input inputMode="numeric" maxLength={6} className="mt-1 w-full rounded border p-2" value={emailVerificationCode[user.uid] ?? ""} onChange={(event) => setEmailVerificationCode((current) => ({ ...current, [user.uid]: event.target.value.replace(/\D/g, "").slice(0, 6) }))} /></label>}
+                    <div className="flex flex-wrap items-end gap-2"><Button variant="custom" type="button" disabled={saving} onClick={() => void saveIdentity(user)} className="rounded-lg border px-3 py-2 text-xs font-semibold">Save username/email</Button><Button variant="custom" type="button" disabled={saving} onClick={() => void sendResetLink(user)} className="rounded-lg border px-3 py-2 text-xs font-semibold">Send password link</Button><Button variant="custom" type="button" disabled={saving} onClick={() => void unlockUser(user)} className="rounded-lg border px-3 py-2 text-xs font-semibold">Unlock</Button></div>
+                  </div>}
                   {!user.superadmin && (
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <select
