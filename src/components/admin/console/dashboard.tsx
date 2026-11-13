@@ -13,17 +13,14 @@ import {
 } from "./managers";
 import {
   ContactEnquiriesPanel,
-  OverviewPanel,
   SubmissionsPanel,
 } from "./dashboard-panels";
 import {
   api,
   tabs,
-  type DashboardData,
   type Submission,
   type Tab,
 } from "./shared";
-import { RoleManagementPanel } from "./role-management";
 import { CbseNoticesManager } from "./cbse-notices-manager";
 import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
 import { AcademicsManager } from "@/features/academics/components/AcademicsManager";
@@ -39,6 +36,8 @@ import { NotificationCenter } from "@/components/admin/notifications/notificatio
 import { SystemActivity } from "@/components/admin/system-activity";
 import { SecuritySettings } from "@/components/admin/security-settings";
 import { SocialPostsAdmin } from "@/components/admin/social-posts-admin";
+import { RoleAwareOverview } from "@/features/dashboard/components/RoleAwareOverview";
+import { DASHBOARD_WIDGETS } from "@/features/dashboard/registry";
 import Image from "next/image";
 import {
   Bell,
@@ -70,6 +69,8 @@ export function AdminConsole({
   initialTimetableSection,
   initialMasterDataType,
   initialNotificationMode,
+  initialDashboardSections = [],
+  initialRoleLabel = "Administrator",
 }: {
   initialAdminEmail: string;
   initialPermissions: string[];
@@ -86,6 +87,8 @@ export function AdminConsole({
   initialTimetableSection?: "weekly" | "exam";
   initialMasterDataType?: MasterType | "roles";
   initialNotificationMode?: "list" | "preferences" | "settings" | "broadcast";
+  initialDashboardSections?: string[];
+  initialRoleLabel?: string;
 }) {
   const tabPermission: Partial<Record<Tab, string[]>> = {
     academics: [
@@ -143,20 +146,24 @@ export function AdminConsole({
     securitySettings: [],
   };
   const visibleTabs = tabs.filter((item) =>
-    item.id === "roles" || item.id === "securitySettings"
-      ? initialSuperadmin
+    item.id === "overview"
+      ? true
+      : item.id === "roles"
+      ? initialSuperadmin || initialPermissions.some((permission) => ["users.view", "users.manage", "roles.view", "roles.manage", "masterData.roles.manage"].includes(permission))
+      : item.id === "securitySettings"
+        ? initialSuperadmin
       : initialSuperadmin ||
         (tabPermission[item.id]?.some((permission) =>
           initialPermissions.includes(permission),
         ) ??
           false),
   );
+  const dashboardWidgets = DASHBOARD_WIDGETS.filter((widget) => initialDashboardSections.includes(widget.id));
   const [tab, setTab] = useState<Tab>(
     visibleTabs.some((item) => item.id === initialTab)
       ? initialTab
       : (visibleTabs[0]?.id ?? "overview"),
   );
-  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [search, setSearch] = useState("");
   const [sectionSearch, setSectionSearch] = useState("");
@@ -185,23 +192,6 @@ export function AdminConsole({
     securitySettings: Shield,
   };
 
-  const loadDashboard = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const result = await api<DashboardData>("/api/admin/dashboard");
-      setDashboard(result);
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : "Dashboard could not be loaded.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
   const loadSubmissions = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -222,11 +212,6 @@ export function AdminConsole({
       setLoading(false);
     }
   }, [initialSubmissionType, search, status]);
-
-  useEffect(() => {
-    if (initialSuperadmin || initialPermissions.includes("overview.view"))
-      void loadDashboard();
-  }, [initialPermissions, initialSuperadmin, loadDashboard]);
 
   useEffect(() => {
     if (tab === "submissions") void loadSubmissions();
@@ -254,7 +239,6 @@ export function AdminConsole({
         }),
       });
       await loadSubmissions();
-      await loadDashboard();
     } catch (cause) {
       setError(
         cause instanceof Error ? cause.message : "Status could not be updated.",
@@ -269,7 +253,6 @@ export function AdminConsole({
       body: JSON.stringify(values),
     });
     await loadSubmissions();
-    await loadDashboard();
   }
 
   async function addSubmissionNote(row: Submission, note: string) {
@@ -368,53 +351,6 @@ export function AdminConsole({
     window.location.assign("/admin/login");
   }
 
-  const countCards = dashboard
-    ? ([
-        [
-          "Online admission forms",
-          dashboard.byType.admissionEnquiries.total,
-          dashboard.byType.admissionEnquiries.new,
-          dashboard.byType.admissionEnquiries.contacted,
-          dashboard.byType.admissionEnquiries.closed,
-        ],
-        [
-          "Contact enquiries",
-          dashboard.byType.generalEnquiries.total,
-          dashboard.byType.generalEnquiries.new,
-          dashboard.byType.generalEnquiries.contacted,
-          dashboard.byType.generalEnquiries.closed,
-        ],
-        [
-          "Parent complaints",
-          dashboard.byType.parentComplaints.total,
-          dashboard.byType.parentComplaints.new,
-          dashboard.byType.parentComplaints.contacted,
-          dashboard.byType.parentComplaints.closed,
-        ],
-        [
-          "Student complaints",
-          dashboard.byType.studentComplaints.total,
-          dashboard.byType.studentComplaints.new,
-          dashboard.byType.studentComplaints.contacted,
-          dashboard.byType.studentComplaints.closed,
-        ],
-        [
-          "Privacy requests",
-          dashboard.byType.privacyRequests.total,
-          dashboard.byType.privacyRequests.new,
-          dashboard.byType.privacyRequests.contacted,
-          dashboard.byType.privacyRequests.closed,
-        ],
-        [
-          "All submissions",
-          dashboard.counts.total,
-          dashboard.counts.new,
-          dashboard.counts.contacted,
-          dashboard.counts.closed,
-        ],
-      ] as const)
-    : [];
-
   return (
     <div className="min-h-screen bg-[#f7f8fc] lg:flex">
       {mobileNavOpen && (
@@ -500,22 +436,21 @@ export function AdminConsole({
                     </span>
                   )}
                 </Link>
-                {item.id === "roles" && initialSuperadmin && (
+                {item.id === "roles" && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                     <Link
                       href="/admin/users"
                       onClick={() => setMobileNavOpen(false)}
                       className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
                     >
-                      User roles
+                      Users
                     </Link>
-                    <Link
-                      href="/admin/add-user"
-                      onClick={() => setMobileNavOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
-                    >
-                      Add administrator
-                    </Link>
+                    <Link href="/admin/roles" onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">Roles &amp; permissions</Link>
+                  </div>
+                )}
+                {item.id === "overview" && dashboardWidgets.length > 0 && (
+                  <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                    {dashboardWidgets.map((widget) => <Link key={widget.id} href={`/admin/dashboard/${widget.id}`} onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">{widget.title}</Link>)}
                   </div>
                 )}
                 {item.id === "submissions" &&
@@ -860,21 +795,7 @@ export function AdminConsole({
             )}
 
             {tab === "overview" &&
-              (initialSuperadmin ||
-                initialPermissions.includes("overview.view")) && (
-                <OverviewPanel
-                  dashboard={dashboard}
-                  loading={loading}
-                  countCards={countCards}
-                  canViewSubmissions={
-                    initialSuperadmin ||
-                    initialPermissions.some((permission) =>
-                      permission.startsWith("submissions."),
-                    )
-                  }
-                  onViewAll={() => setTab("submissions")}
-                />
-              )}
+              <RoleAwareOverview email={initialAdminEmail} superadmin={initialSuperadmin} permissions={initialPermissions} roleLabel={initialRoleLabel} />}
 
             {tab === "notifications" &&
               (initialSuperadmin ||

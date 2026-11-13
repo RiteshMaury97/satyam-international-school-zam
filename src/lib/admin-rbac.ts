@@ -181,10 +181,12 @@ export async function getAdminAccess(session: AdminSession): Promise<{
       resolveEffectivePermissions(
         roles.map((role, index) => {
           if (roleIds[index] !== "admin" || !role) return role?.permissions;
-          return [...new Set([
-            ...normalizePermissions(role.permissions),
-            ...SYSTEM_ROLE_DEFAULTS.admin.permissions,
-          ])];
+          return [
+            ...new Set([
+              ...normalizePermissions(role.permissions),
+              ...SYSTEM_ROLE_DEFAULTS.admin.permissions,
+            ]),
+          ];
         }),
         userData.extraPermissions,
         userData.deniedPermissions,
@@ -209,8 +211,6 @@ export async function hasAdminPermission(
   session: AdminSession,
   permission: AdminPermission | LegacyAdminPermission,
 ): Promise<boolean> {
-  if (typeof permission === "string" && permission.startsWith("activity."))
-    return session.superadmin;
   const permissions = await getAdminPermissions(session);
   if (isPermission(permission)) return permissions.includes(permission);
   const required = LEGACY_PERMISSION_MAP[permission];

@@ -50,8 +50,10 @@ type RoleData = { roles: ManagedRole[]; users: ManagedUser[] };
 
 export function RoleManagementPanel({
   mode = "all",
+  canManage = true,
 }: {
   mode?: "all" | "roles" | "users";
+  canManage?: boolean;
 }) {
   const [roles, setRoles] = useState<ManagedRole[]>([]);
   const [users, setUsers] = useState<ManagedUser[]>([]);
@@ -61,6 +63,7 @@ export function RoleManagementPanel({
   const [description, setDescription] = useState("");
   const [permissions, setPermissions] = useState<AdminPermission[]>([]);
   const [restrictAssignedCreated, setRestrictAssignedCreated] = useState(false);
+  const [originalRoleSnapshot, setOriginalRoleSnapshot] = useState(JSON.stringify({ name: "", key: "", description: "", permissions: [], restrictAssignedCreated: false }));
   const [permissionSearch, setPermissionSearch] = useState("");
   const [uid, setUid] = useState("");
   const [newUserRoleIds, setNewUserRoleIds] = useState<string[]>([]);
@@ -118,6 +121,14 @@ export function RoleManagementPanel({
         ),
       ),
   );
+  const currentRoleSnapshot = JSON.stringify({ name, key, description, permissions, restrictAssignedCreated });
+
+  useEffect(() => {
+    if (mode !== "roles" || currentRoleSnapshot === originalRoleSnapshot) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [currentRoleSnapshot, mode, originalRoleSnapshot]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -125,28 +136,29 @@ export function RoleManagementPanel({
     try {
       const result = await api<RoleData>(mode === "roles" ? "/api/admin/roles?definitions=1" : "/api/admin/roles");
       const options = mode === "roles" ? { designations: [], teachers: [] } : await api<{ designations: { id: string; name: string }[]; teachers: { id: string; name: string }[] }>("/api/admin/users?options=1");
+      const resultUsers = result.users ?? [];
       setRoles(result.roles);
-      setUsers(result.users);
+      setUsers(resultUsers);
       setDesignations(options.designations ?? []);
       setTeacherOptions(options.teachers ?? []);
       setPendingRoles(
         Object.fromEntries(
-          result.users.map((user) => [user.uid, user.roleIds ?? []]),
+          resultUsers.map((user) => [user.uid, user.roleIds ?? []]),
         ),
       );
       setPendingExtras(
         Object.fromEntries(
-          result.users.map((user) => [user.uid, user.extraPermissions ?? []]),
+          resultUsers.map((user) => [user.uid, user.extraPermissions ?? []]),
         ),
       );
       setPendingDenied(
         Object.fromEntries(
-          result.users.map((user) => [user.uid, user.deniedPermissions ?? []]),
+          resultUsers.map((user) => [user.uid, user.deniedPermissions ?? []]),
         ),
       );
       setPendingActive(
         Object.fromEntries(
-          result.users.map((user) => [user.uid, user.isActive !== false]),
+          resultUsers.map((user) => [user.uid, user.isActive !== false]),
         ),
       );
     } catch (cause) {
@@ -188,6 +200,7 @@ export function RoleManagementPanel({
     setDescription("");
     setPermissions([]);
     setRestrictAssignedCreated(false);
+    setOriginalRoleSnapshot(JSON.stringify({ name: "", key: "", description: "", permissions: [], restrictAssignedCreated: false }));
     setPermissionSearch("");
     setError("");
     setNotice("");
@@ -202,8 +215,22 @@ export function RoleManagementPanel({
     setDescription(role.description);
     setPermissions(role.permissions);
     setRestrictAssignedCreated(role.restrictAssignedCreated === true);
+    setOriginalRoleSnapshot(JSON.stringify({ name: role.name, key: role.key, description: role.description, permissions: role.permissions, restrictAssignedCreated: role.restrictAssignedCreated === true }));
     setError("");
     setNotice("");
+  }
+
+  function duplicateRole(role: ManagedRole) {
+    setSelectedId("");
+    setName(`${role.name} Copy`);
+    setKey(`${role.key}_copy`);
+    setDescription(role.description);
+    setPermissions([...role.permissions]);
+    setRestrictAssignedCreated(role.restrictAssignedCreated === true);
+    setOriginalRoleSnapshot(JSON.stringify({ name: "", key: "", description: "", permissions: [], restrictAssignedCreated: false }));
+    setError("");
+    setNotice("");
+    setShowRoleList(false);
   }
 
   function togglePermission(permission: AdminPermission) {
@@ -531,27 +558,27 @@ export function RoleManagementPanel({
             <span className="mt-1 h-14 w-1.5 rounded-full bg-orange-600" />
             <div>
               <h1 className="text-2xl font-extrabold tracking-tight text-[#111b3b]">
-                User Roles Management
+                Roles &amp; Permissions
               </h1>
               <p className="mt-1 text-sm text-slate-600">
                 Create, edit and manage user roles to control access and permissions across the school system.
               </p>
             </div>
           </div>
-          <Button
+          {canManage && <Button
             variant="custom"
             type="button"
             onClick={resetRoleForm}
             className="rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-orange-700"
           >
             + Add New Role
-          </Button>
+          </Button>}
         </header>
       )}
       <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4 text-sm leading-6 text-orange-950">
         {mode === "users"
           ? "Create an administrator account and send a secure password setup invitation, or assign roles to an existing Firebase account."
-          : "Superadmins can create roles and assign powers. A role can manage only the sections selected below. Superadmin access cannot be granted from this screen. Existing administrators without a role keep legacy full access until assigned a role."}
+          : "Manage role definitions and access. A role can manage only the sections selected below. Superadmin access cannot be granted from this screen."}
       </div>
       {error && (
         <p
@@ -573,7 +600,8 @@ export function RoleManagementPanel({
       <div
         className={`grid items-start gap-6 ${mode === "all" ? "xl:grid-cols-[minmax(0,1fr)_minmax(340px,.8fr)]" : "xl:grid-cols-1"}`}
       >
-        {mode !== "users" && (
+        {mode === "roles" && !canManage && <section className="space-y-2 rounded-2xl border border-slate-200 bg-white p-4"><h2 className="text-lg font-bold">Role definitions</h2>{roles.map((role) => <article key={role.id} className="rounded-lg border p-3"><strong>{role.name}</strong><p className="mb-1 text-sm text-slate-600">{role.description || "No description"}</p><p className="mb-0 text-xs text-slate-500">{role.permissions.length} permissions</p></article>)}</section>}
+        {mode !== "users" && (mode !== "roles" || canManage) && (
           <section className={`space-y-5 rounded-2xl border border-orange-200 bg-white p-4 sm:p-5 ${mode === "roles" ? "xl:col-span-1" : ""}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -597,9 +625,9 @@ export function RoleManagementPanel({
             {showRoleList && roles.length > 0 && (
               <div className="flex flex-wrap gap-2 rounded-xl border border-orange-100 bg-orange-50/40 p-3">
                 {roles.map((role) => (
+                  <div key={role.id} className="flex items-center gap-1">
                   <Button
                     variant="custom"
-                    key={role.id}
                     type="button"
                     onClick={() => editRole(role)}
                     aria-pressed={selectedId === role.id}
@@ -608,6 +636,8 @@ export function RoleManagementPanel({
                     {role.name}
                     {role.isSystem ? " (built in)" : ""}
                   </Button>
+                  {role.key !== "super_admin" && <Button variant="custom" type="button" onClick={() => duplicateRole(role)} className="rounded-full border border-slate-200 px-2 py-1.5 text-xs font-semibold text-slate-600" aria-label={`Duplicate ${role.name}`}>Duplicate</Button>}
+                  </div>
                 ))}
               </div>
             )}

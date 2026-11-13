@@ -4,7 +4,7 @@ import {
   getFirebaseAdminAuth,
   getFirebaseAdminFirestore,
 } from "@/lib/firebase-admin";
-import { authorizeAnyAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
+import { authorizeAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { adminRoleAssignmentSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
@@ -14,7 +14,7 @@ import { canGrantGlobalScopePermissions } from "@/lib/permissions";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const authorization = await authorizeAnyAdminPermission(["roles.assign", "users.manage"]);
+  const authorization = await authorizeAdminPermission("roles.assign");
   if ("status" in authorization)
     return NextResponse.json(
       { error: authorization.error },
@@ -47,7 +47,10 @@ export async function POST(request: NextRequest) {
     const auth = getFirebaseAdminAuth();
     const db = getFirebaseAdminFirestore();
     const user = await auth.getUser(uid);
-    if (user.customClaims?.superadmin === true && !authorization.admin.superadmin)
+    if (
+      user.customClaims?.superadmin === true &&
+      !authorization.admin.superadmin
+    )
       return NextResponse.json(
         {
           error:
@@ -74,8 +77,16 @@ export async function POST(request: NextRequest) {
     );
     if (!authorization.admin.superadmin) {
       for (const permission of [...rolePermissions, ...extraPermissions]) {
-        if (!(await hasAdminPermission(authorization.admin, permission as never)))
-          return NextResponse.json({ error: "You cannot assign permissions that your own role does not include." }, { status: 403 });
+        if (
+          !(await hasAdminPermission(authorization.admin, permission as never))
+        )
+          return NextResponse.json(
+            {
+              error:
+                "You cannot assign permissions that your own role does not include.",
+            },
+            { status: 403 },
+          );
       }
     }
     if (
@@ -103,7 +114,10 @@ export async function POST(request: NextRequest) {
     const beforeSnapshot = await userRef.get();
     const before = beforeSnapshot.data() ?? {};
     if (!beforeSnapshot.exists)
-      return NextResponse.json({ error: "User profile not found." }, { status: 404 });
+      return NextResponse.json(
+        { error: "User profile not found." },
+        { status: 404 },
+      );
     const profile = {
       email: user.email ?? "",
       displayName: user.displayName ?? "",
@@ -135,8 +149,12 @@ export async function POST(request: NextRequest) {
       await auth.updateUser(uid, { disabled: !isActive });
     } catch (error) {
       await userRef.set(before, { merge: false }).catch(() => undefined);
-      await auth.setCustomUserClaims(uid, previousClaims).catch(() => undefined);
-      await auth.updateUser(uid, { disabled: previouslyDisabled }).catch(() => undefined);
+      await auth
+        .setCustomUserClaims(uid, previousClaims)
+        .catch(() => undefined);
+      await auth
+        .updateUser(uid, { disabled: previouslyDisabled })
+        .catch(() => undefined);
       throw error;
     }
     if (

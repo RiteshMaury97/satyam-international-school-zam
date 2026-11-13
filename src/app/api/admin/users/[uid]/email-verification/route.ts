@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
-import { authorizeSuperadmin } from "@/lib/admin-rbac";
+import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { hashOtp } from "@/lib/auth/security-core";
 import { sendSecurityCode } from "@/lib/auth/mailer";
@@ -14,7 +14,7 @@ export async function POST(
   request: NextRequest,
   context: { params: Promise<{ uid: string }> },
 ) {
-  const auth = await authorizeSuperadmin();
+  const auth = await authorizeAdminPermission("users.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { uid } = await context.params;

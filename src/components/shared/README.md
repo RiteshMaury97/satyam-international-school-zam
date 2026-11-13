@@ -13,6 +13,7 @@ shared/
 |-- form/
 |   |-- FieldError/
 |   |-- FileUpload/
+|   |-- DateRangePicker/
 |   |-- FilterBar/
 |   |-- FilterSelect/
 |   |-- FormField/
@@ -22,6 +23,7 @@ shared/
 |   `-- Breadcrumb/
 `-- ui/
     |-- DataTable/      # Responsive tables with loading, sorting, selection and row actions
+    |-- ChartCard/      # Shared chart title, period, loading, empty and error states
     |-- Badge/
     |-- Button/
     |-- Dialog/
@@ -31,6 +33,7 @@ shared/
     |-- PrintButton/
     |-- Skeleton/
     |-- StatCard/
+    |-- SectionNav/     # Responsive navigation among related dashboard sections
     `-- StatusBadge/
 ```
 
@@ -43,6 +46,7 @@ shared/
 | `FileUpload`            | `folder`, `accept?`, `maxBytes?`, `compact?`, `onUploaded`; signed upload control with progress and errors.                                                                                                                   |
 | `FilterBar`             | `children`, optional `className`; layout wrapper for search and filters.                                                                                                                                                      |
 | `FilterSelect`          | `label`, `value`, `options`, `onChange`; optional `className`, `icon`, `srOnly`, `allLabel`.                                                                                                                                  |
+| `DateRangePicker`       | `value: { range, from, to }`, `onChange`; presets for 7, 30, 90 days and custom dates.                                                                                                                                           |
 | `FormField`             | `label`, `htmlFor`, `children`; optional `error`, `required`, `labelClassName`, `className`. Exports `controlClassName` and `inputClassName` for consistent controls.                                                         |
 | `FormSection`           | `title`, `children`; optional `icon`, `className`, `headingClassName`; form section heading and grouping.                                                                                                                     |
 | `SearchInput`           | `value`, `onChange`, `label`; optional `placeholder`, `className`, `icon`, `visibleLabel`, `onKeyDown`, `debounceMs` (defaults to 300 ms).                                                                                         |
@@ -56,7 +60,9 @@ shared/
 | `Pagination`            | `page`, `pageCount`, `onPageChange`, `ariaLabel`; optional `className`; numbered page navigation.                                                                                                                             |
 | `PrintButton`           | No props; triggers browser printing.                                                                                                                                                                                          |
 | `Skeleton`              | Optional `className`; presentational loading placeholder. `LoadingRows` accepts optional `rows` (default 4).                                                                                                                  |
-| `StatCard`              | `label`, `value`, `icon`; optional `tone`; summary metric card.                                                                                                                                                               |
+| `StatCard`              | `label`, `value`, `icon`; optional `tone`, `trend`; summary metric card with previous-period comparison.                                                                                                                     |
 | `StatusBadge`           | `tone`, `children`; status-specific wrapper around `Badge`.                                                                                                                                                                   |
 
 Import components from their feature folder's `index.ts` barrel, for example `@/components/shared/ui/Button`.
+
+Dashboard additions: `DateRangePicker` supports 7, 30, and 90 day presets plus custom dates; `ChartCard` provides a title, period label, loading, error, and empty states; `SectionNav` links only to the authorized report sections. `StatCard` accepts `trend` for previous-period comparison.

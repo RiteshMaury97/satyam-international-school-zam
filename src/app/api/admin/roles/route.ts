@@ -106,12 +106,12 @@ async function listAccounts(): Promise<AccountRow[]> {
         : [];
       const access = await getAdminAccess({
         uid: profileDoc.id,
-        email: user.email,
+        email: user?.email ?? String(profile.email ?? ""),
         superadmin: false,
         roleId: null,
       });
       return {
-        uid: user.uid,
+        uid: profileDoc.id,
         username: String(profile.username ?? ""),
         email: user?.email ?? String(profile.email ?? ""),
         displayName: user?.displayName ?? String(profile.displayName ?? profile.fullName ?? ""),
@@ -170,18 +170,6 @@ async function readRoles(accounts: AccountRow[]): Promise<RoleRecord[]> {
   });
 }
 
-async function authorize(permission: Permission) {
-  const result = await authorizeAdminPermission(permission);
-  if ("status" in result)
-    return {
-      response: NextResponse.json(
-        { error: result.error },
-        { status: result.status },
-      ),
-    };
-  return { admin: result.admin };
-}
-
 async function authorizeAny(permissions: readonly Permission[]) {
   const result = await authorizeAnyAdminPermission(permissions);
   if ("status" in result)
@@ -203,7 +191,7 @@ export async function GET(request: NextRequest) {
   const definitionsOnly =
     request.nextUrl.searchParams.get("definitions") === "1";
   const auth = definitionsOnly
-    ? await authorizeAnyAdminPermission(["roles.view", "roles.manage", "masterData.roles.manage"])
+    ? await authorizeAny(["roles.view", "roles.manage", "masterData.roles.manage"])
     : await authorizeAdminPermission("users.manage");
   if ("response" in auth) return auth.response;
   try {
@@ -232,7 +220,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await authorizeAnyAdminPermission(["roles.manage", "masterData.roles.manage"]);
+  const auth = await authorizeAny(["roles.manage", "masterData.roles.manage"]);
   if ("response" in auth) return auth.response;
   const parsed = roleCreateSchema.safeParse(
     await request.json().catch(() => null),
@@ -311,7 +299,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const auth = await authorizeAnyAdminPermission(["roles.manage", "masterData.roles.manage"]);
+  const auth = await authorizeAny(["roles.manage", "masterData.roles.manage"]);
   if ("response" in auth) return auth.response;
   const parsed = roleUpdateSchema.safeParse(
     await request.json().catch(() => null),
@@ -457,7 +445,7 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const auth = await authorizeAnyAdminPermission(["roles.manage", "masterData.roles.manage"]);
+  const auth = await authorizeAny(["roles.manage", "masterData.roles.manage"]);
   if ("response" in auth) return auth.response;
   const parsed = roleIdSchema.safeParse({
     id: request.nextUrl.searchParams.get("id"),

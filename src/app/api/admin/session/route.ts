@@ -88,10 +88,27 @@ export async function GET() {
       },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    const code =
+      typeof error === "object" && error !== null && "code" in error
+        ? String(error.code)
+        : "";
+    if (
+      [
+        "auth/invalid-session-cookie",
+        "auth/session-cookie-expired",
+        "auth/session-cookie-revoked",
+        "auth/user-disabled",
+      ].includes(code)
+    )
+      return NextResponse.json(
+        { error: "Your session has expired." },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    console.error("Admin session status check failed:", error);
     return NextResponse.json(
-      { error: "Your session has expired." },
-      { status: 401 },
+      { error: "Session status is temporarily unavailable." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 }

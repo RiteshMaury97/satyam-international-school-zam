@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { authorizeSuperadmin } from "@/lib/admin-rbac";
+import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import {
   getFirebaseAdminAuth,
   getFirebaseAdminFirestore,
@@ -12,7 +12,7 @@ export async function POST(
   _request: Request,
   context: { params: Promise<{ uid: string }> },
 ) {
-  const auth = await authorizeSuperadmin();
+  const auth = await authorizeAdminPermission("users.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { uid } = await context.params;

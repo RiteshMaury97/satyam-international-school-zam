@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
-import { authorizeSuperadmin } from "@/lib/admin-rbac";
+import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { logActivity } from "@/lib/services/activityLog";
 export const runtime = "nodejs";
@@ -8,7 +8,7 @@ export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ uid: string }> },
 ) {
-  const auth = await authorizeSuperadmin();
+  const auth = await authorizeAdminPermission("users.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { uid } = await context.params;
@@ -24,7 +24,7 @@ export async function DELETE(
   request: NextRequest,
   context: { params: Promise<{ uid: string }> },
 ) {
-  const auth = await authorizeSuperadmin();
+  const auth = await authorizeAdminPermission("users.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { uid } = await context.params;

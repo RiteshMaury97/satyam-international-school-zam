@@ -5,6 +5,7 @@ type StatCardProps = {
   value: number;
   icon: ReactNode;
   tone: "orange" | "blue" | "amber" | "green";
+  trend?: number;
 };
 
 const tones: Record<StatCardProps["tone"], string> = {
@@ -14,7 +15,7 @@ const tones: Record<StatCardProps["tone"], string> = {
   green: "bg-emerald-50 text-emerald-700",
 };
 
-export function StatCard({ label, value, icon, tone }: StatCardProps) {
+export function StatCard({ label, value, icon, tone, trend }: StatCardProps) {
   return (
     <div
       className={`flex min-h-[76px] items-center gap-4 rounded-2xl px-4 py-3 ${tones[tone]}`}
@@ -27,6 +28,14 @@ export function StatCard({ label, value, icon, tone }: StatCardProps) {
           {value}
         </strong>
         <span className="text-sm font-medium text-[#111b46]">{label}</span>
+        {trend !== undefined && (
+          <span
+            className={`mt-1 block text-xs font-semibold ${trend >= 0 ? "text-emerald-700" : "text-red-700"}`}
+          >
+            {trend >= 0 ? "+" : "−"}
+            {Math.abs(trend).toLocaleString()} vs previous period
+          </span>
+        )}
       </div>
     </div>
   );

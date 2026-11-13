@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
-import { authorizeSuperadmin } from "@/lib/admin-rbac";
+import {
+  authorizeAdminPermission,
+  authorizeSuperadmin,
+} from "@/lib/admin-rbac";
 import {
   getFirebaseAdminAuth,
   getFirebaseAdminFirestore,
@@ -31,7 +34,7 @@ export async function PATCH(
   request: NextRequest,
   context: { params: Promise<{ uid: string }> },
 ) {
-  const auth = await authorizeSuperadmin();
+  const auth = await authorizeAdminPermission("users.manage");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   const { uid } = await context.params;
@@ -55,17 +58,38 @@ export async function PATCH(
     );
   const nextEmail = parsed.data.email;
   const previousUsername = String(before.username ?? "");
-  const nextUsername = parsed.data.username ? normalizeUsername(parsed.data.username) : "";
-  const usernameChanged = Boolean(nextUsername && nextUsername !== normalizeUsername(previousUsername));
+  const nextUsername = parsed.data.username
+    ? normalizeUsername(parsed.data.username)
+    : "";
+  const usernameChanged = Boolean(
+    nextUsername && nextUsername !== normalizeUsername(previousUsername),
+  );
   if (usernameChanged) {
     const usernameValidation = usernameSchema.safeParse(nextUsername);
     if (!usernameValidation.success)
-      return NextResponse.json({ ok: false, message: "Choose a valid username.", errors: { username: usernameValidation.error.issues[0]?.message ?? "Choose a valid username." } }, { status: 400 });
+      return NextResponse.json(
+        {
+          ok: false,
+          message: "Choose a valid username.",
+          errors: {
+            username:
+              usernameValidation.error.issues[0]?.message ??
+              "Choose a valid username.",
+          },
+        },
+        { status: 400 },
+      );
   }
-  if (nextUsername && nextUsername === normalizeUsername(previousUsername)) parsed.data.username = previousUsername;
+  if (nextUsername && nextUsername === normalizeUsername(previousUsername))
+    parsed.data.username = previousUsername;
   else if (nextUsername) parsed.data.username = nextUsername;
   if (nextUsername && !usernameChanged && !nextEmail)
-    return NextResponse.json({ updated: true, username: previousUsername, emailChanged: false, sessionsRevoked: false });
+    return NextResponse.json({
+      updated: true,
+      username: previousUsername,
+      emailChanged: false,
+      sessionsRevoked: false,
+    });
   if (nextEmail) {
     const ref = db.collection("emailChangeChallenges").doc(uid);
     const accepted = await db.runTransaction(async (transaction) => {
@@ -249,6 +273,105 @@ export async function PATCH(
     );
     return NextResponse.json(
       { error: "Administrator details could not be updated." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(
+  _request: NextRequest,
+  context: { params: Promise<{ uid: string }> },
+) {
+  const authorization = await authorizeSuperadmin();
+  if ("status" in authorization)
+    return NextResponse.json(
+      { error: authorization.error },
+      { status: authorization.status },
+    );
+  const { uid } = await context.params;
+  if (uid === authorization.admin.uid)
+    return NextResponse.json(
+      { error: "You cannot permanently delete your own account." },
+      { status: 409 },
+    );
+  const db = getFirebaseAdminFirestore();
+  const auth = getFirebaseAdminAuth();
+  try {
+    const [user, profileSnapshot] = await Promise.all([
+      auth.getUser(uid),
+      db.collection("users").doc(uid).get(),
+    ]);
+    if (!profileSnapshot.exists)
+      return NextResponse.json(
+        { error: "User profile not found." },
+        { status: 404 },
+      );
+    if (user.customClaims?.superadmin === true)
+      return NextResponse.json(
+        {
+          error:
+            "Remove superadmin access before permanently deleting this account.",
+        },
+        { status: 409 },
+      );
+    const profile = profileSnapshot.data() ?? {};
+    await auditAdminAction(authorization.admin, "user.deleted", uid, {
+      email: user.email ?? "",
+      username: String(profile.username ?? ""),
+      accountType: String(profile.accountType ?? ""),
+    });
+    await auth.deleteUser(uid);
+    const keys = [
+      ...(user.email
+        ? [{ collection: "userEmails", key: normalizeEmail(user.email) }]
+        : []),
+      ...(profile.username
+        ? [
+            {
+              collection: "usernames",
+              key: normalizeUsername(String(profile.username)),
+            },
+          ]
+        : []),
+      ...(profile.employeeId
+        ? [
+            {
+              collection: "employeeIds",
+              key: String(profile.employeeId).trim().toLowerCase(),
+            },
+          ]
+        : []),
+    ];
+    await db.runTransaction(async (transaction) => {
+      const profileRef = db.collection("users").doc(uid);
+      const mappingRefs = keys.map(({ collection, key }) =>
+        db.collection(collection).doc(key),
+      );
+      const [currentProfile, ...mappings] = await Promise.all([
+        transaction.get(profileRef),
+        ...mappingRefs.map((ref) => transaction.get(ref)),
+      ]);
+      if (currentProfile.exists) transaction.delete(profileRef);
+      mappings.forEach((mapping, index) => {
+        if (mapping.data()?.uid === uid) transaction.delete(mappingRefs[index]);
+      });
+    });
+    const sessions = await db
+      .collection("adminSessions")
+      .where("uid", "==", uid)
+      .get();
+    for (let offset = 0; offset < sessions.docs.length; offset += 450) {
+      const batch = db.batch();
+      sessions.docs
+        .slice(offset, offset + 450)
+        .forEach((session) => batch.delete(session.ref));
+      await batch.commit();
+    }
+    return NextResponse.json({ deleted: true });
+  } catch (error) {
+    console.error("User account could not be deleted:", error);
+    return NextResponse.json(
+      { error: "The account could not be permanently deleted." },
       { status: 500 },
     );
   }

@@ -1,0 +1,66 @@
+import { z } from "zod";
+
+export const analyticsQuerySchema = z
+  .object({
+    range: z.enum(["7d", "30d", "90d", "custom"]).default("30d"),
+    from: z.string().date().optional(),
+    to: z.string().date().optional(),
+    status: z
+      .enum([
+        "all",
+        "new",
+        "contacted",
+        "shortlisted",
+        "admitted",
+        "rejected",
+        "escalated",
+        "resolved",
+        "open",
+        "draft",
+        "published",
+        "closed",
+        "active",
+        "inactive",
+        "suspended",
+      ])
+      .default("all"),
+    page: z.coerce.number().int().min(1).max(4).default(1),
+  })
+  .strict()
+  .superRefine((value, context) => {
+    if (value.range === "custom" && (!value.from || !value.to)) {
+      context.addIssue({
+        code: "custom",
+        message: "Choose both custom dates.",
+        path: ["from"],
+      });
+    }
+    if (value.from && value.to && value.from > value.to) {
+      context.addIssue({
+        code: "custom",
+        message: "Start date must be before end date.",
+        path: ["from"],
+      });
+    }
+  });
+
+export type AnalyticsQuery = z.infer<typeof analyticsQuerySchema>;
+
+export function resolveDateWindow(query: AnalyticsQuery, now = new Date()) {
+  const end =
+    query.range === "custom" && query.to
+      ? new Date(`${query.to}T23:59:59.999Z`)
+      : now;
+  const start =
+    query.range === "custom" && query.from
+      ? new Date(`${query.from}T00:00:00.000Z`)
+      : new Date(end.getTime() - Number(query.range.slice(0, -1)) * 86_400_000);
+  const duration = Math.max(86_400_000, end.getTime() - start.getTime() + 1);
+  return {
+    start,
+    end,
+    previousStart: new Date(start.getTime() - duration),
+    previousEnd: new Date(start.getTime() - 1),
+    duration,
+  };
+}

@@ -31,6 +31,7 @@ export default async function AdminAcademicModulePage({
   params: Promise<{ section: string; module: string }>;
 }) {
   const { section, module } = await params;
+  if (section === "master-data" && module === "roles") redirect("/admin/roles");
   const academicSection = academicSections.find((value) => value === module);
   const masterDataType =
     masterDataTypes[module as keyof typeof masterDataTypes];
@@ -45,17 +46,36 @@ export default async function AdminAcademicModulePage({
   if (!admin) redirect("/admin/session-expired");
   const access = await getAdminAccess(admin);
   const modulePermission: Record<string, string> = {
-    teachers: "academics.teachers.", classes: "academics.classes.",
-    timetables: "academics.timetables.", curriculum: "academics.cbseCurriculum.",
-    syllabus: "academics.cbseSyllabus.", "cbse-model-papers": "academics.modelPapers.",
+    teachers: "academics.teachers.",
+    classes: "academics.classes.",
+    timetables: "academics.timetables.",
+    curriculum: "academics.cbseCurriculum.",
+    syllabus: "academics.cbseSyllabus.",
+    "cbse-model-papers": "academics.modelPapers.",
   };
-  const allowed = section === "academics"
-    ? access.permissions.some((permission) => permission === "academics.view" || permission === "academics.manage" || permission.startsWith(modulePermission[module] ?? "academics.__none__."))
-    : module === "roles"
-      ? access.superadmin || access.permissions.some((permission) => ["roles.view", "roles.manage", "masterData.roles.manage"].includes(permission))
-      : access.permissions.some((permission) => permission === "masterData.view" || permission === "masterData.manage");
-  if (!access.superadmin && !allowed)
-    redirect("/403");
+  const allowed =
+    section === "academics"
+      ? access.permissions.some(
+          (permission) =>
+            permission === "academics.view" ||
+            permission === "academics.manage" ||
+            permission.startsWith(
+              modulePermission[module] ?? "academics.__none__.",
+            ),
+        )
+      : module === "roles"
+        ? access.superadmin ||
+          access.permissions.some((permission) =>
+            ["roles.view", "roles.manage", "masterData.roles.manage"].includes(
+              permission,
+            ),
+          )
+        : access.permissions.some(
+            (permission) =>
+              permission === "masterData.view" ||
+              permission === "masterData.manage",
+          );
+  if (!access.superadmin && !allowed) redirect("/403");
 
   return (
     <AdminConsole

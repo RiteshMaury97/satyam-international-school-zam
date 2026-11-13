@@ -6,17 +6,24 @@ export function SessionTimeoutGuard() {
   const [now, setNow] = useState(Date.now());
   const [working, setWorking] = useState(false);
   const refresh = useCallback(async () => {
-    const response = await fetch("/api/admin/session", { cache: "no-store" });
-    if (!response.ok) {
-      window.location.assign("/admin/session-expired");
-      return;
+    try {
+      const response = await fetch("/api/admin/session", { cache: "no-store" });
+      // A temporary dev-server restart, network interruption, or backend
+      // failure is not proof that the administrator's session has expired.
+      if (response.status === 401 || response.status === 403) {
+        window.location.assign("/admin/session-expired");
+        return;
+      }
+      if (!response.ok) return;
+      const result = (await response.json()) as {
+        idleExpiresAt: number;
+        warningMs: number;
+      };
+      setExpiresAt(result.idleExpiresAt);
+      setWarningMs(result.warningMs);
+    } catch {
+      // Keep the current session UI and retry on the next poll.
     }
-    const result = (await response.json()) as {
-      idleExpiresAt: number;
-      warningMs: number;
-    };
-    setExpiresAt(result.idleExpiresAt);
-    setWarningMs(result.warningMs);
   }, []);
   useEffect(() => {
     void refresh();
@@ -29,14 +36,20 @@ export function SessionTimeoutGuard() {
   }, [refresh]);
   async function staySignedIn() {
     setWorking(true);
-    const response = await fetch("/api/admin/session", { method: "POST" });
-    if (!response.ok) {
-      window.location.assign("/admin/session-expired");
-      return;
+    try {
+      const response = await fetch("/api/admin/session", { method: "POST" });
+      if (response.status === 401 || response.status === 403) {
+        window.location.assign("/admin/session-expired");
+        return;
+      }
+      if (!response.ok) return;
+      const result = (await response.json()) as { idleExpiresAt: number };
+      setExpiresAt(result.idleExpiresAt);
+    } catch {
+      // Allow a later attempt if the keep-alive request was interrupted.
+    } finally {
+      setWorking(false);
     }
-    const result = (await response.json()) as { idleExpiresAt: number };
-    setExpiresAt(result.idleExpiresAt);
-    setWorking(false);
   }
   async function signOut() {
     await fetch("/api/admin/session", { method: "DELETE" });

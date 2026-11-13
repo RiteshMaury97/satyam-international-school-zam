@@ -254,7 +254,12 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
         !permission.startsWith("notifications.settings") &&
         !permission.startsWith("activity.") &&
         permission !== "workspace.manageAll",
-    ).concat(["masterData.roles.manage", "users.view", "users.manage"]),
+    ).concat([
+      "masterData.roles.manage",
+      "users.view",
+      "users.manage",
+      "activity.view",
+    ]),
   },
   principal: {
     name: "Principal",
