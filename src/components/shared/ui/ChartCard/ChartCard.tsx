@@ -5,6 +5,7 @@ import { Skeleton } from "../Skeleton";
 export function ChartCard({
   title,
   period,
+  icon,
   loading = false,
   error,
   hasData = true,
@@ -13,6 +14,7 @@ export function ChartCard({
 }: {
   title: string;
   period?: string;
+  icon?: ReactNode;
   loading?: boolean;
   error?: string;
   hasData?: boolean;
@@ -21,11 +23,14 @@ export function ChartCard({
 }) {
   return (
     <section
-      className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 ${className}`}
+      className={`rounded-2xl border border-orange-200 bg-white p-4 shadow-sm sm:p-5 ${className}`}
       aria-label={title}
     >
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="m-0 text-base font-bold text-[#111b46]">{title}</h2>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="m-0 flex items-center gap-3 text-base font-extrabold text-[#111b46]">
+          {icon && <span className="text-orange-600">{icon}</span>}
+          {title}
+        </h2>
         {period && <span className="text-xs text-slate-500">{period}</span>}
       </div>
       {error ? (

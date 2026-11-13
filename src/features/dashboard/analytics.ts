@@ -14,6 +14,7 @@ import {
   type DashboardWidget,
 } from "./registry";
 import { resolveDateWindow, type AnalyticsQuery } from "./schemas";
+import { ADMISSION_CLASSES } from "@/lib/admission-options";
 
 const CACHE_CAP = 300;
 export type SourceStat = {
@@ -22,12 +23,39 @@ export type SourceStat = {
   value: number;
   previous: number;
   pending: number;
+  approved?: number;
+  rejected?: number;
+  breakdown?: Array<{ label: string; value: number; id?: string }>;
+  previousBreakdown?: Array<{ label: string; value: number }>;
+  statuses?: Array<{ label: string; value: number }>;
+  underReview?: number;
+  selected?: number;
+  active?: number;
+  inactive?: number;
+  incidents?: number;
+  previousIncidents?: number;
 };
 export type AnalyticsRow = {
   id: string;
   source: string;
   status: string;
   createdAt: string;
+  studentName?: string;
+  className?: string;
+  applicationType?: string;
+  applicationNumber?: string;
+  subject?: string;
+  submittedBy?: string;
+  category?: string;
+  jobTitle?: string;
+  applicantName?: string;
+  employmentType?: string;
+  details?: string;
+  userName?: string;
+  roleName?: string;
+  eventAction?: string;
+  ipAddress?: string;
+  userId?: string;
 };
 export type ActivityItem = {
   id: string;
@@ -71,6 +99,14 @@ type CacheEntry = {
 type AdminAccess = Awaited<ReturnType<typeof getAdminAccess>>;
 const cache = new Map<string, CacheEntry>();
 const EXPORT_PERMISSION_BY_COLLECTION: Record<string, string> = {
+  pages: "pages.view",
+  news: "notices.view",
+  cbse_notices: "cbseNotices.view",
+  galleryAlbums: "gallery.view",
+  galleryPhotos: "gallery.view",
+  mediaAssets: "uploads.view",
+  socialPosts: "socialPosts.view",
+  calendarEvents: "calendar.view",
   admissionEnquiries: "submissions.admission.export",
   generalEnquiries: "submissions.enquiries.export",
   parentComplaints: "submissions.complaints.export",
@@ -80,7 +116,6 @@ const EXPORT_PERMISSION_BY_COLLECTION: Record<string, string> = {
   classes: "academics.manage",
   subjects: "academics.manage",
   timetables: "academics.manage",
-  users: "users.manage",
   activityLogs: "activity.export",
   adminAuditLogs: "activity.export",
   adminSessions: "activity.export",
@@ -187,7 +222,9 @@ function pendingStatuses(
 ): string[] {
   if (widget === "content") return ["draft"];
   if (widget === "careers")
-    return collection === "careerApplications" ? ["new", "submitted"] : [];
+    return collection === "careerApplications"
+      ? ["submitted", "under_review"]
+      : [];
   if (widget === "admissions") return ["new", "contacted"];
   if (widget === "enquiries")
     return collection === "generalEnquiries"
@@ -209,6 +246,8 @@ const SNAPSHOT_COLLECTIONS = new Set([
   "news",
   "cbse_notices",
   "galleryAlbums",
+  "galleryPhotos",
+  "mediaAssets",
   "socialPosts",
   "calendarEvents",
 ]);
@@ -228,6 +267,8 @@ function timestampIso(value: unknown): string {
 
 function dateValue(value: unknown): Date | null {
   if (value instanceof Date) return value;
+  if (typeof value === "number" && Number.isFinite(value))
+    return new Date(value);
   if (typeof value === "string") {
     const parsed = new Date(value);
     return Number.isNaN(parsed.getTime()) ? null : parsed;
@@ -324,6 +365,18 @@ function rangeCacheKey(
     query?.to ?? "",
     query?.status ?? "all",
     query?.page ?? 1,
+    query?.pageSize ?? 25,
+    query?.className ?? "all",
+    query?.source ?? "all",
+    query?.type ?? "all",
+    query?.category ?? "all",
+    query?.jobType ?? "all",
+    query?.academicType ?? "all",
+    query?.contentType ?? "all",
+    query?.roleId ?? "all",
+    query?.eventType ?? "all",
+    query?.requestType ?? "all",
+    query?.dataSubject ?? "all",
   ].join(":");
 }
 
@@ -336,6 +389,7 @@ async function readSource(
   restrictedClassB: boolean,
   includeRows: boolean,
   exportLimit = 25,
+  sourcePageSize?: number,
 ) {
   const db = getFirebaseAdminFirestore();
   const { start, end, previousStart, previousEnd } = resolveDateWindow(query);
@@ -363,6 +417,633 @@ async function readSource(
       permissions,
       restrictedClassB,
     );
+  }
+  if (widget.id === "privacy") {
+    const dateField =
+      source.collection === "careerApplications" ? "submittedAt" : "createdAt";
+    const getRecords = (from: Date, through: Date) =>
+      base
+        .where(dateField, ">=", Timestamp.fromDate(from))
+        .where(dateField, "<=", Timestamp.fromDate(through))
+        .orderBy(dateField, "desc")
+        .limit(5001)
+        .get();
+    const [currentSnapshot, previousSnapshot] = await Promise.all([
+      getRecords(start, end),
+      getRecords(previousStart, previousEnd),
+    ]);
+    const isConsent = source.collection === "careerApplications";
+    const normalize = (doc: FirebaseFirestore.QueryDocumentSnapshot) => {
+      const data = doc.data();
+      const consent =
+        data.privacyConsent && typeof data.privacyConsent === "object"
+          ? (data.privacyConsent as Record<string, unknown>)
+          : {};
+      const accepted = consent.accepted === true;
+      const rawStatus = String(data.status ?? "new").toLowerCase();
+      const status = isConsent
+        ? accepted
+          ? "granted"
+          : "pending"
+        : rawStatus === "new"
+          ? "pending"
+          : ["resolved", "closed"].includes(rawStatus)
+            ? "completed"
+            : rawStatus;
+      const applicant =
+        data.applicant && typeof data.applicant === "object"
+          ? (data.applicant as Record<string, unknown>)
+          : {};
+      const name = isConsent
+        ? String(applicant.fullName ?? "")
+        : String(data.name ?? "");
+      const email = isConsent
+        ? String(applicant.email ?? "")
+        : String(data.email ?? "");
+      const searchableSubject = `${name} ${email}`.toLowerCase();
+      const requestType = isConsent
+        ? "Consent"
+        : String(data.requestType ?? "Privacy request");
+      const createdAt = timestampIso(data[dateField]);
+      return {
+        doc,
+        data,
+        status,
+        name,
+        email,
+        searchableSubject,
+        requestType,
+        createdAt,
+        accepted,
+      };
+    };
+    const matches = (item: ReturnType<typeof normalize>) =>
+      (!query.status ||
+        query.status === "all" ||
+        item.status === query.status) &&
+      (!query.requestType ||
+        query.requestType === "all" ||
+        item.requestType.toLowerCase() === query.requestType.toLowerCase()) &&
+      (!query.dataSubject ||
+        item.searchableSubject.includes(query.dataSubject.toLowerCase()));
+    const currentAll = currentSnapshot.docs
+      .map(normalize)
+      .filter((item) => !isConsent || item.accepted);
+    const previousAll = previousSnapshot.docs
+      .map(normalize)
+      .filter((item) => !isConsent || item.accepted);
+    const current = currentAll.filter(matches);
+    const previous = previousAll.filter(matches);
+    const now = Date.now();
+    const responseDays = Math.min(
+      365,
+      Math.max(1, Number(process.env.NOTIFICATION_PRIVACY_RESPONSE_DAYS) || 30),
+    );
+    const countIncidents = (items: typeof currentAll) =>
+      items.filter((item) => {
+        if (item.status === "completed") return false;
+        const created = dateValue(item.data.createdAt);
+        const deadline =
+          dateValue(item.data.deadlineAt ?? item.data.responseDeadline) ??
+          (created
+            ? new Date(created.getTime() + responseDays * 86_400_000)
+            : null);
+        return Boolean(deadline && deadline.getTime() < now);
+      }).length;
+    const incidents = isConsent ? 0 : countIncidents(currentAll);
+    const previousIncidents = isConsent ? 0 : countIncidents(previousAll);
+    const nearDeadline = !isConsent
+      ? await privacyRequestsNearDeadline(base)
+      : 0;
+    const breakdown = isConsent
+      ? [
+          {
+            label: "Granted",
+            value: current.filter((item) => item.status === "granted").length,
+          },
+          {
+            label: "Pending",
+            value: current.filter((item) => item.status === "pending").length,
+          },
+          {
+            label: "Revoked",
+            value: current.filter((item) => item.status === "revoked").length,
+          },
+        ]
+      : undefined;
+    const stat: SourceStat = {
+      label: source.label,
+      collection: source.collection,
+      value: current.length,
+      previous: previous.length,
+      pending: nearDeadline,
+      ...(isConsent
+        ? { statuses: breakdown }
+        : { incidents, previousIncidents }),
+    };
+    if (!includeRows)
+      return { stat, rows: [] as AnalyticsRow[], hasMore: false };
+    const pageSize =
+      exportLimit > 25 ? exportLimit : (sourcePageSize ?? query.pageSize);
+    const selected = current.slice(0, pageSize);
+    const rows: AnalyticsRow[] = selected.map((item) => ({
+      id: item.doc.id,
+      source: source.label,
+      status: item.status,
+      createdAt: item.createdAt,
+      userName: item.name || "—",
+      submittedBy: item.name || "—",
+      eventAction: item.requestType,
+      details: isConsent
+        ? `Privacy policy consent ${item.status}${item.data.privacyConsent && typeof item.data.privacyConsent === "object" ? ` · ${String((item.data.privacyConsent as Record<string, unknown>).policyPath ?? "")}` : ""}`
+        : String(item.data.details ?? item.requestType),
+      subject: item.requestType,
+    }));
+    return {
+      stat,
+      rows,
+      hasMore: current.length > rows.length || currentSnapshot.size >= 5001,
+    };
+  }
+  if (widget.id === "security") {
+    if (source.collection === "adminSessions") {
+      const snapshot = await base.limit(5001).get();
+      const sessions = snapshot.docs.map((doc) => {
+        const data = doc.data();
+        return { doc, data, created: dateValue(data.createdAt) };
+      });
+      const current = sessions.filter(
+        ({ created }) => created && created >= start && created <= end,
+      );
+      const previous = sessions.filter(
+        ({ created }) =>
+          created && created >= previousStart && created <= previousEnd,
+      );
+      const stat = {
+        label: source.label,
+        collection: source.collection,
+        value: current.length,
+        previous: previous.length,
+        pending: 0,
+      };
+      if (!includeRows)
+        return { stat, rows: [] as AnalyticsRow[], hasMore: false };
+      const selected = current
+        .sort(
+          (a, b) => (b.created?.getTime() ?? 0) - (a.created?.getTime() ?? 0),
+        )
+        .map(({ doc, data, created }) => {
+          const expires = dateValue(data.expiresAt);
+          const status = data.revokedAt
+            ? "revoked"
+            : expires && expires < new Date()
+              ? "expired"
+              : "active";
+          return { doc, data, created, status };
+        })
+        .filter(
+          ({ status }) => query.status === "all" || status === query.status,
+        );
+      const pageLimit =
+        exportLimit > 25 ? exportLimit : (sourcePageSize ?? query.pageSize);
+      const pageRows = selected.slice(0, pageLimit);
+      const ids = [
+        ...new Set(
+          pageRows.map(({ data }) => String(data.uid ?? "")).filter(Boolean),
+        ),
+      ];
+      const profiles = await Promise.all(
+        ids.map((id) => db.collection("users").doc(id).get()),
+      );
+      const names = new Map(
+        ids.map((id, index) => {
+          const profile = profiles[index].data() ?? {};
+          return [
+            id,
+            String(
+              profile.displayName ??
+                profile.fullName ??
+                profile.username ??
+                "Unknown user",
+            ),
+          ];
+        }),
+      );
+      const rows: AnalyticsRow[] = pageRows.map(
+        ({ doc, data, created, status }) => ({
+          id: doc.id,
+          source: source.label,
+          status,
+          createdAt: created?.toISOString() ?? "",
+          userId: String(data.uid ?? ""),
+          userName: names.get(String(data.uid ?? "")) ?? "Unknown user",
+          eventAction: "session.created",
+          details: String(data.deviceLabel ?? data.device ?? "Browser session"),
+          ipAddress: String(data.ip ?? "—"),
+        }),
+      );
+      return {
+        stat,
+        rows,
+        hasMore: selected.length > rows.length || snapshot.size >= 5001,
+      };
+    }
+    const windowQuery = (from: Date, through: Date) =>
+      base
+        .where("createdAt", ">=", Timestamp.fromDate(from))
+        .where("createdAt", "<=", Timestamp.fromDate(through));
+    const [value, previous, pending] = await Promise.all([
+      count(windowQuery(start, end)),
+      count(windowQuery(previousStart, previousEnd)),
+      source.collection === "activityLogs"
+        ? count(windowQuery(start, end).where("status", "==", "failure"))
+        : Promise.resolve(0),
+    ]);
+    const stat = {
+      label: source.label,
+      collection: source.collection,
+      value,
+      previous,
+      pending,
+    };
+    if (!includeRows)
+      return { stat, rows: [] as AnalyticsRow[], hasMore: false };
+    const requested = sourcePageSize
+      ? sourcePageSize + 1
+      : query.pageSize * Math.min(query.page, 100) + 1;
+    const limit = Math.min(
+      exportLimit > 25 ? exportLimit + 1 : Math.max(25, requested),
+      2001,
+    );
+    let recordsQuery = windowQuery(start, end);
+    if (
+      source.collection === "activityLogs" &&
+      ["success", "failure"].includes(query.status)
+    )
+      recordsQuery = recordsQuery.where("status", "==", query.status);
+    const snapshot = await recordsQuery
+      .orderBy("createdAt", "desc")
+      .limit(limit)
+      .get();
+    const normalized = snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        const revokedAt = dateValue(data.revokedAt);
+        const expiresAt = dateValue(data.expiresAt);
+        const rowStatus =
+          source.collection === "adminSessions"
+            ? revokedAt
+              ? "revoked"
+              : expiresAt && expiresAt < new Date()
+                ? "expired"
+                : "active"
+            : source.collection === "activityLogs"
+              ? String(data.status ?? "success")
+              : "success";
+        const details =
+          source.collection === "adminSessions"
+            ? String(
+                data.deviceLabel ?? data.userAgent ?? "Administrator session",
+              )
+            : source.collection === "adminAuditLogs"
+              ? [
+                  data.action,
+                  data.target,
+                  data.details && typeof data.details === "object"
+                    ? JSON.stringify(data.details)
+                    : data.details,
+                ]
+                  .filter(Boolean)
+                  .map(String)
+                  .join(" · ")
+              : String(data.summary ?? data.action ?? "Activity event");
+        return {
+          id: doc.id,
+          source: source.label,
+          status: rowStatus,
+          createdAt: timestampIso(data.createdAt),
+          userId: String(data.actorUid ?? data.uid ?? ""),
+          userName: String(
+            data.actorUsername ?? data.actorEmail ?? data.userName ?? "",
+          ),
+          eventAction: String(
+            data.action ??
+              (source.collection === "adminSessions"
+                ? "session.created"
+                : "audit.event"),
+          ),
+          details,
+          ipAddress: String(data.ip ?? "—"),
+        } satisfies AnalyticsRow;
+      })
+      .filter((row) => query.status === "all" || row.status === query.status);
+    const pageLimit =
+      exportLimit > 25 ? exportLimit : (sourcePageSize ?? query.pageSize);
+    const pageRows = normalized.slice(0, pageLimit);
+    const ids = [
+      ...new Set(pageRows.map((row) => row.userId ?? "").filter(Boolean)),
+    ];
+    const profiles = await Promise.all(
+      ids.map((id) => db.collection("users").doc(id).get()),
+    );
+    const names = new Map(
+      ids.map((id, index) => {
+        const profile = profiles[index].data() ?? {};
+        return [
+          id,
+          String(
+            profile.displayName ??
+              profile.fullName ??
+              profile.username ??
+              "Unknown user",
+          ),
+        ];
+      }),
+    );
+    const rows = pageRows.map((row) => ({
+      ...row,
+      userName: names.get(row.userId ?? "") || row.userName || "Unknown user",
+    }));
+    return {
+      stat,
+      rows,
+      hasMore: normalized.length > rows.length || snapshot.size >= limit,
+    };
+  }
+  if (widget.id === "users" && source.collection === "users") {
+    const [profiles, primary, legacy] = await Promise.all([
+      base.limit(2001).get(),
+      db.collection("roles").get(),
+      db.collection("adminRoles").get(),
+    ]);
+    const roleNames = new Map<string, string>();
+    [...primary.docs, ...legacy.docs].forEach((doc) =>
+      roleNames.set(
+        doc.id,
+        String(doc.data().name ?? doc.data().key ?? doc.id),
+      ),
+    );
+    const selected = profiles.docs
+      .map((doc) => {
+        const data = doc.data();
+        const roleIds = Array.isArray(data.roleIds)
+          ? data.roleIds.filter((id): id is string => typeof id === "string")
+          : [];
+        const status = String(
+          data.status ?? (data.isActive === false ? "inactive" : "active"),
+        );
+        return { roleIds, status };
+      })
+      .filter(
+        (item) =>
+          (!query.roleId || item.roleIds.includes(query.roleId)) &&
+          (query.status === "all" ||
+            item.status === query.status ||
+            (query.status === "inactive" && item.status === "suspended")),
+      );
+    const distribution = new Map<string, number>();
+    selected.forEach(({ roleIds }) =>
+      roleIds.forEach((id) =>
+        distribution.set(id, (distribution.get(id) ?? 0) + 1),
+      ),
+    );
+    const active = selected.filter((item) => item.status === "active").length;
+    return {
+      stat: {
+        label: source.label,
+        collection: source.collection,
+        value: selected.length,
+        previous: selected.length,
+        pending: 0,
+        active,
+        inactive: selected.length - active,
+        breakdown: [...distribution].map(([id, value]) => ({
+          id,
+          label: roleNames.get(id) ?? id,
+          value,
+        })),
+      },
+      rows: [] as AnalyticsRow[],
+      hasMore: profiles.size > 2000,
+    };
+  }
+  if (widget.id === "users" && source.collection === "roles") {
+    const [primary, legacy] = await Promise.all([
+      db.collection("roles").get(),
+      db.collection("adminRoles").get(),
+    ]);
+    const all = [
+      ...primary.docs,
+      ...legacy.docs.filter(
+        (doc) => !primary.docs.some((entry) => entry.id === doc.id),
+      ),
+    ];
+    const selected = all.filter(
+      (doc) =>
+        (!query.roleId || doc.id === query.roleId) &&
+        (query.status === "all" ||
+          (doc.data().isActive !== false ? "active" : "inactive") ===
+            query.status),
+    );
+    return {
+      stat: {
+        label: source.label,
+        collection: source.collection,
+        value: selected.length,
+        previous: selected.length,
+        pending: 0,
+      },
+      rows: [] as AnalyticsRow[],
+      hasMore: false,
+    };
+  }
+  if (widget.id === "users" && source.collection === "activityLogs") {
+    const [primaryRoles, legacyRoles] = await Promise.all([
+      db.collection("roles").get(),
+      db.collection("adminRoles").get(),
+    ]);
+    const roleNames = new Map<string, string>();
+    [...primaryRoles.docs, ...legacyRoles.docs].forEach((doc) =>
+      roleNames.set(
+        doc.id,
+        String(doc.data().name ?? doc.data().key ?? doc.id),
+      ),
+    );
+    const getWindow = (from: Date, through: Date) =>
+      base
+        .where("createdAt", ">=", Timestamp.fromDate(from))
+        .where("createdAt", "<=", Timestamp.fromDate(through))
+        .orderBy("createdAt", "desc")
+        .limit(2001)
+        .get();
+    const [currentSnapshot, previousSnapshot] = await Promise.all([
+      getWindow(start, end),
+      getWindow(previousStart, previousEnd),
+    ]);
+    const classify = (data: FirebaseFirestore.DocumentData) => {
+      const action = String(data.action ?? "");
+      const meta =
+        data.metadata && typeof data.metadata === "object"
+          ? (data.metadata as Record<string, unknown>)
+          : {};
+      if (action === "user.access_changed") {
+        if (meta.isActive === false) return "Account Status Changes";
+        if (String(meta.beforeRoleIds ?? "") !== String(meta.roleIds ?? ""))
+          return "Role Assignments";
+        return "Access Changes";
+      }
+      return action.startsWith("role.") || action.startsWith("user.")
+        ? "Access Changes"
+        : null;
+    };
+    const countGroups = (docs: typeof currentSnapshot.docs) => {
+      const groups = new Map<string, number>();
+      docs.forEach((doc) => {
+        const group = classify(doc.data());
+        if (group) groups.set(group, (groups.get(group) ?? 0) + 1);
+      });
+      return groups;
+    };
+    const matchesRole = (doc: (typeof currentSnapshot.docs)[number]) =>
+      !query.roleId ||
+      (Array.isArray(doc.data().actorRoleIds) &&
+        doc.data().actorRoleIds.includes(query.roleId));
+    const relevantCurrent = currentSnapshot.docs.filter((doc) => {
+      const action = String(doc.data().action ?? "");
+      return (
+        action.startsWith("login.") ||
+        action.startsWith("user.") ||
+        action.startsWith("role.")
+      );
+    });
+    const relevantPrevious = previousSnapshot.docs.filter((doc) => {
+      const action = String(doc.data().action ?? "");
+      return (
+        action.startsWith("login.") ||
+        action.startsWith("user.") ||
+        action.startsWith("role.")
+      );
+    });
+    const currentGroups = countGroups(relevantCurrent.filter(matchesRole));
+    const previousGroups = countGroups(relevantPrevious.filter(matchesRole));
+    let selectedRows = relevantCurrent;
+    if (query.roleId)
+      selectedRows = selectedRows.filter(
+        (doc) =>
+          Array.isArray(doc.data().actorRoleIds) &&
+          doc.data().actorRoleIds.includes(query.roleId),
+      );
+    if (["success", "failure"].includes(query.status))
+      selectedRows = selectedRows.filter(
+        (doc) => String(doc.data().status ?? "success") === query.status,
+      );
+    if (["active", "inactive", "suspended"].includes(query.status)) {
+      const actorIdsForFilter = [
+        ...new Set(
+          selectedRows
+            .map((doc) => String(doc.data().actorUid ?? ""))
+            .filter(Boolean),
+        ),
+      ];
+      const actorProfilesForFilter = await Promise.all(
+        actorIdsForFilter.map((id) => db.collection("users").doc(id).get()),
+      );
+      const actorStatus = new Map(
+        actorIdsForFilter.map((id, index) => [
+          id,
+          String(
+            actorProfilesForFilter[index].data()?.status ??
+              (actorProfilesForFilter[index].data()?.isActive === false
+                ? "inactive"
+                : "active"),
+          ),
+        ]),
+      );
+      selectedRows = selectedRows.filter(
+        (doc) =>
+          actorStatus.get(String(doc.data().actorUid ?? "")) === query.status ||
+          (query.status === "inactive" &&
+            actorStatus.get(String(doc.data().actorUid ?? "")) === "suspended"),
+      );
+    }
+    const pageRows =
+      exportLimit > 25
+        ? selectedRows.slice(0, exportLimit)
+        : selectedRows.slice(
+            (query.page - 1) * query.pageSize,
+            query.page * query.pageSize,
+          );
+    const actorIds = [
+      ...new Set(
+        pageRows
+          .map((doc) => String(doc.data().actorUid ?? ""))
+          .filter(Boolean),
+      ),
+    ];
+    const profiles = await Promise.all(
+      actorIds.map((id) => db.collection("users").doc(id).get()),
+    );
+    const actorNames = new Map(
+      actorIds.map((id, index) => [
+        id,
+        String(
+          profiles[index].data()?.displayName ??
+            profiles[index].data()?.fullName ??
+            profiles[index].data()?.username ??
+            "Unknown user",
+        ),
+      ]),
+    );
+    const rows: AnalyticsRow[] = pageRows.map((doc) => {
+      const data = doc.data();
+      const roleIds = Array.isArray(data.actorRoleIds)
+        ? data.actorRoleIds.filter(
+            (id: unknown): id is string => typeof id === "string",
+          )
+        : [];
+      return {
+        id: doc.id,
+        source: source.label,
+        status: String(data.status ?? "success"),
+        createdAt: timestampIso(data.createdAt),
+        userName:
+          actorNames.get(String(data.actorUid ?? "")) ??
+          String(data.actorUsername ?? "Unknown user"),
+        roleName:
+          roleIds.map((id: string) => roleNames.get(id) ?? id).join(", ") ||
+          "—",
+        eventAction: String(data.action ?? "activity"),
+        details: String(data.summary ?? data.action ?? ""),
+        ipAddress: String(data.ip ?? "—"),
+      };
+    });
+    const labels = [
+      "Role Assignments",
+      "Access Changes",
+      "Account Status Changes",
+    ];
+    return {
+      stat: {
+        label: source.label,
+        collection: source.collection,
+        value: relevantCurrent.filter(matchesRole).length,
+        previous: relevantPrevious.filter(matchesRole).length,
+        pending: 0,
+        breakdown: labels.map((label) => ({
+          label,
+          value: currentGroups.get(label) ?? 0,
+        })),
+        previousBreakdown: labels.map((label) => ({
+          label,
+          value: previousGroups.get(label) ?? 0,
+        })),
+      },
+      rows,
+      hasMore:
+        selectedRows.length >
+          (exportLimit > 25 ? exportLimit : query.page * query.pageSize) ||
+        currentSnapshot.size > 2000,
+    };
   }
   if (source.collection === "users") {
     const current = await count(
@@ -399,14 +1080,12 @@ async function readSource(
       exportLimit > 25
         ? await detailQuery.limit(exportLimit + 1).get()
         : await detailQuery.offset(offset).limit(26).get();
-    const rows = snapshot.docs
-      .slice(0, exportLimit)
-      .map((doc) => ({
-        id: doc.id,
-        source: source.label,
-        status: String(doc.get("status") ?? "—"),
-        createdAt: timestampIso(doc.get("createdAt")),
-      }));
+    const rows = snapshot.docs.slice(0, exportLimit).map((doc) => ({
+      id: doc.id,
+      source: source.label,
+      status: String(doc.get("status") ?? "—"),
+      createdAt: timestampIso(doc.get("createdAt")),
+    }));
     return {
       stat: {
         label: source.label,
@@ -419,14 +1098,204 @@ async function readSource(
       hasMore: snapshot.size > exportLimit,
     };
   }
+  if (widget.id === "academics") {
+    const snapshot = await base.get();
+    const classDocs =
+      source.collection === "timetables" && query.className
+        ? await db
+            .collection("classes")
+            .where("name", "==", query.className)
+            .get()
+        : null;
+    const classIds = classDocs
+      ? new Set(classDocs.docs.map((doc) => doc.id))
+      : null;
+    const records = snapshot.docs.map((doc) => {
+      const data = doc.data();
+      const createdAt = dateValue(data.createdAt);
+      const active =
+        source.collection === "timetables" ? true : data.isActive !== false;
+      const status = active ? "active" : "inactive";
+      const name = String(data.name ?? data.title ?? "");
+      const classMatches =
+        !query.className ||
+        (source.collection === "classes"
+          ? name === query.className
+          : source.collection === "timetables"
+            ? Boolean(classIds?.has(String(data.classId ?? "")))
+            : true);
+      const inCurrent = !createdAt || (createdAt >= start && createdAt <= end);
+      const inPrevious = Boolean(
+        createdAt && createdAt >= previousStart && createdAt <= previousEnd,
+      );
+      return {
+        doc,
+        data,
+        active,
+        status,
+        name,
+        classMatches,
+        inCurrent,
+        inPrevious,
+        createdAt,
+      };
+    });
+    const matches = records.filter(
+      (item) =>
+        item.classMatches &&
+        (query.status === "all" || item.status === query.status),
+    );
+    const current = matches.filter((item) => item.inCurrent);
+    const previous = matches.filter((item) => item.inPrevious);
+    const selected =
+      query.status === "all"
+        ? records.filter((item) => item.classMatches)
+        : records.filter(
+            (item) => item.classMatches && item.status === query.status,
+          );
+    const recent = selected
+      .filter(
+        (item) =>
+          !item.createdAt || (item.createdAt >= start && item.createdAt <= end),
+      )
+      .sort(
+        (a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0),
+      );
+    const stats = {
+      label: source.label,
+      collection: source.collection,
+      value:
+        source.collection === "timetables"
+          ? current.length
+          : query.className && source.collection !== "classes"
+            ? 0
+            : current.length,
+      previous: previous.length,
+      pending: selected.filter((item) => !item.active).length,
+    };
+    const rows = recent
+      .slice(
+        0,
+        exportLimit > 25 ? exportLimit : (sourcePageSize ?? query.pageSize),
+      )
+      .map(({ doc, data, status, name, createdAt }) => ({
+        id: doc.id,
+        source: source.label,
+        status,
+        createdAt: createdAt?.toISOString() ?? timestampIso(data.updatedAt),
+        submittedBy: name || String(data.classId ?? ""),
+        className: String(
+          data.className ??
+            data.class ??
+            (source.collection === "classes" ? name : ""),
+        ),
+        details:
+          source.collection === "teachers"
+            ? String(data.designation ?? data.subject ?? "")
+            : source.collection === "subjects"
+              ? String(data.code ?? "")
+              : source.collection === "timetables"
+                ? `${Array.isArray(data.periods) ? data.periods.length : 0} periods`
+                : String(data.section ?? ""),
+      }));
+    return { stat: stats, rows, hasMore: recent.length > rows.length };
+  }
+  if (widget.id === "content") {
+    const snapshot = await base.get();
+    const rowsAll = snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        const createdAt = dateValue(
+          data.createdAt ?? data.publishedAt ?? data.date,
+        );
+        const rawStatus = String(
+          data.status ??
+            (data.isPublished === true || data.published === true
+              ? "published"
+              : "draft"),
+        ).toLowerCase();
+        const status = ["published", "scheduled", "archived"].includes(
+          rawStatus,
+        )
+          ? rawStatus
+          : "draft";
+        const title = String(
+          data.title ?? data.name ?? data.label ?? data.caption ?? doc.id,
+        );
+        const type =
+          source.collection === "news" || source.collection === "cbse_notices"
+            ? "Notices"
+            : source.label;
+        return { doc, data, createdAt, status, title, type };
+      })
+      .filter(
+        (item) =>
+          source.collection !== "mediaAssets" ||
+          item.data.resource_type === "video",
+      )
+      .filter((item) => query.status === "all" || item.status === query.status)
+      .filter(
+        (item) =>
+          !query.contentType ||
+          query.contentType === "all" ||
+          (query.contentType === "notices"
+            ? ["news", "cbse_notices"].includes(source.collection)
+            : query.contentType === "other"
+              ? ["socialPosts", "calendarEvents", "galleryAlbums"].includes(
+                  source.collection,
+                )
+              : source.collection === query.contentType),
+      );
+    const inWindow = (date: Date | null, from: Date, through: Date) =>
+      !date || (date >= from && date <= through);
+    const current = rowsAll.filter((item) =>
+      inWindow(item.createdAt, start, end),
+    );
+    const previous = rowsAll.filter(
+      (item) =>
+        item.createdAt &&
+        item.createdAt >= previousStart &&
+        item.createdAt <= previousEnd,
+    );
+    const recent = current.sort(
+      (a, b) => (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0),
+    );
+    const selectedRows = recent.slice(
+      0,
+      exportLimit > 25 ? exportLimit : (sourcePageSize ?? query.pageSize),
+    );
+    const outputRows: AnalyticsRow[] = selectedRows.map(
+      ({ doc, data, createdAt, status, title, type }) => ({
+        id: doc.id,
+        source: type,
+        status,
+        createdAt: createdAt?.toISOString() ?? timestampIso(data.updatedAt),
+        subject: title,
+        details: String(data.slug ?? data.category ?? data.format ?? ""),
+      }),
+    );
+    const grouped =
+      source.collection === "news" || source.collection === "cbse_notices"
+        ? "Notices"
+        : source.label;
+    const stat = {
+      label: grouped,
+      collection: source.collection,
+      value: current.length,
+      previous: previous.length,
+      pending: current.filter(
+        (item) => item.status === "draft" || item.status === "scheduled",
+      ).length,
+    };
+    return {
+      stat,
+      rows: outputRows,
+      hasMore: recent.length > outputRows.length,
+    };
+  }
   if (SNAPSHOT_COLLECTIONS.has(source.collection)) {
     const value = await count(base);
-    const pendingList =
-      widget.id === "content"
-        ? source.collection === "cbse_notices"
-          ? await count(base.where("isPublished", "==", false))
-          : await count(base.where("status", "==", "draft"))
-        : 0;
+    const pendingList = 0;
     if (!includeRows)
       return {
         stat: {
@@ -447,14 +1316,12 @@ async function readSource(
       exportLimit > 25
         ? await detailQuery.limit(exportLimit + 1).get()
         : await detailQuery.offset(offset).limit(26).get();
-    const rows = snapshot.docs
-      .slice(0, exportLimit)
-      .map((doc) => ({
-        id: doc.id,
-        source: source.label,
-        status: String(doc.get("status") ?? "—"),
-        createdAt: timestampIso(doc.get("createdAt")),
-      }));
+    const rows = snapshot.docs.slice(0, exportLimit).map((doc) => ({
+      id: doc.id,
+      source: source.label,
+      status: String(doc.get("status") ?? "—"),
+      createdAt: timestampIso(doc.get("createdAt")),
+    }));
     return {
       stat: {
         label: source.label,
@@ -467,12 +1334,53 @@ async function readSource(
       hasMore: snapshot.size > exportLimit,
     };
   }
-  const currentQuery = base
-    .where("createdAt", ">=", Timestamp.fromDate(start))
-    .where("createdAt", "<=", Timestamp.fromDate(end));
-  const previousQuery = base
-    .where("createdAt", ">=", Timestamp.fromDate(previousStart))
-    .where("createdAt", "<=", Timestamp.fromDate(previousEnd));
+  const dateField =
+    widget.id === "careers" && source.collection === "careerApplications"
+      ? "submittedAt"
+      : "createdAt";
+  let currentQuery = base
+    .where(dateField, ">=", Timestamp.fromDate(start))
+    .where(dateField, "<=", Timestamp.fromDate(end));
+  let previousQuery = base
+    .where(dateField, ">=", Timestamp.fromDate(previousStart))
+    .where(dateField, "<=", Timestamp.fromDate(previousEnd));
+  if (
+    widget.id === "admissions" &&
+    source.collection === "admissionEnquiries"
+  ) {
+    if (query.className) {
+      currentQuery = currentQuery.where(
+        "classApplyingFor",
+        "==",
+        query.className,
+      );
+      previousQuery = previousQuery.where(
+        "classApplyingFor",
+        "==",
+        query.className,
+      );
+      base = base.where("classApplyingFor", "==", query.className);
+    }
+    if (query.source) {
+      currentQuery = currentQuery.where("board", "==", query.source);
+      previousQuery = previousQuery.where("board", "==", query.source);
+      base = base.where("board", "==", query.source);
+    }
+  }
+  if (widget.id === "enquiries" && query.category) {
+    currentQuery = currentQuery.where("category", "==", query.category);
+    previousQuery = previousQuery.where("category", "==", query.category);
+    base = base.where("category", "==", query.category);
+  }
+  if (widget.id === "careers" && query.jobType) {
+    const field =
+      source.collection === "careerApplications"
+        ? "applicant.employmentType"
+        : "employmentType";
+    currentQuery = currentQuery.where(field, "==", query.jobType);
+    previousQuery = previousQuery.where(field, "==", query.jobType);
+    base = base.where(field, "==", query.jobType);
+  }
   const statuses = pendingStatuses(widget.id, source.collection);
   const [value, previous, pending] = await Promise.all([
     count(currentQuery),
@@ -483,31 +1391,97 @@ async function readSource(
         ? count(base.where("status", "in", statuses))
         : Promise.resolve(0),
   ]);
+  const admissionBreakdown =
+    includeRows &&
+    widget.id === "admissions" &&
+    source.collection === "admissionEnquiries"
+      ? await Promise.all(
+          ADMISSION_CLASSES.map(async (className) => ({
+            label: className,
+            value: await count(
+              currentQuery.where("classApplyingFor", "==", className),
+            ),
+          })),
+        )
+      : undefined;
+  const approved =
+    includeRows &&
+    widget.id === "admissions" &&
+    source.collection === "admissionEnquiries"
+      ? await count(
+          currentQuery.where("status", "in", ["admitted", "approved"]),
+        )
+      : undefined;
+  const rejected =
+    includeRows &&
+    widget.id === "admissions" &&
+    source.collection === "admissionEnquiries"
+      ? await count(currentQuery.where("status", "==", "rejected"))
+      : undefined;
+  const statusBreakdown =
+    includeRows && widget.id === "enquiries"
+      ? await Promise.all(
+          [
+            { label: "Open", values: ["new", "open"] },
+            {
+              label: "In Progress",
+              values: ["contacted", "escalated", "in_progress"],
+            },
+            { label: "Resolved", values: ["resolved"] },
+            { label: "Closed", values: ["closed"] },
+          ].map(async ({ label, values }) => ({
+            label,
+            value: await count(currentQuery.where("status", "in", values)),
+          })),
+        )
+      : undefined;
+  const underReview =
+    includeRows &&
+    widget.id === "careers" &&
+    source.collection === "careerApplications"
+      ? await count(currentQuery.where("status", "==", "under_review"))
+      : undefined;
+  const selected =
+    includeRows &&
+    widget.id === "careers" &&
+    source.collection === "careerApplications"
+      ? await count(currentQuery.where("status", "==", "selected"))
+      : undefined;
+  const stat = {
+    label: source.label,
+    collection: source.collection,
+    value,
+    previous,
+    pending,
+    ...(approved === undefined ? {} : { approved }),
+    ...(rejected === undefined ? {} : { rejected }),
+    ...(statusBreakdown ? { statuses: statusBreakdown } : {}),
+    ...(underReview === undefined ? {} : { underReview }),
+    ...(selected === undefined ? {} : { selected }),
+    ...(admissionBreakdown ? { breakdown: admissionBreakdown } : {}),
+  };
   if (!includeRows)
     return {
-      stat: {
-        label: source.label,
-        collection: source.collection,
-        value,
-        previous,
-        pending,
-      },
+      stat,
       rows: [] as AnalyticsRow[],
       hasMore: false,
     };
-  const pageSize = 25;
-  const requestedPage = query.page;
-  let detailQuery = base.orderBy("createdAt", "desc");
+  const pageSize = sourcePageSize ?? query.pageSize;
+  const requestedPage = sourcePageSize ? 1 : query.page;
+  let detailQuery = base.orderBy(dateField, "desc");
   detailQuery = detailQuery
-    .where("createdAt", ">=", Timestamp.fromDate(start))
-    .where("createdAt", "<=", Timestamp.fromDate(end));
+    .where(dateField, ">=", Timestamp.fromDate(start))
+    .where(dateField, "<=", Timestamp.fromDate(end));
   if (query.status !== "all")
-    detailQuery = detailQuery.where("status", "==", query.status);
+    detailQuery =
+      widget.id === "admissions" && query.status === "admitted"
+        ? detailQuery.where("status", "in", ["admitted", "approved"])
+        : detailQuery.where("status", "==", query.status);
   const snapshot =
     exportLimit > 25
       ? await detailQuery.limit(exportLimit + 1).get()
       : await detailQuery
-          .limit(pageSize * Math.min(requestedPage, 4) + 1)
+          .limit(pageSize * Math.min(requestedPage, 100) + 1)
           .get();
   const items =
     exportLimit > 25
@@ -517,23 +1491,62 @@ async function readSource(
           requestedPage * pageSize + 1,
         );
   const rows = items
-    .slice(0, exportLimit)
+    .slice(0, exportLimit > 25 ? exportLimit : pageSize)
     .map((doc) => ({
       id: doc.id,
       source: source.label,
       status: String(doc.get("status") ?? "—"),
-      createdAt: timestampIso(doc.get("createdAt")),
+      createdAt: timestampIso(doc.get(dateField)),
+      ...(widget.id === "admissions"
+        ? {
+            studentName: String(doc.get("studentName") ?? ""),
+            className: String(doc.get("classApplyingFor") ?? ""),
+            applicationType: String(
+              doc.get("applicationType") ?? "Online Admission",
+            ),
+            applicationNumber: String(doc.get("applicationNumber") ?? doc.id),
+          }
+        : {}),
+      ...(widget.id === "enquiries"
+        ? {
+            subject: String(
+              doc.get("subject") ??
+                doc.get("title") ??
+                doc.get("message") ??
+                "",
+            ),
+            submittedBy: String(
+              doc.get("name") ??
+                doc.get("studentName") ??
+                doc.get("email") ??
+                "",
+            ),
+            category: String(
+              doc.get("category") ?? doc.get("requestType") ?? "",
+            ),
+          }
+        : {}),
+      ...(widget.id === "careers"
+        ? (() => {
+            const applicant = doc.get("applicant") as
+              | Record<string, unknown>
+              | undefined;
+            return {
+              applicationNumber: String(doc.get("applicationId") ?? doc.id),
+              jobTitle: String(doc.get("jobTitle") ?? doc.get("title") ?? ""),
+              applicantName: String(applicant?.fullName ?? ""),
+              employmentType: String(
+                applicant?.employmentType ?? doc.get("employmentType") ?? "",
+              ),
+            };
+          })()
+        : {}),
     }));
   return {
-    stat: {
-      label: source.label,
-      collection: source.collection,
-      value,
-      previous,
-      pending,
-    },
+    stat,
     rows,
-    hasMore: items.length > exportLimit,
+    hasMore:
+      exportLimit > 25 ? items.length > exportLimit : items.length > pageSize,
   };
 }
 
@@ -571,7 +1584,12 @@ export async function loadOverview(
   );
   const cached = cacheGet<OverviewReport>(cacheKey);
   if (cached) return cached;
-  const query: AnalyticsQuery = { range: "30d", status: "all", page: 1 };
+  const query: AnalyticsQuery = {
+    range: "30d",
+    status: "all",
+    page: 1,
+    pageSize: 25,
+  };
   const sources = new Map<
     string,
     { widget: DashboardWidget; source: AnalyticsSource }
@@ -645,14 +1663,12 @@ export async function loadOverview(
       .orderBy("createdAt", "desc")
       .limit(8)
       .get();
-    activity = snapshot.docs
-      .slice(0, 8)
-      .map((doc) => ({
-        id: doc.id,
-        action: String(doc.get("action") ?? "Activity"),
-        category: String(doc.get("category") ?? "event"),
-        createdAt: doc.get("createdAt")?.toDate?.()?.toISOString?.() ?? "",
-      }));
+    activity = snapshot.docs.slice(0, 8).map((doc) => ({
+      id: doc.id,
+      action: String(doc.get("action") ?? "Activity"),
+      category: String(doc.get("category") ?? "event"),
+      createdAt: doc.get("createdAt")?.toDate?.()?.toISOString?.() ?? "",
+    }));
   }
   const chartWidget =
     widgets.find((widget) => widget.id === "security") ?? widgets[0];
@@ -741,6 +1757,52 @@ export async function loadSection(
   }));
   const sources = sourceChecks
     .filter((item) => item.allowed)
+    .filter(
+      (item) =>
+        widget.id !== "enquiries" ||
+        !query.type ||
+        query.type === "all" ||
+        item.source.collection === query.type,
+    )
+    .filter(
+      (item) =>
+        widget.id !== "security" ||
+        !query.eventType ||
+        query.eventType === "all" ||
+        item.source.collection === query.eventType,
+    )
+    .filter(
+      (item) =>
+        widget.id !== "security" ||
+        query.status === "all" ||
+        (["active", "expired", "revoked"].includes(query.status)
+          ? item.source.collection === "adminSessions"
+          : query.status === "failure"
+            ? item.source.collection === "activityLogs"
+            : query.status === "success"
+              ? item.source.collection !== "adminSessions"
+              : true),
+    )
+    .filter(
+      (item) =>
+        widget.id !== "academics" ||
+        !query.academicType ||
+        query.academicType === "all" ||
+        item.source.collection === query.academicType,
+    )
+    .filter(
+      (item) =>
+        widget.id !== "content" ||
+        !query.contentType ||
+        query.contentType === "all" ||
+        (query.contentType === "notices"
+          ? ["news", "cbse_notices"].includes(item.source.collection)
+          : query.contentType === "other"
+            ? ["socialPosts", "calendarEvents", "galleryAlbums"].includes(
+                item.source.collection,
+              )
+            : item.source.collection === query.contentType),
+    )
     .map((item) => item.source);
   const exportLimit = exportAll
     ? Math.max(25, Math.floor(2000 / Math.max(sources.length, 1)))
@@ -751,59 +1813,175 @@ export async function loadSection(
         widget,
         source,
         session,
-        query,
+        widget.id === "enquiries" ||
+          widget.id === "careers" ||
+          widget.id === "academics" ||
+          widget.id === "content" ||
+          widget.id === "security" ||
+          widget.id === "privacy"
+          ? { ...query, pageSize: 25 }
+          : query,
         access.permissions,
         access.restrictedClassB,
         true,
         exportLimit,
+        (widget.id === "enquiries" ||
+          widget.id === "careers" ||
+          widget.id === "academics" ||
+          widget.id === "content" ||
+          widget.id === "security" ||
+          widget.id === "privacy") &&
+          !exportAll
+          ? query.page * query.pageSize
+          : undefined,
       ),
     ),
   );
-  const stats = loaded.map((item) => item.stat);
-  const rows = loaded
+  const stats =
+    widget.id === "users"
+      ? loaded.flatMap((item) =>
+          item.stat.collection === "activityLogs"
+            ? [
+                {
+                  label: "User Activity",
+                  collection: "user-activity-total",
+                  value: item.stat.value,
+                  previous: item.stat.previous,
+                  pending: 0,
+                },
+                ...(item.stat.breakdown ?? []).map((entry) => ({
+                  label: entry.label,
+                  collection: `user-${entry.label.toLowerCase().replaceAll(" ", "-")}`,
+                  value: entry.value,
+                  previous:
+                    ("previousBreakdown" in item.stat
+                      ? item.stat.previousBreakdown
+                      : undefined
+                    )?.find((previous) => previous.label === entry.label)
+                      ?.value ?? 0,
+                  pending: 0,
+                })),
+              ]
+            : [item.stat],
+        )
+      : loaded.map((item) => item.stat);
+  const allRows = loaded
     .flatMap((item) => item.rows)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, exportAll ? 2000 : 25);
-  const firstSource = sources[0];
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const rows =
+    widget.id === "users" && !exportAll
+      ? allRows.slice(0, query.pageSize)
+      : (widget.id === "enquiries" ||
+            widget.id === "careers" ||
+            widget.id === "academics" ||
+            widget.id === "content" ||
+            widget.id === "security" ||
+            widget.id === "privacy") &&
+          !exportAll
+        ? allRows.slice(
+            (query.page - 1) * query.pageSize,
+            query.page * query.pageSize,
+          )
+        : allRows.slice(0, exportAll ? 2000 : 25);
   let dailyActivity: Array<{ day: string; value: number }> = [];
-  if (firstSource) {
-    let chartQuery = getFirebaseAdminFirestore().collection(
-      firstSource.collection,
-    ) as Query;
-    if (widget.id === "my-workspace") {
-      const profile = await getFirebaseAdminFirestore()
-        .collection("users")
-        .doc(session.uid)
-        .get();
-      const teacherId = profile.data()?.teacherId;
-      chartQuery = chartQuery.where(
-        "teacherId",
-        "==",
-        typeof teacherId === "string" ? teacherId : "__none__",
-      );
-    } else
-      chartQuery = scopedQuery(
-        firstSource,
-        chartQuery,
-        session.uid,
-        access.permissions,
-        access.restrictedClassB,
-      );
+  const dailySources =
+    widget.id === "security" || widget.id === "privacy"
+      ? sources
+      : widget.id === "users"
+        ? sources
+            .filter((source) => source.collection === "activityLogs")
+            .slice(0, 1)
+        : widget.id === "careers" ||
+            widget.id === "academics" ||
+            widget.id === "content"
+          ? sources
+          : sources.slice(0, 1);
+  if (dailySources.length) {
     const firstDay = new Date();
     firstDay.setUTCDate(firstDay.getUTCDate() - 6);
     firstDay.setUTCHours(0, 0, 0, 0);
-    const values = await Promise.all(
-      Array.from({ length: 7 }, (_, index) => {
-        const dayStart = new Date(firstDay.getTime() + index * 86_400_000);
-        const dayEnd = new Date(dayStart.getTime() + 86_400_000);
-        return count(
-          chartQuery
-            .where("createdAt", ">=", Timestamp.fromDate(dayStart))
-            .where("createdAt", "<", Timestamp.fromDate(dayEnd)),
+    const dailyTotals = Array.from({ length: 7 }, () => 0);
+    await Promise.all(
+      dailySources.map(async (source) => {
+        let chartQuery = getFirebaseAdminFirestore().collection(
+          source.collection,
+        ) as Query;
+        if (widget.id === "my-workspace") {
+          const profile = await getFirebaseAdminFirestore()
+            .collection("users")
+            .doc(session.uid)
+            .get();
+          const teacherId = profile.data()?.teacherId;
+          chartQuery = chartQuery.where(
+            "teacherId",
+            "==",
+            typeof teacherId === "string" ? teacherId : "__none__",
+          );
+        } else
+          chartQuery = scopedQuery(
+            source,
+            chartQuery,
+            session.uid,
+            access.permissions,
+            access.restrictedClassB,
+          );
+        const dateField =
+          (widget.id === "careers" || widget.id === "privacy") &&
+          source.collection === "careerApplications"
+            ? "submittedAt"
+            : "createdAt";
+        if (widget.id === "security" && source.collection === "adminSessions") {
+          const sessions = await chartQuery.limit(5001).get();
+          sessions.docs.forEach((doc) => {
+            const created = dateValue(doc.get("createdAt"));
+            if (!created || created < firstDay) return;
+            const index = Math.floor(
+              (created.getTime() - firstDay.getTime()) / 86_400_000,
+            );
+            if (index >= 0 && index < 7) dailyTotals[index] += 1;
+          });
+          return;
+        }
+        if (widget.id === "careers" && query.jobType) {
+          chartQuery = chartQuery.where(
+            source.collection === "careerApplications"
+              ? "applicant.employmentType"
+              : "employmentType",
+            "==",
+            query.jobType,
+          );
+        }
+        if (widget.id === "careers" && query.status !== "all")
+          chartQuery = chartQuery.where("status", "==", query.status);
+        if (
+          widget.id === "academics" &&
+          query.status !== "all" &&
+          source.collection !== "timetables"
+        )
+          chartQuery = chartQuery.where(
+            "isActive",
+            "==",
+            query.status === "active",
+          );
+        if (widget.id === "content" && source.collection === "mediaAssets")
+          chartQuery = chartQuery.where("resource_type", "==", "video");
+        const values = await Promise.all(
+          Array.from({ length: 7 }, (_, index) => {
+            const dayStart = new Date(firstDay.getTime() + index * 86_400_000);
+            const dayEnd = new Date(dayStart.getTime() + 86_400_000);
+            return count(
+              chartQuery
+                .where(dateField, ">=", Timestamp.fromDate(dayStart))
+                .where(dateField, "<", Timestamp.fromDate(dayEnd)),
+            );
+          }),
         );
+        values.forEach((value, index) => {
+          dailyTotals[index] += value;
+        });
       }),
     );
-    dailyActivity = values.map((value, index) => ({
+    dailyActivity = dailyTotals.map((value, index) => ({
       day: new Date(firstDay.getTime() + index * 86_400_000).toLocaleDateString(
         "en-IN",
         { weekday: "short", timeZone: "UTC" },
@@ -822,7 +2000,17 @@ export async function loadSection(
     rows,
     activity: [],
     dailyActivity,
-    hasMore: loaded.some((item) => item.hasMore),
+    hasMore:
+      widget.id === "enquiries" ||
+      widget.id === "careers" ||
+      widget.id === "academics" ||
+      widget.id === "content" ||
+      widget.id === "users" ||
+      widget.id === "security" ||
+      widget.id === "privacy"
+        ? allRows.length > query.page * query.pageSize ||
+          loaded.some((item) => item.hasMore)
+        : loaded.some((item) => item.hasMore),
   };
   cacheSet(cacheKey, report, widget.cacheSeconds);
   return report;

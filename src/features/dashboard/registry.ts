@@ -142,9 +142,19 @@ const WIDGET_DEFINITIONS = [
         label: "CBSE notices",
       },
       {
+        collection: "galleryPhotos",
+        permission: "gallery.view",
+        label: "Gallery Photos",
+      },
+      {
         collection: "galleryAlbums",
         permission: "gallery.view",
-        label: "Gallery albums",
+        label: "Albums",
+      },
+      {
+        collection: "mediaAssets",
+        permission: "uploads.view",
+        label: "Video Media",
       },
       {
         collection: "socialPosts",
@@ -167,12 +177,18 @@ const WIDGET_DEFINITIONS = [
     match: "any",
     sources: [
       { collection: "users", permission: "users.view", label: "User accounts" },
+      { collection: "roles", permission: "roles.view", label: "Roles" },
+      {
+        collection: "activityLogs",
+        permission: "activity.view",
+        label: "Access activity",
+      },
     ],
     cacheSeconds: 90,
   },
   {
     id: "security",
-    title: "Security & activity",
+    title: "Security & Activity",
     description: "Sign-in, session and audit signals",
     requiredPermissions: ["activity.view"],
     match: "any",
@@ -197,7 +213,7 @@ const WIDGET_DEFINITIONS = [
   },
   {
     id: "privacy",
-    title: "Privacy & compliance",
+    title: "Privacy & Compliance",
     description: "Privacy requests and response deadlines",
     requiredPermissions: ["submissions.privacy.view"],
     match: "any",
@@ -206,6 +222,11 @@ const WIDGET_DEFINITIONS = [
         collection: "privacyRequests",
         permission: "submissions.privacy.view",
         label: "Privacy requests",
+      },
+      {
+        collection: "careerApplications",
+        permission: "careers.applications.view",
+        label: "Consent records",
       },
     ],
     cacheSeconds: 90,

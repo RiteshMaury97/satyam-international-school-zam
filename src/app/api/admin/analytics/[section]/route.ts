@@ -63,10 +63,36 @@ export async function GET(
       const exportRows = report.rows.filter((row) =>
         exportableLabels.includes(row.source),
       );
+      const securityExport = widget.id === "security";
+      const privacyExport = widget.id === "privacy";
       const csv = [
-        "Source,Record ID,Status,Created at",
+        privacyExport
+          ? "Record Type,Record ID,Requester / User,Details,Status,Created On"
+          : securityExport
+            ? "Event Type,Event ID,Details,User,Status,Date & Time,IP Address"
+            : "Source,Record ID,Status,Created at",
         ...exportRows.map((row) =>
-          [row.source, row.id, row.status, row.createdAt]
+          (privacyExport
+            ? [
+                row.source,
+                row.id,
+                row.userName ?? "",
+                row.details ?? row.subject ?? "",
+                row.status,
+                row.createdAt,
+              ]
+            : securityExport
+              ? [
+                  row.source,
+                  row.id,
+                  row.details ?? "",
+                  row.userName ?? "",
+                  row.status,
+                  row.createdAt,
+                  row.ipAddress ?? "",
+                ]
+              : [row.source, row.id, row.status, row.createdAt]
+          )
             .map((value) => `"${value.replaceAll('"', '""')}"`)
             .join(","),
         ),

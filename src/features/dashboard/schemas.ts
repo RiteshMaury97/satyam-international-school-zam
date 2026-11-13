@@ -11,7 +11,12 @@ export const analyticsQuerySchema = z
         "new",
         "contacted",
         "shortlisted",
+        "under_review",
+        "interview_scheduled",
+        "demo_scheduled",
+        "on_hold",
         "admitted",
+        "approved",
         "rejected",
         "escalated",
         "resolved",
@@ -22,9 +27,54 @@ export const analyticsQuerySchema = z
         "active",
         "inactive",
         "suspended",
+        "archived",
+        "scheduled",
+        "success",
+        "failure",
+        "expired",
+        "revoked",
+        "pending",
+        "in_progress",
+        "completed",
       ])
       .default("all"),
-    page: z.coerce.number().int().min(1).max(4).default(1),
+    className: z.string().trim().max(80).optional(),
+    source: z.string().trim().max(80).optional(),
+    type: z
+      .enum([
+        "all",
+        "generalEnquiries",
+        "parentComplaints",
+        "studentComplaints",
+      ])
+      .optional(),
+    category: z.string().trim().max(80).optional(),
+    jobType: z.enum(["all", "Full-time", "Part-time", "Contract"]).optional(),
+    academicType: z
+      .enum(["all", "teachers", "classes", "subjects", "timetables"])
+      .optional(),
+    contentType: z
+      .enum([
+        "all",
+        "pages",
+        "notices",
+        "galleryPhotos",
+        "mediaAssets",
+        "other",
+      ])
+      .optional(),
+    roleId: z.string().trim().max(128).optional(),
+    eventType: z
+      .enum(["all", "activityLogs", "adminAuditLogs", "adminSessions"])
+      .optional(),
+    requestType: z.string().trim().max(80).optional(),
+    dataSubject: z.string().trim().max(120).optional(),
+    page: z.coerce.number().int().min(1).max(100).default(1),
+    pageSize: z.coerce
+      .number()
+      .int()
+      .refine((value) => [5, 10, 25].includes(value))
+      .default(25),
   })
   .strict()
   .superRefine((value, context) => {
