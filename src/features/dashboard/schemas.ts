@@ -36,6 +36,11 @@ export const analyticsQuerySchema = z
         "pending",
         "in_progress",
         "completed",
+        "granted",
+        "read",
+        "unread",
+        "upcoming",
+        "past",
       ])
       .default("all"),
     className: z.string().trim().max(80).optional(),
@@ -69,6 +74,7 @@ export const analyticsQuerySchema = z
       .optional(),
     requestType: z.string().trim().max(80).optional(),
     dataSubject: z.string().trim().max(120).optional(),
+    workspaceType: z.enum(["all", "timetables", "userNotifications", "calendarEvents"]).optional(),
     page: z.coerce.number().int().min(1).max(100).default(1),
     pageSize: z.coerce
       .number()

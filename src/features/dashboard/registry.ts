@@ -225,7 +225,7 @@ const WIDGET_DEFINITIONS = [
       },
       {
         collection: "careerApplications",
-        permission: "careers.applications.view",
+        permission: "submissions.privacy.view",
         label: "Consent records",
       },
     ],
@@ -242,6 +242,16 @@ const WIDGET_DEFINITIONS = [
         collection: "timetables",
         permission: "workspace.view.own",
         label: "My timetable",
+      },
+      {
+        collection: "userNotifications",
+        permission: "workspace.view.own",
+        label: "Notifications",
+      },
+      {
+        collection: "calendarEvents",
+        permission: "workspace.view.own",
+        label: "School events",
       },
     ],
     cacheSeconds: 60,

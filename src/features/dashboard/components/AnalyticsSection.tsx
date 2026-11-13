@@ -86,18 +86,21 @@ function MetricCard({
   icon,
   tone,
   note,
+  suffix,
 }: {
   title: string;
   value: number;
   icon: React.ReactNode;
-  tone: "orange" | "green" | "amber" | "red";
+  tone: "orange" | "green" | "amber" | "red" | "purple";
   note?: string;
+  suffix?: string;
 }) {
   const color = {
     orange: "border-orange-200 bg-orange-50/40 text-orange-600",
     green: "border-emerald-200 bg-emerald-50/50 text-emerald-600",
     amber: "border-amber-200 bg-amber-50/60 text-amber-600",
     red: "border-rose-200 bg-rose-50/50 text-rose-600",
+    purple: "border-violet-200 bg-violet-50/50 text-violet-600",
   }[tone];
   return (
     <div
@@ -108,7 +111,7 @@ function MetricCard({
       </span>
       <div>
         <strong className="block text-3xl font-extrabold leading-none text-[#111b46]">
-          {value.toLocaleString()}
+          {value.toLocaleString()}{suffix}
         </strong>
         <span className="mt-1 block text-sm font-bold text-[#111b46]">
           {title}
@@ -149,6 +152,7 @@ export function AnalyticsSection({
   const [eventType, setEventType] = useState("all");
   const [requestType, setRequestType] = useState("all");
   const [dataSubject, setDataSubject] = useState("");
+  const [workspaceType, setWorkspaceType] = useState("all");
   const [pageSize, setPageSize] = useState(section === "admissions" ? 5 : section === "enquiries" || section === "careers" ? 10 : 25);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -161,10 +165,11 @@ export function AnalyticsSection({
   const isUsers = section === "users";
   const isSecurity = section === "security";
   const isPrivacy = section === "privacy";
+  const isWorkspace = section === "my-workspace";
   useEffect(() => {
-    setPageSize(isAdmissions ? 5 : isEnquiries || isCareers || isAcademics || isContent || isUsers || isSecurity || isPrivacy ? 10 : 25);
+    setPageSize(isAdmissions ? 5 : isEnquiries || isCareers || isAcademics || isContent || isUsers || isSecurity || isPrivacy || isWorkspace ? 10 : 25);
     setPage(1);
-  }, [section, isAdmissions, isEnquiries, isCareers, isAcademics, isContent, isUsers, isSecurity, isPrivacy]);
+  }, [section, isAdmissions, isEnquiries, isCareers, isAcademics, isContent, isUsers, isSecurity, isPrivacy, isWorkspace]);
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -178,6 +183,7 @@ export function AnalyticsSection({
       if (isSecurity && eventType !== "all") params.set("eventType", eventType);
       if (isPrivacy && requestType !== "all") params.set("requestType", requestType);
       if (isPrivacy && dataSubject.trim()) params.set("dataSubject", dataSubject.trim());
+      if (isWorkspace && workspaceType !== "all") params.set("workspaceType", workspaceType);
       if (range === "custom") {
         if (from) params.set("from", from);
         if (to) params.set("to", to);
@@ -227,6 +233,8 @@ export function AnalyticsSection({
     isPrivacy,
     requestType,
     dataSubject,
+    isWorkspace,
+    workspaceType,
     roleId,
     jobType,
     recordType,
@@ -245,7 +253,15 @@ export function AnalyticsSection({
 
   const columns = useMemo<DataTableColumn<AnalyticsRow>[]>(
     () =>
-      isPrivacy
+      isWorkspace
+        ? [
+            { key: "source", label: "Activity Type", sortable: true, render: (row) => <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${row.source === "Notifications" ? "bg-blue-50 text-blue-700" : row.source === "School events" ? "bg-violet-50 text-violet-700" : "bg-orange-50 text-orange-700"}`}>{row.source === "Notifications" ? <MessageCircleMore size={14} /> : row.source === "School events" ? <CalendarDays size={14} /> : <BookOpen size={14} />}{row.source === "My timetable" ? "Timetable" : row.source === "School events" ? "Event" : "Notification"}</span> },
+            { key: "subject", label: "Title / Details", sortable: true, render: (row) => <div><span className="font-semibold text-[#111b46]">{row.subject || "Workspace update"}</span>{row.details && <span className="block max-w-xl truncate text-xs text-slate-500">{row.details}</span>}</div> },
+            { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${row.status === "read" || row.status === "active" ? "bg-emerald-100 text-emerald-800" : row.status === "unread" ? "bg-blue-100 text-blue-800" : row.status === "upcoming" ? "bg-violet-100 text-violet-800" : "bg-amber-100 text-amber-800"}`}>{statusName(row.status)}</span> },
+            { key: "createdAt", label: "Date & Time", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "actions", label: "Actions", render: (row) => { const href = row.source === "Notifications" ? "/admin/notifications" : row.source === "School events" ? "/school-info/academic-calendar" : "/admin/academics/timetables"; return <span className="flex gap-1"><Link aria-label={`View ${row.subject || row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Eye size={16} /></Link><Link aria-label={`Open ${row.source}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><ArrowUpRight size={15} /></Link></span>; } },
+          ]
+        : isPrivacy
         ? [
             { key: "source", label: "Record Type", sortable: true },
             { key: "id", label: "Record ID" },
@@ -391,7 +407,7 @@ export function AnalyticsSection({
                   : "—",
             },
           ],
-    [isEnquiries, isCareers, isAcademics, isContent, isUsers, isSecurity, isPrivacy],
+    [isEnquiries, isCareers, isAcademics, isContent, isUsers, isSecurity, isPrivacy, isWorkspace],
   );
   const exportCsv = async () => {
     const params = new URLSearchParams({
@@ -404,6 +420,7 @@ export function AnalyticsSection({
     if (isSecurity && eventType !== "all") params.set("eventType", eventType);
     if (isPrivacy && requestType !== "all") params.set("requestType", requestType);
     if (isPrivacy && dataSubject.trim()) params.set("dataSubject", dataSubject.trim());
+    if (isWorkspace && workspaceType !== "all") params.set("workspaceType", workspaceType);
     if (range === "custom") {
       params.set("from", from);
       params.set("to", to);
@@ -465,6 +482,12 @@ export function AnalyticsSection({
     { label: "Consent Records", value: privacyStat("careerApplications")?.value ?? 0, previous: privacyStat("careerApplications")?.previous ?? 0 },
     { label: "Compliance Incidents", value: privacyStat("privacyRequests")?.incidents ?? 0, previous: privacyStat("privacyRequests")?.previousIncidents ?? 0 },
   ];
+  const workspaceStat = (collection: string) => report?.stats.find((item) => item.collection === collection);
+  const workspaceGroups = [
+    { label: "Timetable Entries", value: workspaceStat("timetables")?.value ?? 0, previous: workspaceStat("timetables")?.previous ?? 0 },
+    { label: "Notifications", value: workspaceStat("workspaceNotifications")?.value ?? 0, previous: workspaceStat("workspaceNotifications")?.previous ?? 0 },
+    { label: "School Events", value: workspaceStat("workspaceEvents")?.value ?? 0, previous: workspaceStat("workspaceEvents")?.previous ?? 0 },
+  ];
   const rangeValue = {
     range: range as "7d" | "30d" | "90d" | "custom",
     from,
@@ -481,7 +504,9 @@ export function AnalyticsSection({
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <span className="grid size-12 place-items-center rounded-full bg-orange-50 text-orange-600">
-            {isPrivacy ? (
+            {isWorkspace ? (
+              <Layers3 size={30} />
+            ) : isPrivacy ? (
               <ShieldCheck size={30} />
             ) : isSecurity ? (
               <ShieldAlert size={30} />
@@ -507,7 +532,8 @@ export function AnalyticsSection({
               {report?.title ?? "Dashboard report"}
             </h1>
             <p className="m-0 text-sm text-slate-600">
-              {isPrivacy ? "Track and manage privacy requests, consent records, and data compliance activities (DPDP Act, 2023)."
+              {isWorkspace ? "Your personalized dashboard for teaching periods, notifications, and upcoming school events."
+                : isPrivacy ? "Track and manage privacy requests, consent records, and data compliance activities (DPDP Act, 2023)."
                 : isSecurity ? "Monitor security, admin sessions and audit activity for the selected period."
                 : isUsers
                 ? "Track user accounts, roles and access activity for the selected period."
@@ -547,7 +573,7 @@ export function AnalyticsSection({
       <SectionNav sections={sections} current={section} />
       <section
         aria-label="Report filters"
-        className={`grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 xl:items-end ${isContent ? "xl:grid-cols-[1.2fr_1fr_auto]" : isUsers || isSecurity ? "xl:grid-cols-[1.2fr_1fr_1fr_auto]" : isPrivacy ? "xl:grid-cols-[1.1fr_1fr_1fr_1.1fr_auto]" : isAcademics ? "xl:grid-cols-[1.2fr_1fr_1fr_1fr_auto]" : isCareers ? "xl:grid-cols-[1.3fr_1fr_1fr_auto]" : "xl:grid-cols-[1.3fr_1fr_1fr_1fr_auto]"}`}
+        className={`grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 xl:items-end ${isContent ? "xl:grid-cols-[1.2fr_1fr_auto]" : isUsers || isSecurity ? "xl:grid-cols-[1.2fr_1fr_1fr_auto]" : isWorkspace ? "xl:grid-cols-[1.2fr_1fr_1fr_auto]" : isPrivacy ? "xl:grid-cols-[1.1fr_1fr_1fr_1.1fr_auto]" : isAcademics ? "xl:grid-cols-[1.2fr_1fr_1fr_1fr_auto]" : isCareers ? "xl:grid-cols-[1.3fr_1fr_1fr_auto]" : "xl:grid-cols-[1.3fr_1fr_1fr_1fr_auto]"}`}
       >
         <DateRangePicker
           value={rangeValue}
@@ -580,7 +606,15 @@ export function AnalyticsSection({
             { value: "access", label: "Access" },
             { value: "correction", label: "Correction" },
             { value: "deletion", label: "Deletion" },
+            { value: "consent", label: "Consent" },
           ]} allLabel="All Types" icon={<Layers3 size={16} />} onChange={(value) => { setRequestType(value); setPage(1); }} />
+        )}
+        {isWorkspace && (
+          <FilterSelect label="Activity Type" value={workspaceType} options={[
+            { value: "timetables", label: "Teaching Periods" },
+            { value: "userNotifications", label: "Notifications" },
+            { value: "calendarEvents", label: "School Events" },
+          ]} allLabel="All Activities" icon={<Layers3 size={16} />} onChange={(value) => { setWorkspaceType(value); setPage(1); }} />
         )}
         {isPrivacy && (
           <label className="grid gap-1 text-xs font-semibold text-slate-700">
@@ -707,8 +741,10 @@ export function AnalyticsSection({
             { value: "suspended", label: "Suspended" },
           ] : isContent ? [
             ...["draft", "published", "scheduled", "archived"].map((value) => ({ value, label: statusName(value) })),
+          ] : isWorkspace ? [
+            ...["active", "read", "unread", "upcoming", "past"].map((value) => ({ value, label: statusName(value) })),
           ] : isPrivacy ? [
-            ...["pending", "in_progress", "completed"].map((value) => ({ value, label: statusName(value) })),
+            ...["pending", "in_progress", "completed", "granted", "revoked"].map((value) => ({ value, label: statusName(value) })),
           ] : isSecurity ? [
             ...["success", "failure", "active", "expired", "revoked"].map((value) => ({ value, label: statusName(value) })),
           ] : isAcademics ? [
@@ -732,7 +768,7 @@ export function AnalyticsSection({
                   { value: "shortlisted", label: "Shortlisted" },
                 ]),
           ]}
-          allLabel={isPrivacy || isSecurity ? "All Statuses" : "All Status"}
+          allLabel={isPrivacy || isSecurity || isWorkspace ? "All Statuses" : "All Status"}
           icon={<Filter size={16} />}
           onChange={(value) => {
             setStatus(value);
@@ -897,6 +933,13 @@ export function AnalyticsSection({
               <MetricCard title="Active Users" value={usersStat?.active ?? 0} icon={<CheckCircle2 size={25} />} tone="amber" note="Currently active" />
               <MetricCard title="Inactive Users" value={usersStat?.inactive ?? 0} icon={<CircleX size={25} />} tone="red" note="Inactive or suspended" />
             </section>
+          ) : isWorkspace ? (
+            <section aria-label="My workspace metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <MetricCard title="Teaching Periods" value={workspaceStat("timetables")?.teachingPeriods ?? 0} icon={<BookOpen size={25} />} tone="orange" note={`${workspaceStat("timetables")?.previousTeachingPeriods ?? 0} in previous period`} />
+              <MetricCard title="My Classes" value={workspaceStat("timetables")?.active ?? 0} icon={<GraduationCap size={25} />} tone="green" note="Classes with your timetable" />
+              <MetricCard title="Notifications" value={workspaceStat("workspaceNotifications")?.value ?? 0} icon={<MessageCircleMore size={25} />} tone="amber" note={`${workspaceStat("workspaceNotifications")?.pending ?? 0} unread`} />
+              <MetricCard title="Upcoming Events" value={workspaceStat("workspaceEvents")?.value ?? 0} icon={<CalendarDays size={25} />} tone="purple" note="Published school events" />
+            </section>
           ) : isSecurity ? (
             <section aria-label="Security metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <MetricCard title="Activity Events" value={securityStat("activityLogs")?.value ?? 0} icon={<Activity size={25} />} tone="orange" note={`${securityStat("activityLogs")?.value ?? 0} current period`} />
@@ -909,7 +952,7 @@ export function AnalyticsSection({
               <MetricCard title="Privacy Requests" value={privacyStat("privacyRequests")?.value ?? 0} icon={<FileText size={25} />} tone="orange" note={`${privacyStat("privacyRequests")?.value ?? 0} received in selected period`} />
               <MetricCard title="Consent Records" value={privacyStat("careerApplications")?.value ?? 0} icon={<ShieldCheck size={25} />} tone="green" note="Recorded recruitment consent" />
               <MetricCard title="Compliance Incidents" value={privacyStat("privacyRequests")?.incidents ?? 0} icon={<CircleX size={25} />} tone="amber" note="Overdue unresolved requests" />
-              <MetricCard title="Compliance Score" value={Math.max(0, 100 - (privacyStat("privacyRequests")?.incidents ?? 0) * 10)} icon={<ShieldCheck size={25} />} tone="red" note="Based on overdue request count" />
+              <MetricCard title="Compliance Score" value={Math.max(0, 100 - (privacyStat("privacyRequests")?.incidents ?? 0) * 10)} suffix="%" icon={<ShieldCheck size={25} />} tone="purple" note="DPDP Act, 2023" />
             </section>
           ) : isContent ? (
             <section aria-label="Content metrics" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -944,20 +987,24 @@ export function AnalyticsSection({
               icon={<ChartColumnIncreasing size={19} />}
               title="Volume by Record Type"
               period={`Selected period: ${range === "30d" ? "Last 30 days" : range}`}
-              hasData={isPrivacy ? privacyGroups.some((item) => item.value > 0) : isUsers ? userVolume.some((item) => item.value > 0) : isContent ? contentGroups.some((item) => item.value > 0) : report.stats.some((item) => item.value > 0)}
+              hasData={isWorkspace ? workspaceGroups.some((item) => item.value > 0) : isPrivacy ? privacyGroups.some((item) => item.value > 0) : isUsers ? userVolume.some((item) => item.value > 0) : isContent ? contentGroups.some((item) => item.value > 0) : report.stats.some((item) => item.value > 0)}
             >
               <VolumeBars
-                rows={(isPrivacy ? privacyGroups : isUsers ? userVolume : isContent ? contentGroups : report.stats).map((item) => ({
+                rows={(isWorkspace ? workspaceGroups : isPrivacy ? privacyGroups : isUsers ? userVolume : isContent ? contentGroups : report.stats).map((item) => ({
                   label: item.label,
                   value: item.value,
                 }))}
                 maxValue={Math.max(
                   1,
-                  ...(isPrivacy ? privacyGroups : isUsers ? userVolume : isContent ? contentGroups : report.stats).map((item) => item.value),
+                  ...(isWorkspace ? workspaceGroups : isPrivacy ? privacyGroups : isUsers ? userVolume : isContent ? contentGroups : report.stats).map((item) => item.value),
                 )}
               />
             </ChartCard>
-            {isPrivacy ? (
+            {isWorkspace ? (
+              <ChartCard icon={<Share2 size={19} />} title="Period Comparison" period="Current vs previous period" hasData={workspaceGroups.some((item) => item.value > 0 || item.previous > 0)}>
+                <ComparisonBars rows={workspaceGroups.map((item) => ({ label: item.label, current: item.value, previous: item.previous }))} />
+              </ChartCard>
+            ) : isPrivacy ? (
               <ChartCard icon={<Share2 size={19} />} title="Period Comparison" period="Current vs previous period" hasData={privacyGroups.some((item) => item.value > 0 || item.previous > 0)}>
                 <PeriodComparison current={privacyGroups.reduce((sum, item) => sum + item.value, 0)} previous={privacyGroups.reduce((sum, item) => sum + item.previous, 0)} />
               </ChartCard>
@@ -1045,6 +1092,10 @@ export function AnalyticsSection({
                     }),
                   )}
                 />
+              </ChartCard>
+            ) : isWorkspace ? (
+              <ChartCard icon={<Layers3 size={19} />} title="Record Mix" period="Selected period" hasData={workspaceGroups.some((item) => item.value > 0)}>
+                <RecordDonut rows={workspaceGroups.filter((item) => item.value > 0).map((item) => ({ label: item.label, value: item.value }))} />
               </ChartCard>
             ) : isPrivacy ? (
               <ChartCard icon={<ShieldCheck size={19} />} title="Consent Status" period="Selected period" hasData={(privacyStat("careerApplications")?.statuses ?? []).some((item) => item.value > 0)}>
@@ -1254,7 +1305,7 @@ export function AnalyticsSection({
                 />
               </div>
             </section>
-          ) : isEnquiries || isCareers || isAcademics || isContent || isUsers || isSecurity || isPrivacy ? (
+          ) : isEnquiries || isCareers || isAcademics || isContent || isUsers || isSecurity || isPrivacy || isWorkspace ? (
             <section className="overflow-hidden rounded-2xl border border-orange-200 bg-white p-4 shadow-sm sm:p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="m-0 flex items-center gap-3 text-lg font-extrabold text-[#111b46]">
@@ -1274,7 +1325,7 @@ export function AnalyticsSection({
                 rows={report.rows}
                 columns={columns}
                 loading={loading}
-                emptyTitle={isPrivacy ? "No privacy or consent records" : isSecurity ? "No security or activity records" : isUsers ? "No user activity records" : isContent ? "No content records" : isAcademics ? "No academic records" : isCareers ? "No career records" : "No enquiry or complaint records"}
+                emptyTitle={isWorkspace ? "No workspace activity" : isPrivacy ? "No privacy or consent records" : isSecurity ? "No security or activity records" : isUsers ? "No user activity records" : isContent ? "No content records" : isAcademics ? "No academic records" : isCareers ? "No career records" : "No enquiry or complaint records"}
                 emptyDescription="Try adjusting the date range or filters."
               />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
@@ -1298,7 +1349,7 @@ export function AnalyticsSection({
                   page={page}
                   pageCount={report.hasMore ? Math.min(page + 1, 100) : page}
                   onPageChange={setPage}
-                  ariaLabel={isPrivacy ? "Privacy and compliance record pages" : isSecurity ? "Security event pages" : isUsers ? "User activity record pages" : isContent ? "Content record pages" : isAcademics ? "Academic record pages" : isCareers ? "Career record pages" : "Enquiry record pages"}
+                  ariaLabel={isWorkspace ? "Workspace activity pages" : isPrivacy ? "Privacy and compliance record pages" : isSecurity ? "Security event pages" : isUsers ? "User activity record pages" : isContent ? "Content record pages" : isAcademics ? "Academic record pages" : isCareers ? "Career record pages" : "Enquiry record pages"}
                 />
               </div>
             </section>

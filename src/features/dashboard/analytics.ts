@@ -31,6 +31,8 @@ export type SourceStat = {
   underReview?: number;
   selected?: number;
   active?: number;
+  teachingPeriods?: number;
+  previousTeachingPeriods?: number;
   inactive?: number;
   incidents?: number;
   previousIncidents?: number;
@@ -377,6 +379,7 @@ function rangeCacheKey(
     query?.eventType ?? "all",
     query?.requestType ?? "all",
     query?.dataSubject ?? "all",
+    query?.workspaceType ?? "all",
   ].join(":");
 }
 
@@ -394,10 +397,12 @@ async function readSource(
   const db = getFirebaseAdminFirestore();
   const { start, end, previousStart, previousEnd } = resolveDateWindow(query);
   let base = db.collection(source.collection) as Query;
+  let workspaceTeacherId: string | null = null;
   if (widget.id === "my-workspace") {
     const profile = await db.collection("users").doc(session.uid).get();
     const teacherId = profile.data()?.teacherId;
-    if (typeof teacherId !== "string")
+    workspaceTeacherId = typeof teacherId === "string" ? teacherId : null;
+    if (source.collection === "timetables" && !workspaceTeacherId)
       return {
         stat: {
           label: source.label,
@@ -407,8 +412,15 @@ async function readSource(
           pending: 0,
         },
         rows: [] as AnalyticsRow[],
+        hasMore: false,
       };
-    base = base.where("teacherId", "==", teacherId);
+    if (source.collection === "timetables")
+      base = base.where("teacherId", "==", teacherId);
+    else if (source.collection === "userNotifications")
+      base = db
+        .collection("userNotifications")
+        .doc(session.uid)
+        .collection("items") as Query;
   } else {
     base = scopedQuery(
       source,
@@ -417,6 +429,156 @@ async function readSource(
       permissions,
       restrictedClassB,
     );
+  }
+  if (widget.id === "my-workspace") {
+    const snapshot = await base.limit(5001).get();
+    const records = snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        const dateKey =
+          source.collection === "calendarEvents"
+            ? "startDate"
+            : source.collection === "timetables"
+              ? "updatedAt"
+              : "createdAt";
+        const created = dateValue(data[dateKey] ?? data.createdAt);
+        const status =
+          source.collection === "userNotifications"
+            ? data.readAt
+              ? "read"
+              : "unread"
+            : source.collection === "calendarEvents"
+              ? created && created >= new Date()
+                ? "upcoming"
+                : "past"
+              : "active";
+        return { doc, data, created, status };
+      })
+      .filter(
+        ({ data }) =>
+          source.collection !== "calendarEvents" ||
+          (data.isActive !== false && data.isPublished === true),
+      );
+    const duration = Math.max(86_400_000, end.getTime() - start.getTime() + 1);
+    const workspaceStart = source.collection === "calendarEvents" ? new Date() : start;
+    const workspaceEnd = source.collection === "calendarEvents" ? new Date(workspaceStart.getTime() + duration) : end;
+    const current = records.filter(
+      ({ created }) => created && created >= workspaceStart && created <= workspaceEnd,
+    );
+    const previous = records.filter(
+      ({ created }) =>
+        created && created >= previousStart && created <= previousEnd,
+    );
+    const selected = current
+      .filter(({ status }) => query.status === "all" || status === query.status)
+      .sort(
+        (a, b) => (b.created?.getTime() ?? 0) - (a.created?.getTime() ?? 0),
+      );
+    const pageSize = sourcePageSize ?? query.pageSize;
+    const offset = sourcePageSize ? 0 : (query.page - 1) * pageSize;
+    const pageRows = includeRows
+      ? selected.slice(
+          offset,
+          offset + (exportLimit > 25 ? exportLimit : pageSize),
+        )
+      : [];
+    const assignedPeriods =
+      source.collection === "timetables"
+        ? current.reduce(
+            (sum, { data }) =>
+              sum +
+              (Array.isArray(data.periods)
+                ? data.periods.filter(
+                    (period) =>
+                      period &&
+                      typeof period === "object" &&
+                      (period as Record<string, unknown>).teacherId ===
+                        workspaceTeacherId,
+                  ).length
+                : 0),
+            0,
+          )
+        : current.length;
+    return {
+      stat: {
+        label: source.label,
+        collection:
+          source.collection === "userNotifications"
+            ? "workspaceNotifications"
+            : source.collection === "calendarEvents"
+              ? "workspaceEvents"
+              : source.collection,
+        value: source.collection === "timetables" ? current.length : assignedPeriods,
+        previous: previous.length,
+        ...(source.collection === "timetables"
+          ? { teachingPeriods: assignedPeriods }
+          : {}),
+        ...(source.collection === "timetables"
+          ? {
+              previousTeachingPeriods: previous.reduce(
+                (sum, { data }) =>
+                  sum +
+                  (Array.isArray(data.periods)
+                    ? data.periods.filter(
+                        (period) =>
+                          period &&
+                          typeof period === "object" &&
+                          (period as Record<string, unknown>).teacherId ===
+                            workspaceTeacherId,
+                      ).length
+                    : 0),
+                0,
+              ),
+            }
+          : {}),
+        pending:
+          source.collection === "userNotifications"
+            ? current.filter(({ status }) => status === "unread").length
+            : 0,
+        ...(source.collection === "timetables"
+          ? { active: new Set(current.map(({ data }) => String(data.classId ?? "")).filter(Boolean)).size }
+          : {}),
+      },
+      rows: pageRows.map(({ doc, data, created, status }) => {
+        const periods = Array.isArray(data.periods)
+          ? data.periods.filter(
+              (period) =>
+                period &&
+                typeof period === "object" &&
+                (period as Record<string, unknown>).teacherId ===
+                  workspaceTeacherId,
+            )
+          : [];
+        const title =
+          source.collection === "userNotifications"
+            ? String(data.title ?? "Notification")
+            : source.collection === "calendarEvents"
+              ? String(data.title ?? "School event")
+              : `${String(data.day ?? "Weekly")} timetable`;
+        const details =
+          source.collection === "userNotifications"
+            ? String(data.body ?? data.message ?? "")
+            : source.collection === "calendarEvents"
+              ? String(data.description ?? data.type ?? "School calendar event")
+              : `${periods.length} teaching period${periods.length === 1 ? "" : "s"}${data.classId ? ` · Class ${String(data.classId)}` : ""}`;
+        return {
+          id: doc.id,
+          source: source.label,
+          status,
+          createdAt: created?.toISOString() ?? "",
+          subject: title,
+          details,
+          eventAction:
+            source.collection === "timetables"
+              ? "Timetable"
+              : source.collection === "calendarEvents"
+                ? "Event"
+                : "Notification",
+        };
+      }),
+      hasMore:
+        selected.length > offset + pageRows.length || snapshot.size >= 5001,
+    };
   }
   if (widget.id === "privacy") {
     const dateField =
@@ -652,13 +814,18 @@ async function readSource(
       base
         .where("createdAt", ">=", Timestamp.fromDate(from))
         .where("createdAt", "<=", Timestamp.fromDate(through));
-    const [value, previous, pending] = await Promise.all([
+    const [value, previous, failures] = await Promise.all([
       count(windowQuery(start, end)),
       count(windowQuery(previousStart, previousEnd)),
       source.collection === "activityLogs"
-        ? count(windowQuery(start, end).where("status", "==", "failure"))
-        : Promise.resolve(0),
+        ? base.where("status", "==", "failure").limit(5001).get()
+        : Promise.resolve(null),
     ]);
+    const pending =
+      failures?.docs.filter((doc) => {
+        const createdAt = dateValue(doc.get("createdAt"));
+        return createdAt !== null && createdAt >= start && createdAt <= end;
+      }).length ?? 0;
     const stat = {
       label: source.label,
       collection: source.collection,
@@ -675,13 +842,7 @@ async function readSource(
       exportLimit > 25 ? exportLimit + 1 : Math.max(25, requested),
       2001,
     );
-    let recordsQuery = windowQuery(start, end);
-    if (
-      source.collection === "activityLogs" &&
-      ["success", "failure"].includes(query.status)
-    )
-      recordsQuery = recordsQuery.where("status", "==", query.status);
-    const snapshot = await recordsQuery
+    const snapshot = await windowQuery(start, end)
       .orderBy("createdAt", "desc")
       .limit(limit)
       .get();
@@ -1385,11 +1546,9 @@ async function readSource(
   const [value, previous, pending] = await Promise.all([
     count(currentQuery),
     count(previousQuery),
-    widget.id === "privacy" && source.collection === "privacyRequests"
-      ? privacyRequestsNearDeadline(base)
-      : statuses.length
-        ? count(base.where("status", "in", statuses))
-        : Promise.resolve(0),
+    statuses.length
+      ? count(base.where("status", "in", statuses))
+      : Promise.resolve(0),
   ]);
   const admissionBreakdown =
     includeRows &&
@@ -1773,6 +1932,13 @@ export async function loadSection(
     )
     .filter(
       (item) =>
+        widget.id !== "my-workspace" ||
+        !query.workspaceType ||
+        query.workspaceType === "all" ||
+        item.source.collection === query.workspaceType,
+    )
+    .filter(
+      (item) =>
         widget.id !== "security" ||
         query.status === "all" ||
         (["active", "expired", "revoked"].includes(query.status)
@@ -1818,7 +1984,8 @@ export async function loadSection(
           widget.id === "academics" ||
           widget.id === "content" ||
           widget.id === "security" ||
-          widget.id === "privacy"
+          widget.id === "privacy" ||
+          widget.id === "my-workspace"
           ? { ...query, pageSize: 25 }
           : query,
         access.permissions,
@@ -1830,7 +1997,8 @@ export async function loadSection(
           widget.id === "academics" ||
           widget.id === "content" ||
           widget.id === "security" ||
-          widget.id === "privacy") &&
+          widget.id === "privacy" ||
+          widget.id === "my-workspace") &&
           !exportAll
           ? query.page * query.pageSize
           : undefined,
@@ -1876,7 +2044,8 @@ export async function loadSection(
             widget.id === "academics" ||
             widget.id === "content" ||
             widget.id === "security" ||
-            widget.id === "privacy") &&
+            widget.id === "privacy" ||
+            widget.id === "my-workspace") &&
           !exportAll
         ? allRows.slice(
             (query.page - 1) * query.pageSize,
@@ -1885,7 +2054,9 @@ export async function loadSection(
         : allRows.slice(0, exportAll ? 2000 : 25);
   let dailyActivity: Array<{ day: string; value: number }> = [];
   const dailySources =
-    widget.id === "security" || widget.id === "privacy"
+    widget.id === "security" ||
+    widget.id === "privacy" ||
+    widget.id === "my-workspace"
       ? sources
       : widget.id === "users"
         ? sources
@@ -1903,28 +2074,48 @@ export async function loadSection(
     const dailyTotals = Array.from({ length: 7 }, () => 0);
     await Promise.all(
       dailySources.map(async (source) => {
-        let chartQuery = getFirebaseAdminFirestore().collection(
-          source.collection,
-        ) as Query;
         if (widget.id === "my-workspace") {
-          const profile = await getFirebaseAdminFirestore()
-            .collection("users")
-            .doc(session.uid)
-            .get();
-          const teacherId = profile.data()?.teacherId;
-          chartQuery = chartQuery.where(
-            "teacherId",
-            "==",
-            typeof teacherId === "string" ? teacherId : "__none__",
-          );
-        } else
-          chartQuery = scopedQuery(
-            source,
-            chartQuery,
-            session.uid,
-            access.permissions,
-            access.restrictedClassB,
-          );
+          const db = getFirebaseAdminFirestore();
+          let workspaceQuery = db.collection(source.collection) as Query;
+          let dateField = "createdAt";
+          if (source.collection === "timetables") {
+            const profile = await db.collection("users").doc(session.uid).get();
+            const teacherId = profile.data()?.teacherId;
+            if (typeof teacherId !== "string") return;
+            workspaceQuery = workspaceQuery.where("teacherId", "==", teacherId);
+            dateField = "updatedAt";
+          } else if (source.collection === "userNotifications") {
+            workspaceQuery = db
+              .collection("userNotifications")
+              .doc(session.uid)
+              .collection("items") as Query;
+          } else {
+            dateField = "startDate";
+          }
+          const snapshot = await workspaceQuery.limit(5001).get();
+          snapshot.docs.forEach((doc) => {
+            const data = doc.data();
+            if (
+              source.collection === "calendarEvents" &&
+              (data.isActive === false || data.isPublished !== true)
+            )
+              return;
+            const created = dateValue(data[dateField] ?? data.createdAt);
+            if (!created || created < firstDay) return;
+            const index = Math.floor(
+              (created.getTime() - firstDay.getTime()) / 86_400_000,
+            );
+            if (index >= 0 && index < 7) dailyTotals[index] += 1;
+          });
+          return;
+        }
+        let chartQuery = scopedQuery(
+          source,
+          getFirebaseAdminFirestore().collection(source.collection) as Query,
+          session.uid,
+          access.permissions,
+          access.restrictedClassB,
+        );
         const dateField =
           (widget.id === "careers" || widget.id === "privacy") &&
           source.collection === "careerApplications"
@@ -2007,7 +2198,8 @@ export async function loadSection(
       widget.id === "content" ||
       widget.id === "users" ||
       widget.id === "security" ||
-      widget.id === "privacy"
+      widget.id === "privacy" ||
+      widget.id === "my-workspace"
         ? allRows.length > query.page * query.pageSize ||
           loaded.some((item) => item.hasMore)
         : loaded.some((item) => item.hasMore),
@@ -2032,7 +2224,12 @@ export async function exportableSourceLabels(
 ): Promise<string[]> {
   const access = knownAccess ?? (await getAdminAccess(session));
   const checks = widget.sources.map((source) => {
-    const permission = EXPORT_PERMISSION_BY_COLLECTION[source.collection];
+    const permission =
+      widget.id === "privacy" && source.collection === "careerApplications"
+        ? "submissions.privacy.export"
+        : widget.id === "my-workspace"
+          ? "workspace.view.own"
+        : EXPORT_PERMISSION_BY_COLLECTION[source.collection];
     return permission &&
       (access.superadmin ||
         access.permissions.some((held) => held === permission))
