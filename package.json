@@ -18,6 +18,7 @@
     "test:assignment": "node --experimental-strip-types src/lib/workspace/assignment.test.ts",
     "test:rules": "firebase emulators:exec --only firestore --project demo-sis-rules --non-interactive \"node scripts/firestore-rules-emulator.test.mjs\"",
     "migrate:admin-usernames": "tsx scripts/migrate-admin-usernames.ts",
+    "audit:admin-usernames": "tsx scripts/audit-admin-usernames.ts",
     "create:super-admin": "tsx scripts/create-super-admin.ts",
     "test:careers": "node --experimental-strip-types src/features/careers/schemas/index.test.mjs",
     "test:cbse": "node --experimental-strip-types src/features/cbse-curriculum/validation.test.ts",

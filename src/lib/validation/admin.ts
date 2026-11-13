@@ -4,6 +4,7 @@ import {
   isAdminPermission,
   type AdminPermission,
 } from "@/lib/admin-permissions";
+import { usernameSchema } from "@/features/users/username";
 
 const boundedId = z.string().trim().min(1).max(128);
 const permissionSchema = z
@@ -54,13 +55,7 @@ export const adminRoleIdSchema = z.object({ id: boundedId }).strict();
 
 export const adminUserCreateSchema = z
   .object({
-    username: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .min(3)
-      .max(30)
-      .regex(/^[a-z0-9._-]{3,30}$/),
+    username: usernameSchema,
     email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
     displayName: personNameSchema,
     roleIds: z.array(boundedId).min(1).max(10),

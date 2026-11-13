@@ -21,6 +21,7 @@ shared/
 |-- layout/
 |   `-- Breadcrumb/
 `-- ui/
+    |-- DataTable/      # Responsive tables with loading, sorting, selection and row actions
     |-- Badge/
     |-- Button/
     |-- Dialog/
@@ -44,7 +45,8 @@ shared/
 | `FilterSelect`          | `label`, `value`, `options`, `onChange`; optional `className`, `icon`, `srOnly`, `allLabel`.                                                                                                                                  |
 | `FormField`             | `label`, `htmlFor`, `children`; optional `error`, `required`, `labelClassName`, `className`. Exports `controlClassName` and `inputClassName` for consistent controls.                                                         |
 | `FormSection`           | `title`, `children`; optional `icon`, `className`, `headingClassName`; form section heading and grouping.                                                                                                                     |
-| `SearchInput`           | `value`, `onChange`, `label`; optional `placeholder`, `className`, `icon`, `visibleLabel`, `onKeyDown`.                                                                                                                       |
+| `SearchInput`           | `value`, `onChange`, `label`; optional `placeholder`, `className`, `icon`, `visibleLabel`, `onKeyDown`, `debounceMs` (defaults to 300 ms).                                                                                         |
+| `DataTable`             | `rows`, `columns`; optional `loading`, `actions`, `selectedIds`, `onSelectionChange`, `sortKey`, `sortDirection`, `onSort`; renders skeleton rows and stacked cards on mobile.                                                     |
 | `Breadcrumb` primitives | `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbLink`, `BreadcrumbPage`, `BreadcrumbSeparator`, `BreadcrumbEllipsis`; composable accessible breadcrumb. `SiteBreadcrumb` adds the home item and accepts `items`. |
 | `Badge`                 | `tone`, `children`; optional `icon`, `className`; small semantic label.                                                                                                                                                       |
 | `Button`                | Native button props and `children`; optional `variant`, `size`, `loading`. `iconOnly` requires an `aria-label`.                                                                                                               |

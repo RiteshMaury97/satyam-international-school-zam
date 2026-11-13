@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEventHandler, ReactNode } from "react";
+import { useEffect, useState, type KeyboardEventHandler, type ReactNode } from "react";
 import { controlClassName } from "../FormField";
 
 type SearchInputProps = {
@@ -12,6 +12,7 @@ type SearchInputProps = {
   icon?: ReactNode;
   visibleLabel?: boolean;
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
+  debounceMs?: number;
 };
 
 export function SearchInput({
@@ -23,7 +24,15 @@ export function SearchInput({
   icon,
   visibleLabel = false,
   onKeyDown,
+  debounceMs = 300,
 }: SearchInputProps) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  useEffect(() => {
+    if (draft === value) return;
+    const timeout = window.setTimeout(() => onChange(draft), Math.max(0, debounceMs));
+    return () => window.clearTimeout(timeout);
+  }, [debounceMs, draft, onChange, value]);
   return (
     <div className={className}>
       <label className="relative block">
@@ -41,8 +50,8 @@ export function SearchInput({
           data-has-icon={icon ? "true" : undefined}
           aria-label={label}
           maxLength={100}
-          value={value}
-          onChange={(event) => onChange(event.target.value.slice(0, 100))}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value.slice(0, 100))}
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           className={`${controlClassName} ${icon ? "pl-10" : ""}`}

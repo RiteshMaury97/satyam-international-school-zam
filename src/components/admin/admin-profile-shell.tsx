@@ -100,7 +100,7 @@ export function AdminProfileShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const visibleTabs = tabs.filter((item) =>
     item.id === "roles"
-      ? superadmin
+      ? superadmin || permissions.some((permission) => ["users.view", "users.manage", "roles.view", "roles.manage", "masterData.roles.manage"].includes(permission))
       : superadmin ||
         (permissionByTab[item.id]?.some((permission) =>
           permissions.includes(permission),
@@ -121,7 +121,7 @@ export function AdminProfileShell({
     academics: "/admin/academics/teachers",
     masterData: "/admin/master-data/classes",
     disclosure: "/admin/disclosure",
-    roles: "/admin/user-roles",
+    roles: "/admin/users",
     notifications: "/admin/notifications",
     activity: "/admin/system-activity",
     securitySettings: "/admin/security-settings",
@@ -190,21 +190,21 @@ export function AdminProfileShell({
                     {item.id === "overview" ? "Dashboard" : item.label}
                   </span>
                 </Link>
-                {item.id === "roles" && superadmin && (
+                {item.id === "roles" && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                     <Link
-                      href="/admin/user-roles"
+                      href="/admin/users"
                       onClick={() => setMobileOpen(false)}
                       className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
                     >
-                      User roles
+                      Users
                     </Link>
                     <Link
-                      href="/admin/add-user"
+                      href="/admin/roles"
                       onClick={() => setMobileOpen(false)}
                       className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
                     >
-                      Add administrator
+                      Roles &amp; permissions
                     </Link>
                   </div>
                 )}

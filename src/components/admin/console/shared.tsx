@@ -63,7 +63,7 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "socialPosts", label: "Social Posts" },
   { id: "academics", label: "Academics" },
   { id: "masterData", label: "Master Data" },
-  { id: "roles", label: "Users & roles" },
+  { id: "roles", label: "Access control" },
   { id: "notifications", label: "Notifications" },
   { id: "activity", label: "System Activity" },
   { id: "securitySettings", label: "Security Settings" },

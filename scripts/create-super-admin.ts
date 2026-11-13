@@ -8,8 +8,8 @@ import {
 import {
   normalizeUsername,
   normalizeEmail,
-  isValidUsername,
 } from "../src/lib/auth/username-core";
+import { usernameSchema } from "../src/features/users/username";
 import { sendAdminInvitationEmail } from "../src/lib/admin-email-notifications";
 import { createPasswordSetupLink } from "../src/lib/auth/password-setup";
 
@@ -22,7 +22,7 @@ async function main() {
     const email = (await rl.question("Super admin email: "))
       .trim()
       .toLowerCase();
-    if (!isValidUsername(username) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    if (!usernameSchema.safeParse(username).success || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       throw new Error("Provide a valid username and email.");
     const auth = getFirebaseAdminAuth();
     const db = getFirebaseAdminFirestore();

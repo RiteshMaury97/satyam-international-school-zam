@@ -471,7 +471,7 @@ export function AdminConsole({
               academics: "/admin/academics/teachers",
               masterData: "/admin/master-data/classes",
               disclosure: "/admin/disclosure",
-              roles: "/admin/user-roles",
+              roles: "/admin/users",
               notifications: "/admin/notifications",
               activity: "/admin/system-activity",
               securitySettings: "/admin/security-settings",
@@ -503,7 +503,7 @@ export function AdminConsole({
                 {item.id === "roles" && initialSuperadmin && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                     <Link
-                      href="/admin/user-roles"
+                      href="/admin/users"
                       onClick={() => setMobileNavOpen(false)}
                       className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
                     >
@@ -663,7 +663,7 @@ export function AdminConsole({
                       ).filter(([, slug]) => slug !== "roles" || initialSuperadmin || initialPermissions.includes("masterData.roles.manage")).map(([label, slug]) => (
                         <Link
                           key={slug}
-                          href={`/admin/master-data/${slug}`}
+                          href={slug === "roles" ? "/admin/roles" : `/admin/master-data/${slug}`}
                           onClick={() => setMobileNavOpen(false)}
                           aria-current={
                             initialMasterDataType ===
@@ -1243,9 +1243,6 @@ export function AdminConsole({
                   />
                 </div>
               )}
-            {tab === "roles" && initialSuperadmin && (
-              <RoleManagementPanel mode="roles" />
-            )}
           </main>
         </div>
       </div>

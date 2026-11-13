@@ -213,6 +213,8 @@ service cloud.firestore {
     }
     match /authChallenges/{challengeId} { allow read, write: if false; }
     match /usernames/{username} { allow read, write: if false; }
+    match /employeeIds/{employeeId} { allow read, write: if false; }
+    match /usernameCheckRateLimits/{id} { allow read, write: if false; }
     match /userEmails/{email} { allow read, write: if false; }
     match /activityLogs/{activityId} { allow read, write: if false; }
     match /adminSecuritySettings/{id} { allow read, write: if false; }

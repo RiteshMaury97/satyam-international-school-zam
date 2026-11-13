@@ -21,7 +21,7 @@ const roleFields = {
   description: z.string().trim().max(240).default(""),
   accountType: z.enum(["admin", "teacher", "staff"]),
   isActive: z.boolean().default(true),
-  permissions: z.array(permissionSchema).max(500),
+  permissions: z.array(permissionSchema).min(1, "Select at least one permission.").max(500),
   restrictAssignedCreated: z.boolean().default(false),
 };
 

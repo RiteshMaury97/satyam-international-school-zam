@@ -14,13 +14,17 @@ import {
   adminRoleAssignmentSchema,
   adminRoleInputSchema,
   adminRoleUpdateSchema,
-  adminUserCreateSchema,
 } from "@/lib/validation/admin";
 import { zodFieldErrors } from "@/lib/validation/api-errors";
+import { userCreateSchema, type UserAccountType } from "@/features/users/schema";
+import { usernameSuggestions, usernameSchema } from "@/features/users/username";
+import { FieldError } from "@/components/shared/form/FieldError";
 
 type ManagedRole = {
   id: string;
   key: string;
+  accountType: UserAccountType;
+  isActive?: boolean;
   isSystem?: boolean;
   name: string;
   description: string;
@@ -63,6 +67,23 @@ export function RoleManagementPanel({
   const [newUserName, setNewUserName] = useState("");
   const [newUsername, setNewUsername] = useState("");
   const [newUserEmail, setNewUserEmail] = useState("");
+  const [newUserPhone, setNewUserPhone] = useState("");
+  const [newAccountType, setNewAccountType] = useState<UserAccountType>("admin");
+  const [newTeacherId, setNewTeacherId] = useState("");
+  const [newDepartment, setNewDepartment] = useState("");
+  const [newDesignationId, setNewDesignationId] = useState("");
+  const [newEmployeeId, setNewEmployeeId] = useState("");
+  const [newJoiningDate, setNewJoiningDate] = useState("");
+  const [newStatus, setNewStatus] = useState<"active" | "inactive">("active");
+  const [requirePasswordChange, setRequirePasswordChange] = useState(true);
+  const [usernameTouched, setUsernameTouched] = useState(false);
+  const [usernameState, setUsernameState] = useState<"idle" | "checking" | "available" | "taken" | "invalid">("idle");
+  const [usernameMessage, setUsernameMessage] = useState("");
+  const [usernameAlternatives, setUsernameAlternatives] = useState<string[]>([]);
+  const [designations, setDesignations] = useState<{ id: string; name: string }[]>([]);
+  const [teacherOptions, setTeacherOptions] = useState<{ id: string; name: string }[]>([]);
+  const [accountSearch, setAccountSearch] = useState("");
+  const [accountMatches, setAccountMatches] = useState<{ uid: string; fullName: string; email: string; username: string }[]>([]);
   const [pendingUsername, setPendingUsername] = useState<
     Record<string, string>
   >({});
@@ -102,9 +123,12 @@ export function RoleManagementPanel({
     setLoading(true);
     setError("");
     try {
-      const result = await api<RoleData>("/api/admin/roles");
+      const result = await api<RoleData>(mode === "roles" ? "/api/admin/roles?definitions=1" : "/api/admin/roles");
+      const options = mode === "roles" ? { designations: [], teachers: [] } : await api<{ designations: { id: string; name: string }[]; teachers: { id: string; name: string }[] }>("/api/admin/users?options=1");
       setRoles(result.roles);
       setUsers(result.users);
+      setDesignations(options.designations ?? []);
+      setTeacherOptions(options.teachers ?? []);
       setPendingRoles(
         Object.fromEntries(
           result.users.map((user) => [user.uid, user.roleIds ?? []]),
@@ -135,11 +159,27 @@ export function RoleManagementPanel({
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [mode]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!newUsername) { setUsernameState("idle"); setUsernameAlternatives([]); return; }
+    const parsed = usernameSchema.safeParse(newUsername);
+    if (!parsed.success) { setUsernameState("invalid"); setUsernameMessage(parsed.error.issues[0]?.message ?? "Enter a valid username."); return; }
+    const controller = new AbortController();
+    const timeout = window.setTimeout(async () => {
+      setUsernameState("checking"); setUsernameMessage("");
+      try {
+        const response = await fetch(`/api/admin/users/username-check?u=${encodeURIComponent(parsed.data)}`, { signal: controller.signal, cache: "no-store" });
+        const result = await response.json() as { state: "available" | "taken" | "invalid"; message?: string; suggestions?: string[] };
+        setUsernameState(result.state); setUsernameMessage(result.message ?? ""); setUsernameAlternatives(result.suggestions ?? []);
+      } catch (cause) { if (!(cause instanceof DOMException && cause.name === "AbortError")) { setUsernameState("invalid"); setUsernameMessage("Username availability could not be checked."); } }
+    }, 400);
+    return () => { window.clearTimeout(timeout); controller.abort(); };
+  }, [newUsername]);
 
   function resetRoleForm() {
     setSelectedId("");
@@ -328,12 +368,29 @@ export function RoleManagementPanel({
     event.preventDefault();
     setError("");
     setNotice("");
-    const parsed = adminUserCreateSchema.safeParse({
+    if (usernameState === "checking" || usernameState === "taken" || usernameState === "invalid") {
+      setFieldErrors({ username: usernameMessage || "Choose an available username." });
+      setError("Check the highlighted administrator fields.");
+      return;
+    }
+    const common = {
+      fullName: newUserName,
       username: newUsername,
-      displayName: newUserName,
       email: newUserEmail,
+      phone: newUserPhone,
       roleIds: createUserRoleIds,
-    });
+      status: newStatus,
+      designationId: newDesignationId || undefined,
+      employeeId: newEmployeeId || undefined,
+      joiningDate: newJoiningDate || undefined,
+      mustChangePassword: requirePasswordChange,
+    };
+    const userInput = newAccountType === "teacher"
+      ? { ...common, accountType: "teacher" as const, teacherId: newTeacherId }
+      : newAccountType === "staff"
+        ? { ...common, accountType: "staff" as const, department: newDepartment }
+        : { ...common, accountType: "admin" as const };
+    const parsed = userCreateSchema.safeParse(userInput);
     if (!parsed.success) {
       const nextErrors = zodFieldErrors(parsed.error);
       setFieldErrors(nextErrors);
@@ -353,9 +410,8 @@ export function RoleManagementPanel({
       setNewUsername("");
       setNewUserEmail("");
       setCreateUserRoleIds([]);
-      setNotice(
-        "Administrator account created. A password setup invitation was sent by email.",
-      );
+      setNotice(`Account created for ${newUsername} (${newUserEmail}). A password setup invitation was sent by email.`);
+      setNewUserPhone(""); setNewAccountType("admin"); setNewDesignationId(""); setNewEmployeeId(""); setNewJoiningDate(""); setNewTeacherId(""); setNewDepartment(""); setNewStatus("active"); setRequirePasswordChange(true); setUsernameTouched(false);
       await load();
     } catch (cause) {
       if (cause instanceof ApiRequestError) setFieldErrors(cause.errors);
@@ -375,6 +431,14 @@ export function RoleManagementPanel({
     const code = emailVerificationCode[user.uid] ?? "";
     setError("");
     setNotice("");
+    if (username !== user.username) {
+      const validation = usernameSchema.safeParse(username);
+      if (!validation.success) {
+        setFieldErrors({ username: validation.error.issues[0]?.message ?? "Choose a valid username." });
+        setError("Check the highlighted identity fields.");
+        return;
+      }
+    }
     setSaving(true);
     try {
       if (email !== user.email && !code) {
@@ -673,6 +737,9 @@ export function RoleManagementPanel({
                 <Button variant="custom" type="button" onClick={() => setAllModulesExpanded(true)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Expand All</Button>
                 <Button variant="custom" type="button" onClick={() => setAllModulesExpanded(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">Collapse All</Button>
               </div>
+              {permissions.some((permission) => permission === "users.manage" || permission === "roles.manage" || permission === "roles.assign" || permission === "masterData.roles.manage" || permission === "settings.manage" || permission.endsWith(".delete")) && (
+                <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">This role includes sensitive access: {permissions.filter((permission) => permission === "users.manage" || permission === "roles.manage" || permission === "roles.assign" || permission === "masterData.roles.manage" || permission === "settings.manage" || permission.endsWith(".delete")).join(", ")}.</p>
+              )}
               <div className="space-y-3">
                 {Object.entries(
                   ADMIN_PERMISSION_CATALOG.reduce<
@@ -802,39 +869,34 @@ export function RoleManagementPanel({
                   message,
                 }))}
               />
-              <FormField
-                label="Full name"
-                htmlFor="displayName"
-                required
-                error={fieldErrors.displayName}
-              >
-                <input
-                  id="displayName"
-                  value={newUserName}
-                  onChange={(event) => setNewUserName(event.target.value)}
-                  placeholder="Administrator name"
-                  className={inputClassName}
-                />
+              <FormField label="Full name" htmlFor="fullName" required error={fieldErrors.fullName}>
+                <input id="fullName" value={newUserName} onChange={(event) => { const value = event.target.value; setNewUserName(value); if (!usernameTouched) setNewUsername(usernameSuggestions(value)[0] ?? ""); }} placeholder="Full name" className={inputClassName} />
               </FormField>
-              <FormField
-                label="Email address"
-                htmlFor="email"
-                required
-                error={fieldErrors.email}
-              >
-                <input
-                  id="email"
-                  type="email"
-                  value={newUserEmail}
-                  onChange={(event) => setNewUserEmail(event.target.value)}
-                  placeholder="name@school.in"
-                  className={inputClassName}
-                />
+              <FormField label="Username" htmlFor="username" required error={fieldErrors.username} hint="4–20 characters; lowercase letters, numbers, dots, underscores, and hyphens.">
+                <input id="username" autoComplete="username" value={newUsername} onChange={(event) => { setUsernameTouched(true); setNewUsername(event.target.value.toLowerCase()); }} placeholder="e.g. ritesh.maurya" className={inputClassName} />
               </FormField>
+              {usernameState === "available" && <p className="text-sm text-green-700" aria-live="polite">Username is available.</p>}
+              {usernameState === "checking" && <p className="text-sm text-slate-600" aria-live="polite">Checking username…</p>}
+              {(usernameState === "invalid" || usernameState === "taken") && <FieldError message={usernameState === "taken" ? "This username is already taken." : usernameMessage} />}
+              {usernameState === "taken" && usernameAlternatives.length > 0 && <div className="flex flex-wrap gap-2">{usernameAlternatives.map((candidate) => <button type="button" key={candidate} className="rounded-full border border-orange-300 px-3 py-1 text-sm text-orange-800" onClick={() => { setUsernameTouched(true); setNewUsername(candidate); }}>{candidate}</button>)}</div>}
+              <FormField label="Email address" htmlFor="email" required error={fieldErrors.email}>
+                <input id="email" type="email" autoComplete="email" value={newUserEmail} onChange={(event) => setNewUserEmail(event.target.value)} placeholder="name@school.in" className={inputClassName} />
+              </FormField>
+              <FormField label="Phone number" htmlFor="phone" required error={fieldErrors.phone} hint="Enter a 10-digit Indian mobile number, optionally prefixed with +91.">
+                <input id="phone" type="tel" autoComplete="tel" value={newUserPhone} onChange={(event) => setNewUserPhone(event.target.value.replace(/[^0-9+ -]/g, ""))} placeholder="9876543210" className={inputClassName} />
+              </FormField>
+              <label className="block text-sm font-semibold">Account type <select className={inputClassName} value={newAccountType} onChange={(event) => { setNewAccountType(event.target.value as UserAccountType); setCreateUserRoleIds([]); }}><option value="admin">Admin</option><option value="teacher">Teacher</option><option value="staff">Staff</option></select></label>
+              {newAccountType === "teacher" && <label className="block text-sm font-semibold">Teacher profile <span className="text-red-600">*</span><select className={inputClassName} value={newTeacherId} onChange={(event) => setNewTeacherId(event.target.value)}><option value="">Choose teacher</option>{teacherOptions.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.name}</option>)}</select></label>}
+              {newAccountType === "staff" && <FormField label="Department" htmlFor="department" required error={fieldErrors.department}><input id="department" value={newDepartment} onChange={(event) => setNewDepartment(event.target.value)} className={inputClassName} /></FormField>}
+              <label className="block text-sm font-semibold">Designation (optional)<select className={inputClassName} value={newDesignationId} onChange={(event) => setNewDesignationId(event.target.value)}><option value="">No designation</option>{designations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <FormField label="Employee ID (optional)" htmlFor="employeeId" error={fieldErrors.employeeId}><input id="employeeId" value={newEmployeeId} onChange={(event) => setNewEmployeeId(event.target.value)} className={inputClassName} /></FormField>
+              <FormField label="Joining date (optional)" htmlFor="joiningDate" error={fieldErrors.joiningDate}><input id="joiningDate" type="date" value={newJoiningDate} onChange={(event) => setNewJoiningDate(event.target.value)} className={inputClassName} /></FormField>
+              <label className="block text-sm font-semibold">Status <select className={inputClassName} value={newStatus} onChange={(event) => setNewStatus(event.target.value as "active" | "inactive")}><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={requirePasswordChange} onChange={(event) => setRequirePasswordChange(event.target.checked)} /> Require password change on first login</label>
               <fieldset className="space-y-2">
-                <legend className="text-sm font-semibold">Roles</legend>
+                <legend className="text-sm font-semibold">Roles <span className="text-red-600">*</span></legend>
                 {roles
-                  .filter((role) => role.key !== "super_admin")
+                  .filter((role) => role.key !== "super_admin" && role.accountType === newAccountType && role.isActive !== false)
                   .map((role) => (
                     <label key={role.id} className="flex gap-2 text-sm">
                       <input
@@ -852,10 +914,11 @@ export function RoleManagementPanel({
                     </label>
                   ))}
               </fieldset>
+              {createUserRoleIds.length > 0 && <div className="rounded-lg border border-orange-200 bg-orange-50 p-3 text-xs"><strong>Role permissions</strong><p className="mb-1 mt-1">{roles.filter((role) => createUserRoleIds.includes(role.id)).map((role) => role.name).join(", ")}</p><p className="mb-0">{[...new Set(roles.filter((role) => createUserRoleIds.includes(role.id)).flatMap((role) => role.permissions))].join(", ") || "No permissions assigned"}</p></div>}
               <Button
                 variant="custom"
                 type="submit"
-                disabled={saving || !roles.length}
+                disabled={saving || !roles.length || usernameState === "checking" || usernameState === "taken" || usernameState === "invalid" || usernameState !== "available"}
                 className="rounded-lg bg-brand-deep px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
               >
                 {saving ? "Creating…" : "Create & send invitation"}
@@ -867,7 +930,7 @@ export function RoleManagementPanel({
                 Assign an existing account
               </h3>
               <p className="mt-1 text-sm text-text-muted">
-                Assign a role to a Firebase user by UID.
+                Find an account by email or username, or enter its Firebase UID.
               </p>
             </div>
 
@@ -887,6 +950,14 @@ export function RoleManagementPanel({
                   message,
                 }))}
               />
+              <FormField label="Search by email or username" htmlFor="accountSearch">
+                <input id="accountSearch" value={accountSearch} onChange={async (event) => {
+                  const value = event.target.value; setAccountSearch(value);
+                  if (value.trim().length < 3) { setAccountMatches([]); return; }
+                  try { const response = await api<{ users: { uid: string; fullName: string; email: string; username: string }[] }>(`/api/admin/users?lookup=1&search=${encodeURIComponent(value)}`); setAccountMatches(response.users); } catch { setAccountMatches([]); }
+                }} placeholder="Search email or username" className={inputClassName} />
+              </FormField>
+              {accountMatches.length > 0 && <div className="max-h-36 overflow-y-auto rounded-lg border border-border bg-white">{accountMatches.map((account) => <button type="button" key={account.uid} className="block w-full px-3 py-2 text-left text-sm hover:bg-orange-50" onClick={() => { setUid(account.uid); setAccountSearch(`${account.fullName} · ${account.email} · ${account.username}`); setAccountMatches([]); }}>{account.fullName} · {account.email} · {account.username}</button>)}</div>}
               <FormField
                 label="Firebase user UID"
                 htmlFor="uid"

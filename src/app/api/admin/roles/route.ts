@@ -6,6 +6,7 @@ import {
 } from "@/lib/firebase-admin";
 import {
   authorizeAdminPermission,
+  authorizeAnyAdminPermission,
   getAdminAccess,
   hasAdminPermission,
 } from "@/lib/admin-rbac";
@@ -88,28 +89,23 @@ async function ensureSystemRoles() {
 async function listAccounts(): Promise<AccountRow[]> {
   const auth = getFirebaseAdminAuth();
   const db = getFirebaseAdminFirestore();
-  const authUsers: Awaited<ReturnType<typeof auth.listUsers>>["users"] = [];
-  let pageToken: string | undefined;
-  do {
-    const page = await auth.listUsers(1000, pageToken);
-    authUsers.push(
-      ...page.users.filter(
-        (user) =>
-          user.customClaims?.admin === true ||
-          user.customClaims?.superadmin === true,
-      ),
-    );
-    pageToken = page.pageToken;
-  } while (pageToken);
-  return Promise.all(
-    authUsers.map(async (user) => {
-      const profile =
-        (await db.collection("users").doc(user.uid).get()).data() ?? {};
+  const profileSnapshot = await db.collection("users").limit(2001).get();
+  if (profileSnapshot.size > 2000) console.warn("Role assignment user list reached the 2000 profile cap.");
+  const profiles = profileSnapshot.docs.slice(0, 2000);
+  const authUsers: Awaited<ReturnType<typeof auth.getUsers>>["users"] = [];
+  for (let offset = 0; offset < profiles.length; offset += 100) {
+    const batch = await auth.getUsers(profiles.slice(offset, offset + 100).map((profile) => ({ uid: profile.id })));
+    authUsers.push(...batch.users);
+  }
+  const authByUid = new Map(authUsers.map((user) => [user.uid, user]));
+  return Promise.all(profiles.map(async (profileDoc) => {
+      const user = authByUid.get(profileDoc.id);
+      const profile = profileDoc.data();
       const roleIds = Array.isArray(profile.roleIds)
         ? profile.roleIds.filter((id): id is string => typeof id === "string")
         : [];
       const access = await getAdminAccess({
-        uid: user.uid,
+        uid: profileDoc.id,
         email: user.email,
         superadmin: false,
         roleId: null,
@@ -117,10 +113,10 @@ async function listAccounts(): Promise<AccountRow[]> {
       return {
         uid: user.uid,
         username: String(profile.username ?? ""),
-        email: user.email ?? "",
-        displayName: user.displayName ?? "",
-        disabled: user.disabled,
-        superadmin: user.customClaims?.superadmin === true,
+        email: user?.email ?? String(profile.email ?? ""),
+        displayName: user?.displayName ?? String(profile.displayName ?? profile.fullName ?? ""),
+        disabled: user?.disabled ?? profile.isActive === false,
+        superadmin: user?.customClaims?.superadmin === true,
         roleIds,
         extraPermissions: normalizePermissions(
           profile.extraPermissions,
@@ -131,8 +127,7 @@ async function listAccounts(): Promise<AccountRow[]> {
         isActive: profile.isActive !== false,
         effectivePermissions: access.permissions,
       };
-    }),
-  );
+    }));
 }
 
 async function readRoles(accounts: AccountRow[]): Promise<RoleRecord[]> {
@@ -187,6 +182,13 @@ async function authorize(permission: Permission) {
   return { admin: result.admin };
 }
 
+async function authorizeAny(permissions: readonly Permission[]) {
+  const result = await authorizeAnyAdminPermission(permissions);
+  if ("status" in result)
+    return { response: NextResponse.json({ error: result.error }, { status: result.status }) };
+  return { admin: result.admin };
+}
+
 async function allowedToGrant(
   actor: AdminSession,
   permissions: readonly Permission[],
@@ -200,10 +202,9 @@ async function allowedToGrant(
 export async function GET(request: NextRequest) {
   const definitionsOnly =
     request.nextUrl.searchParams.get("definitions") === "1";
-  const permission = definitionsOnly
-    ? "masterData.roles.manage"
-    : "users.manage";
-  const auth = await authorize(permission);
+  const auth = definitionsOnly
+    ? await authorizeAnyAdminPermission(["roles.view", "roles.manage", "masterData.roles.manage"])
+    : await authorizeAdminPermission("users.manage");
   if ("response" in auth) return auth.response;
   try {
     const accounts = await listAccounts();
@@ -231,7 +232,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await authorize("masterData.roles.manage");
+  const auth = await authorizeAnyAdminPermission(["roles.manage", "masterData.roles.manage"]);
   if ("response" in auth) return auth.response;
   const parsed = roleCreateSchema.safeParse(
     await request.json().catch(() => null),
@@ -310,7 +311,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  const auth = await authorize("masterData.roles.manage");
+  const auth = await authorizeAnyAdminPermission(["roles.manage", "masterData.roles.manage"]);
   if ("response" in auth) return auth.response;
   const parsed = roleUpdateSchema.safeParse(
     await request.json().catch(() => null),
@@ -456,7 +457,7 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const auth = await authorize("masterData.roles.manage");
+  const auth = await authorizeAnyAdminPermission(["roles.manage", "masterData.roles.manage"]);
   if ("response" in auth) return auth.response;
   const parsed = roleIdSchema.safeParse({
     id: request.nextUrl.searchParams.get("id"),

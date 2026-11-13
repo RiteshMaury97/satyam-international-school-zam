@@ -52,7 +52,7 @@ export default async function AdminAcademicModulePage({
   const allowed = section === "academics"
     ? access.permissions.some((permission) => permission === "academics.view" || permission === "academics.manage" || permission.startsWith(modulePermission[module] ?? "academics.__none__."))
     : module === "roles"
-      ? access.superadmin || access.permissions.includes("masterData.roles.manage")
+      ? access.superadmin || access.permissions.some((permission) => ["roles.view", "roles.manage", "masterData.roles.manage"].includes(permission))
       : access.permissions.some((permission) => permission === "masterData.view" || permission === "masterData.manage");
   if (!access.superadmin && !allowed)
     redirect("/403");

@@ -1,3 +1,4 @@
+// Kept permissive for authentication so grandfathered usernames remain usable.
 export const usernamePattern = /^[a-z0-9._-]{3,30}$/;
 export function normalizeUsername(value: string): string {
   return value.trim().toLowerCase();

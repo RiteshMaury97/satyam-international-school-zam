@@ -1,7 +1,9 @@
 import { z } from "zod";
+import { usernameSchema } from "@/features/users/username";
 
 const common = {
   fullName: z.string().trim().min(2, "Enter the user's full name.").max(120),
+  username: usernameSchema,
   email: z
     .string()
     .trim()
@@ -11,12 +13,16 @@ const common = {
   phone: z
     .string()
     .trim()
-    .regex(/^\+?[0-9 ()-]{7,20}$/, "Enter a valid phone number."),
+    .regex(/^(?:\+91[ -]?)?[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number."),
   roleIds: z
     .array(z.string().trim().min(1).max(128))
     .min(1, "Choose at least one role.")
     .max(10),
   status: z.enum(["active", "inactive", "suspended"]),
+  designationId: z.string().trim().max(128).optional(),
+  employeeId: z.string().trim().max(80).optional(),
+  joiningDate: z.string().date().optional(),
+  mustChangePassword: z.boolean().default(true),
 };
 
 export const userCreateSchema = z.discriminatedUnion("accountType", [
@@ -32,10 +38,10 @@ export const userCreateSchema = z.discriminatedUnion("accountType", [
     .object({
       ...common,
       accountType: z.literal("staff"),
-      employeeId: z.string().trim().min(1).max(80),
+      employeeId: z.string().trim().max(80).optional(),
       department: z.string().trim().min(1).max(120),
-      designationId: z.string().trim().min(1).max(128),
-      joiningDate: z.string().date(),
+      designationId: z.string().trim().max(128).optional(),
+      joiningDate: z.string().date().optional(),
     })
     .strict(),
 ]);
@@ -61,10 +67,10 @@ export const userUpdateSchema = z.discriminatedUnion("accountType", [
       ...common,
       uid: z.string().trim().min(1).max(128),
       accountType: z.literal("staff"),
-      employeeId: z.string().trim().min(1).max(80),
+      employeeId: z.string().trim().max(80).optional(),
       department: z.string().trim().min(1).max(120),
-      designationId: z.string().trim().min(1).max(128),
-      joiningDate: z.string().date(),
+      designationId: z.string().trim().max(128).optional(),
+      joiningDate: z.string().date().optional(),
     })
     .strict(),
 ]);

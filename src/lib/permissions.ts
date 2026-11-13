@@ -482,6 +482,7 @@ export const LEGACY_PERMISSION_MAP: Record<string, Permission[]> = {
     "masterData.manage",
   ],
   disclosure: ["disclosure.view", "disclosure.manage"],
+  "masterData.roles.manage": ["roles.manage"],
 };
 
 export function isPermission(value: unknown): value is Permission {
@@ -496,6 +497,7 @@ export function normalizePermissions(values: unknown): Permission[] {
   for (const value of values) {
     if (isPermission(value)) {
       result.add(value);
+      if (value === "masterData.roles.manage") result.add("roles.manage");
       // Before reports had a dedicated key, careers.view opened the reports tab.
       // Preserve that access for roles stored before the new permission shipped.
       if (value === "careers.view") result.add("careers.reports.view");

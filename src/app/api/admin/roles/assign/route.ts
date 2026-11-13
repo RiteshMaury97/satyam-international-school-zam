@@ -4,7 +4,7 @@ import {
   getFirebaseAdminAuth,
   getFirebaseAdminFirestore,
 } from "@/lib/firebase-admin";
-import { authorizeAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
+import { authorizeAnyAdminPermission, hasAdminPermission } from "@/lib/admin-rbac";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { adminRoleAssignmentSchema } from "@/lib/validation/admin";
 import { validationErrorResponse } from "@/lib/validation/api-errors";
@@ -14,7 +14,7 @@ import { canGrantGlobalScopePermissions } from "@/lib/permissions";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const authorization = await authorizeAdminPermission("users.manage");
+  const authorization = await authorizeAnyAdminPermission(["roles.assign", "users.manage"]);
   if ("status" in authorization)
     return NextResponse.json(
       { error: authorization.error },

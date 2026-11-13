@@ -9,16 +9,17 @@ import {
 import { compareOtpHash } from "@/lib/auth/security-core";
 import {
   normalizeEmail,
+  normalizeUsername,
   reserveEmailTransaction,
-  usernamePattern,
 } from "@/lib/auth/username-core";
+import { usernameSchema } from "@/features/users/username";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { getClientIp } from "@/lib/server/request";
 import { logActivity } from "@/lib/services/activityLog";
 export const runtime = "nodejs";
 const schema = z
   .object({
-    username: z.string().trim().toLowerCase().regex(usernamePattern).optional(),
+    username: z.string().trim().optional(),
     email: z.string().trim().toLowerCase().max(254).pipe(z.email()).optional(),
     emailCode: z
       .string()
@@ -53,6 +54,18 @@ export async function PATCH(
       { status: 404 },
     );
   const nextEmail = parsed.data.email;
+  const previousUsername = String(before.username ?? "");
+  const nextUsername = parsed.data.username ? normalizeUsername(parsed.data.username) : "";
+  const usernameChanged = Boolean(nextUsername && nextUsername !== normalizeUsername(previousUsername));
+  if (usernameChanged) {
+    const usernameValidation = usernameSchema.safeParse(nextUsername);
+    if (!usernameValidation.success)
+      return NextResponse.json({ ok: false, message: "Choose a valid username.", errors: { username: usernameValidation.error.issues[0]?.message ?? "Choose a valid username." } }, { status: 400 });
+  }
+  if (nextUsername && nextUsername === normalizeUsername(previousUsername)) parsed.data.username = previousUsername;
+  else if (nextUsername) parsed.data.username = nextUsername;
+  if (nextUsername && !usernameChanged && !nextEmail)
+    return NextResponse.json({ updated: true, username: previousUsername, emailChanged: false, sessionsRevoked: false });
   if (nextEmail) {
     const ref = db.collection("emailChangeChallenges").doc(uid);
     const accepted = await db.runTransaction(async (transaction) => {
@@ -91,12 +104,11 @@ export async function PATCH(
       );
   }
   try {
-    if (parsed.data.username) {
-      const oldUsername =
-        typeof before.username === "string" ? before.username : "";
-      const newRef = db.collection("usernames").doc(parsed.data.username);
+    if (usernameChanged) {
+      const oldUsername = previousUsername;
+      const newRef = db.collection("usernames").doc(nextUsername);
       const oldRef = oldUsername
-        ? db.collection("usernames").doc(oldUsername)
+        ? db.collection("usernames").doc(normalizeUsername(oldUsername))
         : null;
       await db.runTransaction(async (transaction) => {
         const newSnap = await transaction.get(newRef);
@@ -106,7 +118,7 @@ export async function PATCH(
         if (
           oldSnap?.exists &&
           oldSnap.data()?.uid === uid &&
-          oldUsername !== parsed.data.username
+          normalizeUsername(oldUsername) !== nextUsername
         )
           transaction.delete(oldRef!);
         transaction.set(
@@ -117,7 +129,7 @@ export async function PATCH(
         transaction.set(
           profileRef,
           {
-            username: parsed.data.username,
+            username: nextUsername,
             updatedAt: FieldValue.serverTimestamp(),
             updatedBy: auth.admin.uid,
           },
@@ -196,7 +208,7 @@ export async function PATCH(
     }
     await auditAdminAction(
       auth.admin,
-      parsed.data.username ? "user.username_changed" : "user.email_changed",
+      usernameChanged ? "user.username_changed" : "user.email_changed",
       uid,
       {
         beforeUsername: String(before.username ?? ""),

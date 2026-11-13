@@ -9,6 +9,7 @@ import {
 } from "../src/lib/auth/username-core";
 
 async function main() {
+  const dryRun = process.argv.includes("--dry-run");
   const auth = getFirebaseAdminAuth();
   const db = getFirebaseAdminFirestore();
   let pageToken: string | undefined;
@@ -29,6 +30,19 @@ async function main() {
       const emailRef = db.collection("userEmails").doc(normalizedEmail);
       if (typeof profile.data()?.username === "string") {
         const existingUsername = String(profile.data()?.username);
+        if (dryRun) {
+          const [mapping, emailMapping] = await Promise.all([
+            db.collection("usernames").doc(existingUsername).get(),
+            emailRef.get(),
+          ]);
+          if ((mapping.exists && mapping.data()?.uid !== user.uid) || (emailMapping.exists && emailMapping.data()?.uid !== user.uid)) {
+            console.warn(`CONFLICT uid=${user.uid} username=${existingUsername}`);
+          } else {
+            console.info(`WOULD_BACKFILL uid=${user.uid} username=${existingUsername}`);
+          }
+          skipped += 1;
+          continue;
+        }
         await db.runTransaction(async (transaction) => {
           const usernameRef = db.collection("usernames").doc(existingUsername);
           const mapping = await transaction.get(usernameRef);
@@ -65,9 +79,31 @@ async function main() {
           .replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "") ||
         `admin-${user.uid.slice(0, 8)}`;
       let username = base;
+      if (dryRun) {
+        for (let suffix = 2; ; suffix += 1) {
+          if (!isValidUsername(username)) username = `admin-${user.uid.slice(0, 8)}`;
+          const [mapping, emailMapping] = await Promise.all([
+            db.collection("usernames").doc(username).get(),
+            emailRef.get(),
+          ]);
+          if (emailMapping.exists && emailMapping.data()?.uid !== user.uid) {
+            console.warn(`CONFLICT uid=${user.uid} email=${user.email} emailMappingUid=${String(emailMapping.data()?.uid ?? "")}`);
+            skipped += 1;
+            break;
+          }
+          if (mapping.exists && mapping.data()?.uid !== user.uid) {
+            username = `${base.slice(0, 26)}-${suffix}`;
+            continue;
+          }
+          console.info(`WOULD_ASSIGN uid=${user.uid} username=${username}`);
+          migrated += 1;
+          break;
+        }
+        continue;
+      }
       for (let suffix = 2; ; suffix += 1) {
         if (!isValidUsername(username))
-          username = `admin-${user.uid.slice(0, 8)}`;
+          username = `user-${user.uid.slice(0, 8)}`;
         const usernameRef = db.collection("usernames").doc(username);
         const created = await db.runTransaction(async (transaction) => {
           const existing = await transaction.get(usernameRef);
@@ -110,7 +146,7 @@ async function main() {
     pageToken = page.pageToken;
   } while (pageToken);
   console.info(
-    `Admin username migration complete. migrated=${migrated} skipped=${skipped}`,
+    `Admin username migration ${dryRun ? "dry run" : "complete"}. migrated=${migrated} skipped=${skipped}`,
   );
 }
 main().catch((error: unknown) => {
