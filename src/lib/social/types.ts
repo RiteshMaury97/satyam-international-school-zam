@@ -1,9 +1,9 @@
 export const SOCIAL_PLATFORMS = [
-  "instagram",
-  "facebook",
   "youtube",
-  "x",
+  "facebook",
+  "instagram",
   "linkedin",
+  "x",
   "other",
 ] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEventHandler, type ReactNode } from "react";
+import { useEffect, useState, type KeyboardEventHandler, type ReactNode, type RefObject } from "react";
 import { controlClassName } from "../FormField";
 
 type SearchInputProps = {
@@ -13,6 +13,7 @@ type SearchInputProps = {
   visibleLabel?: boolean;
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   debounceMs?: number;
+  inputRef?: RefObject<HTMLInputElement | null>;
 };
 
 export function SearchInput({
@@ -25,6 +26,7 @@ export function SearchInput({
   visibleLabel = false,
   onKeyDown,
   debounceMs = 300,
+  inputRef,
 }: SearchInputProps) {
   const [draft, setDraft] = useState(value);
   useEffect(() => setDraft(value), [value]);
@@ -46,6 +48,7 @@ export function SearchInput({
           </span>
         )}
         <input
+          ref={inputRef}
           type="search"
           data-has-icon={icon ? "true" : undefined}
           aria-label={label}

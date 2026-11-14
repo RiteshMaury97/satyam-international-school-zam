@@ -3,8 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { analyticsVisitSchema } from "@/lib/validation/api-inputs";
 import {
   browserFamily,
+  normalizePublicPagePath,
   normalizeTrackedPath,
   recordVisitorPageView,
+  recordUntrackedPublicPageView,
 } from "@/lib/visitor-analytics";
 
 export const runtime = "nodejs";
@@ -35,7 +37,10 @@ function sameSiteRequest(request: NextRequest): boolean {
 export async function POST(request: NextRequest) {
   const responseHeaders = { "Cache-Control": "no-store, max-age=0" };
   if (request.headers.get("x-sis-analytics-consent") !== "true") {
-    return NextResponse.json({ error: "Analytics consent is required." }, { status: 403, headers: responseHeaders });
+    return NextResponse.json(
+      { error: "Analytics consent is required." },
+      { status: 403, headers: responseHeaders },
+    );
   }
   if (!sameSiteRequest(request)) {
     return NextResponse.json(
@@ -80,17 +85,23 @@ export async function POST(request: NextRequest) {
     }
     const parsed = analyticsVisitSchema.safeParse(body);
     if (!parsed.success)
-      return NextResponse.json({ error: "Invalid analytics event." }, { status: 400, headers: responseHeaders });
+      return NextResponse.json(
+        { error: "Invalid analytics event." },
+        { status: 400, headers: responseHeaders },
+      );
     const path = normalizeTrackedPath(parsed.data.path);
-    if (!path)
+    if (path) {
+      const stats = await recordVisitorPageView(
+        path,
+        clientAddress(request),
+        browserFamily(request.headers.get("user-agent") || ""),
+      );
+      return NextResponse.json(stats, { headers: responseHeaders });
+    }
+    if (!normalizePublicPagePath(parsed.data.path))
       return new NextResponse(null, { status: 204, headers: responseHeaders });
-
-    const stats = await recordVisitorPageView(
-      path,
-      clientAddress(request),
-      browserFamily(request.headers.get("user-agent") || ""),
-    );
-    return NextResponse.json(stats, { headers: responseHeaders });
+    const allPageViews = await recordUntrackedPublicPageView();
+    return NextResponse.json({ allPageViews }, { headers: responseHeaders });
   } catch {
     return NextResponse.json(
       { error: "Visitor statistics are temporarily unavailable." },

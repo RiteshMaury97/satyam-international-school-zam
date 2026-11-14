@@ -162,7 +162,6 @@ export function RoleAwareOverview({
           </p>
         </div>
       </header>
-
       <section className="relative overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-white via-orange-50/50 to-orange-50/80 p-5 shadow-sm sm:px-8 sm:py-6">
         <div className="relative z-10 max-w-3xl">
           <p className="mb-2 flex items-center gap-2 text-sm font-bold text-orange-700">

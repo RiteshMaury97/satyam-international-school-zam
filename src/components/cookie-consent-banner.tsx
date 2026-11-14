@@ -9,18 +9,28 @@ const CONSENT_KEY = "sis-cookie-consent-v1";
 export function CookieConsentBanner() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
+  const [consent, setConsent] = useState<"accepted" | "rejected" | null>(null);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    setVisible(localStorage.getItem(CONSENT_KEY) === null);
+    const stored = localStorage.getItem(CONSENT_KEY);
+    const choice = stored === "accepted" || stored === "rejected" ? stored : null;
+    setConsent(choice);
+    setVisible(choice === null);
+    setLoaded(true);
   }, []);
 
   function choose(value: "accepted" | "rejected") {
     localStorage.setItem(CONSENT_KEY, value);
+    setConsent(value);
     setVisible(false);
     window.dispatchEvent(new Event("sis-cookie-consent-change"));
   }
 
   if (pathname.startsWith("/admin")) return null;
-  if (!visible) return <button type="button" onClick={() => setVisible(true)} className="fixed bottom-3 right-3 z-[90] rounded-full border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-orange-900 shadow-md sm:bottom-5 sm:right-5">Cookie settings</button>;
+  if (!visible) {
+    if (!loaded || consent === "accepted") return null;
+    return <button type="button" onClick={() => setVisible(true)} className="fixed bottom-3 right-3 z-[90] rounded-full border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-orange-900 shadow-md sm:bottom-5 sm:right-5">Cookie settings</button>;
+  }
   return (
     <aside
       aria-label="Cookie preferences"

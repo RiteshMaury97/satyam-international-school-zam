@@ -11,8 +11,6 @@ import {
   HOME_LINK,
   NAVIGATION_MENUS,
 } from "@/config/navigation";
-import type { NavigationPromotionData } from "../types";
-import { PromoCard } from "./PromoCard";
 
 function isActivePath(pathname: string, href: string) {
   return href === "/"
@@ -24,14 +22,12 @@ export function MobileDrawer({
   pathname,
   open,
   careersEnabled,
-  promotionData,
   triggerRef,
   onClose,
 }: {
   pathname: string;
   open: boolean;
   careersEnabled: boolean;
-  promotionData: NavigationPromotionData;
   triggerRef: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }) {
@@ -180,9 +176,6 @@ export function MobileDrawer({
                         ))}
                       </div>
                     ))}
-                    <div className="px-3 pt-2">
-                      <PromoCard kind={menu.promotion} data={promotionData} />
-                    </div>
                   </div>
                 )}
               </section>
@@ -197,14 +190,6 @@ export function MobileDrawer({
             >
               {CAREERS_LINK.label}
             </Link>
-          )}
-          {promotionData.hasOpenCareers && (
-            <p className="mx-2 mt-3 rounded-xl bg-orange-50 p-3 text-sm text-slate-700">
-              We are hiring. {" "}
-              <Link href="/careers" onClick={onClose} className="font-bold text-orange-700 underline">
-                View opportunities
-              </Link>
-            </p>
           )}
         </nav>
         <div className="grid grid-cols-2 gap-3 border-t border-orange-100 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

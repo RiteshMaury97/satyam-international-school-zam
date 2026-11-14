@@ -36,6 +36,11 @@ export default async function AdminLoginPage() {
             className="object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#f4f8ff]/90 via-[#f4f8ff]/55 to-[#18274b]/15" />
+          <svg aria-hidden="true" viewBox="0 0 520 260" preserveAspectRatio="none" className="pointer-events-none absolute -right-1 top-0 z-[1] h-56 w-[55%] sm:h-64">
+            <path d="M90 0H520V260C408 158 311 81 90 0Z" fill="#f58216" />
+            <path d="M108 0H520V235C414 143 326 66 108 0Z" fill="#10285c" />
+            <path d="M108 0C305 39 412 116 520 210V235C414 143 326 66 108 0Z" fill="#ff7900" />
+          </svg>
           <div className="relative z-10">
             <div className="inline-flex items-center gap-3 rounded-2xl border border-white/70 bg-white/75 px-4 py-3 shadow-sm backdrop-blur">
               <GraduationCap size={30} weight="fill" className="text-primary" aria-hidden="true" />
@@ -57,10 +62,16 @@ export default async function AdminLoginPage() {
               </div>
             ))}
           </div>
+          <svg aria-hidden="true" viewBox="0 0 1440 90" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-[70px] w-full">
+            <path d="M0 18C180 0 254 38 480 44c220 6 342 42 566 18 180-19 260-57 394-36v64H0Z" fill="#f58216" />
+            <path d="M0 39C180 18 254 56 480 62c220 6 342 42 566 18 180-19 260-57 394-36v46H0Z" fill="#10285c" />
+          </svg>
         </section>
 
-        <section className="flex items-center justify-center px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
-          <div className="w-full max-w-[500px]">
+        <section className="relative flex items-center justify-center overflow-hidden bg-[#fffefd] px-5 py-10 sm:px-10 lg:px-12 xl:px-16">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 size-72 rounded-full border-[28px] border-orange-100/80" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-28 h-64 w-[30rem] rotate-[-18deg] rounded-[50%] bg-gradient-to-r from-transparent via-orange-50 to-orange-100/80" />
+          <div className="relative z-10 w-full max-w-[500px]">
             <div className="text-center">
               <Image src="/sis-logo.png" alt="Satyam International School crest" width={112} height={112} priority className="mx-auto size-24 object-contain sm:size-28" />
               <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#14264b] sm:text-3xl">Satyam International School</h2>

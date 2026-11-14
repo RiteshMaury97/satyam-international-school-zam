@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash, createHmac } from "node:crypto";
+import { STATIC_PUBLIC_ROUTES } from "@/config/navigation";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 
 const REGISTER_COUNT = 1024;
@@ -7,6 +8,7 @@ const REGISTER_BITS = BigInt(10);
 const HASH_BITS = BigInt(64);
 const ONE = BigInt(1);
 const VISITABLE_PATHS = new Set([
+  ...STATIC_PUBLIC_ROUTES,
   "/",
   "/sis-memories",
   "/contact/contact-us",
@@ -115,6 +117,39 @@ export function normalizeTrackedPath(value: unknown): string | null {
   return null;
 }
 
+export function normalizePublicPagePath(value: unknown): string | null {
+  if (
+    typeof value !== "string" ||
+    value.length > 180 ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    /[\u0000-\u001f\\]/.test(value)
+  )
+    return null;
+  const path =
+    value
+      .split(/[?#]/, 1)[0]
+      .replace(/\/{2,}/g, "/")
+      .replace(/\/$/, "") || "/";
+  if (/^\/(?:api|_next|admin)(?:\/|$)/i.test(path)) return null;
+  return path;
+}
+
+export async function recordUntrackedPublicPageView(): Promise<number> {
+  const db = getFirebaseAdminFirestore();
+  const ref = db.collection("siteAnalytics").doc("siteTotals");
+  return db.runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const totalViews = safeCount(snapshot.get("totalViews")) + 1;
+    transaction.set(
+      ref,
+      { totalViews, updatedAt: new Date() },
+      { merge: true },
+    );
+    return totalViews;
+  });
+}
+
 export function browserFamily(userAgent: string): string {
   if (/\bEdg\//i.test(userAgent)) return "Edge";
   if (/\bOPR\//i.test(userAgent)) return "Opera";
@@ -160,13 +195,17 @@ export async function recordVisitorPageView(
   const siteTotalRef = db.collection("siteAnalytics").doc("siteTotals");
 
   return db.runTransaction(async (transaction) => {
-    const [dailySnapshot, pageDailySnapshot, pageTotalSnapshot, siteTotalSnapshot] =
-      await Promise.all([
-        transaction.get(dailyRef),
-        transaction.get(pageDailyRef),
-        transaction.get(pageTotalRef),
-        transaction.get(siteTotalRef),
-      ]);
+    const [
+      dailySnapshot,
+      pageDailySnapshot,
+      pageTotalSnapshot,
+      siteTotalSnapshot,
+    ] = await Promise.all([
+      transaction.get(dailyRef),
+      transaction.get(pageDailyRef),
+      transaction.get(pageTotalRef),
+      transaction.get(siteTotalRef),
+    ]);
     const daily = dailySnapshot.data() ?? {};
     const pageDaily = pageDailySnapshot.data() ?? {};
     const pageTotal = pageTotalSnapshot.data() ?? {};
@@ -226,8 +265,17 @@ export async function recordVisitorPageView(
       views: pageViews,
       updatedAt: timestamp,
     });
-    transaction.set(siteTotalRef, { totalViews: allPageViews, updatedAt: timestamp });
+    transaction.set(siteTotalRef, {
+      totalViews: allPageViews,
+      updatedAt: timestamp,
+    });
 
-    return { pageViews, allPageViews, pageUniqueVisitors, uniqueVisitors, chromeVisitors };
+    return {
+      pageViews,
+      allPageViews,
+      pageUniqueVisitors,
+      uniqueVisitors,
+      chromeVisitors,
+    };
   });
 }

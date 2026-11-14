@@ -162,16 +162,16 @@ export function HeaderClient() {
     >
       <div className="relative hidden overflow-hidden bg-[#10234f] text-white lg:block">
         <div aria-hidden="true" className="absolute -left-8 -top-8 h-24 w-36 -rotate-12 rounded-[45%] bg-[#ed570b]" />
-        <div className="relative mx-auto flex max-w-[1520px] items-center justify-between gap-4 px-5 py-2 lg:px-8">
-          <div className="flex min-w-0 items-center divide-x divide-white/50 text-[11px] font-semibold lg:text-sm">
-            <span className="inline-flex items-center gap-2 px-3 first:pl-0"><GraduationCap size={21} className="shrink-0 text-orange-500" aria-hidden="true" /><span className="whitespace-nowrap">CBSE Affiliation <strong className="ml-1 text-white">2134306</strong></span></span>
-            <span className="inline-flex items-center gap-2 px-3"><Building2 size={20} className="shrink-0 text-orange-500" aria-hidden="true" /><span className="whitespace-nowrap">School Code <strong className="ml-1 text-white">72252</strong></span></span>
-            <span className="inline-flex items-center gap-2 px-3"><Database size={20} className="shrink-0 text-orange-500" aria-hidden="true" /><span className="whitespace-nowrap">UDISE <strong className="ml-1 text-white">09651113316</strong></span></span>
+        <div className="relative mx-auto flex max-w-[1520px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 lg:px-8 xl:justify-between">
+          <div className="flex flex-wrap items-center justify-center divide-x divide-white/50 text-xs font-semibold text-white sm:text-sm">
+            <span className="inline-flex shrink-0 items-center gap-2 px-2 first:pl-0"><GraduationCap size={21} className="shrink-0 text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">CBSE Affiliation <strong className="ml-1 font-extrabold text-white">2134306</strong></span></span>
+            <span className="inline-flex shrink-0 items-center gap-2 px-2"><Building2 size={20} className="shrink-0 text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">School Code <strong className="ml-1 font-extrabold text-white">72252</strong></span></span>
+            <span className="inline-flex shrink-0 items-center gap-2 px-2"><Database size={20} className="shrink-0 text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">UDISE <strong className="ml-1 font-extrabold text-white">09651113316</strong></span></span>
           </div>
-          <div className="flex shrink-0 items-center rounded-full border border-orange-500 px-3 py-1 text-[11px] font-semibold lg:gap-2 lg:px-4 lg:text-sm">
-            <a href={SCHOOL_CONTACT.phoneHref} className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"><Phone size={17} className="text-orange-500" aria-hidden="true" /><span className="whitespace-nowrap">{SCHOOL_CONTACT.phoneLabel}</span></a>
+          <div className="flex flex-wrap items-center justify-center rounded-full border border-orange-500 px-2 py-1 text-xs font-semibold sm:text-sm lg:gap-1 lg:px-3">
+            <a href={SCHOOL_CONTACT.phoneHref} className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 visited:text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"><Phone size={17} className="text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">{SCHOOL_CONTACT.phoneLabel}</span></a>
             <span aria-hidden="true" className="mx-1 h-6 w-px bg-white/50" />
-            <a href={`mailto:${SCHOOL_CONTACT.email}`} className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"><Mail size={18} className="text-orange-500" aria-hidden="true" /><span className="whitespace-nowrap">{SCHOOL_CONTACT.email}</span></a>
+            <a href={`mailto:${SCHOOL_CONTACT.email}`} className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 visited:text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"><Mail size={18} className="text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">{SCHOOL_CONTACT.email}</span></a>
           </div>
         </div>
       </div>
@@ -305,7 +305,6 @@ export function HeaderClient() {
         pathname={pathname}
         open={mobileOpen}
         careersEnabled={promotionData.careersEnabled}
-        promotionData={promotionData}
         triggerRef={mobileTriggerRef}
         onClose={closeMenus}
       />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Button } from "@/components/shared/ui/Button";
@@ -31,6 +31,8 @@ import {
   CalendarBlank,
   ClipboardText,
   BellRinging,
+  CaretDown,
+  Gear,
   House,
   List,
   MagnifyingGlass,
@@ -168,7 +170,14 @@ export function AdminConsole({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const profileMenuRef = useRef<HTMLDivElement>(null);
   const adminEmail = initialAdminEmail;
+  const canViewUserRoles = initialSuperadmin || initialPermissions.some((permission) =>
+    ["users.view", "users.manage", "roles.view", "roles.manage", "masterData.roles.manage"].includes(permission),
+  );
+  const canViewSecuritySettings = visibleTabs.some((item) => item.id === "securitySettings");
   const navIcons = {
     careers: UsersThree,
     overview: House,
@@ -309,6 +318,26 @@ export function AdminConsole({
   const canAddSubmission =
     initialSuperadmin ||
     initialPermissions.includes("submissions.enquiries.manage");
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      }
+      if (event.key === "Escape") setProfileMenuOpen(false);
+    }
+    function onPointerDown(event: PointerEvent) {
+      if (!profileMenuRef.current?.contains(event.target as Node))
+        setProfileMenuOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, []);
   async function exportCsv(filters?: {
     type?: string;
     status?: string;
@@ -686,8 +715,8 @@ export function AdminConsole({
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
-          <div className="flex h-[76px] items-center gap-4 px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-20 overflow-visible border-b-[3px] border-orange-500 bg-white/95 shadow-[0_8px_24px_-24px_rgba(16,35,79,.8)] backdrop-blur">
+          <div className="relative z-10 flex min-h-[82px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:flex-nowrap lg:px-8">
             <Button
               variant="custom"
               type="button"
@@ -698,14 +727,17 @@ export function AdminConsole({
             >
               <List size={23} />
             </Button>
-            <div className="hidden min-w-0 sm:block">
-              <p className="truncate text-sm font-semibold text-slate-900">
-                Satyam International School
-              </p>
-              <p className="text-xs text-slate-500">Admin Console</p>
-            </div>
+            <Link href="/admin" className="relative z-10 flex min-w-0 shrink-0 items-center gap-3 rounded-lg pr-2 text-[#10234f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600">
+              <Image src="/sis-logo.png" alt="" width={50} height={50} className="size-12 shrink-0 object-contain sm:size-[50px]" />
+              <span className="hidden min-w-0 sm:block">
+                <span className="block max-w-[220px] truncate text-sm font-extrabold leading-5 xl:max-w-[270px] xl:text-base">Satyam International School</span>
+                <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-orange-600 px-2.5 py-1 text-[10px] font-bold leading-none text-white"><Gear size={12} weight="fill" aria-hidden="true" />Admin Console</span>
+              </span>
+            </Link>
+            <div className="relative z-10 order-3 w-full min-w-0 lg:order-none lg:ml-auto lg:max-w-[520px] [&_input]:pr-20">
             <SearchInput
-              className="ml-auto w-full max-w-[520px]"
+              inputRef={searchInputRef}
+              className="w-full"
               label="Search admin sections"
               value={sectionSearch}
               onChange={setSectionSearch}
@@ -722,48 +754,51 @@ export function AdminConsole({
                 }
               }}
             />
-            {initialSuperadmin && (
+              <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-slate-300 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-500">Ctrl + K</kbd>
+            </div>
+            {canViewUserRoles && (
               <Link
                 href="/admin/users"
-                className="hidden items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#142456] hover:border-orange-400 hover:text-orange-700 xl:inline-flex"
+                className="relative z-10 hidden min-h-12 shrink-0 items-center gap-2 rounded-xl border border-orange-500 px-4 text-sm font-bold text-[#142456] transition hover:bg-orange-50 hover:text-orange-700 xl:inline-flex"
               >
                 <UsersThree size={18} />
                 Users &amp; roles
               </Link>
             )}
-            <Link
-              href="/admin/profile"
-              aria-label="Administrator profile"
-              title="Profile"
-              className="rounded-lg p-2 text-slate-600 hover:bg-orange-50 hover:text-orange-700"
-            >
-              <UserCircle size={22} />
-            </Link>
-            <Can permission="notifications.view">
-              <NotificationBell />
-            </Can>
-            <div className="hidden items-center gap-3 border-l border-slate-200 pl-4 md:flex">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-orange-500 text-lg font-semibold text-white">
-                {(adminEmail[0] || "A").toUpperCase()}
-              </span>
-              <span className="max-w-[180px]">
-                <span className="block truncate text-sm font-semibold text-slate-900">
-                  Admin User
-                </span>
-                <span className="block text-xs text-slate-500">
-                  {initialSuperadmin ? "Super Admin" : "Administrator"}
-                </span>
-              </span>
-              <Button
-                variant="custom"
-                type="button"
-                onClick={() => void logout()}
-                className="rounded-lg px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
-              >
-                Sign out
-              </Button>
+            <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+              <Link href={canViewSecuritySettings ? "/admin/security-settings" : "/admin/profile"} aria-label="Settings" title="Settings" className="grid size-10 place-items-center rounded-xl text-[#142456] transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600">
+                <Gear size={22} />
+              </Link>
+              <span aria-hidden="true" className="hidden h-9 w-px bg-slate-200 sm:block" />
+              <Can permission="notifications.view"><NotificationBell /></Can>
+              <span aria-hidden="true" className="hidden h-9 w-px bg-slate-200 sm:block" />
+              <div ref={profileMenuRef} className="relative">
+                <button type="button" aria-haspopup="menu" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((value) => !value)} className="flex min-h-12 items-center gap-2 rounded-xl px-2 text-left transition hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 sm:gap-3 sm:px-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-600 text-lg font-extrabold text-white">{(adminEmail[0] || "A").toUpperCase()}</span>
+                  <span className="hidden max-w-[160px] sm:block">
+                    <span className="block truncate text-sm font-bold text-[#10234f]">{adminEmail}</span>
+                    <span className="block text-xs text-slate-500">{initialSuperadmin ? "Super Admin" : initialRoleLabel}</span>
+                  </span>
+                  <CaretDown size={16} className={`hidden text-[#142456] transition-transform sm:block ${profileMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                </button>
+                {profileMenuOpen && (
+                  <div role="menu" aria-label="Admin profile" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <div className="border-b border-slate-100 px-3 py-2 sm:hidden">
+                      <p className="m-0 truncate text-sm font-bold text-[#10234f]">{adminEmail}</p>
+                      <p className="m-0 text-xs text-slate-500">{initialSuperadmin ? "Super Admin" : initialRoleLabel}</p>
+                    </div>
+                    <Link role="menuitem" href="/admin/profile" onClick={() => setProfileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#142456] hover:bg-orange-50">My profile</Link>
+                    {canViewSecuritySettings && <Link role="menuitem" href="/admin/security-settings" onClick={() => setProfileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#142456] hover:bg-orange-50">Security settings</Link>}
+                    <button role="menuitem" type="button" onClick={() => void logout()} className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-red-50">Sign out</button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
+          <svg aria-hidden="true" viewBox="0 0 1440 38" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-7 w-full">
+            <path d="M0 36C170 34 300 38 420 35C520 33 536 8 630 0C565 2 535 22 482 31C400 39 194 31 0 29Z" fill="#f97316" />
+            <path d="M0 31C170 29 300 33 420 30C505 28 528 10 580 3C539 7 513 20 466 27C390 34 190 26 0 24Z" fill="#10234f" />
+          </svg>
         </header>
 
         <div className="px-4 py-7 sm:px-6 lg:px-8">
@@ -775,7 +810,7 @@ export function AdminConsole({
               </p>
             )}
             <div
-              className={`mb-6 ${tab === "careers" || tab === "notifications" || tab === "activity" || tab === "securitySettings" || (tab === "submissions" && (!initialSubmissionType || initialSubmissionType === "privacyRequests")) ? "hidden" : ""}`}
+              className={`mb-6 ${tab === "overview" || tab === "careers" || tab === "notifications" || tab === "activity" || tab === "securitySettings" || (tab === "submissions" && (!initialSubmissionType || initialSubmissionType === "privacyRequests")) ? "hidden" : ""}`}
             >
               <h1 className="text-3xl font-semibold leading-9">
                 {initialSubmissionType
