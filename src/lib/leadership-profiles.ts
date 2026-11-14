@@ -16,7 +16,7 @@ export const leadershipProfiles: LeadershipProfile[] = [
     name: "Late Swami Nath Kushawaha",
     role: "Founder",
     initials: "SK",
-    photo: "/Leaderphoto/founder-swami-nath-kushawaha.jpg",
+    photo: "/img/Leaderphoto/founder-swami-nath-kushawaha.jpg",
     introduction:
       "Satyam International School remembers its founder, Late Swami Nath Kushawaha, and the beginnings of the school community.",
     message:
@@ -27,7 +27,7 @@ export const leadershipProfiles: LeadershipProfile[] = [
     name: "Mr. Satya Prakash Maurya",
     role: "Managing Director",
     initials: "SM",
-    photo: "/Leaderphoto/managing-director-satya-prakash-maurya.jpeg",
+    photo: "/img/Leaderphoto/managing-director-satya-prakash-maurya.jpeg",
     photoPosition: "50% 25%",
     introduction:
       "The Managing Director supports the school's direction and the work that helps its community move forward.",
@@ -51,7 +51,7 @@ export const leadershipProfiles: LeadershipProfile[] = [
     name: "Mr. LAXMIDHAR JENA",
     role: "Vice Principal",
     initials: "LJ",
-    photo: "/Leaderphoto/vice-principal-laxmidhar-jena.jpeg",
+    photo: "/img/Leaderphoto/vice-principal-laxmidhar-jena.jpeg",
     photoPosition: "50% 42%",
     introduction:
       "The Vice Principal supports teaching, learning and the day-to-day work of the school.",
@@ -63,6 +63,7 @@ export const leadershipProfiles: LeadershipProfile[] = [
     name: "Mr. Nafees Ansari",
     role: "Coordinator",
     initials: "NA",
+    photo: "/img/Leaderphoto/coordinator.jpeg",
     introduction:
       "The Co-Ordinator helps connect school programmes and activities with the everyday experience of students and staff.",
     message:
@@ -73,10 +74,22 @@ export const leadershipProfiles: LeadershipProfile[] = [
     name: "Miss. SHABEENA KHANAM",
     role: "Counselor",
     initials: "SK",
+    photo: "/img/Leaderphoto/counsellor.jpeg",
     introduction:
       "The school counselor supports student wellbeing and helps create a caring, encouraging learning environment.",
     message:
       "Every student deserves to feel heard and supported. We encourage students to speak up, care for one another and ask for help whenever they need it.",
+  },
+  {
+    slug: "activity-incharge",
+    name: "Mohit Pandey",
+    role: "Activity Incharge",
+    initials: "MP",
+    photo: "/img/Leaderphoto/activity-incharge.jpeg",
+    introduction:
+      "The Activity Incharge coordinates programmes and activities that encourage students to participate, explore their interests and grow.",
+    message:
+      "School activities give students opportunities to discover their strengths, work together and enjoy learning beyond the classroom.",
   },
 ];
 

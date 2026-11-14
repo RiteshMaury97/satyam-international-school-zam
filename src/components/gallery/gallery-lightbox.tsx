@@ -22,6 +22,7 @@ export function GalleryLightbox({
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [imageError, setImageError] = useState(false);
+  const [zoom, setZoom] = useState(1);
   const callbacksRef = useRef<{
     onClose: () => void;
     previous: () => void;
@@ -99,6 +100,7 @@ export function GalleryLightbox({
 
   useEffect(() => {
     setImageError(false);
+    setZoom(1);
   }, [activeIndex]);
 
   function onTouchStart(event: React.TouchEvent<HTMLDivElement>) {
@@ -149,6 +151,27 @@ export function GalleryLightbox({
               {activeIndex + 1} / {photos.length}
             </span>
             <button
+              type="button"
+              onClick={() => setZoom((current) => Math.max(1, current - 0.5))}
+              disabled={zoom <= 1}
+              aria-label="Zoom out"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl text-white hover:bg-white/20 disabled:opacity-40"
+            >
+              −
+            </button>
+            <span className="min-w-12 text-center text-xs text-white/75">
+              {Math.round(zoom * 100)}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setZoom((current) => Math.min(3, current + 0.5))}
+              disabled={zoom >= 3}
+              aria-label="Zoom in"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-xl text-white hover:bg-white/20 disabled:opacity-40"
+            >
+              +
+            </button>
+            <button
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
@@ -160,7 +183,7 @@ export function GalleryLightbox({
           </div>
         </div>
 
-        <div className="relative flex min-h-0 w-full flex-1 items-center justify-center">
+        <div className="relative flex min-h-0 w-full flex-1 items-center justify-center overflow-auto">
           <button
             type="button"
             onClick={previous}
@@ -174,13 +197,18 @@ export function GalleryLightbox({
               This photo could not be loaded.
             </div>
           ) : (
-            <GalleryImage
-              photo={photo}
-              sizes="100vw"
-              priority
-              className="max-h-[76vh] w-full max-w-5xl rounded-lg object-contain"
-              onError={() => setImageError(true)}
-            />
+            <div
+              className="flex shrink-0 items-center justify-center"
+              style={{ width: `${zoom * 100}%`, height: `${zoom * 76}vh` }}
+            >
+              <GalleryImage
+                photo={photo}
+                sizes="100vw"
+                priority
+                className="h-full w-full max-w-none rounded-lg object-contain"
+                onError={() => setImageError(true)}
+              />
+            </div>
           )}
           <button
             type="button"

@@ -39,7 +39,7 @@ export default function ParentComplaintPage() {
   return (
     <main id="main-content" className="bg-[#fff9f6] text-[#101f50]">
       <section className="relative isolate flex min-h-[210px] items-center overflow-hidden bg-[#252b4e] sm:min-h-[235px]">
-        <Image src="/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School building" fill priority sizes="100vw" className="-z-20 object-cover object-[center_42%]" />
+        <Image src="/img/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School building" fill priority sizes="100vw" className="-z-20 object-cover object-[center_42%]" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#11162f]/95 via-[#11162f]/75 to-[#11162f]/10" />
         <div aria-hidden="true" className="absolute -left-24 -top-40 -z-10 size-[26rem] rounded-full border-[18px] border-[#f47712]/85" />
         <div className="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 lg:px-12">

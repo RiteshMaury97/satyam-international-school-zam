@@ -5,10 +5,15 @@ import { verifyAdminSession } from "@/lib/admin-auth";
 
 const submissionTypes: Record<string, string> = {
   "online-admission": "admissionEnquiries",
+  admission: "admissionEnquiries",
   contact: "contactEnquiries",
+  enquiry: "contactEnquiries",
   "parent-complaints": "parentComplaints",
+  "parent-complaint": "parentComplaints",
   "student-complaints": "studentComplaints",
+  "student-complaint": "studentComplaints",
   "privacy-requests": "privacyRequests",
+  privacy: "privacyRequests",
 };
 
 export default async function AdminSubmissionTypePage({
@@ -17,6 +22,7 @@ export default async function AdminSubmissionTypePage({
   params: Promise<{ type: string }>;
 }) {
   const { type } = await params;
+  if (type === "complaints") redirect("/admin/submissions");
   const submissionType = submissionTypes[type];
   if (!submissionType) notFound();
 

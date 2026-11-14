@@ -355,6 +355,12 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
             "image",
           ),
           link(
+            "Our Labs",
+            "/our-labs",
+            "Explore photos of students learning in the school labs.",
+            "computer",
+          ),
+          link(
             "Social Media",
             "/social",
             "View the school's social media updates.",

@@ -278,7 +278,7 @@ export async function Footer() {
               className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-28 bg-gradient-to-t from-blue-950/80 to-transparent"
             />
             <Image
-              src="/schoolbuilding/satyam-school-building.jpeg"
+              src="/img/schoolbuilding/satyam-school-building.jpeg"
               alt=""
               fill
               sizes="(max-width: 1024px) 100vw, 24vw"

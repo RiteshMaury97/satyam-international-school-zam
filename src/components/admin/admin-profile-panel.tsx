@@ -235,7 +235,7 @@ export function AdminProfilePanel() {
     <div className="min-w-0">
       <div className="relative h-[108px] overflow-hidden rounded-t-2xl bg-slate-200">
         <Image
-          src="/schoolbuilding/satyam-school-building.jpeg"
+          src="/img/schoolbuilding/satyam-school-building.jpeg"
           alt="Satyam International School campus"
           fill
           sizes="(max-width: 768px) 100vw, 360px"

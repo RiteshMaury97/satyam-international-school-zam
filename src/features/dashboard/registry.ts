@@ -214,7 +214,7 @@ const WIDGET_DEFINITIONS = [
   },
   {
     id: "privacy",
-    title: "Privacy & Compliance",
+    title: "Privacy requests",
     description: "Privacy requests and response deadlines",
     requiredPermissions: ["submissions.privacy.view"],
     match: "any",
@@ -280,7 +280,10 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidget[] =
         : "standard",
     dataLoader:
       widget.id === "certificates" ? "certificate-portal" : "firestore-aggregates",
-    href: `/admin/dashboard/${widget.id}`,
+    href:
+      widget.id === "privacy"
+        ? "/admin/submissions/privacy-requests"
+        : `/admin/dashboard/${widget.id}`,
   }));
 
 export const ROLE_WIDGET_PRESETS = {

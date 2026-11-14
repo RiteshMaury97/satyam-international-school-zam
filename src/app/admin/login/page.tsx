@@ -28,7 +28,7 @@ export default async function AdminLoginPage() {
       <div className="mx-auto grid min-h-[calc(100vh-1.5rem)] max-w-[1500px] overflow-hidden rounded-[2rem] bg-white shadow-[0_24px_80px_rgba(37,43,78,.16)] sm:min-h-[calc(100vh-2.5rem)] lg:grid-cols-[1.15fr_.85fr]">
         <section className="relative flex min-h-[520px] flex-col justify-between overflow-hidden bg-[#e9f1ff] px-6 py-8 sm:px-10 sm:py-10 lg:min-h-[calc(100vh-3.5rem)] lg:px-14 lg:py-12">
           <Image
-            src="/schoolbuilding/satyam-school-building.jpeg"
+            src="/img/schoolbuilding/satyam-school-building.jpeg"
             alt="Satyam International School building"
             fill
             priority

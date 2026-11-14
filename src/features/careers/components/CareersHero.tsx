@@ -14,7 +14,7 @@ export function CareersHero() {
       </div>
       <div className="relative min-h-[230px] overflow-hidden lg:min-h-full">
         <div className="absolute inset-0 bg-gradient-to-r from-[#fffaf7] via-transparent to-transparent lg:z-10 lg:w-24" />
-        <div role="img" aria-label="Satyam International School campus" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/schoolbuilding/satyam-school-building.jpeg')" }} />
+        <div role="img" aria-label="Satyam International School campus" className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/img/schoolbuilding/satyam-school-building.jpeg')" }} />
       </div>
     </section>
   );

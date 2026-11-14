@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, BookOpen, CalendarDays, GraduationCap, Headphones, Leaf, Mail, Megaphone, PhoneCall, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, GraduationCap, Headphones, Leaf, Mail, Megaphone, PhoneCall, Trophy } from "lucide-react";
 import { NAVIGATION_PROMOTIONS } from "@/config/navigation";
 import type { PromotionKind } from "@/config/navigation";
 import type { NavigationPromotionData } from "../types";
@@ -18,6 +18,8 @@ export function PromoCard({
   layout?: "feature";
 }) {
   const copy = NAVIGATION_PROMOTIONS.copy;
+  const campusImage =
+    data.campus?.imageUrl || "/img/schoolbuilding/satyam-school-building.jpeg";
   if (kind === "contact") {
     return (
       <aside className="relative flex min-h-[300px] w-full min-w-0 flex-col justify-center overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-orange-50/70 p-5 shadow-sm sm:p-6">
@@ -97,38 +99,32 @@ export function PromoCard({
           <p className="m-0 text-base leading-6 text-slate-600">{data.campus?.title || copy.campusDescription}</p>
           <PromoLink href="/sis-memories">Explore SIS Memories</PromoLink>
         </div>
-        {data.campus?.imageUrl ? (
-          <div className="relative mt-5 aspect-[16/10] min-w-0 overflow-hidden rounded-2xl border border-orange-100 shadow-sm lg:mt-0">
-            <Image src={data.campus.imageUrl} alt={`${data.campus.title} at Satyam International School`} fill sizes="(max-width: 1024px) 90vw, 40vw" loading="lazy" className="object-cover" />
-          </div>
-        ) : (
-          <div aria-hidden="true" className="mt-5 flex aspect-[16/10] min-w-0 items-end rounded-2xl bg-[radial-gradient(circle_at_80%_15%,#fff_0%,transparent_30%),linear-gradient(135deg,#fff0e4,#ffe0c2_55%,#ffb46f)] p-5 text-orange-800 lg:mt-0"><Sparkles size={28} /></div>
-        )}
+        <div className="relative mt-5 aspect-[16/10] min-w-0 overflow-hidden rounded-2xl border border-orange-100 shadow-sm lg:mt-0">
+          <Image
+            src={campusImage}
+            alt={`${data.campus?.title || "Satyam International School campus"}`}
+            fill
+            sizes="(max-width: 1024px) 90vw, 40vw"
+            loading="lazy"
+            className="object-cover"
+          />
+        </div>
       </aside>
     );
   }
 
   return (
     <PromoFrame eyebrow="School life" title={copy.campusTitle}>
-      {data.campus?.imageUrl ? (
-        <div className="relative aspect-[16/8] overflow-hidden rounded-xl border border-orange-100">
-          <Image
-            src={data.campus.imageUrl}
-            alt={`${data.campus.title} at Satyam International School`}
-            fill
-            sizes="(max-width: 1280px) 45vw, 320px"
-            loading="lazy"
-            className="object-cover"
-          />
-        </div>
-      ) : (
-        <div
-          aria-hidden="true"
-          className="flex aspect-[16/8] items-end rounded-xl bg-[radial-gradient(circle_at_80%_15%,#fff_0%,transparent_30%),linear-gradient(135deg,#fff0e4,#ffe0c2_55%,#ffb46f)] p-4 text-orange-800"
-        >
-          <Sparkles size={23} aria-hidden="true" />
-        </div>
-      )}
+      <div className="relative aspect-[16/8] overflow-hidden rounded-xl border border-orange-100">
+        <Image
+          src={campusImage}
+          alt={data.campus?.title || "Satyam International School campus"}
+          fill
+          sizes="(max-width: 1280px) 45vw, 320px"
+          loading="lazy"
+          className="object-cover"
+        />
+      </div>
       <p className="m-0 text-sm leading-5 text-slate-600">
         {data.campus?.title || copy.campusDescription}
       </p>

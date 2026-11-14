@@ -40,7 +40,7 @@ export default function CbseLinksPage() {
           </div>
           <div className="relative z-10 hidden size-40 place-items-center rounded-full border-4 border-white/90 bg-white shadow-[0_12px_40px_rgba(0,0,0,0.3)] md:grid lg:size-48">
             <Image
-              src="/Leaderphoto/CbseLogo.png"
+              src="/img/Leaderphoto/CbseLogo.png"
               alt="Central Board of Secondary Education emblem"
               width={150}
               height={150}

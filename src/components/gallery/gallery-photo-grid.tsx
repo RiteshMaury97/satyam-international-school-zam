@@ -9,9 +9,13 @@ import type { GalleryPhoto } from "@/lib/gallery-data";
 export function GalleryPhotoGrid({
   albumTitle,
   photos,
+  backHref = "/sis-memories",
+  backLabel = "All albums",
 }: {
   albumTitle: string;
   photos: GalleryPhoto[];
+  backHref?: string;
+  backLabel?: string;
 }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -19,10 +23,10 @@ export function GalleryPhotoGrid({
     <>
       <div className="mb-6">
         <Link
-          href="/sis-memories"
+          href={backHref}
           className="text-sm font-medium leading-5 text-brand-deep hover:underline"
         >
-          ← All albums
+          ← {backLabel}
         </Link>
         <h1 className="text-4xl font-semibold leading-10 tracking-tight mt-4 text-text-primary">
           {albumTitle}

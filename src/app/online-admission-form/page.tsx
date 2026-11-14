@@ -15,7 +15,7 @@ export default function OnlineAdmissionFormPage() {
   return (
     <main id="main-content" className="bg-[#fffaf7] pb-16">
       <header className="relative isolate overflow-hidden bg-[#18234d] px-5 py-8 text-white sm:px-[max(1.25rem,calc((100vw-1280px)/2))] sm:py-10">
-        <Image src="/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School campus" fill priority sizes="100vw" className="-z-20 object-cover object-center" />
+        <Image src="/img/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School campus" fill priority sizes="100vw" className="-z-20 object-cover object-center" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#111b3b] via-[#18234de8] to-[#18234d44]" />
         <p className="text-sm text-white/80">⌂ Home&nbsp; › &nbsp;Online Admission Form</p>
         <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">Online <span className="text-orange-400">Admission</span> Form</h1>

@@ -263,7 +263,7 @@ export function LeadershipMessagePage({
     <main id="main-content" className="bg-[#fff9f6] text-[#101f50]">
       <section className="relative isolate flex min-h-[185px] items-center overflow-hidden bg-[#252b4e] sm:min-h-[215px]">
         <Image
-          src="/schoolbuilding/satyam-school-building.jpeg"
+          src="/img/schoolbuilding/satyam-school-building.jpeg"
           alt="Satyam International School building"
           fill
           priority

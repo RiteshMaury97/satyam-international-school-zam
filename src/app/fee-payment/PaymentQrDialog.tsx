@@ -134,7 +134,7 @@ export function PaymentQrDialog() {
                 }}
               >
                 <Image
-                  src="/Payment/SiSPaymentQr.png"
+                  src="/img/Payment/SiSPaymentQr.png"
                   alt="Satyam International School UPI payment QR code"
                   width={848}
                   height={1220}

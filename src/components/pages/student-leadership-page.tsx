@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowLeft,
   Crown,
@@ -14,7 +15,7 @@ const studentLeaders = [
     name: "Geet Maurya",
     role: "School Head (Girls)",
     detail: "School Head (Girls)",
-    initials: "GM",
+    photo: "/img/StudentLeader/school-head-girls.jpeg",
     message:
       "It is a great honour and privilege to serve as the Head Girl of Satyam International School. Being the Head Girl is not just a position, but a responsibility to lead by example, help others, and contribute to the growth and success of our school. “Be confident, stay disciplined, respect others, and always shine with your own light!” ✨",
     icon: Star,
@@ -23,7 +24,7 @@ const studentLeaders = [
     name: "Nikhil Singh",
     role: "Vice Captain (Boys)",
     detail: "Vice Captain (Boys)",
-    initials: "NS",
+    photo: "/img/StudentLeader/vice-captain-boys.jpeg",
     message:
       "It is a great honour to serve as the Vice Captain of our school. I believe that discipline, teamwork, respect, and dedication are the pillars of success. “Unity is our strength, discipline is our identity, and success is our goal!”",
     icon: Star,
@@ -32,7 +33,7 @@ const studentLeaders = [
     name: "Aliya Raushan",
     role: "Disciplinary Incharge",
     detail: "Disciplinary Incharge",
-    initials: "AR",
+    photo: "/img/StudentLeader/disciplinary-incharge.jpeg",
     message:
       "Discipline is the foundation of a successful student life. As Discipline Incharges, we request all students to maintain proper discipline, follow school rules, respect teachers, and behave politely with everyone.",
     icon: ShieldCheck,
@@ -41,7 +42,8 @@ const studentLeaders = [
     name: "Aqlima Khanam",
     role: "Sports Captain",
     detail: "Sports Captain",
-    initials: "AK",
+    photo: "/img/StudentLeader/sports-captain-girls.jpeg",
+    photoPosition: "50% 10%",
     message:
       "I encourage all students to participate actively in sports and physical activities. Always respect your coaches, teachers, teammates, and opponents. Remember, winning is not everything; giving your best, learning from mistakes, and never giving up are the true qualities of a sportsperson. “Play with passion, compete with confidence, and win with sportsmanship!”",
     icon: Trophy,
@@ -50,7 +52,8 @@ const studentLeaders = [
     name: "Aruhi Jaiswal",
     role: "Vice Sports Captain",
     detail: "Vice Sports Captain",
-    initials: "AJ",
+    photo: "/img/StudentLeader/vice-sports-captain.jpeg",
+    photoPosition: "50% 10%",
     message:
       "I encourage all students to participate actively in sports and physical activities. Always respect your coaches, teachers, teammates, and opponents. Maintain discipline on the playground, follow the rules, and support your teammates in every situation. “Never give up, play as a team, and always give your best!”",
     icon: Trophy,
@@ -58,32 +61,27 @@ const studentLeaders = [
 ];
 
 function StudentPortrait({
-  initials,
+  name,
+  photo,
+  photoPosition = "50% 50%",
   featured = false,
 }: {
-  initials: string;
+  name: string;
+  photo: string;
+  photoPosition?: string;
   featured?: boolean;
 }) {
   return (
     <div
-      aria-label={`Portrait placeholder for ${initials}`}
-      role="img"
       className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[28px] border-4 border-white bg-[radial-gradient(ellipse_at_top,#FDF9F7_0%,#F7CCAC_58%,#E9AE94_100%)] shadow-md ${featured ? "h-64 w-56 sm:h-72 sm:w-64" : "h-64 w-40 sm:w-44"}`}
     >
-      <span
-        aria-hidden="true"
-        className="absolute -bottom-8 size-52 rounded-full bg-orange-500 shadow-[0_0_0_18px_rgba(227,96,5,.1)]"
-      />
-      <span
-        className={`relative grid place-items-center rounded-full border-4 border-white bg-gradient-to-br from-orange-500 to-orange-700 font-extrabold tracking-wide text-white shadow-xl ${featured ? "size-32 text-4xl" : "size-24 text-3xl"}`}
-      >
-        {initials}
-      </span>
-      <User
-        size={25}
-        weight="fill"
-        aria-hidden="true"
-        className="absolute bottom-2 right-2 text-orange-700"
+      <Image
+        src={photo}
+        alt={`${name}, student leader`}
+        fill
+        sizes={featured ? "(max-width: 639px) 224px, 256px" : "176px"}
+        style={{ objectPosition: photoPosition }}
+        className="object-cover"
       />
     </div>
   );
@@ -128,7 +126,12 @@ export function StudentLeadershipPage() {
           className="grid gap-7 rounded-[30px] border border-orange-100 bg-white/90 p-5 shadow-[0_22px_60px_-38px_rgba(227,96,5,.5)] sm:p-8 lg:grid-cols-[0.85fr_1fr_1.4fr] lg:items-center lg:gap-9"
         >
           <div className="flex justify-center lg:justify-start">
-            <StudentPortrait initials="SK" featured />
+            <StudentPortrait
+              name="Sonu Kushawaha"
+              photo="/img/StudentLeader/school-head-boys.jpeg"
+              photoPosition="50% 10%"
+              featured
+            />
           </div>
           <div className="text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-r-full rounded-l-xl bg-gradient-to-r from-orange-600 to-orange-700 px-4 py-2 text-sm font-bold text-white shadow-sm">
@@ -190,13 +193,17 @@ export function StudentLeadershipPage() {
           className="mt-8 grid gap-5 md:grid-cols-2"
         >
           {studentLeaders.map(
-            ({ name, role, detail, initials, message, icon: Icon }) => (
+            ({ name, role, detail, photo, photoPosition, message, icon: Icon }) => (
               <article
                 key={role}
                 className="grid gap-5 rounded-[28px] border border-orange-100 bg-white/90 p-4 shadow-[0_18px_44px_-34px_rgba(227,96,5,.5)] sm:grid-cols-[minmax(130px,.8fr)_1.2fr] sm:items-center sm:p-5 md:last:col-span-2 md:last:mx-auto md:last:w-full md:last:max-w-[calc(50%_-_0.625rem)]"
               >
                 <div className="flex justify-center">
-                  <StudentPortrait initials={initials} />
+                  <StudentPortrait
+                    name={name}
+                    photo={photo}
+                    photoPosition={photoPosition}
+                  />
                 </div>
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-r-full rounded-l-lg bg-brand-deep px-3 py-2 text-sm font-bold text-white">

@@ -1784,7 +1784,9 @@ export async function loadOverview(
   const stats = results.map((result) => result.stat);
   const allKpis = widgets.flatMap((widget) => {
     const widgetStats = stats.filter((item) =>
-      widget.sources.some((source) => source.collection === item.collection),
+      widget.id === "privacy"
+        ? item.collection === "privacyRequests"
+        : widget.sources.some((source) => source.collection === item.collection),
     );
     return widgetStats.length
       ? [
@@ -1801,7 +1803,13 @@ export async function loadOverview(
         ]
       : [];
   });
-  const kpis = allKpis.slice(0, 6);
+  const privacyKpi = allKpis.find((item) => item.id === "privacy");
+  const kpis = privacyKpi
+    ? [
+        ...allKpis.filter((item) => item.id !== "privacy").slice(0, 5),
+        privacyKpi,
+      ]
+    : allKpis.slice(0, 6);
   const attention = allKpis
     .filter((item) => item.pending > 0)
     .slice(0, 6)

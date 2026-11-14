@@ -1,4 +1,6 @@
 import "server-only";
+import { readdir } from "node:fs/promises";
+import path from "node:path";
 import { unstable_cache } from "next/cache";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { formatSchoolDate } from "@/lib/format/date";
@@ -18,6 +20,66 @@ export type GalleryAlbum = {
   cover: GalleryPhoto | null;
   photos: GalleryPhoto[];
 };
+
+const localEventAlbums = [
+  {
+    id: "children-day-2026",
+    folder: "children-day-2026",
+    title: "Children’s Day 2026",
+    date: "2026-11-14",
+  },
+  {
+    id: "dandiya-night-2026",
+    folder: "dandiya-night-2026",
+    title: "Dandiya Night 2026",
+    date: "2026-11-08",
+  },
+  {
+    id: "student-leaders-2026",
+    folder: "student-leaders-2026",
+    title: "Student Leaders Group 2026",
+    date: "2026",
+  },
+] as const;
+
+async function getLocalEventAlbums(): Promise<GalleryAlbum[]> {
+  const eventsRoot = path.join(process.cwd(), "public", "Events");
+  const albums = await Promise.all(
+    localEventAlbums.map(async (event): Promise<GalleryAlbum | null> => {
+      try {
+        const entries = await readdir(path.join(eventsRoot, event.folder), {
+          withFileTypes: true,
+        });
+        const photos = entries
+          .filter(
+            (entry) =>
+              entry.isFile() && /\.(jpe?g|png|webp)$/i.test(entry.name),
+          )
+          .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+          .map((entry, index) => {
+            const imagePath = `/img/Events/${event.folder}/${entry.name}`;
+            return {
+              id: `${event.id}-${index + 1}`,
+              title: `${event.title} · Photo ${index + 1}`,
+              publicId: "",
+              secureUrl: imagePath,
+            };
+          });
+        if (!photos.length) return null;
+        return {
+          id: event.id,
+          title: event.title,
+          date: event.date,
+          cover: photos[0],
+          photos,
+        };
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return albums.filter((album): album is GalleryAlbum => album !== null);
+}
 
 function toIsoDate(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
@@ -112,19 +174,20 @@ function parseAlbum(
 
 export const getGalleryAlbums = unstable_cache(
   async (): Promise<GalleryAlbum[]> => {
-    const snapshot = await getFirebaseAdminFirestore()
-      .collection("gallery")
-      .get();
-    return snapshot.docs
+    const [snapshot, eventAlbums] = await Promise.all([
+      getFirebaseAdminFirestore().collection("gallery").get(),
+      getLocalEventAlbums(),
+    ]);
+    const publishedAlbums = snapshot.docs
       .map((document) => parseAlbum(document.id, document.data()))
-      .filter((album): album is GalleryAlbum => album !== null)
-      .sort(
+      .filter((album): album is GalleryAlbum => album !== null);
+    return [...publishedAlbums, ...eventAlbums].sort(
         (a, b) =>
           Date.parse(b.date || "1970-01-01") -
           Date.parse(a.date || "1970-01-01"),
       );
   },
-  ["school-gallery"],
+  ["school-gallery", "local-event-assets-v2"],
   { revalidate: 3600, tags: ["school-gallery"] },
 );
 
@@ -136,6 +199,7 @@ export async function getGalleryAlbum(
 }
 
 export function formatGalleryDate(value: string): string {
+  if (/^\d{4}$/.test(value)) return value;
   return formatSchoolDate(value, {
         day: "numeric",
         month: "long",

@@ -31,6 +31,17 @@ export default async function AdminAcademicModulePage({
   params: Promise<{ section: string; module: string }>;
 }) {
   const { section, module } = await params;
+  if (section === "careers" && module === "applications")
+    redirect("/admin/careers?tab=applications");
+  if (section === "academics") {
+    const legacyAcademicModules: Record<string, string> = {
+      "model-papers": "cbse-model-papers",
+      "cbse-syllabus": "syllabus",
+      "cbse-curriculum": "curriculum",
+    };
+    const canonicalModule = legacyAcademicModules[module];
+    if (canonicalModule) redirect(`/admin/academics/${canonicalModule}`);
+  }
   if (section === "master-data" && module === "roles") redirect("/admin/roles");
   const academicSection = academicSections.find((value) => value === module);
   const masterDataType =

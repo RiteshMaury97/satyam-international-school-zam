@@ -68,7 +68,7 @@ export default function LoginHubPage() {
   return (
     <main id="main-content" className="overflow-hidden bg-[#fffaf7] text-[#101f50]">
       <section className="relative isolate min-h-[300px] overflow-hidden bg-[#fff3e9] sm:min-h-[340px]">
-        <Image src="/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School campus" fill priority sizes="100vw" className="-z-20 object-cover object-[center_42%]" />
+        <Image src="/img/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School campus" fill priority sizes="100vw" className="-z-20 object-cover object-[center_42%]" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#fff7f1] via-[#fff7f1]/95 to-[#fff7f1]/15" />
         <div aria-hidden="true" className="absolute -right-40 -top-64 -z-10 size-[43rem] rounded-full border-[18px] border-[#f47712]/80" />
         <div className="mx-auto flex min-h-[300px] max-w-[1440px] items-center px-5 py-10 sm:min-h-[340px] sm:px-8 lg:px-12">

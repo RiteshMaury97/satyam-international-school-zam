@@ -96,7 +96,7 @@ export default function TransportFacilityPage() {
       <header className="relative isolate overflow-hidden bg-[#10234f] text-white">
         <div className="absolute inset-y-0 right-0 z-0 w-full md:w-[62%]">
           <Image
-            src="/schoolbuilding/satyam-school-building.jpeg"
+            src="/img/schoolbuilding/satyam-school-building.jpeg"
             alt="Satyam International School campus"
             fill
             priority

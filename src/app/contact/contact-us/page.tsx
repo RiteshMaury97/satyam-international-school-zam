@@ -25,7 +25,7 @@ export default function ContactUsPage() {
   return (
     <main id="main-content" className="bg-[#faf3f0] pb-16 text-[#131325]">
       <section className="relative isolate flex min-h-[340px] items-center overflow-hidden bg-[#252b4e] sm:min-h-[390px]">
-        <Image src="/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School building" fill priority sizes="100vw" className="-z-20 object-cover object-center" />
+        <Image src="/img/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School building" fill priority sizes="100vw" className="-z-20 object-cover object-center" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#131325]/90 via-[#131325]/65 to-[#131325]/25" />
         <div className="mx-auto w-full max-w-[1280px] px-5 py-16 sm:px-8 lg:px-10">
           <nav aria-label="Breadcrumb" className="mb-6 text-sm text-white/75"><Link href="/" className="hover:text-white">Home</Link><span className="mx-2">/</span><span aria-current="page" className="text-white">Contact &amp; Feedback</span></nav>

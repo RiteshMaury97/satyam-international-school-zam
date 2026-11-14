@@ -119,7 +119,7 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
     <main id="main-content" className="bg-[#fff9f6] text-[#101f50]">
       <section className="relative isolate flex min-h-[190px] items-center overflow-hidden bg-[#252b4e] sm:min-h-[220px]">
         <Image
-          src="/schoolbuilding/satyam-school-building.jpeg"
+          src="/img/schoolbuilding/satyam-school-building.jpeg"
           alt="Satyam International School building"
           fill
           priority
@@ -171,7 +171,7 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
               className="absolute inset-0 rounded-[2rem] bg-[#f47712]"
             />
             <Image
-              src="/schoolbuilding/satyam-school-building.jpeg"
+              src="/img/schoolbuilding/satyam-school-building.jpeg"
               alt="The Satyam International School campus"
               width={1000}
               height={650}

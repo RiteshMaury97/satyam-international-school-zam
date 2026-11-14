@@ -3,7 +3,7 @@ export const schoolPartners = [
     slug: "satyam-iti",
     name: "Satyam ITI",
     fullName: "Satyam Industrial Training Institute",
-    logo: "/partner/satyam-iti-logo.jpg",
+    logo: "/img/partner/satyam-iti-logo.jpg",
     alt: "Satyam Industrial Training Institute gear emblem",
     href: "/partners/satyam-iti",
     description:
@@ -13,7 +13,7 @@ export const schoolPartners = [
     slug: "buddham-sharanam-mahavidyalaya",
     name: "Buddham Sharanam Mahavidyalaya",
     fullName: "Buddham Sharanam Mahavidyalaya",
-    logo: "/partner/buddham-sharanam-mahavidyalaya-logo.jpg",
+    logo: "/img/partner/buddham-sharanam-mahavidyalaya-logo.jpg",
     alt: "Buddham Sharanam Mahavidyalaya emblem",
     href: "/partners/buddham-sharanam-mahavidyalaya",
     description:
@@ -23,7 +23,7 @@ export const schoolPartners = [
     slug: "satyam-international-school",
     name: "Satyam International School",
     fullName: "Satyam International School",
-    logo: "/partner/sis-logo.png",
+    logo: "/img/partner/sis-logo.png",
     alt: "Satyam International School gold and purple school crest",
     href: "/about/about-school",
     description:
