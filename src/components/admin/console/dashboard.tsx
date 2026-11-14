@@ -2,25 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { FileUpload } from "@/components/shared/form/FileUpload";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Button } from "@/components/shared/ui/Button";
-import {
-  JsonRecordManager,
-  NewsManager,
-  PagesManager,
-  SettingsManager,
-} from "./managers";
-import {
-  ContactEnquiriesPanel,
-  SubmissionsPanel,
-} from "./dashboard-panels";
-import {
-  api,
-  tabs,
-  type Submission,
-  type Tab,
-} from "./shared";
+import { JsonRecordManager, NewsManager, PagesManager } from "./managers";
+import { ContactEnquiriesPanel, SubmissionsPanel } from "./dashboard-panels";
+import { api, tabs, type Submission, type Tab } from "./shared";
 import { CbseNoticesManager } from "./cbse-notices-manager";
 import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
 import { AcademicsManager } from "@/features/academics/components/AcademicsManager";
@@ -45,8 +31,6 @@ import {
   CalendarBlank,
   ClipboardText,
   BellRinging,
-  Folder,
-  Gear,
   House,
   List,
   MagnifyingGlass,
@@ -122,7 +106,6 @@ export function AdminConsole({
       "pages.delete",
       "pages.publish",
     ],
-    settings: ["settings.view", "settings.manage"],
     news: ["notices.view"],
     calendar: [
       "calendar.view",
@@ -132,7 +115,6 @@ export function AdminConsole({
       "calendar.publish",
       "calendar.manage",
     ],
-    uploads: ["uploads.view", "uploads.manage"],
     socialPosts: [
       "socialPosts.view",
       "socialPosts.create",
@@ -141,7 +123,11 @@ export function AdminConsole({
       "socialPosts.publish",
     ],
     disclosure: ["disclosure.view", "disclosure.manage"],
-    notifications: ["notifications.view", "notifications.settings", "notifications.broadcast"],
+    notifications: [
+      "notifications.view",
+      "notifications.settings",
+      "notifications.broadcast",
+    ],
     activity: ["activity.view"],
     securitySettings: [],
   };
@@ -149,16 +135,27 @@ export function AdminConsole({
     item.id === "overview"
       ? true
       : item.id === "roles"
-      ? initialSuperadmin || initialPermissions.some((permission) => ["users.view", "users.manage", "roles.view", "roles.manage", "masterData.roles.manage"].includes(permission))
-      : item.id === "securitySettings"
-        ? initialSuperadmin
-      : initialSuperadmin ||
-        (tabPermission[item.id]?.some((permission) =>
-          initialPermissions.includes(permission),
-        ) ??
-          false),
+        ? initialSuperadmin ||
+          initialPermissions.some((permission) =>
+            [
+              "users.view",
+              "users.manage",
+              "roles.view",
+              "roles.manage",
+              "masterData.roles.manage",
+            ].includes(permission),
+          )
+        : item.id === "securitySettings"
+          ? initialSuperadmin
+          : initialSuperadmin ||
+            (tabPermission[item.id]?.some((permission) =>
+              initialPermissions.includes(permission),
+            ) ??
+              false),
   );
-  const dashboardWidgets = DASHBOARD_WIDGETS.filter((widget) => initialDashboardSections.includes(widget.id));
+  const dashboardWidgets = DASHBOARD_WIDGETS.filter((widget) =>
+    initialDashboardSections.includes(widget.id),
+  );
   const [tab, setTab] = useState<Tab>(
     visibleTabs.some((item) => item.id === initialTab)
       ? initialTab
@@ -178,10 +175,8 @@ export function AdminConsole({
     submissions: ClipboardText,
     cbseNotices: BellRinging,
     content: Monitor,
-    settings: Gear,
     news: Newspaper,
     calendar: CalendarBlank,
-    uploads: Folder,
     socialPosts: Newspaper,
     academics: CalendarBlank,
     masterData: List,
@@ -399,10 +394,8 @@ export function AdminConsole({
               careers: "/admin/careers",
               cbseNotices: "/admin/cbse-notices",
               content: "/admin/pages",
-              settings: "/admin/settings",
               news: "/admin/news",
               calendar: "/admin/school-calendar",
-              uploads: "/admin/uploads",
               socialPosts: "/admin/social-posts",
               academics: "/admin/academics/teachers",
               masterData: "/admin/master-data/classes",
@@ -445,12 +438,27 @@ export function AdminConsole({
                     >
                       Users
                     </Link>
-                    <Link href="/admin/roles" onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">Roles &amp; permissions</Link>
+                    <Link
+                      href="/admin/roles"
+                      onClick={() => setMobileNavOpen(false)}
+                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    >
+                      Roles &amp; permissions
+                    </Link>
                   </div>
                 )}
                 {item.id === "overview" && dashboardWidgets.length > 0 && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                    {dashboardWidgets.map((widget) => <Link key={widget.id} href={`/admin/dashboard/${widget.id}`} onClick={() => setMobileNavOpen(false)} className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white">{widget.title}</Link>)}
+                    {dashboardWidgets.map((widget) => (
+                      <Link
+                        key={widget.id}
+                        href={`/admin/dashboard/${widget.id}`}
+                        onClick={() => setMobileNavOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                      >
+                        {widget.title}
+                      </Link>
+                    ))}
                   </div>
                 )}
                 {item.id === "submissions" &&
@@ -595,29 +603,42 @@ export function AdminConsole({
                           ["Weekdays", "weekdays"],
                           ["Period slots", "period-slots"],
                         ] as const
-                      ).filter(([, slug]) => slug !== "roles" || initialSuperadmin || initialPermissions.includes("masterData.roles.manage")).map(([label, slug]) => (
-                        <Link
-                          key={slug}
-                          href={slug === "roles" ? "/admin/roles" : `/admin/master-data/${slug}`}
-                          onClick={() => setMobileNavOpen(false)}
-                          aria-current={
-                            initialMasterDataType ===
-                              (
-                                {
-                                  "exam-types": "examTypes",
-                                  "period-slots": "periodSlots",
-                                  "class-groups": "classGroups",
-                                  roles: "roles",
-                                } as Record<string, MasterType | "roles">
-                              )[slug] || initialMasterDataType === slug
-                              ? "page"
-                              : undefined
-                          }
-                          className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups", roles: "roles" } as Record<string, MasterType | "roles">)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
-                        >
-                          {label}
-                        </Link>
-                      ))}
+                      )
+                        .filter(
+                          ([, slug]) =>
+                            slug !== "roles" ||
+                            initialSuperadmin ||
+                            initialPermissions.includes(
+                              "masterData.roles.manage",
+                            ),
+                        )
+                        .map(([label, slug]) => (
+                          <Link
+                            key={slug}
+                            href={
+                              slug === "roles"
+                                ? "/admin/roles"
+                                : `/admin/master-data/${slug}`
+                            }
+                            onClick={() => setMobileNavOpen(false)}
+                            aria-current={
+                              initialMasterDataType ===
+                                (
+                                  {
+                                    "exam-types": "examTypes",
+                                    "period-slots": "periodSlots",
+                                    "class-groups": "classGroups",
+                                    roles: "roles",
+                                  } as Record<string, MasterType | "roles">
+                                )[slug] || initialMasterDataType === slug
+                                ? "page"
+                                : undefined
+                            }
+                            className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups", roles: "roles" } as Record<string, MasterType | "roles">)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                          >
+                            {label}
+                          </Link>
+                        ))}
                     </div>
                   )}
               </div>
@@ -794,8 +815,14 @@ export function AdminConsole({
               </div>
             )}
 
-            {tab === "overview" &&
-              <RoleAwareOverview email={initialAdminEmail} superadmin={initialSuperadmin} permissions={initialPermissions} roleLabel={initialRoleLabel} />}
+            {tab === "overview" && (
+              <RoleAwareOverview
+                email={initialAdminEmail}
+                superadmin={initialSuperadmin}
+                permissions={initialPermissions}
+                roleLabel={initialRoleLabel}
+              />
+            )}
 
             {tab === "notifications" &&
               (initialSuperadmin ||
@@ -828,13 +855,26 @@ export function AdminConsole({
                       </Link>
                     </Can>
                   </nav>
-                  <NotificationCenter mode={initialNotificationMode ?? "list"} />
+                  <NotificationCenter
+                    mode={initialNotificationMode ?? "list"}
+                  />
                 </section>
               )}
 
-            {tab === "activity" && (initialSuperadmin || initialPermissions.includes("activity.view")) && <SystemActivity canExport={initialSuperadmin || initialPermissions.includes("activity.export")} />}
+            {tab === "activity" &&
+              (initialSuperadmin ||
+                initialPermissions.includes("activity.view")) && (
+                <SystemActivity
+                  canExport={
+                    initialSuperadmin ||
+                    initialPermissions.includes("activity.export")
+                  }
+                />
+              )}
 
-            {tab === "securitySettings" && initialSuperadmin && <SecuritySettings />}
+            {tab === "securitySettings" && initialSuperadmin && (
+              <SecuritySettings />
+            )}
 
             {tab === "submissions" &&
               (initialSuperadmin ||
@@ -934,19 +974,6 @@ export function AdminConsole({
                   }
                 />
               )}
-            {tab === "settings" &&
-              (initialSuperadmin ||
-                initialPermissions.some((permission) =>
-                  permission.startsWith("settings."),
-                )) && (
-                <SettingsManager
-                  onSaved={revalidate}
-                  canManage={
-                    initialSuperadmin ||
-                    initialPermissions.includes("settings.manage")
-                  }
-                />
-              )}
             {tab === "news" &&
               (initialSuperadmin ||
                 initialPermissions.some((permission) =>
@@ -996,19 +1023,6 @@ export function AdminConsole({
                       initialPermissions.includes("calendar.publish")
                     }
                   />
-                </div>
-              )}
-            {tab === "uploads" &&
-              (initialSuperadmin ||
-                initialPermissions.some((permission) =>
-                  permission.startsWith("uploads."),
-                )) && (
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <FileUpload folder="sis-school/images" />
-                  <p className="text-sm font-normal leading-5 text-text-muted lg:col-span-2">
-                    Uploads are signed on the server. The resulting secure URL
-                    and public ID are saved to the mediaAssets collection.
-                  </p>
                 </div>
               )}
             {tab === "socialPosts" &&

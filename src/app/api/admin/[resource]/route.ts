@@ -27,7 +27,6 @@ import {
   adminNoticeArchiveSchema,
   adminPageSchema,
   adminSchoolNoticeSchema,
-  adminSiteSettingsSchema,
   adminSubmissionQuerySchema,
   adminSubmissionStatusSchema,
 } from "@/lib/validation/admin";
@@ -110,8 +109,6 @@ function permissionsForResource(
       return [`${base}.manage`, ...(base.endsWith("complaints") || base.endsWith("privacy") ? [`${base}.resolve`] : [])] as AdminPermission[];
     });
   }
-  if (resource === "settings")
-    return operation === "read" ? ["settings.view"] : ["settings.manage"];
   if (!isContentResource(resource)) return null;
   const base = definition.permissionBase;
   if (resource === "disclosure" || resource === "mediaAssets")
@@ -353,13 +350,6 @@ export async function GET(
       return NextResponse.json({ submissions: filtered });
     }
 
-    if (resource === "settings") {
-      const snapshot = await db.collection("settings").doc("site").get();
-      return NextResponse.json({
-        settings: snapshot.exists ? snapshot.data() : {},
-      });
-    }
-
     if (isContentResource(resource)) {
       const snapshot = await db
         .collection(contentCollections[resource])
@@ -429,7 +419,6 @@ export async function POST(
 
   let data = body as Record<string, unknown>;
   const validationSchemas = {
-    settings: adminSiteSettingsSchema,
     "submission-status": adminSubmissionStatusSchema,
     calendarEvents: adminCalendarEventSchema.or(adminLegacyCalendarEventSchema),
     gallery: adminGallerySchema,
@@ -697,28 +686,6 @@ export async function POST(
           actorUid: auth.admin.uid,
         });
       return NextResponse.json({ saved: true });
-    }
-
-    if (resource === "settings") {
-      await db
-        .collection("settings")
-        .doc("site")
-        .set(
-          {
-            ...data,
-            updatedAt: FieldValue.serverTimestamp(),
-            updatedBy: auth.admin.uid,
-          },
-          { merge: true },
-        );
-      await auditAdminAction(auth.admin, "settings.updated", "settings/site");
-      void notify({
-        type: "settings.changed",
-        referenceId: "site",
-        dedupeKey: `settings:site:${Date.now()}`,
-        actorUid: auth.admin.uid,
-      });
-      return NextResponse.json({ saved: true, id: "site" });
     }
 
     if (isContentResource(resource)) {

@@ -10,7 +10,6 @@ import {
   BookOpen,
   CalendarBlank,
   ClipboardText,
-  Folder,
   Gear,
   House,
   List,
@@ -34,10 +33,8 @@ const icons = {
   submissions: ClipboardText,
   cbseNotices: BellRinging,
   content: Monitor,
-  settings: Gear,
   news: Newspaper,
   calendar: CalendarBlank,
-  uploads: Folder,
   socialPosts: Newspaper,
   disclosure: BookOpen,
   roles: Shield,
@@ -57,10 +54,8 @@ const permissionByTab: Partial<Record<Tab, string[]>> = {
   ],
   cbseNotices: ["cbseNotices.view"],
   content: ["pages.view", "pages.edit"],
-  settings: ["settings.view", "settings.manage"],
   news: ["notices.view"],
   calendar: ["calendar.view", "calendar.manage"],
-  uploads: ["uploads.view", "uploads.manage"],
   socialPosts: [
     "socialPosts.view",
     "socialPosts.create",
@@ -100,7 +95,16 @@ export function AdminProfileShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const visibleTabs = tabs.filter((item) =>
     item.id === "roles"
-      ? superadmin || permissions.some((permission) => ["users.view", "users.manage", "roles.view", "roles.manage", "masterData.roles.manage"].includes(permission))
+      ? superadmin ||
+        permissions.some((permission) =>
+          [
+            "users.view",
+            "users.manage",
+            "roles.view",
+            "roles.manage",
+            "masterData.roles.manage",
+          ].includes(permission),
+        )
       : superadmin ||
         (permissionByTab[item.id]?.some((permission) =>
           permissions.includes(permission),
@@ -113,10 +117,8 @@ export function AdminProfileShell({
     careers: "/admin/careers",
     cbseNotices: "/admin/cbse-notices",
     content: "/admin/pages",
-    settings: "/admin/settings",
     news: "/admin/news",
     calendar: "/admin/school-calendar",
-    uploads: "/admin/uploads",
     socialPosts: "/admin/social-posts",
     academics: "/admin/academics/teachers",
     masterData: "/admin/master-data/classes",

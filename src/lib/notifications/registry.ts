@@ -273,16 +273,16 @@ export const NOTIFICATION_TYPES: Record<
     true,
   ),
   "settings.changed": def(
-    "School settings updated",
+    "Recruitment settings updated",
     "info",
-    "settings.view",
-    "/admin/settings",
+    "careers.manage",
+    "/admin/careers",
   ),
   "upload.failed": def(
     "File upload failed",
     "warning",
     "uploads.manage",
-    "/admin/uploads",
+    "/admin/pages",
   ),
   "broadcast.custom": def(
     "Administrator announcement",

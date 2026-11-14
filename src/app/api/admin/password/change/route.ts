@@ -10,7 +10,7 @@ import {
   ADMIN_SESSION_COOKIE,
   ADMIN_SESSION_ID_COOKIE,
 } from "@/lib/admin-auth";
-import { logActivity } from "@/lib/services/activityLog";
+import { auditAdminAction } from "@/lib/admin-audit";
 import { isAllowedPassword } from "@/lib/auth/security-core";
 export const runtime = "nodejs";
 const schema = z
@@ -87,14 +87,8 @@ export async function POST(request: NextRequest) {
         { merge: true },
       );
     await getFirebaseAdminAuth().revokeRefreshTokens(session.uid);
-    await logActivity({
-      actor: session,
-      category: "security",
-      action: "password.changed",
-      targetType: "user",
-      targetId: session.uid,
-      summary: "Administrator password changed",
-      request,
+    await auditAdminAction(session, "password.changed", session.uid, {
+      reauthenticated: true,
     });
     const response = NextResponse.json({ changed: true });
     for (const name of [ADMIN_SESSION_COOKIE, ADMIN_SESSION_ID_COOKIE])

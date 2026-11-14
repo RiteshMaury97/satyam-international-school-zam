@@ -5,12 +5,15 @@ import { Button } from "@/components/shared/ui/Button";
 import { useEffect, useState } from "react";
 import { formatSchoolDate } from "@/lib/format/date";
 import { inputClassName } from "@/components/shared/form/FormField";
+import { Eye, EyeSlash } from "@phosphor-icons/react";
 
 type Session = {
   id: string;
   device: string;
   createdAt: string;
   expiresAt: string;
+  lastActiveAt: string;
+  ip: string;
   current: boolean;
 };
 
@@ -52,22 +55,28 @@ export function ActiveAdminSessions() {
     void load();
   }, []);
 
-  async function revokeAll() {
+  async function revokeAll(othersOnly = false) {
     if (
       // eslint-disable-next-line no-alert -- confirm before invalidating every active session.
       !window.confirm(
-        "Sign out this account on every device? You will need to sign in again.",
+        othersOnly
+          ? "Sign out this account on every other device?"
+          : "Sign out this account on every device? You will need to sign in again.",
       )
     )
       return;
     setWorking(true);
     setError("");
     try {
-      const response = await fetch("/api/admin/sessions", { method: "DELETE" });
+      const response = await fetch(
+        `/api/admin/sessions${othersOnly ? "?others=1" : ""}`,
+        { method: "DELETE" },
+      );
       const result = await response.json();
       if (!response.ok)
         throw new Error(result.error || "Sessions could not be revoked.");
-      window.location.assign("/admin/login");
+      if (othersOnly) await load();
+      else window.location.assign("/admin/login");
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -103,11 +112,11 @@ export function ActiveAdminSessions() {
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+    <section className="w-full rounded-2xl border border-orange-200 bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="m-0 text-base font-bold text-[#142456]">
-            Active sessions &amp; devices
+          <h3 className="m-0 text-lg font-extrabold text-[#142456]">
+            Active Sessions &amp; Devices
           </h3>
           <p className="mb-0 mt-1 text-sm text-slate-600">
             Review browser sessions and sign out everywhere if a device is
@@ -117,11 +126,13 @@ export function ActiveAdminSessions() {
         <Button
           variant="custom"
           type="button"
-          disabled={working || loading || !sessions.length}
-          onClick={() => void revokeAll()}
+          disabled={
+            working || loading || !sessions.some((session) => !session.current)
+          }
+          onClick={() => void revokeAll(true)}
           className="min-h-10 rounded-lg border border-red-200 px-3 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-50"
         >
-          {working ? "Signing out…" : "Sign out everywhere"}
+          {working ? "Signing out…" : "Sign out all other sessions"}
         </Button>
       </div>
       {error && (
@@ -131,38 +142,17 @@ export function ActiveAdminSessions() {
       )}
       {loading ? (
         <p role="status" className="mb-0 mt-4 text-sm text-slate-500">
-          Loading sessions…
+          Loading sessionsâ€¦
         </p>
       ) : sessions.length ? (
-        <ul className="mb-0 mt-4 space-y-2 p-0">
-          {sessions.map((session) => (
-            <li
-              key={session.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-3"
-            >
-              <span className="min-w-0">
-                <strong className="block text-sm text-[#142456]">
-                  {session.device}
-                  {session.current ? " · This device" : ""}
-                </strong>
-                <span className="text-xs text-slate-600">
-                  Signed in {dateLabel(session.createdAt)} · Expires{" "}
-                  {dateLabel(session.expiresAt)}
-                </span>
-              </span>
-              {!session.current && (
-                <Button
-                  variant="custom"
-                  type="button"
-                  onClick={() => void revokeOne(session.id)}
-                  className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700"
-                >
-                  Revoke
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-4 overflow-x-auto rounded-xl border border-orange-100">
+          <table className="w-full min-w-[900px] border-collapse text-left text-sm">
+            <thead className="bg-orange-50 text-xs font-bold text-[#142456]"><tr><th className="px-3 py-3">Device / Browser</th><th className="px-3 py-3">Location</th><th className="px-3 py-3">IP Address</th><th className="px-3 py-3">Last Active</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Action</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {sessions.map((session) => <tr key={session.id}><td className="px-3 py-3 font-semibold text-[#142456]">{session.device}</td><td className="px-3 py-3 text-slate-600">Not available</td><td className="px-3 py-3 font-mono text-xs text-slate-700">{session.ip}</td><td className="px-3 py-3 text-slate-700">{dateLabel(session.lastActiveAt)}</td><td className="px-3 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${session.current ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}>{session.current ? "Current session" : "Active"}</span></td><td className="px-3 py-3">{!session.current && <Button variant="custom" type="button" onClick={() => void revokeOne(session.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</Button>}{session.current && <span className="text-slate-400">—</span>}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
       ) : (
         <p className="mb-0 mt-4 text-sm text-slate-500">
           No device details are available for this session. Sign in again to
@@ -176,15 +166,23 @@ export function ActiveAdminSessions() {
 export function ChangeAdminPassword({ email }: { email: string }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPasswords, setShowPasswords] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const passwordStrength =
+    newPassword.length < 12 ? 0 : newPassword.length < 16 ? 1 : 2;
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setNotice("");
     if (newPassword.length < 12) {
       setError("Use at least 12 characters for your new password.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("The new password and confirmation do not match.");
       return;
     }
     setSaving(true);
@@ -199,6 +197,7 @@ export function ChangeAdminPassword({ email }: { email: string }) {
         throw new Error(result.error || "Password could not be changed.");
       setCurrentPassword("");
       setNewPassword("");
+      setConfirmPassword("");
       setNotice("Password updated. Sign in again with your new password.");
       window.setTimeout(() => window.location.assign("/admin/login"), 900);
     } catch (cause) {
@@ -212,43 +211,66 @@ export function ChangeAdminPassword({ email }: { email: string }) {
     }
   }
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
-      <h3 className="m-0 text-base font-bold text-[#142456]">
-        Change password
+    <section className="w-full rounded-2xl border border-orange-200 bg-white p-5 sm:p-6">
+      <h3 className="m-0 text-lg font-extrabold text-[#142456]">
+        Change Password
       </h3>
       <p className="mt-1 text-sm text-slate-600">
         Confirm your current password before saving a new one for {email}.
       </p>
-      <form noValidate onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+      <form noValidate onSubmit={submit} className="grid gap-x-5 gap-y-4 lg:grid-cols-3">
         <label className="text-sm font-semibold">
           Current password
-          <input
+          <span className="relative block"><input
             id="currentPassword"
-            type="password"
+            type={showPasswords ? "text" : "password"}
             autoComplete="current-password"
             value={currentPassword}
             onChange={(event) => setCurrentPassword(event.target.value)}
-            className={inputClassName}
-          />
+            className={`${inputClassName} pr-11`}
+            required
+          /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
+        </label>
+        <label className="text-sm font-semibold">
+          Confirm new password
+          <span className="relative block"><input id="confirmPassword" type={showPasswords ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={`${inputClassName} pr-11`} required /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
         </label>
         <label className="text-sm font-semibold">
           New password
-          <input
+          <span className="relative block"><input
             id="newPassword"
-            type="password"
+            type={showPasswords ? "text" : "password"}
             autoComplete="new-password"
             value={newPassword}
             onChange={(event) => setNewPassword(event.target.value)}
-            className={inputClassName}
-          />
+            className={`${inputClassName} pr-11`}
+            required
+          /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
         </label>
+        <div className="lg:col-span-2">
+          <div
+            className="flex gap-1"
+            aria-label={`Password strength: ${["Not ready", "Fair", "Strong"][passwordStrength]}`}
+          >
+            {[0, 1, 2].map((level) => (
+              <span
+                key={level}
+                className={`h-1.5 flex-1 rounded-full ${passwordStrength >= level && newPassword ? "bg-orange-600" : "bg-slate-200"}`}
+              />
+            ))}
+          </div>
+          <p className="mb-0 mt-1 text-xs text-slate-500">
+            Use 12–128 characters. Common passwords are rejected. Passwords are
+            checked against the existing school security policy.
+          </p>
+        </div>
         <Button
           variant="custom"
           type="submit"
           disabled={saving}
-          className="min-h-10 w-fit rounded-lg bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-50"
+          className="min-h-10 w-fit justify-self-end rounded-lg bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-50 lg:col-start-3"
         >
-          {saving ? "Updating…" : "Update password"}
+          {saving ? "Updatingâ€¦" : "Update password"}
         </Button>
       </form>
       {error && (

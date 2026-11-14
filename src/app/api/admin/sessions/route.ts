@@ -10,6 +10,11 @@ import { auditAdminAction } from "@/lib/admin-audit";
 export const runtime = "nodejs";
 const SESSION_ID_COOKIE = "__Host-sis_admin_session_id";
 
+function displayIp(value: unknown): string {
+  const ip = String(value ?? '');
+  return ip || 'Unavailable';
+}
+
 export async function GET() {
   const admin = await verifyAdminSession();
   if (!admin)
@@ -44,6 +49,11 @@ export async function GET() {
         return {
           id: doc.id,
           device: String(data.deviceLabel ?? data.device ?? "Browser session"),
+          ip: displayIp(data.ip),
+          lastActiveAt:
+            typeof data.lastActiveAt === "number"
+              ? new Date(data.lastActiveAt).toISOString()
+              : createdAt,
           createdAt,
           expiresAt,
           current: doc.id === currentId,
@@ -99,28 +109,39 @@ export async function DELETE(request: Request) {
       }
       return response;
     }
-    await getFirebaseAdminAuth().revokeRefreshTokens(admin.uid);
     const db = getFirebaseAdminFirestore();
     const snapshot = await db
       .collection("adminSessions")
       .where("uid", "==", admin.uid)
       .get();
-    for (let offset = 0; offset < snapshot.docs.length; offset += 450) {
+    const revokeOthers =
+      new URL(request.url).searchParams.get("others") === "1";
+    const targets = snapshot.docs.filter(
+      (doc) => !revokeOthers || doc.id !== currentId,
+    );
+    if (!revokeOthers)
+      await getFirebaseAdminAuth().revokeRefreshTokens(admin.uid);
+    for (let offset = 0; offset < targets.length; offset += 450) {
       const batch = db.batch();
-      snapshot.docs
-        .slice(offset, offset + 450)
-        .forEach((doc) =>
-          batch.update(doc.ref, {
-            revokedAt: Date.now(),
-            revokedBy: admin.uid,
-            revokeReason: "logout_everywhere",
-          }),
-        );
+      targets.slice(offset, offset + 450).forEach((doc) =>
+        batch.update(doc.ref, {
+          revokedAt: Date.now(),
+          revokedBy: admin.uid,
+          revokeReason: "logout_everywhere",
+        }),
+      );
       await batch.commit();
     }
-    await auditAdminAction(admin, "sessions.revoked_all", admin.uid, {
-      count: snapshot.size,
-    });
+    await auditAdminAction(
+      admin,
+      revokeOthers ? "sessions.revoked_others" : "sessions.revoked_all",
+      admin.uid,
+      {
+        count: targets.length,
+      },
+    );
+    if (revokeOthers)
+      return NextResponse.json({ revoked: true, count: targets.length });
     const response = NextResponse.json({ revoked: true });
     response.cookies.set(ADMIN_SESSION_COOKIE, "", {
       httpOnly: true,

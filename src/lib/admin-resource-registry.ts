@@ -39,13 +39,6 @@ export const ADMIN_RESOURCE_REGISTRY = {
     scopeField: "ownerUid",
     assignedField: "assignedToUid",
   },
-  settings: {
-    collection: "settings",
-    class: "C",
-    permissionBase: "settings",
-    scopeField: "ownerUid",
-    assignedField: "assignedToUid",
-  },
   pages: {
     collection: "pages",
     class: "C",

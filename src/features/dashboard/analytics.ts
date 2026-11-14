@@ -166,7 +166,9 @@ export async function widgetsForActor(
       ...ROLE_WIDGET_PRESETS[id as keyof typeof ROLE_WIDGET_PRESETS],
     ]),
   );
-  return eligible.filter((widget) => preferred.has(widget.id));
+  return eligible.filter(
+    (widget) => preferred.has(widget.id) || widget.id === "certificates",
+  );
 }
 
 function scopedQuery(
@@ -1713,9 +1715,9 @@ const QUICK_ACTIONS = [
   { permission: "users.manage", label: "Add user", href: "/admin/add-user" },
   { permission: "notices.create", label: "Add notice", href: "/admin/news" },
   {
-    permission: "gallery.manage",
-    label: "Upload gallery",
-    href: "/admin/uploads",
+    permission: "pages.edit",
+    label: "Manage content",
+    href: "/admin/pages",
   },
   {
     permission: "socialPosts.create",

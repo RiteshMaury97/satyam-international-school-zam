@@ -180,6 +180,17 @@ export async function getAdminAccess(session: AdminSession): Promise<{
     permissions: addWorkspaceOwnPermission(
       resolveEffectivePermissions(
         roles.map((role, index) => {
+          if (
+            roleIds[index] === "principal" ||
+            roleIds[index] === "academic_coordinator"
+          ) {
+            return [
+              ...new Set([
+                ...normalizePermissions(role?.permissions),
+                "certificatePortal.view" as Permission,
+              ]),
+            ];
+          }
           if (roleIds[index] !== "admin" || !role) return role?.permissions;
           return [
             ...new Set([

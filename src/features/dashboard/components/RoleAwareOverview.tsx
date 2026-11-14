@@ -24,6 +24,7 @@ import {
 } from "@phosphor-icons/react";
 import { Button } from "@/components/shared/ui/Button";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
+import { CertificatePortalAnalytics } from "@/features/certificate-portal/CertificatePortalAnalytics";
 import type { OverviewReport } from "../analytics";
 
 const metricStyles = [
@@ -290,6 +291,10 @@ export function RoleAwareOverview({
                   Open my profile
                 </Link>
               </div>
+            )}
+
+            {permissions.includes("certificatePortal.view") && (
+              <CertificatePortalAnalytics />
             )}
 
             <div className="grid gap-4 xl:grid-cols-2">

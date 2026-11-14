@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type StatCardProps = {
   label: string;
-  value: number;
+  value: number | string;
   icon: ReactNode;
   tone: "orange" | "blue" | "amber" | "green";
   trend?: number;
@@ -25,7 +25,7 @@ export function StatCard({ label, value, icon, tone, trend }: StatCardProps) {
       </span>
       <div>
         <strong className="block text-2xl font-extrabold leading-7 text-[#111b46]">
-          {value}
+          {typeof value === "number" ? value.toLocaleString() : value}
         </strong>
         <span className="text-sm font-medium text-[#111b46]">{label}</span>
         {trend !== undefined && (

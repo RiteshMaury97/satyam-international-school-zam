@@ -12,20 +12,6 @@ const permissionSchema = z
   .refine(isAdminPermission, "Select a valid permission")
   .transform((value) => value as AdminPermission);
 
-export const adminProfileUpdateSchema = z
-  .object({
-    displayName: personNameSchema,
-    photoURL: z
-      .string()
-      .trim()
-      .max(2048)
-      .refine(
-        (value) => !value || /^https:\/\//i.test(value),
-        "Profile image must use a secure HTTPS URL.",
-      ),
-  })
-  .strict();
-
 export const adminRoleInputSchema = z
   .object({
     key: z
@@ -140,20 +126,6 @@ export const adminGalleryPhotoSchema = z
     (photo) => Boolean(photo.public_id || photo.secure_url),
     "Provide a photo ID or secure URL.",
   );
-
-export const adminSiteSettingsSchema = z
-  .object({
-    feeStructure: boundedText(10000),
-    admissionOpen: z.boolean(),
-    heroTitle: boundedText(200),
-    heroDescription: boundedText(2000),
-    contactPhonePrimary: boundedText(40),
-    contactPhoneSecondary: boundedText(40),
-    contactEmail: z.email().max(254),
-    contactAddress: boundedText(500),
-    officeHours: boundedText(200),
-  })
-  .strict();
 
 export const adminLegacyCalendarEventSchema = z
   .object({

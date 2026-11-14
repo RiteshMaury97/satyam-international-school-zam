@@ -12,10 +12,8 @@ export type Tab =
   | "careers"
   | "cbseNotices"
   | "content"
-  | "settings"
   | "news"
   | "calendar"
-  | "uploads"
   | "socialPosts"
   | "academics"
   | "masterData"
@@ -56,10 +54,8 @@ export const tabs: { id: Tab; label: string }[] = [
   { id: "submissions", label: "Submissions" },
   { id: "careers", label: "Career Management" },
   { id: "cbseNotices", label: "CBSE Notice Management" },
-  { id: "settings", label: "Settings" },
   { id: "news", label: "School Notices" },
   { id: "calendar", label: "School Calendar" },
-  { id: "uploads", label: "Uploads" },
   { id: "socialPosts", label: "Social Posts" },
   { id: "academics", label: "Academics" },
   { id: "masterData", label: "Master Data" },

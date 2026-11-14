@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import type { CareerJob } from "@/features/careers/types";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
 import { FormErrorSummary } from "@/components/shared/form/FormErrorSummary";
+import { Button } from "@/components/shared/ui/Button";
+import { Dialog } from "@/components/shared/ui/Dialog";
 import { careerJobSchema } from "@/features/careers/schemas";
 import { zodFieldErrors } from "@/lib/validation/api-errors";
 import { readValidationFailure } from "@/lib/validation/client-errors";
@@ -50,6 +52,7 @@ export function VacanciesTab() {
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<CareerJob | null>(null);
+  const [pendingRemoval, setPendingRemoval] = useState<CareerJob | null>(null);
   const [query, setQuery] = useState("");
   const [department, setDepartment] = useState("all");
   const [employment, setEmployment] = useState("all");
@@ -154,13 +157,6 @@ export function VacanciesTab() {
     }
   }
   async function remove(job: CareerJob) {
-    // eslint-disable-next-line no-alert
-    if (
-      !window.confirm(
-        `Remove or archive “${job.title}”? Vacancies with applications will be archived.`,
-      )
-    )
-      return;
     try {
       const response = await fetch(`/api/admin/careers/jobs/${job.id}`, {
         method: "DELETE",
@@ -812,7 +808,7 @@ export function VacanciesTab() {
                         type="button"
                         title={`Delete ${job.title}`}
                         aria-label={`Delete ${job.title}`}
-                        onClick={() => void remove(job)}
+                        onClick={() => setPendingRemoval(job)}
                         className={`${iconButton} text-red-600 hover:bg-red-50`}
                       >
                         <Trash size={16} />
@@ -865,6 +861,35 @@ export function VacanciesTab() {
           </div>
         </div>
       </section>
+      <Dialog
+        open={pendingRemoval !== null}
+        onClose={() => setPendingRemoval(null)}
+        title="Remove vacancy?"
+      >
+        <div className="space-y-4 p-5">
+          <p className="m-0 text-sm text-slate-700">
+            {pendingRemoval
+              ? `Remove or archive “${pendingRemoval.title}”? Vacancies with applications will be archived.`
+              : ""}
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setPendingRemoval(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!pendingRemoval}
+              onClick={() => {
+                const job = pendingRemoval;
+                setPendingRemoval(null);
+                if (job) void remove(job);
+              }}
+            >
+              Remove vacancy
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

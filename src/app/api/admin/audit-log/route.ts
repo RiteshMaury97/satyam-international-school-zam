@@ -15,15 +15,15 @@ export async function GET() {
   try {
     const access = await getAdminAccess(admin);
     if (!access.superadmin && access.permissions.length === 0)
-      return NextResponse.json({ error: "Your role does not allow viewing activity logs." }, { status: 403 });
-    const collection = getFirebaseAdminFirestore().collection("auditLogs");
-    const snapshot = access.superadmin
-      ? await collection.orderBy("createdAt", "desc").limit(50).get()
-      : await collection
-          .where("actorId", "==", admin.uid)
-          .orderBy("createdAt", "desc")
-          .limit(50)
-          .get();
+      return NextResponse.json(
+        { error: "Your role does not allow viewing activity logs." },
+        { status: 403 },
+      );
+    const collection = getFirebaseAdminFirestore().collection("activityLogs");
+    const snapshot = await collection
+      .where("actorUid", "==", admin.uid)
+      .limit(200)
+      .get();
     const entries = snapshot.docs
       .map((doc) => {
         const data = doc.data();
@@ -33,17 +33,16 @@ export async function GET() {
             : "";
         return {
           id: doc.id,
-          actorEmail: String(data.actorEmail ?? ""),
           action: String(data.action ?? ""),
-          target: String(data.targetId ?? data.target ?? ""),
           targetType: String(data.targetType ?? ""),
-          before: data.before ?? null,
-          after: data.after ?? null,
-          details: data.after ?? data.details ?? {},
+          category: String(data.category ?? "account"),
+          summary: String(data.summary ?? ""),
+          status: String(data.status ?? "success"),
           createdAt,
         };
       })
-      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 100);
     return NextResponse.json({ entries });
   } catch (error) {
     console.error("Admin audit log could not be loaded:", error);

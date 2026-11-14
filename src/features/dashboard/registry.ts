@@ -9,7 +9,8 @@ export type DashboardSectionId =
   | "users"
   | "security"
   | "privacy"
-  | "my-workspace";
+  | "my-workspace"
+  | "certificates";
 
 export type AnalyticsSource = {
   collection: string;
@@ -22,7 +23,7 @@ export type DashboardWidget = {
   title: string;
   description: string;
   size: "standard" | "wide";
-  dataLoader: "firestore-aggregates";
+  dataLoader: "firestore-aggregates" | "certificate-portal";
   href: string;
   requiredPermissions: readonly Permission[];
   match: "any" | "all";
@@ -256,6 +257,15 @@ const WIDGET_DEFINITIONS = [
     ],
     cacheSeconds: 60,
   },
+  {
+    id: "certificates",
+    title: "Certificate portal",
+    description: "Read-only certificate portal analytics",
+    requiredPermissions: ["certificatePortal.view"],
+    match: "any",
+    sources: [],
+    cacheSeconds: 300,
+  },
 ] as const satisfies readonly Omit<
   DashboardWidget,
   "size" | "dataLoader" | "href"
@@ -268,7 +278,8 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidget[] =
       widget.id === "admissions" || widget.id === "academics"
         ? "wide"
         : "standard",
-    dataLoader: "firestore-aggregates",
+    dataLoader:
+      widget.id === "certificates" ? "certificate-portal" : "firestore-aggregates",
     href: `/admin/dashboard/${widget.id}`,
   }));
 
@@ -292,11 +303,12 @@ export const ROLE_WIDGET_PRESETS = {
     "users",
     "security",
     "privacy",
+    "certificates",
   ],
-  principal: ["admissions", "enquiries", "academics", "content"],
+  principal: ["admissions", "enquiries", "academics", "content", "certificates"],
   admissions_officer: ["admissions", "enquiries"],
   front_office: ["enquiries", "admissions"],
-  academic_coordinator: ["academics"],
+  academic_coordinator: ["academics", "certificates"],
   hr_manager: ["careers", "academics"],
   content_editor: ["content"],
   data_privacy_officer: ["privacy"],

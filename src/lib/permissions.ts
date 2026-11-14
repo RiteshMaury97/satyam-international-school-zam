@@ -5,6 +5,7 @@ export const PERMISSIONS = {
     manageAll: "workspace.manageAll",
   },
   overview: { view: "overview.view" },
+  certificatePortal: { view: "certificatePortal.view" },
   submissions: {
     admission: {
       view: "submissions.admission.view",
@@ -49,7 +50,6 @@ export const PERMISSIONS = {
     delete: "pages.delete",
     publish: "pages.publish",
   },
-  settings: { view: "settings.view", manage: "settings.manage" },
   notices: {
     view: "notices.view",
     create: "notices.create",
@@ -266,6 +266,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
     description: "Review school operations and academic activity.",
     permissions: [
       "overview.view",
+      "certificatePortal.view",
       "submissions.admission.view",
       "submissions.complaints.view",
       "submissions.complaints.resolve",
@@ -317,6 +318,7 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
     description: "Manage academic records and timetables.",
     permissions: [
       "overview.view",
+      "certificatePortal.view",
       "academics.view",
       "academics.manage",
       "masterData.view",
@@ -453,7 +455,6 @@ export const LEGACY_PERMISSION_MAP: Record<string, Permission[]> = {
     "pages.delete",
     "pages.publish",
   ],
-  settings: ["settings.view", "settings.manage"],
   news: [
     "notices.view",
     "notices.create",

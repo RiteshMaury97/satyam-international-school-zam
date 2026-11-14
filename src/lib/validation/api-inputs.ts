@@ -5,7 +5,7 @@ export const analyticsVisitSchema = z.object({
 }).strict();
 
 export const revalidateRequestSchema = z.object({
-  type: z.enum(["page", "settings", "news", "calendar", "gallery", "social", "staff", "disclosure"]),
+  type: z.enum(["page", "news", "calendar", "gallery", "social", "staff", "disclosure"]),
   slug: z.string().trim().min(1).max(120).optional(),
 }).strict();
 

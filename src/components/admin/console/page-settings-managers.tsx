@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BlockEditor, LoadingRows, api, pageContentTemplate, pageLabels, type RecordData } from "./shared";
+import {
+  BlockEditor,
+  LoadingRows,
+  api,
+  pageContentTemplate,
+  pageLabels,
+  type RecordData,
+} from "./shared";
 import { Button } from "@/components/shared/ui/Button";
 
 export function PagesManager({
@@ -145,7 +152,13 @@ export function PagesManager({
             <h3 className="mb-3 font-semibold text-text-primary">
               Page content blocks
             </h3>
-            {canEdit ? <BlockEditor value={blocks} onChange={setBlocks} /> : <pre className="max-h-96 overflow-auto rounded-xl bg-background-secondary p-4 text-xs">{JSON.stringify(blocks, null, 2)}</pre>}
+            {canEdit ? (
+              <BlockEditor value={blocks} onChange={setBlocks} />
+            ) : (
+              <pre className="max-h-96 overflow-auto rounded-xl bg-background-secondary p-4 text-xs">
+                {JSON.stringify(blocks, null, 2)}
+              </pre>
+            )}
           </div>
           {slug !== "about-school" &&
             slug !== "directors-desk" &&
@@ -154,21 +167,27 @@ export function PagesManager({
             slug !== "special-features" && (
               <label className="block text-sm font-semibold text-text-secondary">
                 Structured page data (JSON)
-                {canEdit ? <textarea
-                  value={contentJson}
-                  onChange={(event) => setContentJson(event.target.value)}
-                  rows={18}
-                  spellCheck={false}
-                  className="mt-2 w-full rounded-xl border border-border bg-brand-deep px-4 py-3 font-mono text-xs leading-6 text-white"
-                  aria-describedby="page-json-help"
-                /> : <pre className="mt-2 max-h-96 overflow-auto rounded-xl bg-background-secondary p-4 text-xs">{contentJson}</pre>}
+                {canEdit ? (
+                  <textarea
+                    value={contentJson}
+                    onChange={(event) => setContentJson(event.target.value)}
+                    rows={18}
+                    spellCheck={false}
+                    className="mt-2 w-full rounded-xl border border-border bg-brand-deep px-4 py-3 font-mono text-xs leading-6 text-white"
+                    aria-describedby="page-json-help"
+                  />
+                ) : (
+                  <pre className="mt-2 max-h-96 overflow-auto rounded-xl bg-background-secondary p-4 text-xs">
+                    {contentJson}
+                  </pre>
+                )}
                 <span
                   id="page-json-help"
                   className="mt-2 block text-xs font-normal text-text-muted"
                 >
                   Edit the page specific sections here. Uniform and activity
-                  image fields accept ImageKit file paths or URLs. Keep unconfirmed
-                  details marked with double braces.
+                  image fields accept ImageKit file paths or URLs. Keep
+                  unconfirmed details marked with double braces.
                 </span>
               </label>
             )}
@@ -194,176 +213,18 @@ export function PagesManager({
               {notice}
             </p>
           )}
-          {canEdit && <Button
-            type="button"
-            onClick={() => void save()}
-            disabled={saving}
-            className="disabled:opacity-70"
-          >
-            {saving ? "Saving..." : "Save page"}
-          </Button>}
+          {canEdit && (
+            <Button
+              type="button"
+              onClick={() => void save()}
+              disabled={saving}
+              className="disabled:opacity-70"
+            >
+              {saving ? "Saving..." : "Save page"}
+            </Button>
+          )}
         </>
       )}
     </section>
   );
 }
-
-export function SettingsManager({
-  onSaved,
-  canManage = true,
-}: {
-  onSaved: (type: string) => Promise<void>;
-  canManage?: boolean;
-}) {
-  const [fields, setFields] = useState({
-    feeStructure: "",
-    admissionOpen: false,
-    heroTitle: "",
-    heroDescription: "",
-    contactPhonePrimary: "+91 91258 84343",
-    contactPhoneSecondary: "+91 91258 84343",
-    contactEmail: "sischoolzam@gmail.com",
-    contactAddress:
-      "Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh 232329, India",
-    officeHours: "9:00 AM to 2:00 PM, Monday to Saturday",
-  });
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  useEffect(() => {
-    void api<{ settings: RecordData }>("/api/admin/settings")
-      .then(({ settings }) => {
-        setFields((current) => ({
-          ...current,
-          ...Object.fromEntries(
-            Object.keys(current).map((key) => [
-              key,
-              settings[key] ?? current[key as keyof typeof current],
-            ]),
-          ),
-        }));
-      })
-      .catch((cause: unknown) =>
-        setError(
-          cause instanceof Error
-            ? cause.message
-            : "Settings could not be loaded.",
-        ),
-      )
-      .finally(() => setLoading(false));
-  }, []);
-
-  async function save() {
-    setSaving(true);
-    setError("");
-    setNotice("");
-    try {
-      await api("/api/admin/settings", {
-        method: "POST",
-        body: JSON.stringify(fields),
-      });
-      await onSaved("settings");
-      setNotice("School settings saved.");
-    } catch (cause) {
-      setError(
-        cause instanceof Error ? cause.message : "Settings could not be saved.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  function update<K extends keyof typeof fields>(
-    key: K,
-    value: (typeof fields)[K],
-  ) {
-    setFields((current) => ({ ...current, [key]: value }));
-  }
-
-  if (loading) return <LoadingRows />;
-  return (
-    <div className="grid gap-5 lg:grid-cols-2">
-      <label className="text-sm font-semibold">
-        Fee structure
-        <textarea
-          rows={4}
-          value={fields.feeStructure}
-          onChange={(event) => update("feeStructure", event.target.value)}
-          readOnly={!canManage}
-          placeholder="Enter approved fee information or leave blank until confirmed."
-          className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-        />
-      </label>
-      <label className="flex items-center gap-3 rounded-xl border border-border bg-white p-4 text-sm font-semibold">
-        <input
-          type="checkbox"
-          checked={fields.admissionOpen}
-          disabled={!canManage}
-          onChange={(event) => update("admissionOpen", event.target.checked)}
-        />
-        Admissions are currently open
-      </label>
-      <label className="text-sm font-semibold">
-        Hero heading
-        <input
-          value={fields.heroTitle}
-          onChange={(event) => update("heroTitle", event.target.value)}
-          readOnly={!canManage}
-          className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-        />
-      </label>
-      <label className="text-sm font-semibold">
-        Hero description
-        <textarea
-          rows={3}
-          value={fields.heroDescription}
-          onChange={(event) => update("heroDescription", event.target.value)}
-          readOnly={!canManage}
-          className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-        />
-      </label>
-      {(
-        [
-          ["contactPhonePrimary", "Primary phone"],
-          ["contactPhoneSecondary", "Secondary phone"],
-          ["contactEmail", "Contact email"],
-          ["contactAddress", "School address"],
-          ["officeHours", "Office hours"],
-        ] as const
-      ).map(([key, label]) => (
-        <label key={key} className="text-sm font-semibold">
-          {label}
-          <input
-            value={fields[key]}
-            onChange={(event) => update(key, event.target.value)}
-            readOnly={!canManage}
-            className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-          />
-        </label>
-      ))}
-      {error && (
-        <p role="alert" className="text-sm text-status-danger lg:col-span-2">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p role="status" className="text-sm text-status-success lg:col-span-2">
-          {notice}
-        </p>
-      )}
-      <div className="lg:col-span-2">
-        {canManage && <Button
-          type="button"
-          onClick={() => void save()}
-          disabled={saving}
-          className="disabled:opacity-70"
-        >
-          {saving ? "Saving..." : "Save settings"}
-        </Button>}
-      </div>
-    </div>
-  );
-}
-
