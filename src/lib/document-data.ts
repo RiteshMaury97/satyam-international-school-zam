@@ -31,12 +31,6 @@ export const DOCUMENT_PAGE_CONFIG: Record<string, DocumentPageConfig> = {
     category: "class-time-table",
     classFilter: true,
   },
-  "model-paper": {
-    slug: "model-paper",
-    title: "Model Paper",
-    category: "model-paper",
-    classFilter: true,
-  },
   "annual-exam-time-table": {
     slug: "annual-exam-time-table",
     title: "Annual Exam Time Table",

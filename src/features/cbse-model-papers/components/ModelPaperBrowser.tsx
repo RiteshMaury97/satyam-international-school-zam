@@ -10,7 +10,6 @@ import {
   CalendarBlank,
   CaretDown,
   CaretRight,
-  ChartBar,
   DownloadSimple,
   Eye,
   FileText,
@@ -380,7 +379,6 @@ export function ModelPaperBrowser({
                 { href: "/school-info/cbse-curriculum", label: "CBSE Curriculum", icon: CalendarBlank },
                 { href: "/school-info/cbse-syllabus", label: "SIS Syllabus", icon: BookOpen },
                 { href: "/exam-timetable", label: "Examination Timetable", icon: FileText },
-                { href: "/school-info/cbse-sample-papers", label: "CBSE Sample Papers", icon: ChartBar },
               ].map(({ href, label, icon: Icon }) => <li key={href} className="border-b border-[#eee5df] last:border-0"><Link href={href} className="flex min-h-12 items-center gap-3 py-2 text-sm font-semibold text-[#10234f] transition hover:text-orange-700"><Icon size={21} weight="duotone" className="shrink-0 text-orange-600" aria-hidden="true" /><span className="flex-1">{label}</span><CaretRight size={17} weight="bold" className="text-orange-600" aria-hidden="true" /></Link></li>)}
             </ul>
           </section>

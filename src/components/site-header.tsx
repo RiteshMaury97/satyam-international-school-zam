@@ -60,8 +60,6 @@ const schoolInfoGroups: MenuGroup[] = [
     links: [
       ["Class Time Table", "/timetable"],
       ["Exam Time Table", "/exam-timetable"],
-      ["Model Paper", "/school-info/model-paper"],
-      ["CBSE Sample Papers", "/school-info/cbse-sample-papers"],
     ],
   },
   {
