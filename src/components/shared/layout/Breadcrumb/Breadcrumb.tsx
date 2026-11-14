@@ -1,4 +1,8 @@
 import * as React from "react";
+import {
+  getNavigationLabel,
+  getNavigationLabelByLabel,
+} from "@/config/navigation";
 import Link from "next/link";
 import { CaretRight, DotsThree } from "@phosphor-icons/react/dist/ssr";
 
@@ -114,18 +118,25 @@ export function SiteBreadcrumb({
   return (
     <Breadcrumb className={className}>
       <BreadcrumbList>
-        {entries.map((item, index) => (
-          <React.Fragment key={`${item.label}-${index}`}>
-            {index > 0 && <BreadcrumbSeparator />}
-            <BreadcrumbItem>
-              {item.href && index < entries.length - 1 ? (
-                <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
-              ) : (
-                <BreadcrumbPage>{item.label}</BreadcrumbPage>
-              )}
-            </BreadcrumbItem>
-          </React.Fragment>
-        ))}
+        {entries.map((item, index) =>
+          (() => {
+            const label = item.href
+              ? (getNavigationLabel(item.href) ?? item.label)
+              : (getNavigationLabelByLabel(item.label) ?? item.label);
+            return (
+              <React.Fragment key={`${item.label}-${index}`}>
+                {index > 0 && <BreadcrumbSeparator />}
+                <BreadcrumbItem>
+                  {item.href && index < entries.length - 1 ? (
+                    <BreadcrumbLink href={item.href}>{label}</BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage>{label}</BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </React.Fragment>
+            );
+          })(),
+        )}
       </BreadcrumbList>
     </Breadcrumb>
   );

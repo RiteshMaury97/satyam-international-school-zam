@@ -59,9 +59,9 @@ export const leadershipProfiles: LeadershipProfile[] = [
       "A consistent and encouraging school environment helps students focus on learning and take pride in their progress.",
   },
   {
-    slug: "co-ordinator",
+    slug: "coordinator",
     name: "Mr. Nafees Ansari",
-    role: "Co-Ordinator",
+    role: "Coordinator",
     initials: "NA",
     introduction:
       "The Co-Ordinator helps connect school programmes and activities with the everyday experience of students and staff.",

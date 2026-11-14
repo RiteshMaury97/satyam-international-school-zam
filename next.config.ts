@@ -80,6 +80,41 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    return [
+      // Canonicalize duplicate public pages and the two approved slug renames.
+      {
+        source: "/school-info/class-time-table",
+        destination: "/timetable",
+        permanent: true,
+      },
+      {
+        source: "/school-info/annual-exam-time-table",
+        destination: "/exam-timetable",
+        permanent: true,
+      },
+      {
+        source: "/school-info/half-yearly-time-table",
+        destination: "/exam-timetable",
+        permanent: true,
+      },
+      {
+        source: "/school-info/mandatory-public-disclosure",
+        destination: "/mandatory-public-disclosure",
+        permanent: true,
+      },
+      {
+        source: "/leadership/co-ordinator",
+        destination: "/leadership/coordinator",
+        permanent: true,
+      },
+      {
+        source: "/contact/students-complaint-box",
+        destination: "/contact/student-complaint-box",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -46,9 +46,9 @@ const leaders = [
   },
   {
     name: "Mr. Nafees Ansari",
-    role: "Co-Ordinator",
+    role: "Coordinator",
     initials: "NA",
-    href: "/leadership/co-ordinator",
+    href: "/leadership/coordinator",
     note: "Coordinating school programmes and activities",
   },
   {

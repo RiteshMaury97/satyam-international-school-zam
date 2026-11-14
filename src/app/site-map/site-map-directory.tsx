@@ -8,26 +8,13 @@ import {
   Buildings,
   ClipboardText,
   EnvelopeSimple,
-  GraduationCap,
   Handshake,
-  Headset,
   House,
   MagnifyingGlass,
   ShieldCheck,
   UsersThree,
 } from "@phosphor-icons/react";
 import type { SiteMapSection } from "@/lib/site-map-sections";
-
-const groups = [
-  { title: "All Pages", icon: ClipboardText },
-  { title: "Explore the School", icon: House },
-  { title: "About Us", icon: BookOpen },
-  { title: "Leadership", icon: UsersThree },
-  { title: "School Information", icon: GraduationCap },
-  { title: "Our Partners", icon: Handshake },
-  { title: "Contact & Support", icon: Headset },
-  { title: "Policies", icon: ShieldCheck },
-];
 
 const sectionIcons = [
   House,
@@ -38,36 +25,6 @@ const sectionIcons = [
   EnvelopeSimple,
   ShieldCheck,
 ];
-
-const pageDescriptions: Record<string, string> = {
-  "/": "Visit the school’s homepage and discover its activities, news and key information.",
-  "/online-admission-form":
-    "Apply for admission from Nursery to Class XII with a simple and secure online form.",
-  "/sis-memories":
-    "Explore photographs, events and memorable moments from school life.",
-  "/notices":
-    "View the latest announcements, circulars and important notices from the school.",
-  "/mandatory-public-disclosure":
-    "Access statutory information, infrastructure details and mandatory documents.",
-  "/school-info/academic-calendar":
-    "Check the academic year schedule, key events, examinations and holiday list.",
-  "/privacy-policy":
-    "Details on how we collect, use and protect your information.",
-};
-
-function describe(label: string, href: string, section: string) {
-  if (pageDescriptions[href]) return pageDescriptions[href];
-  const clean = label.replace(/[’']/g, "");
-  if (section === "Leadership")
-    return `Read the ${clean} message and learn about the school’s vision and work.`;
-  if (section === "Contact & Support")
-    return `Get in touch with the school about ${clean.toLowerCase()}.`;
-  if (section === "Our Partners")
-    return `Learn about ${clean} and its partnership with the school.`;
-  if (section === "School Information")
-    return `Find information, guidance and resources about ${clean.toLowerCase()}.`;
-  return `Learn about ${clean.toLowerCase()}, the school and its community.`;
-}
 
 export default function SiteMapDirectory({
   sections,
@@ -98,6 +55,13 @@ export default function SiteMapDirectory({
     (total, section) => total + section.links.length,
     0,
   );
+  const groups = [
+    { title: "All Pages", icon: ClipboardText },
+    ...sections.map((section, index) => ({
+      title: section.title,
+      icon: sectionIcons[index] ?? BookOpen,
+    })),
+  ];
 
   return (
     <main
@@ -215,7 +179,7 @@ export default function SiteMapDirectory({
                               {link.label}
                             </span>
                             <span className="mt-1 line-clamp-2 block text-xs leading-[1.35] text-slate-600">
-                              {describe(link.label, link.href, section.title)}
+                              {link.description}
                             </span>
                           </span>
                           <ArrowRight

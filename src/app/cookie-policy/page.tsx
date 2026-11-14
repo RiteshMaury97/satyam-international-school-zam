@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 export default function CookiePolicyPage() {
   return (
     <LegalPage
+      variant="cookie"
       title="Cookie & Analytics Policy"
       intro="This website uses limited browser storage and optional analytics. Last reviewed: 9 November 2026."
       sections={[

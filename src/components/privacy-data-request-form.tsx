@@ -8,6 +8,7 @@ import { Turnstile } from "@marsidev/react-turnstile";
 import { privacyRequestSchema } from "@/lib/contact-form-schemas";
 import { zodFieldErrors } from "@/lib/validation/api-errors";
 import { readValidationFailure } from "@/lib/validation/client-errors";
+import { Layers, Mail, MessageSquare, Send, UserRound } from "lucide-react";
 
 export function PrivacyDataRequestForm() {
   const [token, setToken] = useState("");
@@ -78,50 +79,35 @@ export function PrivacyDataRequestForm() {
       </div>
     );
   return (
-    <form noValidate onSubmit={submit} className="mt-6 space-y-4">
-      <FormField label="Your name" htmlFor="privacy-name" error={fieldErrors.name} required labelClassName="block text-sm font-semibold text-text-primary">
-        <input
-          id="privacy-name"
-          name="name"
-          required
-          minLength={2}
-          maxLength={80}
-          autoComplete="name"
-          className={inputClassName}
-        />
-      </FormField>
-      <FormField label="Email address" htmlFor="privacy-email" error={fieldErrors.email} required labelClassName="block text-sm font-semibold text-text-primary">
-        <input
-          id="privacy-email"
-          name="email"
-          type="email"
-          required
-          maxLength={254}
-          autoComplete="email"
-          className={inputClassName}
-        />
-      </FormField>
-      <FormField label="Request type" htmlFor="privacy-request-type" error={fieldErrors.requestType} required labelClassName="block text-sm font-semibold text-text-primary">
-        <select
-          id="privacy-request-type"
-          name="requestType"
-          required
-          className={inputClassName}
-        >
-          <option value="access">Request access to my information</option>
-          <option value="correction">Request a correction</option>
-          <option value="deletion">Request deletion</option>
-        </select>
-      </FormField>
-      <FormField label="Details (optional)" htmlFor="privacy-details" error={fieldErrors.details} labelClassName="block text-sm font-semibold text-text-primary">
-        <textarea
-          id="privacy-details"
-          name="details"
-          maxLength={1000}
-          rows={4}
-          className={inputClassName}
-        />
-      </FormField>
+    <form noValidate onSubmit={submit} className="mt-6 space-y-5 sm:mt-7 sm:space-y-6">
+      <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-3 sm:grid-cols-[48px_minmax(0,1fr)] sm:gap-4">
+        <UserRound size={27} aria-hidden="true" className="mt-1 justify-self-center text-[#e85a00]" />
+        <FormField label="Your name" htmlFor="privacy-name" error={fieldErrors.name} required labelClassName="block text-base font-bold text-[#10234f]">
+          <input id="privacy-name" name="name" required minLength={2} maxLength={80} autoComplete="name" placeholder="Enter your full name" className={`${inputClassName} !min-h-[52px] !rounded-xl !border-slate-300 !px-4 !text-base focus:!border-orange-500 focus:!ring-orange-200`} />
+        </FormField>
+      </div>
+      <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-3 sm:grid-cols-[48px_minmax(0,1fr)] sm:gap-4">
+        <Mail size={27} aria-hidden="true" className="mt-1 justify-self-center text-[#e85a00]" />
+        <FormField label="Email address" htmlFor="privacy-email" error={fieldErrors.email} required labelClassName="block text-base font-bold text-[#10234f]">
+          <input id="privacy-email" name="email" type="email" required maxLength={254} autoComplete="email" placeholder="Enter your email address" className={`${inputClassName} !min-h-[52px] !rounded-xl !border-slate-300 !px-4 !text-base focus:!border-orange-500 focus:!ring-orange-200`} />
+        </FormField>
+      </div>
+      <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-3 sm:grid-cols-[48px_minmax(0,1fr)] sm:gap-4">
+        <Layers size={27} aria-hidden="true" className="mt-1 justify-self-center text-[#e85a00]" />
+        <FormField label="Request type" htmlFor="privacy-request-type" error={fieldErrors.requestType} required labelClassName="block text-base font-bold text-[#10234f]">
+          <select id="privacy-request-type" name="requestType" required className={`${inputClassName} !min-h-[52px] !rounded-xl !border-slate-300 !px-4 !text-base focus:!border-orange-500 focus:!ring-orange-200`}>
+            <option value="access">Request access to my information</option>
+            <option value="correction">Request a correction</option>
+            <option value="deletion">Request deletion</option>
+          </select>
+        </FormField>
+      </div>
+      <div className="grid grid-cols-[38px_minmax(0,1fr)] gap-3 sm:grid-cols-[48px_minmax(0,1fr)] sm:gap-4">
+        <MessageSquare size={27} aria-hidden="true" className="mt-1 justify-self-center text-[#e85a00]" />
+        <FormField label="Details (optional)" htmlFor="privacy-details" error={fieldErrors.details} labelClassName="block text-base font-bold text-[#10234f]">
+          <textarea id="privacy-details" name="details" maxLength={1000} rows={4} placeholder="Provide any additional details about your request..." className={`${inputClassName} !min-h-32 !rounded-xl !border-slate-300 !px-4 !py-3 !text-base focus:!border-orange-500 focus:!ring-orange-200`} />
+        </FormField>
+      </div>
       <label aria-hidden="true" className="hidden">
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
@@ -139,9 +125,10 @@ export function PrivacyDataRequestForm() {
       )}
       <Button variant="custom"
         disabled={busy || !token}
-        className="min-h-11 rounded-xl bg-orange-600 px-5 font-bold text-white hover:bg-orange-700 disabled:opacity-50"
+        className="ml-[50px] inline-flex min-h-14 items-center gap-3 rounded-2xl bg-[#ed570b] px-7 text-base font-extrabold text-white shadow-sm hover:bg-[#cf4b00] disabled:opacity-50 sm:ml-16 sm:px-8"
       >
-        {busy ? "Sending…" : "Submit request"}
+        <Send size={21} aria-hidden="true" />
+        {busy ? "Sending..." : "Submit request"}
       </Button>
     </form>
   );

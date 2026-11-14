@@ -28,7 +28,8 @@
     "seed:pages": "tsx scripts/seed-pages.ts",
     "seed:admin": "tsx scripts/seed-admin.ts",
     "migrate:admin-rbac": "tsx scripts/migrate-admin-rbac.ts",
-    "audit:release": "node scripts/release-audit.mjs"
+    "audit:release": "node scripts/release-audit.mjs",
+    "backfill:analytics-total": "tsx scripts/backfill-site-analytics-total.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

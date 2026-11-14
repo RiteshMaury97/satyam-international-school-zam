@@ -4,7 +4,12 @@ import { LeadershipProfilePage } from "@/components/pages/leadership-profile-pag
 import { LeadershipMessagePage } from "@/components/pages/leadership-message-page";
 import { getLeadershipProfile } from "@/lib/leadership-profiles";
 
-const newProfileSlugs = ["founder", "vice-principal", "co-ordinator", "counselor"];
+const newProfileSlugs = [
+  "founder",
+  "vice-principal",
+  "coordinator",
+  "counselor",
+];
 
 export function generateStaticParams() {
   return newProfileSlugs.map((slug) => ({ slug }));
@@ -35,9 +40,13 @@ export default async function LeadershipPage({
   const { slug } = await params;
   const profile = getLeadershipProfile(slug);
   if (!profile || !newProfileSlugs.includes(slug)) notFound();
-  if (slug === "founder") return <LeadershipMessagePage profile={profile} variant="founder" />;
-  if (slug === "vice-principal") return <LeadershipMessagePage profile={profile} variant="vice-principal" />;
-  if (slug === "co-ordinator") return <LeadershipMessagePage profile={profile} variant="coordinator" />;
-  if (slug === "counselor") return <LeadershipMessagePage profile={profile} variant="counselor" />;
+  if (slug === "founder")
+    return <LeadershipMessagePage profile={profile} variant="founder" />;
+  if (slug === "vice-principal")
+    return <LeadershipMessagePage profile={profile} variant="vice-principal" />;
+  if (slug === "coordinator")
+    return <LeadershipMessagePage profile={profile} variant="coordinator" />;
+  if (slug === "counselor")
+    return <LeadershipMessagePage profile={profile} variant="counselor" />;
   return <LeadershipProfilePage profile={profile} />;
 }

@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function SecurityPage() {
   return (
     <LegalPage
+      variant="security"
       title="Security & Responsible Disclosure"
       intro="We appreciate responsible reports that help protect students, families, staff and school systems."
       sections={[

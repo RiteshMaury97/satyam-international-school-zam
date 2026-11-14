@@ -16,7 +16,7 @@ export default async function TimetablePage() {
   const data = await getAcademicsData();
   return (
     <main className="mx-auto min-h-[55vh] max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-      <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#142456]"><Link href="/" aria-label="Home" className="text-xl text-orange-600">⌂</Link><span className="text-slate-400">/</span><span>Academics</span><span className="text-slate-400">/</span><span className="text-orange-700">Class Timetable</span></nav>
+      <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#142456]"><Link href="/" aria-label="Home" className="text-xl text-orange-600">⌂</Link><span className="text-slate-400">/</span><span>Academics</span><span className="text-slate-400">/</span><span className="text-orange-700">Timetable</span></nav>
       <header className="relative mb-6 overflow-hidden rounded-[28px] bg-gradient-to-r from-[#fff8f4] via-white to-orange-50 px-6 py-7 sm:px-9 sm:py-8">
         <div aria-hidden="true" className="absolute -right-12 -top-20 h-64 w-96 rounded-full bg-orange-100/60" />
         <div className="relative max-w-2xl">

@@ -12,7 +12,7 @@ const VISITABLE_PATHS = new Set([
   "/contact/contact-us",
   "/contact/enquiry",
   "/contact/parent-complaint-box",
-  "/contact/students-complaint-box",
+  "/contact/student-complaint-box",
   "/mandatory-public-disclosure",
   "/notices",
   "/online-admission-form",
@@ -28,7 +28,7 @@ const ABOUT_SLUGS = new Set([
   "student-leadership",
   "special-features",
 ]);
-const LEADERSHIP_SLUGS = new Set(["founder", "vice-principal", "co-ordinator"]);
+const LEADERSHIP_SLUGS = new Set(["founder", "vice-principal", "coordinator"]);
 const SCHOOL_INFO_SLUGS = new Set([
   "admission-procedure",
   "academic-system",
@@ -46,6 +46,7 @@ const SCHOOL_INFO_SLUGS = new Set([
 
 export type VisitorStats = {
   pageViews: number;
+  allPageViews: number;
   pageUniqueVisitors: number;
   uniqueVisitors: number;
   chromeVisitors: number;
@@ -156,17 +157,20 @@ export async function recordVisitorPageView(
     .collection("siteAnalyticsPageDaily")
     .doc(`${date}_${key}`);
   const pageTotalRef = db.collection("siteAnalyticsPages").doc(key);
+  const siteTotalRef = db.collection("siteAnalytics").doc("siteTotals");
 
   return db.runTransaction(async (transaction) => {
-    const [dailySnapshot, pageDailySnapshot, pageTotalSnapshot] =
+    const [dailySnapshot, pageDailySnapshot, pageTotalSnapshot, siteTotalSnapshot] =
       await Promise.all([
         transaction.get(dailyRef),
         transaction.get(pageDailyRef),
         transaction.get(pageTotalRef),
+        transaction.get(siteTotalRef),
       ]);
     const daily = dailySnapshot.data() ?? {};
     const pageDaily = pageDailySnapshot.data() ?? {};
     const pageTotal = pageTotalSnapshot.data() ?? {};
+    const siteTotal = siteTotalSnapshot.data() ?? {};
     const dailyRegisters = registersFrom(daily.uniqueRegisters);
     const dailyChromeRegisters = registersFrom(daily.chromeRegisters);
     const pageRegisters = registersFrom(pageDaily.uniqueRegisters);
@@ -194,6 +198,7 @@ export async function recordVisitorPageView(
     }
 
     const pageViews = safeCount(pageTotal.views) + 1;
+    const allPageViews = safeCount(siteTotal.totalViews) + 1;
     const pageUniqueVisitors = estimateUnique(pageRegisters);
     const uniqueVisitors = estimateUnique(dailyRegisters);
     const chromeVisitors = estimateUnique(dailyChromeRegisters);
@@ -221,7 +226,8 @@ export async function recordVisitorPageView(
       views: pageViews,
       updatedAt: timestamp,
     });
+    transaction.set(siteTotalRef, { totalViews: allPageViews, updatedAt: timestamp });
 
-    return { pageViews, pageUniqueVisitors, uniqueVisitors, chromeVisitors };
+    return { pageViews, allPageViews, pageUniqueVisitors, uniqueVisitors, chromeVisitors };
   });
 }

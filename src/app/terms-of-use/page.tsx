@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function TermsOfUsePage() {
   return (
     <LegalPage
+      variant="terms"
       title="Terms of Use"
       intro="By using this website, you agree to use it lawfully and respectfully. Last reviewed: 9 November 2026."
       sections={[
