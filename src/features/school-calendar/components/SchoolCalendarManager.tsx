@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarBlank,
@@ -721,26 +723,26 @@ export function SchoolCalendarManager({
               </select>
             </FormField>
             <FormField label="Start date" htmlFor="event-start" required>
-              <input
+              <DatePicker
                 id="event-start"
                 type="date"
                 required
                 value={draft.startDate}
                 onChange={(e) => updateDraft("startDate", e.target.value)}
                 className="mt-1 w-full rounded-lg border px-3 py-2"
-              />
+               />
             </FormField>
-            <label className="flex items-center gap-2 self-end pb-3 text-sm">
+            <FieldLabel className="flex items-center gap-2 self-end pb-3 text-sm">
               <input
                 type="checkbox"
                 checked={draft.singleDay}
                 onChange={(e) => updateDraft("singleDay", e.target.checked)}
               />
               Single day event
-            </label>
+            </FieldLabel>
             {!draft.singleDay && (
               <FormField label="End date" htmlFor="event-end" required>
-                <input
+                <DatePicker
                   id="event-end"
                   type="date"
                   min={draft.startDate}
@@ -748,7 +750,7 @@ export function SchoolCalendarManager({
                   value={draft.endDate}
                   onChange={(e) => updateDraft("endDate", e.target.value)}
                   className="mt-1 w-full rounded-lg border px-3 py-2"
-                />
+                 />
               </FormField>
             )}
             <MasterSelect
@@ -777,14 +779,14 @@ export function SchoolCalendarManager({
                 }
               />
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <FieldLabel className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={draft.isAllDay}
                 onChange={(e) => updateDraft("isAllDay", e.target.checked)}
               />
               All-day event
-            </label>
+            </FieldLabel>
             {!draft.isAllDay && (
               <div className="grid grid-cols-2 gap-3">
                 <FormField
@@ -813,7 +815,7 @@ export function SchoolCalendarManager({
                 </FormField>
               </div>
             )}
-            <label className="flex items-center gap-2 text-sm">
+            <FieldLabel className="flex items-center gap-2 text-sm">
               {canPublish && (
                 <input
                   type="checkbox"
@@ -822,15 +824,15 @@ export function SchoolCalendarManager({
                 />
               )}
               {canPublish ? "Published" : "Publication state unchanged"}
-            </label>
-            <label className="flex items-center gap-2 text-sm">
+            </FieldLabel>
+            <FieldLabel className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={draft.isActive}
                 onChange={(e) => updateDraft("isActive", e.target.checked)}
               />
               Active
-            </label>
+            </FieldLabel>
             <FormField
               label="Description"
               htmlFor="event-description"

@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/shared/ui/Button";
 import { Dialog } from "@/components/shared/ui/Dialog";
@@ -999,7 +1000,7 @@ function CatalogMasterDataManager({
                     onChange={(value) => update(field.key, value)}
                   />
                 ) : field.type === "checkbox" ? (
-                  <label
+                  <FieldLabel
                     key={field.key}
                     className="flex items-center gap-2 text-sm font-medium"
                   >
@@ -1011,7 +1012,7 @@ function CatalogMasterDataManager({
                       }
                     />
                     {field.label}
-                  </label>
+                  </FieldLabel>
                 ) : (
                   <FormField
                     key={field.key}
@@ -1191,7 +1192,7 @@ function CatalogMasterDataManager({
                 <Button type="button" variant="outline" onClick={previewPaste}>
                   Preview pasted rows
                 </Button>
-                <label className="btn btn-outline inline-flex cursor-pointer items-center px-3 py-2 text-sm">
+                <FieldLabel className="btn btn-outline inline-flex cursor-pointer items-center px-3 py-2 text-sm">
                   Upload Excel / CSV
                   <input
                     type="file"
@@ -1202,7 +1203,7 @@ function CatalogMasterDataManager({
                       if (file) void readSheet(file);
                     }}
                   />
-                </label>
+                </FieldLabel>
               </div>
               {bulkRows.length > 0 && (
                 <>

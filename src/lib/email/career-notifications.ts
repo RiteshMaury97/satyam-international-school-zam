@@ -1,16 +1,10 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
-
-function escapeHtml(value: string): string {
-  return value.replace(
-    /[&<>"']/g,
-    (char) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
-        char
-      ] ?? char,
-  );
-}
+import {
+  escapeEmailHtml,
+  renderSchoolEmail,
+} from "@/lib/email/school-email-template";
 function transport() {
   const host = process.env.SMTP_HOST;
   const user = process.env.SMTP_USER;
@@ -34,12 +28,24 @@ export async function sendCareerNotice(
     process.env.SMTP_FROM ||
     process.env.SMTP_USER;
   if (!from) throw new Error("School sender email is not configured.");
+  const email = await renderSchoolEmail({
+    title: subject,
+    preheader:
+      "A message about your application to Satyam International School.",
+    contentHtml: message
+      .split(/\r?\n/)
+      .map(
+        (line) =>
+          `<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#333b50">${escapeEmailHtml(line) || "&nbsp;"}</p>`,
+      )
+      .join(""),
+    text: message,
+  });
   await transport().sendMail({
     from,
     to,
     subject,
-    text: message,
-    html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;padding:24px;color:#142456"><h2>Satyam International School</h2><p>${escapeHtml(message).replace(/\n/g, "<br>")}</p></div>`,
+    ...email,
   });
 }
 export async function deliverCareerMail(

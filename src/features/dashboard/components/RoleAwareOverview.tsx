@@ -1,5 +1,6 @@
 "use client";
 
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -384,22 +385,22 @@ export function RoleAwareOverview({
                   </Link>
                 </div>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[700px] border-collapse text-left text-sm">
-                    <thead>
-                      <tr className="bg-orange-50 text-xs uppercase text-slate-700">
-                        <th className="px-3 py-2">Action</th>
-                        <th className="px-3 py-2">Details</th>
-                        <th className="px-3 py-2">User</th>
-                        <th className="px-3 py-2">Date &amp; time</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full min-w-[700px] border-collapse text-left text-sm">
+                    <TableHeader>
+                      <TableRow className="bg-orange-50 text-xs uppercase text-slate-700">
+                        <TableHead className="px-3 py-2">Action</TableHead>
+                        <TableHead className="px-3 py-2">Details</TableHead>
+                        <TableHead className="px-3 py-2">User</TableHead>
+                        <TableHead className="px-3 py-2">Date &amp; time</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {report.activity.slice(0, 8).map((item) => (
-                        <tr
+                        <TableRow
                           key={item.id}
                           className="border-b border-slate-100 last:border-0"
                         >
-                          <td className="px-3 py-2.5 font-semibold text-[#182348]">
+                          <TableCell className="px-3 py-2.5 font-semibold text-[#182348]">
                             <span className="mr-2 inline-flex align-middle text-green-600">
                               <CheckCircle size={17} />
                             </span>
@@ -407,15 +408,15 @@ export function RoleAwareOverview({
                             <span className="ml-2 rounded-full border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600">
                               {item.category}
                             </span>
-                          </td>
-                          <td className="px-3 py-2.5 text-slate-600">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 text-slate-600">
                             {item.action.replace(/[._]/g, " ")}
-                          </td>
-                          <td className="px-3 py-2.5 text-slate-700">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 text-slate-700">
                             <User size={15} className="mr-1 inline" />
                             {firstName}
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap px-3 py-2.5 text-slate-700">
                             {item.createdAt
                               ? new Date(item.createdAt).toLocaleString(
                                   "en-IN",
@@ -428,11 +429,11 @@ export function RoleAwareOverview({
                                   },
                                 )
                               : "—"}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </section>
             )}

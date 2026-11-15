@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -177,7 +178,7 @@ export function ModelPaperBrowser({
           aria-label="Filter papers"
           className="grid gap-3 rounded-3xl border border-[#efddd2] bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
-          <label className="text-sm font-semibold">
+          <FieldLabel className="text-sm font-semibold">
             Session
             <select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
@@ -191,8 +192,8 @@ export function ModelPaperBrowser({
                 </option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Class
             <select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
@@ -206,8 +207,8 @@ export function ModelPaperBrowser({
                 </option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Subject
             <select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
@@ -221,8 +222,8 @@ export function ModelPaperBrowser({
                 </option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Paper type
             <select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
@@ -234,8 +235,8 @@ export function ModelPaperBrowser({
                 <option key={x}>{x}</option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Difficulty
             <select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
@@ -247,16 +248,16 @@ export function ModelPaperBrowser({
                 <option key={x}>{x}</option>
               ))}
             </select>
-          </label>
-          <label className="flex items-center gap-2 pt-6 text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="flex items-center gap-2 pt-6 text-sm font-semibold">
             <input
               type="checkbox"
               checked={Boolean(filters.hasMarkingScheme)}
               onChange={(e) => change("hasMarkingScheme", e.target.checked)}
             />
             Has marking scheme
-          </label>
-          <label className="text-sm font-semibold sm:col-span-2">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold sm:col-span-2">
             <span className="inline-flex items-center gap-1.5"><MagnifyingGlass size={17} className="text-orange-600" aria-hidden="true" />Search Papers</span>
             <input
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
@@ -264,7 +265,7 @@ export function ModelPaperBrowser({
               onChange={(e) => change("search", e.target.value)}
               placeholder="Search paper titles"
             />
-          </label>
+          </FieldLabel>
           <div className="flex items-end justify-end">
             <button
               type="button"

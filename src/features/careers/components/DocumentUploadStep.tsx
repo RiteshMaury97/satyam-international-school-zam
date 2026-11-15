@@ -1,3 +1,4 @@
+import { FieldLabel } from "@/components/shared/form/Field";
 import { Turnstile } from "@marsidev/react-turnstile";
 import Link from "next/link";
 import { inputClassName as careerInput } from "@/components/shared/form/FormField";
@@ -21,7 +22,7 @@ export function DocumentUploadStep({
           <strong>Requested documents:</strong> {requirements.join(", ")}
         </p>
       )}
-      <label className="block text-sm font-semibold">
+      <FieldLabel className="block text-sm font-semibold">
         Updated Resume / CV (PDF; max 5 MB) *
         <input
           className={careerInput}
@@ -34,8 +35,8 @@ export function DocumentUploadStep({
           aria-describedby={errors.resume ? "resume-error" : undefined}
         />
         {errors.resume && <span id="resume-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.resume}</span>}
-      </label>
-      <label className="block text-sm font-semibold">
+      </FieldLabel>
+      <FieldLabel className="block text-sm font-semibold">
         Passport-size photograph (optional)
         <input
           className={careerInput}
@@ -46,8 +47,8 @@ export function DocumentUploadStep({
           aria-describedby={errors.photo ? "photo-error" : undefined}
         />
         {errors.photo && <span id="photo-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.photo}</span>}
-      </label>
-      <label className="block text-sm font-semibold">
+      </FieldLabel>
+      <FieldLabel className="block text-sm font-semibold">
         Supporting documents (PDF, JPG or PNG; max 5 MB each)
         <input
           className={careerInput}
@@ -59,13 +60,13 @@ export function DocumentUploadStep({
           aria-describedby={errors.documents ? "documents-error" : undefined}
         />
         {errors.documents && <span id="documents-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.documents}</span>}
-      </label>
-      <label className="flex gap-3 text-sm">
+      </FieldLabel>
+      <FieldLabel className="flex gap-3 text-sm">
         <input name="declaration" type="checkbox" required aria-required="true" aria-invalid={Boolean(errors.declaration)} aria-describedby={errors.declaration ? "declaration-error" : undefined} />
         <span>I confirm the information submitted is accurate.</span>
-      </label>
+      </FieldLabel>
       {errors.declaration && <p id="declaration-error" className="text-sm text-red-700" role="alert">{errors.declaration}</p>}
-      <label className="flex gap-3 text-sm">
+      <FieldLabel className="flex gap-3 text-sm">
         <input name="privacyConsent" type="checkbox" required aria-required="true" aria-invalid={Boolean(errors.privacyConsent)} aria-describedby={errors.privacyConsent ? "privacyConsent-error" : undefined} />
         <span>
           I consent to recruitment processing and have read the{" "}
@@ -78,7 +79,7 @@ export function DocumentUploadStep({
           </Link>
           .
         </span>
-      </label>
+      </FieldLabel>
       {errors.privacyConsent && <p id="privacyConsent-error" className="text-sm text-red-700" role="alert">{errors.privacyConsent}</p>}
       <p className="text-xs text-slate-500">
         Submission does not guarantee employment.

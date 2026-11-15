@@ -1,4 +1,5 @@
 "use client";
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 export function MandatoryPasswordChange() {
   const [password, setPassword] = useState("");
@@ -42,7 +43,7 @@ export function MandatoryPasswordChange() {
         Choose a password with at least 12 characters. You will sign in again
         after it is saved.
       </p>
-      <label className="block text-sm font-semibold">
+      <FieldLabel className="block text-sm font-semibold">
         New password
         <input
           type="password"
@@ -53,8 +54,8 @@ export function MandatoryPasswordChange() {
           onChange={(event) => setPassword(event.target.value)}
           className="mt-1 w-full rounded-lg border p-3"
         />
-      </label>
-      <label className="block text-sm font-semibold">
+      </FieldLabel>
+      <FieldLabel className="block text-sm font-semibold">
         Confirm password
         <input
           type="password"
@@ -65,7 +66,7 @@ export function MandatoryPasswordChange() {
           onChange={(event) => setConfirm(event.target.value)}
           className="mt-1 w-full rounded-lg border p-3"
         />
-      </label>
+      </FieldLabel>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

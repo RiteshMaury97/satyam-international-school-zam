@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CheckCircle, FileText, Stack, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/shared/ui/Button";
@@ -326,7 +328,7 @@ export function CbseRecordsManager({
             <h2 className="m-0 text-xl font-extrabold text-[#10234f]">{editing ? "Update" : "Add / Update"} CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"}</h2>
             <p className="mb-0 mt-1 text-sm text-slate-600">{kind === "curriculum" ? "Create or update curriculum documents for a class group and academic session." : "Upload and manage subject-wise CBSE syllabus for a class and academic session."}</p>
           </div>
-          <label className="text-sm font-medium">
+          <FieldLabel className="text-sm font-medium">
             Title
             <input
               required
@@ -337,8 +339,8 @@ export function CbseRecordsManager({
                 setDraft((d) => ({ ...d, title: e.target.value }))
               }
             />
-          </label>
-          <label className="text-sm font-medium">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-medium">
             Academic session
             <select
               required
@@ -355,9 +357,9 @@ export function CbseRecordsManager({
                 </option>
               ))}
             </select>
-          </label>
+          </FieldLabel>
           {kind === "curriculum" ? (
-            <label className="text-sm font-medium">
+            <FieldLabel className="text-sm font-medium">
               Class group
               <select
                 required
@@ -374,10 +376,10 @@ export function CbseRecordsManager({
                   </option>
                 ))}
               </select>
-            </label>
+            </FieldLabel>
           ) : (
             <>
-              <label className="text-sm font-medium">
+              <FieldLabel className="text-sm font-medium">
                 Class
                 <select
                   required
@@ -395,8 +397,8 @@ export function CbseRecordsManager({
                     </option>
                   ))}
                 </select>
-              </label>
-              <label className="text-sm font-medium">
+              </FieldLabel>
+              <FieldLabel className="text-sm font-medium">
                 Subject
                 <select
                   required
@@ -413,10 +415,10 @@ export function CbseRecordsManager({
                     </option>
                   ))}
                 </select>
-              </label>
+              </FieldLabel>
             </>
           )}
-          <label className="text-sm font-medium">
+          <FieldLabel className="text-sm font-medium">
             Resource type
             <select
               className={input}
@@ -437,8 +439,8 @@ export function CbseRecordsManager({
                 </option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-medium">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-medium">
             Description
             <textarea
               rows={3}
@@ -449,11 +451,11 @@ export function CbseRecordsManager({
                 setDraft((d) => ({ ...d, description: e.target.value }))
               }
             />
-          </label>
+          </FieldLabel>
           <fieldset className="space-y-2 text-sm">
             <legend className="font-medium">Document source</legend>
             <div className="flex gap-4">
-              <label>
+              <FieldLabel>
                 <input
                   type="radio"
                   checked={draft.source === "file"}
@@ -462,8 +464,8 @@ export function CbseRecordsManager({
                   }
                 />{" "}
                 Upload document
-              </label>
-              <label>
+              </FieldLabel>
+              <FieldLabel>
                 <input
                   type="radio"
                   checked={draft.source === "link"}
@@ -472,7 +474,7 @@ export function CbseRecordsManager({
                   }
                 />{" "}
                 HTTPS link
-              </label>
+              </FieldLabel>
             </div>
             {draft.source === "file" ? (
               <>
@@ -549,10 +551,10 @@ export function CbseRecordsManager({
             <p className="mb-0 mt-1 text-sm text-slate-600">View, manage and publish CBSE {kind} documents.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <label className="relative">
+            <FieldLabel className="relative">
               <MagnifyingGlass size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
               <input className="w-64 rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm" placeholder="Search by title or description..." value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search CBSE records" />
-            </label>
+            </FieldLabel>
             <select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter records by status">
               <option value="all">All Status</option><option value="published">Published</option><option value="draft">Draft</option><option value="inactive">Inactive</option>
             </select>
@@ -563,60 +565,60 @@ export function CbseRecordsManager({
           </div>
         </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="bg-orange-50 text-slate-700">
-            <tr>
+        <Table className="w-full min-w-[900px] text-left text-sm">
+          <TableHeader className="bg-orange-50 text-slate-700">
+            <TableRow>
               {["Title", "Session", kind === "curriculum" ? "Class Group" : "Class / Subject", "Type", "Description", "File / Link", "Status", "Actions"].map(
                 (x) => (
-                  <th key={x} className="px-4 py-3">
+                  <TableHead key={x} className="px-4 py-3">
                     {x}
-                  </th>
+                  </TableHead>
                 ),
               )}
-            </tr>
-          </thead>
-          <tbody>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {loading ? (
-              <tr>
-                <td colSpan={8} className="p-5">
+              <TableRow>
+                <TableCell colSpan={8} className="p-5">
                   Loading records…
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ) : filteredItems.length ? (
               filteredItems.map((item) => (
-                <tr key={item.id} className="border-t">
-                  <td className="px-4 py-3 font-medium">
+                <TableRow key={item.id} className="border-t">
+                  <TableCell className="px-4 py-3 font-medium">
                     {String(item.title)}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     {sessions.find((x) => x.id === item.sessionId)?.name || "—"}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     {kind === "curriculum"
                       ? groups.find((x) => x.id === item.classGroupId)?.name
                       : `${classes.find((x) => x.id === item.classId)?.name || "Class"} · ${subjects.find((x) => x.id === item.subjectId)?.name || "Subject"}`}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     {String(item.resourceType || kind)}
-                  </td>
-                  <td className="max-w-56 px-4 py-3 text-slate-600">
+                  </TableCell>
+                  <TableCell className="max-w-56 px-4 py-3 text-slate-600">
                     {String(item.description || "—")}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     {item.file && typeof item.file === "object" ? (
                       <a className="font-semibold text-blue-700 underline" href={String((item.file as Record<string, unknown>).url || "#")} target="_blank" rel="noreferrer">{String((item.file as Record<string, unknown>).fileName || "View file")}</a>
                     ) : item.externalUrl ? (
                       <a className="font-semibold text-blue-700 underline" href={String(item.externalUrl)} target="_blank" rel="noreferrer">View link</a>
                     ) : "—"}
-                  </td>
-                  <td className="px-4 py-3">
+                  </TableCell>
+                  <TableCell className="px-4 py-3">
                     {item.isActive === false
                       ? "Inactive"
                       : item.isPublished === true
                         ? "Published"
                         : "Draft"}
-                  </td>
-                  <td className="space-x-2 px-4 py-3">
+                  </TableCell>
+                  <TableCell className="space-x-2 px-4 py-3">
                     {canEdit && (
                       <button
                         className="text-blue-700"
@@ -649,18 +651,18 @@ export function CbseRecordsManager({
                         Delete
                       </button>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))
             ) : (
-              <tr>
-                <td colSpan={8} className="p-5 text-slate-500">
+              <TableRow>
+                <TableCell colSpan={8} className="p-5 text-slate-500">
                   {search || statusFilter !== "all" || groupFilter !== "all" || typeFilter !== "all" ? "No records match your search or filters." : "No records yet. Add a document above."}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
       </section>
       <Dialog

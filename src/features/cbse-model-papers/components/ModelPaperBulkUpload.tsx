@@ -1,4 +1,5 @@
 "use client";
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
 import {
@@ -231,10 +232,10 @@ export function ModelPaperBulkUpload({
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button type="button" onClick={downloadTemplate} className="rounded-lg border px-3 py-2 text-sm font-semibold text-blue-800 underline">Download Excel format</button>
-          <label className="text-sm font-semibold">
+          <FieldLabel className="text-sm font-semibold">
             Import Excel
             <input type="file" accept=".xlsx,.xls" className="ml-2 max-w-full text-sm font-normal" disabled={busy} onChange={(event) => { void importExcel(event.target.files?.[0]); event.target.value = ""; }} />
-          </label>
+          </FieldLabel>
         </div>
         <p className="mt-2 text-xs text-slate-500">Use HTTPS document links in the spreadsheet. To upload PDF files directly to ImageKit, use the manual paper form below. Excel imports are saved as drafts.</p>
       </div>
@@ -248,7 +249,7 @@ export function ModelPaperBulkUpload({
       )}
       {importNotice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{importNotice}</p>}
       <div className="grid gap-4 md:grid-cols-2">
-        <label className="text-sm font-semibold">
+        <FieldLabel className="text-sm font-semibold">
           Session
           <select
             required
@@ -262,8 +263,8 @@ export function ModelPaperBulkUpload({
               </option>
             ))}
           </select>
-        </label>
-        <label className="text-sm font-semibold">
+        </FieldLabel>
+        <FieldLabel className="text-sm font-semibold">
           Class
           <select
             required
@@ -277,7 +278,7 @@ export function ModelPaperBulkUpload({
               </option>
             ))}
           </select>
-        </label>
+        </FieldLabel>
       </div>
       {rows.map((row, index) => (
         <fieldset
@@ -285,7 +286,7 @@ export function ModelPaperBulkUpload({
           className="grid gap-4 rounded-xl border p-4 md:grid-cols-2"
         >
           <legend className="px-2 font-semibold">Paper {index + 1}</legend>
-          <label className="text-sm font-semibold">
+          <FieldLabel className="text-sm font-semibold">
             Subject
             <select
               required
@@ -308,8 +309,8 @@ export function ModelPaperBulkUpload({
                   </option>
                 ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Paper type
             <select
               className="mt-1 w-full rounded-lg border p-2.5"
@@ -328,8 +329,8 @@ export function ModelPaperBulkUpload({
                 <option key={x}>{x}</option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Difficulty
             <select
               className="mt-1 w-full rounded-lg border p-2.5"
@@ -351,7 +352,7 @@ export function ModelPaperBulkUpload({
                 <option key={x}>{x}</option>
               ))}
             </select>
-          </label>
+          </FieldLabel>
           <FileOrLinkInput
             label={`Question Paper ${index + 1}`}
             required

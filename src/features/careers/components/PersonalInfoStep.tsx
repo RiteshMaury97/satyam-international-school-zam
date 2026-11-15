@@ -1,3 +1,4 @@
+import { FieldLabel } from "@/components/shared/form/Field";
 import type { CareerJob } from "@/features/careers/types";
 import { inputClassName as careerInput } from "@/components/shared/form/FormField";
 import { CareerField } from "./ApplicationFields";
@@ -15,7 +16,7 @@ export function PersonalInfoStep({
 }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <label className="text-sm font-semibold sm:col-span-2">
+      <FieldLabel className="text-sm font-semibold sm:col-span-2">
         Position applying for *
         <select
           name="jobId"
@@ -34,11 +35,11 @@ export function PersonalInfoStep({
           ))}
         </select>
         {errors.jobId && <span className="mt-1 block text-sm text-red-700" role="alert">{errors.jobId}</span>}
-      </label>
+      </FieldLabel>
       <CareerField label="Full name" name="fullName" required error={errors.fullName} />
       <CareerField label="Father / spouse name" name="parentName" error={errors.parentName} />
       <CareerField label="Date of birth" name="dob" type="date" error={errors.dob} />
-      <label className="text-sm font-semibold">
+      <FieldLabel className="text-sm font-semibold">
         Gender
         <select className={careerInput} name="gender" aria-invalid={Boolean(errors.gender)}>
           <option value="">Select</option>
@@ -46,7 +47,7 @@ export function PersonalInfoStep({
             <option key={x}>{x}</option>
           ))}
         </select>
-      </label>
+      </FieldLabel>
       <CareerField label="Mobile number" name="phone" required error={errors.phone} />
       <CareerField label="Email address" name="email" type="email" required error={errors.email} />
       <CareerField label="Current address" name="address" error={errors.address} />

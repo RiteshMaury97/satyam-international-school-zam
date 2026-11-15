@@ -1,5 +1,8 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
 import type { CareerJob } from "@/features/careers/types";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
@@ -520,13 +523,13 @@ export function VacanciesTab() {
             required
             error={field("startDate")}
           >
-            <input
+            <DatePicker
               id="startDate"
               className={input}
               name="startDate"
               type="date"
               defaultValue={current("startDate")}
-            />
+             />
           </FormField>
           <FormField
             label="Closes"
@@ -534,13 +537,13 @@ export function VacanciesTab() {
             required
             error={field("closingDate")}
           >
-            <input
+            <DatePicker
               id="closingDate"
               className={input}
               name="closingDate"
               type="date"
               defaultValue={current("closingDate")}
-            />
+             />
           </FormField>
           <FormField
             label="Status"
@@ -644,7 +647,7 @@ export function VacanciesTab() {
           </div>
         </div>
         <div className="grid gap-2 px-4 pb-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_repeat(3,minmax(130px,.45fr))_auto] sm:px-5">
-          <label className="relative block">
+          <FieldLabel className="relative block">
             <span className="sr-only">Search vacancies</span>
             <MagnifyingGlass
               size={17}
@@ -659,7 +662,7 @@ export function VacanciesTab() {
               className={`${input} pl-9`}
               placeholder="Search by job title, department or location..."
             />
-          </label>
+          </FieldLabel>
           <select
             aria-label="Filter by department"
             className={input}
@@ -712,9 +715,9 @@ export function VacanciesTab() {
           </button>
         </div>
         <div className="overflow-x-auto border-t border-[#f0e8e3]">
-          <table className="w-full min-w-[1050px] border-collapse text-left text-xs">
-            <thead className="bg-[#fff5ee] text-[#10234f]">
-              <tr>
+          <Table className="w-full min-w-[1050px] border-collapse text-left text-xs">
+            <TableHeader className="bg-[#fff5ee] text-[#10234f]">
+              <TableRow>
                 {[
                   "#",
                   "Job Title",
@@ -727,53 +730,53 @@ export function VacanciesTab() {
                   "Status",
                   "Actions",
                 ].map((item) => (
-                  <th key={item} className="px-3 py-3 font-extrabold">
+                  <TableHead key={item} className="px-3 py-3 font-extrabold">
                     {item}
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#f0e8e3]">
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-[#f0e8e3]">
               {visible.map((job, index) => (
-                <tr key={job.id} className="hover:bg-orange-50/40">
-                  <td className="px-3 py-3 font-semibold text-slate-500">
+                <TableRow key={job.id} className="hover:bg-orange-50/40">
+                  <TableCell className="px-3 py-3 font-semibold text-slate-500">
                     {(page - 1) * pageSize + index + 1}
-                  </td>
-                  <td className="px-3 py-3 font-bold text-[#10234f]">
+                  </TableCell>
+                  <TableCell className="px-3 py-3 font-bold text-[#10234f]">
                     {job.title}
-                  </td>
-                  <td className="px-3 py-3">
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
                     <span className="inline-flex items-center gap-1.5">
                       <DepartmentIcon department={job.department} />
                       {job.department}
                     </span>
-                  </td>
-                  <td className="px-3 py-3">
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
                     <span
                       className={`rounded-full px-2.5 py-1 font-bold ${job.employmentType.toLowerCase().includes("part") ? "bg-violet-100 text-violet-800" : "bg-sky-100 text-sky-800"}`}
                     >
                       {job.employmentType}
                     </span>
-                  </td>
-                  <td className="px-3 py-3">
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
                     <span className="inline-flex items-center gap-1">
                       <MapPin size={14} className="text-orange-600" />
                       {job.location}
                     </span>
-                  </td>
-                  <td className="px-3 py-3 text-center font-semibold">
+                  </TableCell>
+                  <TableCell className="px-3 py-3 text-center font-semibold">
                     {job.openings}
-                  </td>
-                  <td className="px-3 py-3 whitespace-nowrap">
+                  </TableCell>
+                  <TableCell className="px-3 py-3 whitespace-nowrap">
                     {dateLabel(job.createdAt || job.startDate)}
-                  </td>
-                  <td className="px-3 py-3 whitespace-nowrap">
+                  </TableCell>
+                  <TableCell className="px-3 py-3 whitespace-nowrap">
                     {dateLabel(job.closingDate)}
-                  </td>
-                  <td className="px-3 py-3">
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
                     <StatusPill status={job.status} />
-                  </td>
-                  <td className="px-3 py-3">
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
                     <div className="flex gap-1.5">
                       <button
                         type="button"
@@ -814,11 +817,11 @@ export function VacanciesTab() {
                         <Trash size={16} />
                       </button>
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {loading && (
           <p role="status" className="p-5 text-sm text-slate-500">

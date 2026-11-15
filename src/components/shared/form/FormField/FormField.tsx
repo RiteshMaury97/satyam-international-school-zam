@@ -1,5 +1,6 @@
 import { cloneElement, isValidElement, type ReactNode } from "react";
 import { FieldError } from "../FieldError";
+import { Field, FieldDescription, FieldLabel } from "../Field";
 
 export const controlClassName =
   "min-h-11 w-full rounded-lg border border-border-default bg-white px-3 py-2 text-sm text-text-primary outline-none transition-colors duration-200 placeholder:text-text-muted hover:border-border-strong focus:border-brand-action focus:ring-2 focus:ring-brand-sky/40";
@@ -17,6 +18,7 @@ type FormFieldProps = {
   className?: string;
 };
 
+/** Compatibility wrapper composed from the shared Field primitives. */
 export function FormField({
   label,
   htmlFor,
@@ -28,12 +30,11 @@ export function FormField({
   className = "",
 }: FormFieldProps) {
   return (
-    <div className={className}>
-      <label htmlFor={htmlFor} className={labelClassName}>
+    <Field className={className} invalid={Boolean(error)}>
+      <FieldLabel htmlFor={htmlFor} className={labelClassName}>
         {label}
         {required && <span className="text-status-danger" aria-hidden="true"> *</span>}
-      </label>
-      {hint && <p id={`${htmlFor}-hint`} className="mt-1 text-xs text-text-muted">{hint}</p>}
+      </FieldLabel>
       {isValidElement(children)
         ? cloneElement(children, {
             id: htmlFor,
@@ -42,7 +43,8 @@ export function FormField({
             "aria-describedby": [hint ? `${htmlFor}-hint` : "", error ? `${htmlFor}-error` : ""].filter(Boolean).join(" ") || undefined,
           } as Record<string, unknown>)
         : children}
+      {hint && <FieldDescription id={`${htmlFor}-hint`} className="text-xs text-text-muted">{hint}</FieldDescription>}
       <FieldError id={`${htmlFor}-error`} message={error} />
-    </div>
+    </Field>
   );
 }

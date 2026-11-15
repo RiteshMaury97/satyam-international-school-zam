@@ -1,5 +1,6 @@
 "use client";
 
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { LoadingRows } from "@/components/shared/ui/Skeleton";
 import { StatusBadge } from "@/components/shared/ui/StatusBadge";
@@ -187,21 +188,21 @@ export function SubmissionTable({
 }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-      <table className="w-full min-w-[850px] border-collapse text-left text-sm">
-        <thead className="bg-background-secondary text-xs uppercase tracking-wide text-text-muted">
-          <tr>
-            <th className="px-4 py-3">Submission</th>
-            <th className="px-4 py-3">Contact</th>
-            <th className="px-4 py-3">Type</th>
-            <th className="px-4 py-3">Received</th>
-            <th className="px-4 py-3">Status</th>
-            <th className="px-4 py-3">Update status</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100">
+      <Table className="w-full min-w-[850px] border-collapse text-left text-sm">
+        <TableHeader className="bg-background-secondary text-xs uppercase tracking-wide text-text-muted">
+          <TableRow>
+            <TableHead className="px-4 py-3">Submission</TableHead>
+            <TableHead className="px-4 py-3">Contact</TableHead>
+            <TableHead className="px-4 py-3">Type</TableHead>
+            <TableHead className="px-4 py-3">Received</TableHead>
+            <TableHead className="px-4 py-3">Status</TableHead>
+            <TableHead className="px-4 py-3">Update status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody className="divide-y divide-slate-100">
           {rows.map((row) => (
-            <tr key={`${row.submissionType}-${row.id}`} className="align-top">
-              <td className="px-4 py-4">
+            <TableRow key={`${row.submissionType}-${row.id}`} className="align-top">
+              <TableCell className="px-4 py-4">
                 <p className="font-semibold text-text-primary">
                   {displayName(row)}
                 </p>
@@ -303,23 +304,23 @@ export function SubmissionTable({
                     </div>
                   </dl>
                 </details>
-              </td>
-              <td className="px-4 py-4 text-text-secondary">
+              </TableCell>
+              <TableCell className="px-4 py-4 text-text-secondary">
                 {displayContact(row)}
-              </td>
-              <td className="px-4 py-4 text-text-secondary">
+              </TableCell>
+              <TableCell className="px-4 py-4 text-text-secondary">
                 {row.submissionType
                   .replace(/([A-Z])/g, " $1")
                   .replace(/Enquiries|Complaints/g, "")
                   .trim()}
-              </td>
-              <td className="px-4 py-4 text-text-muted">
+              </TableCell>
+              <TableCell className="px-4 py-4 text-text-muted">
                 {formatDate(row.createdAt)}
-              </td>
-              <td className="px-4 py-4">
+              </TableCell>
+              <TableCell className="px-4 py-4">
                 <SubmissionStatusBadge status={row.status || "new"} />
-              </td>
-              <td className="px-4 py-4">
+              </TableCell>
+              <TableCell className="px-4 py-4">
                 {canUpdateStatus(row) ? (
                   <select
                     aria-label={`Update status for ${displayName(row)}`}
@@ -339,11 +340,11 @@ export function SubmissionTable({
                 ) : (
                   <span className="text-text-muted">—</span>
                 )}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {rows.length === 0 && (
         <div className="p-6">
           <EmptyState

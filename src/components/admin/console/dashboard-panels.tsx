@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -133,36 +135,36 @@ export function OverviewPanel({
             <LoadingRows />
           ) : dashboard?.latest.length ? (
             <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-              <table className="w-full min-w-[650px] text-left text-sm">
-                <thead className="bg-background-secondary text-xs uppercase text-text-muted">
-                  <tr>
-                    <th className="px-4 py-3">Name</th>
-                    <th className="px-4 py-3">Contact</th>
-                    <th className="px-4 py-3">Type</th>
-                    <th className="px-4 py-3">Received</th>
-                    <th className="px-4 py-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
+              <Table className="w-full min-w-[650px] text-left text-sm">
+                <TableHeader className="bg-background-secondary text-xs uppercase text-text-muted">
+                  <TableRow>
+                    <TableHead className="px-4 py-3">Name</TableHead>
+                    <TableHead className="px-4 py-3">Contact</TableHead>
+                    <TableHead className="px-4 py-3">Type</TableHead>
+                    <TableHead className="px-4 py-3">Received</TableHead>
+                    <TableHead className="px-4 py-3">Status</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-slate-100">
                   {dashboard.latest.map((row) => (
-                    <tr key={`${row.submissionType}-${row.id}`}>
-                      <td className="px-4 py-4 font-semibold">
+                    <TableRow key={`${row.submissionType}-${row.id}`}>
+                      <TableCell className="px-4 py-4 font-semibold">
                         {displayName(row)}
-                      </td>
-                      <td className="px-4 py-4">{displayContact(row)}</td>
-                      <td className="px-4 py-4 text-text-muted">
+                      </TableCell>
+                      <TableCell className="px-4 py-4">{displayContact(row)}</TableCell>
+                      <TableCell className="px-4 py-4 text-text-muted">
                         {row.submissionType}
-                      </td>
-                      <td className="px-4 py-4 text-text-muted">
+                      </TableCell>
+                      <TableCell className="px-4 py-4 text-text-muted">
                         {formatDate(row.createdAt)}
-                      </td>
-                      <td className="px-4 py-4">
+                      </TableCell>
+                      <TableCell className="px-4 py-4">
                         <SubmissionStatusBadge status={row.status || "new"} />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           ) : (
             <EmptyState
@@ -493,7 +495,7 @@ export function ContactEnquiriesPanel({
       </div>
 
       <div className="flex flex-col gap-2 xl:flex-row">
-        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
+        <FieldLabel className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
           <MagnifyingGlass className="shrink-0 text-slate-500" size={19} />
           <input
             aria-label={
@@ -525,8 +527,8 @@ export function ContactEnquiriesPanel({
             }
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
           />
-        </label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+        </FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
           <CalendarBlank className="text-orange-600" size={18} />
           <select
             aria-label="Filter by date"
@@ -542,8 +544,8 @@ export function ContactEnquiriesPanel({
             <option value="30d">Last 30 days</option>
             <option value="year">Last 12 months</option>
           </select>
-        </label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+        </FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
           <Tag className="text-orange-600" size={18} />
           <select
             aria-label={
@@ -613,8 +615,8 @@ export function ContactEnquiriesPanel({
               </>
             )}
           </select>
-        </label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+        </FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
           <Clock className="text-orange-600" size={18} />
           <select
             aria-label="Filter by status"
@@ -632,14 +634,14 @@ export function ContactEnquiriesPanel({
               {privacyMode || allSubmissionsMode ? "Completed" : "Resolved"}
             </option>
           </select>
-        </label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
+        </FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
           <select aria-label="Filter by assignment" value={assignment} onChange={(event) => { setAssignment(event.target.value); setPage(1); }} className="bg-transparent outline-none">
             <option value="all">All assignment states</option>
             <option value="unassigned">Unassigned</option>
             <option value="assigned">Assigned</option>
           </select>
-        </label>
+        </FieldLabel>
         {canExport && <button
           type="button"
           onClick={() => onExport({ type: allSubmissionsMode ? (type === "admission" ? "admissionEnquiries" : type === "general" ? "generalEnquiries" : "contactEnquiries") : undefined, status, search, assignment, category: (!allSubmissionsMode && type !== "all") || type === "feedback" ? type : undefined, period })}
@@ -663,9 +665,9 @@ export function ContactEnquiriesPanel({
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[990px] border-collapse text-left text-sm">
-            <thead className="bg-orange-50/70 text-[#142456]">
-              <tr>
+          <Table className="w-full min-w-[990px] border-collapse text-left text-sm">
+            <TableHeader className="bg-orange-50/70 text-[#142456]">
+              <TableRow>
                 {[
                   "",
                   allSubmissionsMode ? "Submission Details" : privacyMode
@@ -685,7 +687,7 @@ export function ContactEnquiriesPanel({
                   "Status",
                   "Actions",
                 ].map((heading, index) => (
-                  <th key={heading || index} className="px-4 py-3 font-bold">
+                  <TableHead key={heading || index} className="px-4 py-3 font-bold">
                     {heading || (
                       <input
                         type="checkbox"
@@ -701,11 +703,11 @@ export function ContactEnquiriesPanel({
                         }}
                       />
                     )}
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-slate-100">
               {visibleRows.map((row) => {
                 const isOpen = expanded === row.id;
                 const admission = row.submissionType === "admissionEnquiries";
@@ -726,16 +728,16 @@ export function ContactEnquiriesPanel({
                 const contactName = displayName(row);
                 return (
                   <FragmentRow key={`${row.submissionType}-${row.id}`}>
-                    <tr className="hover:bg-orange-50/25">
-                      <td className="w-10 px-4 py-3">
+                    <TableRow className="hover:bg-orange-50/25">
+                      <TableCell className="w-10 px-4 py-3">
                         <input
                           data-enquiry-row
                           type="checkbox"
                           aria-label={`Select ${contactName}`}
                           className="accent-orange-600"
                         />
-                      </td>
-                      <td className="px-3 py-3">
+                      </TableCell>
+                      <TableCell className="px-3 py-3">
                         <button
                           type="button"
                           onClick={() => setExpanded(isOpen ? null : row.id)}
@@ -765,8 +767,8 @@ export function ContactEnquiriesPanel({
                             </span>
                           </span>
                         </button>
-                      </td>
-                      <td className="px-4 py-3 text-slate-700">
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-slate-700">
                         <span className="flex items-center gap-2">
                           <Phone className="text-orange-600" size={16} />
                           {phone || "—"}
@@ -775,13 +777,13 @@ export function ContactEnquiriesPanel({
                           <Envelope className="text-orange-600" size={16} />
                           {email || "—"}
                         </span>
-                      </td>
+                      </TableCell>
                       {studentComplaintMode && !privacyMode && (
-                        <td className="px-4 py-3 whitespace-nowrap text-slate-700">
+                        <TableCell className="px-4 py-3 whitespace-nowrap text-slate-700">
                           {String(row.classSection ?? row.class ?? "—")}
-                        </td>
+                        </TableCell>
                       )}
-                      <td className="px-4 py-3">
+                      <TableCell className="px-4 py-3">
                         <span
                           className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${privacyMode ? "bg-blue-50 text-blue-800" : admission ? "bg-orange-50 text-orange-800" : kind === "Feedback" ? "bg-slate-100 text-slate-700" : "bg-blue-50 text-blue-800"}`}
                         >
@@ -791,8 +793,8 @@ export function ContactEnquiriesPanel({
                               ? (({ access: "Access My Data", correction: "Correct My Data", deletion: "Delete My Data" } as Record<string, string>)[category.toLowerCase()] ?? category)
                               : category}
                         </span>
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap px-4 py-3 text-slate-700">
                         <span className="flex items-center gap-2">
                           <CalendarBlank
                             className="text-orange-600"
@@ -800,11 +802,11 @@ export function ContactEnquiriesPanel({
                           />
                           {formatDate(row.createdAt)}
                         </span>
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell className="px-4 py-3">
                         <SubmissionStatusBadge status={row.status || "new"} />
-                      </td>
-                      <td className="px-4 py-3">
+                      </TableCell>
+                      <TableCell className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           <button
                             type="button"
@@ -834,11 +836,11 @@ export function ContactEnquiriesPanel({
                             ⋮
                           </button>
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                     {isOpen && (
-                      <tr>
-                        <td
+                      <TableRow>
+                        <TableCell
                           colSpan={studentComplaintMode ? 8 : 7}
                           className="px-4 pb-4"
                         >
@@ -1013,7 +1015,7 @@ export function ContactEnquiriesPanel({
                                   }}
                                   className="mt-3 space-y-2"
                                 >
-                                  <label htmlFor="internal-note" className="block text-xs font-semibold text-slate-700">Internal note <span aria-hidden="true" className="text-red-600">*</span></label>
+                                  <FieldLabel htmlFor="internal-note" className="block text-xs font-semibold text-slate-700">Internal note <span aria-hidden="true" className="text-red-600">*</span></FieldLabel>
                                   <textarea
                                     id="internal-note"
                                     required
@@ -1041,24 +1043,24 @@ export function ContactEnquiriesPanel({
                               )}
                             </div>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     )}
                   </FragmentRow>
                 );
               })}
               {!loading && visibleRows.length === 0 && (
-                <tr>
-                  <td
+                <TableRow>
+                  <TableCell
                     colSpan={7}
                     className="p-10 text-center text-sm text-slate-500"
                   >
                     No enquiries match these filters.
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               )}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {loading && (
             <div className="p-4">
               <LoadingRows />
@@ -1103,7 +1105,7 @@ export function ContactEnquiriesPanel({
                 ["phone", "Phone", "tel"],
                 ["email", "Email", "email"],
               ].map(([name, label, inputType]) => (
-                <label
+                <FieldLabel
                   key={name}
                   className="text-sm font-semibold text-slate-700"
                 >
@@ -1115,9 +1117,9 @@ export function ContactEnquiriesPanel({
                     aria-required="true"
                     className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-orange-500"
                   />
-                </label>
+                </FieldLabel>
               ))}
-              <label className="text-sm font-semibold text-slate-700">
+              <FieldLabel className="text-sm font-semibold text-slate-700">
                 Subject <span aria-hidden="true" className="text-red-600">*</span>
                 <select
                   name="subject"
@@ -1138,8 +1140,8 @@ export function ContactEnquiriesPanel({
                     <option key={subject}>{subject}</option>
                   ))}
                 </select>
-              </label>
-              <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+              </FieldLabel>
+              <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
                 Message <span aria-hidden="true" className="text-red-600">*</span>
                 <textarea
                   name="message"
@@ -1150,7 +1152,7 @@ export function ContactEnquiriesPanel({
                   rows={4}
                   className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-orange-500"
                 />
-              </label>
+              </FieldLabel>
             </div>
             <div className="flex justify-end gap-2 border-t pt-4">
               <button

@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { Button } from "@/components/shared/ui/Button";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
 
@@ -108,10 +109,10 @@ export function PrivacyDataRequestForm() {
           <textarea id="privacy-details" name="details" maxLength={1000} rows={4} placeholder="Provide any additional details about your request..." className={`${inputClassName} !min-h-32 !rounded-xl !border-slate-300 !px-4 !py-3 !text-base focus:!border-orange-500 focus:!ring-orange-200`} />
         </FormField>
       </div>
-      <label aria-hidden="true" className="hidden">
+      <FieldLabel aria-hidden="true" className="hidden">
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
-      </label>
+      </FieldLabel>
       <Turnstile
         siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ""}
         onSuccess={setToken}

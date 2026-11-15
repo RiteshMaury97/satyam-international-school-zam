@@ -1,4 +1,5 @@
 "use client";
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import { OtpInput } from "@/components/admin/otp-input";
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -110,7 +111,7 @@ export function ForgotPasswordForm() {
       )}
       {step === "username" && (
         <form onSubmit={requestCode} className="mt-5 space-y-4">
-          <label className="block text-sm font-semibold">
+          <FieldLabel className="block text-sm font-semibold">
             Username or email
             <input
               required
@@ -121,7 +122,7 @@ export function ForgotPasswordForm() {
               onChange={(event) => setIdentifier(event.target.value)}
               className="mt-1 w-full rounded-lg border p-3"
             />
-          </label>
+          </FieldLabel>
           {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? (
             <Turnstile
               key={captchaKey}
@@ -160,7 +161,7 @@ export function ForgotPasswordForm() {
       )}
       {step === "password" && (
         <form onSubmit={resetPassword} className="mt-5 space-y-4">
-          <label className="block text-sm font-semibold">
+          <FieldLabel className="block text-sm font-semibold">
             New password
             <input
               type="password"
@@ -171,8 +172,8 @@ export function ForgotPasswordForm() {
               onChange={(event) => setPassword(event.target.value)}
               className="mt-1 w-full rounded-lg border p-3"
             />
-          </label>
-          <label className="block text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="block text-sm font-semibold">
             Confirm password
             <input
               type="password"
@@ -183,7 +184,7 @@ export function ForgotPasswordForm() {
               onChange={(event) => setConfirm(event.target.value)}
               className="mt-1 w-full rounded-lg border p-3"
             />
-          </label>
+          </FieldLabel>
           <button
             disabled={busy}
             className="w-full rounded-lg bg-orange-600 p-3 font-bold text-white"

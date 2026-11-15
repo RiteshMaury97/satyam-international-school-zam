@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useMemo, useState } from "react";
 import type { DocumentPageConfig, SchoolDocument } from "@/lib/document-data";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
@@ -62,12 +63,12 @@ export function DocumentListPage({ config, documents }: Props) {
 
       {config.classFilter && classes.length > 0 && (
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <label
+          <FieldLabel
             htmlFor="document-class-filter"
             className="text-sm font-semibold text-text-secondary"
           >
             Filter by class
-          </label>
+          </FieldLabel>
           <select
             id="document-class-filter"
             value={selectedClass}

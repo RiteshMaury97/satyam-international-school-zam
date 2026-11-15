@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useState } from "react";
@@ -163,7 +164,7 @@ export function StudentComplaintForm() {
       </header>
 
       <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
-        <label className="block text-sm font-semibold text-[#101f50]">
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Student&apos;s Name *
           <input
             id="studentName"
@@ -176,8 +177,8 @@ export function StudentComplaintForm() {
             placeholder="Enter your full name"
           />
           <FieldError id="studentName-error" message={errors.studentName?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Class / Section *
           <input
             id="classSection"
@@ -189,8 +190,8 @@ export function StudentComplaintForm() {
             placeholder="Enter your class / section"
           />
           <FieldError id="classSection-error" message={errors.classSection?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Roll Number
           <input
             id="rollNumber"
@@ -201,8 +202,8 @@ export function StudentComplaintForm() {
             placeholder="Enter roll number (optional)"
           />
           <FieldError id="rollNumber-error" message={errors.rollNumber?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Complaint Category *
           <select
             id="category"
@@ -226,8 +227,8 @@ export function StudentComplaintForm() {
             <option>Other</option>
           </select>
           <FieldError id="category-error" message={errors.category?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
           Your Complaint / Concern *
           <textarea
             id="message"
@@ -244,11 +245,11 @@ export function StudentComplaintForm() {
             {messageLength} / 1000
           </span>
           <FieldError id="message-error" message={errors.message?.message} />
-        </label>
+        </FieldLabel>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 sm:items-center">
-        <label className="block text-sm font-semibold text-[#101f50]">
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Supporting Document (if any)
           <input
             type="file"
@@ -259,7 +260,7 @@ export function StudentComplaintForm() {
           <span className="mt-1 block text-xs font-normal text-[#4f4e67]">
             PDF, JPG or PNG · Maximum 5 MB{file ? ` · ${file.name}` : ""}
           </span>
-        </label>
+        </FieldLabel>
         <p className="m-0 rounded-xl bg-[#fff1e7] p-4 text-sm leading-5 text-[#252b4e]">
           <span aria-hidden="true" className="mr-2 text-xl text-[#e36005]">
             ♙

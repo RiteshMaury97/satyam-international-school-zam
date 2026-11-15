@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import type { ReactNode } from "react";
 import { controlClassName } from "../FormField";
 
@@ -26,7 +27,7 @@ export function FilterSelect({
   allLabel,
 }: FilterSelectProps) {
   return (
-    <label
+    <FieldLabel
       className={`block text-sm font-medium text-text-secondary ${className}`}
     >
       <span className={srOnly ? "sr-only" : ""}>{label}</span>
@@ -57,6 +58,6 @@ export function FilterSelect({
           })}
         </select>
       </span>
-    </label>
+    </FieldLabel>
   );
 }

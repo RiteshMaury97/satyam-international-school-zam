@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { FilterSelect } from "../FilterSelect/FilterSelect";
 
 export type DateRangeValue = {
@@ -34,9 +36,9 @@ export function DateRangePicker({
       />
       {value.range === "custom" && (
         <>
-          <label className="text-sm font-medium text-slate-700">
+          <FieldLabel className="text-sm font-medium text-slate-700">
             From
-            <input
+            <DatePicker
               aria-label="From date"
               type="date"
               value={value.from}
@@ -44,11 +46,11 @@ export function DateRangePicker({
                 onChange({ ...value, from: event.target.value })
               }
               className="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2"
-            />
-          </label>
-          <label className="text-sm font-medium text-slate-700">
+             />
+          </FieldLabel>
+          <FieldLabel className="text-sm font-medium text-slate-700">
             To
-            <input
+            <DatePicker
               aria-label="To date"
               type="date"
               value={value.to}
@@ -56,8 +58,8 @@ export function DateRangePicker({
                 onChange({ ...value, to: event.target.value })
               }
               className="mt-1 block rounded-lg border border-slate-300 bg-white px-3 py-2"
-            />
-          </label>
+             />
+          </FieldLabel>
         </>
       )}
     </div>

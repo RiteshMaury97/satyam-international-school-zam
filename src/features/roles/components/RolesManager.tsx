@@ -1,5 +1,16 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/shared/ui/Button";
 import { Dialog } from "@/components/shared/ui/Dialog";
@@ -220,9 +231,9 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
         <p className="py-10 text-center text-slate-600">No roles found.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-orange-50">
-              <tr>
+          <Table className="w-full text-left text-sm">
+            <TableHeader className="bg-orange-50">
+              <TableRow>
                 {[
                   "Role",
                   "Account type",
@@ -231,18 +242,18 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                   "Status",
                   "Actions",
                 ].map((item) => (
-                  <th key={item} className="p-3">
+                  <TableHead key={item} className="p-3">
                     {item}
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {filtered
                 .slice((page - 1) * pageSize, page * pageSize)
                 .map((role) => (
-                  <tr key={role.id} className="border-b">
-                    <td className="p-3 font-semibold">
+                  <TableRow key={role.id} className="border-b">
+                    <TableCell className="p-3 font-semibold">
                       {role.name}
                       {systemKeys.has(role.key) && (
                         <span className="ml-2 rounded-full bg-orange-100 px-2 py-1 text-xs text-orange-800">
@@ -250,16 +261,20 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                         </span>
                       )}
                       <div className="text-xs text-slate-500">{role.key}</div>
-                    </td>
-                    <td className="p-3 capitalize">{role.accountType}</td>
-                    <td className="p-3">{role.permissions.length}</td>
-                    <td className="p-3">{role.userCount}</td>
-                    <td className="p-3">
+                    </TableCell>
+                    <TableCell className="p-3 capitalize">
+                      {role.accountType}
+                    </TableCell>
+                    <TableCell className="p-3">
+                      {role.permissions.length}
+                    </TableCell>
+                    <TableCell className="p-3">{role.userCount}</TableCell>
+                    <TableCell className="p-3">
                       <StatusBadge tone={role.isActive ? "active" : "inactive"}>
                         {role.isActive ? "Active" : "Inactive"}
                       </StatusBadge>
-                    </td>
-                    <td className="p-3">
+                    </TableCell>
+                    <TableCell className="p-3">
                       <div className="flex gap-2">
                         {canManage && role.key !== "super_admin" && (
                           <>
@@ -287,11 +302,11 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                           </>
                         )}
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
       <footer className="flex justify-between text-sm">
@@ -347,7 +362,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
         title={editing ? "Edit Role" : "Add Role"}
       >
         <div className="max-h-[75vh] space-y-4 overflow-y-auto p-1">
-          <label className="block text-sm font-semibold">
+          <FieldLabel className="block text-sm font-semibold">
             Role name <span className="text-red-600">*</span>
             <input
               className="mt-1 w-full rounded-lg border p-2"
@@ -360,8 +375,8 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                 })
               }
             />
-          </label>
-          <label className="block text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="block text-sm font-semibold">
             Role key
             <input
               className="mt-1 w-full rounded-lg border p-2"
@@ -371,8 +386,8 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                 setDraft({ ...draft, key: event.target.value })
               }
             />
-          </label>
-          <label className="block text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="block text-sm font-semibold">
             Account type <span className="text-red-600">*</span>
             <select
               className="mt-1 w-full rounded-lg border p-2"
@@ -388,8 +403,8 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
               <option value="teacher">Teacher</option>
               <option value="staff">Staff</option>
             </select>
-          </label>
-          <label className="block text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="block text-sm font-semibold">
             Description
             <textarea
               className="mt-1 w-full rounded-lg border p-2"
@@ -398,8 +413,8 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                 setDraft({ ...draft, description: event.target.value })
               }
             />
-          </label>
-          <label className="flex items-center gap-2 text-sm">
+          </FieldLabel>
+          <FieldLabel className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
               checked={draft.isActive}
@@ -408,7 +423,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
               }
             />{" "}
             Active
-          </label>
+          </FieldLabel>
           {draft.key === "super_admin" ? (
             <p className="rounded bg-amber-50 p-3">
               Super Admin permissions are locked.
@@ -418,7 +433,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
               {Object.entries(groups).map(([module, permissions]) => (
                 <fieldset key={module} className="rounded-lg border p-3">
                   <legend className="font-semibold">{module}</legend>
-                  <label className="mr-3">
+                  <FieldLabel className="mr-3">
                     <input
                       type="checkbox"
                       checked={permissions.every((permission) =>
@@ -446,10 +461,10 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                       }
                     />{" "}
                     Select all
-                  </label>
+                  </FieldLabel>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {permissions.map((permission) => (
-                      <label key={permission.id} className="text-sm">
+                      <FieldLabel key={permission.id} className="text-sm">
                         <input
                           type="checkbox"
                           checked={draft.permissions.includes(permission.id)}
@@ -465,7 +480,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                           }
                         />{" "}
                         {permission.label}
-                      </label>
+                      </FieldLabel>
                     ))}
                   </div>
                 </fieldset>

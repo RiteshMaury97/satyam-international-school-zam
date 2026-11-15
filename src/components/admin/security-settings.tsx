@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowClockwise,
@@ -127,7 +128,7 @@ export function SecuritySettings() {
           <div className="space-y-1 px-4 pb-4">
             <div className="grid gap-x-6 gap-y-4 pt-2 sm:grid-cols-2">
               {fieldDefinitions.map(({ key, label, divisor, Icon }) => (
-                <label key={key} className="block text-sm font-semibold text-[#101d49]">
+                <FieldLabel key={key} className="block text-sm font-semibold text-[#101d49]">
                   {label} <span className="text-orange-600">*</span>
                   <span className="mt-1.5 flex h-10 overflow-hidden rounded-lg border border-slate-300 focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-100">
                     <span className="grid w-11 shrink-0 place-items-center border-r border-slate-200 bg-slate-50 text-slate-600"><Icon size={18} /></span>
@@ -139,7 +140,7 @@ export function SecuritySettings() {
                       className="min-w-0 flex-1 bg-white px-3 text-sm font-medium outline-none"
                     />
                   </span>
-                </label>
+                </FieldLabel>
               ))}
             </div>
 

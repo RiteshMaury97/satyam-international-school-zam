@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import type { MasterType } from "@/lib/services/masterDataService";
 import {
   useMasterData,
@@ -42,7 +43,7 @@ export function MasterSelect({
 }) {
   const data = useMasterData(type, true, source);
   return (
-    <label className={`block text-sm font-semibold ${className}`}>
+    <FieldLabel className={`block text-sm font-semibold ${className}`}>
       {label}
       <select
         className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
@@ -115,6 +116,6 @@ export function MasterSelect({
           + Add new
         </Button>
       )}
-    </label>
+    </FieldLabel>
   );
 }

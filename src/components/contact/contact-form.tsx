@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -198,7 +199,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className={`block ${isEnquiry ? "order-1" : ""}`}>
+        <FieldLabel className={`block ${isEnquiry ? "order-1" : ""}`}>
           <span
             className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
           >
@@ -219,9 +220,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             placeholder={isEnquiry ? "Enter your full name" : "Enter your name"}
           />
           <FieldError id="name-error" message={errors.name?.message} />
-        </label>
+        </FieldLabel>
 
-        <label className={`block ${isEnquiry ? "order-3" : ""}`}>
+        <FieldLabel className={`block ${isEnquiry ? "order-3" : ""}`}>
           <span
             className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
           >
@@ -250,9 +251,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             }
           />
           <FieldError id="phone-error" message={noContactMethodError ? undefined : errors.phone?.message} />
-        </label>
+        </FieldLabel>
 
-        <label className={`block ${isEnquiry ? "order-2" : "sm:col-span-2"}`}>
+        <FieldLabel className={`block ${isEnquiry ? "order-2" : "sm:col-span-2"}`}>
           <span
             className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
           >
@@ -277,10 +278,10 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           />
           <FieldError id="email-error" message={errors.email?.message} />
           {noContactMethodError && <FieldError id="contact-method-error" message={errors.phone?.message} />}
-        </label>
+        </FieldLabel>
 
         {isEnquiry ? (
-          <label className="order-4 block">
+          <FieldLabel className="order-4 block">
             <span className="text-sm font-semibold text-[#101f50]">
               Enquiry Type *
             </span>
@@ -307,9 +308,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
                 (errors as FieldErrors<GeneralEnquiryInput>).subject?.message
               }
             />
-          </label>
+          </FieldLabel>
         ) : (
-          <label className="block sm:col-span-2">
+          <FieldLabel className="block sm:col-span-2">
             <span className="text-sm font-medium leading-5 text-text-primary">
               Category *
             </span>
@@ -337,10 +338,10 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
                 (errors as FieldErrors<ComplaintInput>).category?.message
               }
             />
-          </label>
+          </FieldLabel>
         )}
 
-        <label className={`block sm:col-span-2 ${isEnquiry ? "order-5" : ""}`}>
+        <FieldLabel className={`block sm:col-span-2 ${isEnquiry ? "order-5" : ""}`}>
           <span
             className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
           >
@@ -369,7 +370,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               {messageLength} / 500
             </p>
           )}
-        </label>
+        </FieldLabel>
       </div>
 
       {!isEnquiry && (

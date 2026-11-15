@@ -1,4 +1,5 @@
 "use client";
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import Link from "next/link";
 export function SetPasswordForm({ code }: { code: string }) {
@@ -49,7 +50,7 @@ export function SetPasswordForm({ code }: { code: string }) {
         Use at least 12 characters. Email verification will be required at
         sign-in.
       </p>
-      <label className="block text-sm font-semibold">
+      <FieldLabel className="block text-sm font-semibold">
         New password
         <input
           type="password"
@@ -60,8 +61,8 @@ export function SetPasswordForm({ code }: { code: string }) {
           onChange={(event) => setPassword(event.target.value)}
           className="mt-1 w-full rounded-lg border p-3"
         />
-      </label>
-      <label className="block text-sm font-semibold">
+      </FieldLabel>
+      <FieldLabel className="block text-sm font-semibold">
         Confirm password
         <input
           type="password"
@@ -72,7 +73,7 @@ export function SetPasswordForm({ code }: { code: string }) {
           onChange={(event) => setConfirm(event.target.value)}
           className="mt-1 w-full rounded-lg border p-3"
         />
-      </label>
+      </FieldLabel>
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

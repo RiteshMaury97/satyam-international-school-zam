@@ -1,3 +1,4 @@
+import { FieldLabel } from "@/components/shared/form/Field";
 import type { CareerJob } from "@/features/careers/types";
 import {
   CareerField,
@@ -12,7 +13,7 @@ export function PositionSpecificStep({ job, errors = {} }: { job?: CareerJob; er
         Position-specific information
       </h2>
       {positionQuestions(job).map((question) => (
-        <label key={question.id} className="block text-sm font-semibold">
+        <FieldLabel key={question.id} className="block text-sm font-semibold">
           {question.label}
           {question.required && " *"}
           <textarea
@@ -26,18 +27,18 @@ export function PositionSpecificStep({ job, errors = {} }: { job?: CareerJob; er
             className={careerInput}
           />
           {(errors[`question-${question.id}`] || errors[`answers.${question.id}`]) && <span id={`question-${question.id}-error`} className="mt-1 block text-sm text-red-700" role="alert">{errors[`question-${question.id}`] ?? errors[`answers.${question.id}`]}</span>}
-        </label>
+        </FieldLabel>
       ))}
       <CareerField
         label="Professional reference (name, role and contact)"
         name="referenceOne"
         error={errors.referenceOne}
       />
-      <label className="block text-sm font-semibold">
+      <FieldLabel className="block text-sm font-semibold">
         Additional skills, comma separated
         <textarea id="skillsText" name="skillsText" rows={3} className={careerInput} aria-invalid={Boolean(errors.skills)} aria-describedby={errors.skills ? "skillsText-error" : undefined} />
         {errors.skills && <span id="skillsText-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.skills}</span>}
-      </label>
+      </FieldLabel>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -18,48 +19,48 @@ function UniformTable({ title, rows }: { title: string; rows: UniformRow[] }) {
         {title}
       </h3>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[620px] border-collapse text-left text-sm">
-          <thead>
-            <tr className="bg-[#14254d] text-white">
-              <th scope="col" className="w-[19%] px-3 py-3 font-bold">
+        <Table className="w-full min-w-[620px] border-collapse text-left text-sm">
+          <TableHeader>
+            <TableRow className="bg-[#14254d] text-white">
+              <TableHead scope="col" className="w-[19%] px-3 py-3 font-bold">
                 Class / Level
-              </th>
-              <th
+              </TableHead>
+              <TableHead
                 scope="col"
                 className="w-[40%] border-l border-white/25 px-3 py-3 font-bold"
               >
                 Boys
-              </th>
-              <th
+              </TableHead>
+              <TableHead
                 scope="col"
                 className="border-l border-white/25 px-3 py-3 font-bold"
               >
                 Girls
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {rows.map((row, index) => (
-              <tr
+              <TableRow
                 key={row.level}
                 className={index % 2 === 0 ? "bg-white" : "bg-[#fff9f5]"}
               >
-                <th
+                <TableHead
                   scope="row"
                   className="border-b border-r border-[#eadbd2] bg-[#fff0e5] px-3 py-3 align-middle font-bold text-[#17264f]"
                 >
                   {row.level}
-                </th>
-                <td className="border-b border-r border-[#eadbd2] px-3 py-3 align-middle leading-5 text-[#252b4e]">
+                </TableHead>
+                <TableCell className="border-b border-r border-[#eadbd2] px-3 py-3 align-middle leading-5 text-[#252b4e]">
                   {row.boys}
-                </td>
-                <td className="border-b border-[#eadbd2] px-3 py-3 align-middle leading-5 text-[#252b4e]">
+                </TableCell>
+                <TableCell className="border-b border-[#eadbd2] px-3 py-3 align-middle leading-5 text-[#252b4e]">
                   {row.girls}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
     </section>
   );

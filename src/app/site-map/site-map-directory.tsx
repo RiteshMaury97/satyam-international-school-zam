@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -91,7 +92,7 @@ export default function SiteMapDirectory({
               with a short description of each page.
             </p>
           </div>
-          <label className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-100 lg:max-w-[470px]">
+          <FieldLabel className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-100 lg:max-w-[470px]">
             <MagnifyingGlass
               size={20}
               className="shrink-0 text-[#142456]"
@@ -105,7 +106,7 @@ export default function SiteMapDirectory({
               className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
               aria-label="Search sitemap pages"
             />
-          </label>
+          </FieldLabel>
         </div>
 
         <nav

@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CheckCircle, FileText, GraduationCap, Stack, Lightbulb } from "@phosphor-icons/react/dist/ssr";
 import type {
@@ -424,7 +426,7 @@ export function ModelPapersManager({
             <h2 className="m-0 text-xl font-extrabold text-[#10234f]">{editing ? "Update" : "Add / Update"} CBSE Model Paper</h2>
             <p className="mb-0 mt-1 text-sm text-slate-600">Upload and manage sample papers, practice papers, and optional marking schemes.</p>
           </div>
-          <label className="text-sm font-semibold">
+          <FieldLabel className="text-sm font-semibold">
             Academic session
             <select
               required
@@ -443,8 +445,8 @@ export function ModelPapersManager({
                   </option>
                 ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Class
             <select
               required
@@ -462,9 +464,9 @@ export function ModelPapersManager({
                 </option>
               ))}
             </select>
-          </label>
+          </FieldLabel>
           {senior && (
-            <label className="text-sm font-semibold">
+            <FieldLabel className="text-sm font-semibold">
               Stream (optional)
               <select
                 className={input}
@@ -483,9 +485,9 @@ export function ModelPapersManager({
                   </option>
                 ))}
               </select>
-            </label>
+            </FieldLabel>
           )}
-          <label className="text-sm font-semibold">
+          <FieldLabel className="text-sm font-semibold">
             Subject
             <select
               required
@@ -505,8 +507,8 @@ export function ModelPapersManager({
                   </option>
                 ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Paper type
             <select
               className={input}
@@ -541,8 +543,8 @@ export function ModelPapersManager({
                 <option key={x}>{x}</option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Difficulty
             <select
               className={input}
@@ -559,8 +561,8 @@ export function ModelPapersManager({
                 <option key={x}>{x}</option>
               ))}
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Description
             <textarea
               rows={3}
@@ -571,8 +573,8 @@ export function ModelPapersManager({
                 setDraft((old) => ({ ...old, description: e.target.value }))
               }
             />
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Tags (comma separated)
             <input
               className={input}
@@ -581,8 +583,8 @@ export function ModelPapersManager({
                 setDraft((old) => ({ ...old, tagsText: e.target.value }))
               }
             />
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Solution video URL (optional)
             <input
               type="url"
@@ -595,7 +597,7 @@ export function ModelPapersManager({
                 }))
               }
             />
-          </label>
+          </FieldLabel>
           <FileOrLinkInput
             label="Question Paper"
             required
@@ -618,7 +620,7 @@ export function ModelPapersManager({
             }
           />
           {canPublish && (
-            <label className="flex items-center gap-2 text-sm font-semibold">
+            <FieldLabel className="flex items-center gap-2 text-sm font-semibold">
               <input
                 type="checkbox"
                 checked={draft.isPublished}
@@ -627,7 +629,7 @@ export function ModelPapersManager({
                 }
               />
               Publish immediately
-            </label>
+            </FieldLabel>
           )}
           <div className="flex items-end gap-2">
             {(editing ? canEdit : canCreate) && (
@@ -741,9 +743,9 @@ export function ModelPapersManager({
           </select>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1100px] text-left text-sm">
-            <thead className="bg-orange-50 text-slate-700">
-              <tr>
+          <Table className="w-full min-w-[1100px] text-left text-sm">
+            <TableHeader className="bg-orange-50 text-slate-700">
+              <TableRow>
                 {[
                   "Title",
                   "Session",
@@ -755,32 +757,32 @@ export function ModelPapersManager({
                   "Updated",
                   "Actions",
                 ].map((x) => (
-                  <th key={x} className="px-3 py-2">
+                  <TableHead key={x} className="px-3 py-2">
                     {x}
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {items.map((paper) => (
-                <tr key={paper.id} className="border-t border-orange-100">
-                  <td className="px-3 py-3 font-semibold">{paper.title}</td>
-                  <td className="px-3 py-3">{paper.sessionName}</td>
-                  <td className="px-3 py-3">{paper.className}</td>
-                  <td className="px-3 py-3">{paper.subjectName}</td>
-                  <td className="px-3 py-3">{paper.paperType}</td>
-                  <td className="px-3 py-3">
+                <TableRow key={paper.id} className="border-t border-orange-100">
+                  <TableCell className="px-3 py-3 font-semibold">{paper.title}</TableCell>
+                  <TableCell className="px-3 py-3">{paper.sessionName}</TableCell>
+                  <TableCell className="px-3 py-3">{paper.className}</TableCell>
+                  <TableCell className="px-3 py-3">{paper.subjectName}</TableCell>
+                  <TableCell className="px-3 py-3">{paper.paperType}</TableCell>
+                  <TableCell className="px-3 py-3">
                     {paper.hasMarkingScheme ? <span className="font-semibold text-emerald-700">✓ Available</span> : "—"}
-                  </td>
-                  <td className="px-3 py-3">
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${paper.isPublished ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{paper.isPublished ? "Published" : "Draft"}</span>
-                  </td>
-                  <td className="px-3 py-3">
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
                     {paper.updatedAt
                       ? new Date(String(paper.updatedAt)).toLocaleDateString()
                       : "—"}
-                  </td>
-                  <td className="space-x-2 px-3 py-3">
+                  </TableCell>
+                  <TableCell className="space-x-2 px-3 py-3">
                     {paper.isPublished && (
                       <a
                         href={`/student/model-papers/${paper.id}`}
@@ -823,11 +825,11 @@ export function ModelPapersManager({
                         Delete
                       </button>
                     )}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {!items.length && !loading && (
             <p className="p-5 text-slate-600">No papers found.</p>
           )}

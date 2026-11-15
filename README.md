@@ -45,6 +45,13 @@ Open `http://localhost:3000`. Restart the development server after changing envi
 | `SMTP_USER` | SMTP username | Optional, required for email notifications |
 | `SMTP_PASSWORD` | SMTP password or app password | Optional, required for email notifications |
 | `SMTP_FROM` | Verified sender address | Optional, required for email notifications |
+| `SCHOOL_NAME` | School name displayed in every generated email | Optional; defaults to Satyam International School |
+| `SCHOOL_ADDRESS` | School postal address in generated email footers | Optional |
+| `SCHOOL_PHONE` | School contact phone in generated email footers | Optional |
+| `SCHOOL_EMAIL` | School contact email in generated email footers | Optional |
+| `SCHOOL_WEBSITE` | HTTPS school website in generated email footers | Optional |
+| `SCHOOL_TAGLINE` | Short school tagline beneath the email logo | Optional |
+| `SCHOOL_EMAIL_LOGO_URL` | Public HTTPS logo URL; when unset, the school logo is attached inline from `public/sis-logo.png` | Optional |
 | `REVALIDATE_SECRET` | Bearer secret for on demand cache revalidation | Recommended |
 | `ADMIN_SEED_EMAIL` | One time first administrator bootstrap | Only while seeding |
 | `ADMIN_SEED_PASSWORD` | One time first administrator password | Only while seeding |
@@ -158,7 +165,7 @@ Manual verification checklist:
 
 Admission enquiries are stored in `admissionEnquiries`. General enquiries are stored in `generalEnquiries`, parent complaints in `parentComplaints`, and student complaints in `studentComplaints`. Server routes validate payloads with Zod, verify Turnstile, apply a Firestore based rate limit and store the submission. SMTP notification failures do not roll back a successfully stored enquiry.
 
-Configure `NOTIFY_EMAIL` and the `SMTP_*` values if email notifications are required. Use an SMTP provider and sender address authorized for the school's domain. Test delivery and spam handling before launch.
+Configure `NOTIFY_EMAIL` and the `SMTP_*` values if email notifications are required. All application-generated email uses the shared school branded template with the logo, message title/content, and school contact details. Set the `SCHOOL_*` variables to customize the details; `SCHOOL_EMAIL_LOGO_URL` accepts a public HTTPS image, while the default logo is embedded as an inline attachment. Use an SMTP provider and sender address authorized for the school's domain. Test delivery and spam handling before launch.
 
 ## SEO, accessibility and security
 

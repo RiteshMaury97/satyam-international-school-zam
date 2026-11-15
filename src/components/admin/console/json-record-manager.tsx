@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useCallback, useEffect, useState } from "react";
 import { EmptyState, LoadingRows, api, type RecordData } from "./shared";
 import { Button } from "@/components/shared/ui/Button";
@@ -135,7 +136,7 @@ export function JsonRecordManager({
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
       {(canCreate || canEdit) && <div className="space-y-4">
         {fields.map((field) => (
-          <label key={field} className="block text-sm font-semibold capitalize">
+          <FieldLabel key={field} className="block text-sm font-semibold capitalize">
             {field.replace(/([A-Z])/g, " $1")}
             {["description", "body", "photosJson", "value"].includes(field) ? (
               <textarea
@@ -169,7 +170,7 @@ export function JsonRecordManager({
                 className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
               />
             )}
-          </label>
+          </FieldLabel>
         ))}
         {error && (
           <p role="alert" className="text-sm text-status-danger">

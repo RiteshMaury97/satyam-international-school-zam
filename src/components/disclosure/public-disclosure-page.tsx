@@ -1,3 +1,4 @@
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import type {
   BoardResult,
   DisclosureRow,
@@ -60,36 +61,36 @@ function DisclosureTable({
   const isDocumentTable = type === "documents";
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="w-full min-w-[660px] border-collapse text-left text-sm">
-        <thead className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
-          <tr>
-            <th scope="col" className="w-20 px-4 py-3">
+      <Table className="w-full min-w-[660px] border-collapse text-left text-sm">
+        <TableHeader className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
+          <TableRow>
+            <TableHead scope="col" className="w-20 px-4 py-3">
               SL No.
-            </th>
-            <th scope="col" className="px-4 py-3">
+            </TableHead>
+            <TableHead scope="col" className="px-4 py-3">
               {isDocumentTable ? "Document / Information" : "Information"}
-            </th>
-            <th scope="col" className="px-4 py-3">
+            </TableHead>
+            <TableHead scope="col" className="px-4 py-3">
               {isDocumentTable ? "Upload Documents" : "Details"}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row, index) => (
-            <tr
+            <TableRow
               key={row.id}
               className="border-t border-border align-middle even:bg-background-secondary/70"
             >
-              <td className="whitespace-nowrap px-4 py-3 text-text-muted">
+              <TableCell className="whitespace-nowrap px-4 py-3 text-text-muted">
                 {index + 1}.
-              </td>
-              <th
+              </TableCell>
+              <TableHead
                 scope="row"
                 className="min-w-[18rem] px-4 py-3 font-medium text-text-primary"
               >
                 {row.label}
-              </th>
-              <td className="px-4 py-3 text-text-secondary">
+              </TableHead>
+              <TableCell className="px-4 py-3 text-text-secondary">
                 {isDocumentTable || row.fileUrl ? (
                   <DocumentLink row={row} />
                 ) : (
@@ -97,11 +98,11 @@ function DisclosureTable({
                     {row.value || "Not provided by the school"}
                   </span>
                 )}
-              </td>
-            </tr>
+              </TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -117,30 +118,30 @@ function BoardResultsTable({ result }: { result: BoardResult }) {
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-        <thead className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
-          <tr>
-            <th scope="col" className="w-20 px-4 py-3">
+      <Table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <TableHeader className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
+          <TableRow>
+            <TableHead scope="col" className="w-20 px-4 py-3">
               S. No.
-            </th>
+            </TableHead>
             {cells.map(([label]) => (
-              <th scope="col" key={label} className="px-4 py-3">
+              <TableHead scope="col" key={label} className="px-4 py-3">
                 {label}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          <tr className="border-t border-border">
-            <td className="px-4 py-3 text-text-muted">1.</td>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow className="border-t border-border">
+            <TableCell className="px-4 py-3 text-text-muted">1.</TableCell>
             {cells.map(([label, value]) => (
-              <td key={label} className="px-4 py-3 text-text-secondary">
+              <TableCell key={label} className="px-4 py-3 text-text-secondary">
                 {value}
-              </td>
+              </TableCell>
             ))}
-          </tr>
-        </tbody>
-      </table>
+          </TableRow>
+        </TableBody>
+      </Table>
     </div>
   );
 }
@@ -198,37 +199,37 @@ function SectionContent({
             Teaching staff details
           </h3>
           <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full min-w-[640px] border-collapse text-left text-sm">
-              <thead className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
-                <tr>
-                  <th className="px-4 py-3">Name</th>
-                  <th className="px-4 py-3">Designation</th>
-                  <th className="px-4 py-3">Qualification</th>
-                  <th className="px-4 py-3">Experience</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full min-w-[640px] border-collapse text-left text-sm">
+              <TableHeader className="bg-background-secondary text-xs font-bold uppercase tracking-wide text-text-primary">
+                <TableRow>
+                  <TableHead className="px-4 py-3">Name</TableHead>
+                  <TableHead className="px-4 py-3">Designation</TableHead>
+                  <TableHead className="px-4 py-3">Qualification</TableHead>
+                  <TableHead className="px-4 py-3">Experience</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.teachingStaff.map((member) => (
-                  <tr
+                  <TableRow
                     key={member.id}
                     className="border-t border-border even:bg-background-secondary/70"
                   >
-                    <td className="px-4 py-3 font-semibold text-text-primary">
+                    <TableCell className="px-4 py-3 font-semibold text-text-primary">
                       {member.name}
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-text-secondary">
                       {member.role}
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-text-secondary">
                       {member.qualification}
-                    </td>
-                    <td className="px-4 py-3 text-text-secondary">
+                    </TableCell>
+                    <TableCell className="px-4 py-3 text-text-secondary">
                       {member.experience}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </div>
       )}

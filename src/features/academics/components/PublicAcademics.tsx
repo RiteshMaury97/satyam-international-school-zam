@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -46,9 +48,9 @@ export function WeeklyTimetableView({
   return (
     <div className="space-y-6">
       <div className="grid gap-3 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm md:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_auto]">
-        <label className="text-xs font-bold text-[#142456]">Academic Session<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" defaultValue="2026 – 27"><option>2026 – 27</option></select></label>
-        <label className="text-xs font-bold text-[#142456]">View Class<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="all">All Classes</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.section ? ` - ${item.section}` : ""}</option>)}</select></label>
-        <label className="text-xs font-bold text-[#142456]">Section<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedSection} onChange={(event) => setSelectedSection(event.target.value)}><option value="all">All Sections</option>{sections.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+        <FieldLabel className="text-xs font-bold text-[#142456]">Academic Session<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" defaultValue="2026 – 27"><option>2026 – 27</option></select></FieldLabel>
+        <FieldLabel className="text-xs font-bold text-[#142456]">View Class<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="all">All Classes</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.section ? ` - ${item.section}` : ""}</option>)}</select></FieldLabel>
+        <FieldLabel className="text-xs font-bold text-[#142456]">Section<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedSection} onChange={(event) => setSelectedSection(event.target.value)}><option value="all">All Sections</option>{sections.map((item) => <option key={item} value={item}>{item}</option>)}</select></FieldLabel>
         <button type="button" onClick={() => { setSelectedClass("all"); setSelectedSection("all"); }} className="self-end rounded-xl border border-orange-500 px-5 py-3 text-sm font-extrabold text-orange-700 hover:bg-orange-50">⟲ Reset Filters</button>
       </div>
       <div className="flex items-center gap-4 rounded-2xl bg-orange-50 px-5 py-4"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-3xl text-orange-600" aria-hidden="true">▦</span><div><h2 className="text-xl font-extrabold text-[#142456]">Class-wise Timetables</h2><p className="mt-1 text-sm text-slate-600">Select any class below to view its weekly timetable, subject details and teacher allocation.</p></div></div>
@@ -92,25 +94,25 @@ export function WeeklyTimetableView({
               {schoolClass.section ? ` · ${schoolClass.section}` : ""}
             </h2>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[850px] border-collapse text-left text-sm">
-                <thead>
-                  <tr className="bg-slate-50">
-                    <th className="sticky left-0 min-w-28 border p-3">
+              <Table className="w-full min-w-[850px] border-collapse text-left text-sm">
+                <TableHeader>
+                  <TableRow className="bg-slate-50">
+                    <TableHead className="sticky left-0 min-w-28 border p-3">
                       Period
-                    </th>
+                    </TableHead>
                     {days.map((day) => (
-                      <th key={day} className="min-w-36 border p-3">
+                      <TableHead key={day} className="min-w-36 border p-3">
                         {dayLabels[day]}
-                      </th>
+                      </TableHead>
                     ))}
-                  </tr>
-                </thead>
-                <tbody>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {periods.map((periodNo) => (
-                    <tr key={periodNo}>
-                      <th className="sticky left-0 border bg-slate-50 p-3 text-left">
+                    <TableRow key={periodNo}>
+                      <TableHead className="sticky left-0 border bg-slate-50 p-3 text-left">
                         Period {periodNo}
-                      </th>
+                      </TableHead>
                       {days.map((day) => {
                         const period = schedule
                           .find((item) => item.day === day)
@@ -122,7 +124,7 @@ export function WeeklyTimetableView({
                           (item) => item.id === period?.teacherId,
                         );
                         return (
-                          <td key={day} className="border p-3 align-top">
+                          <TableCell key={day} className="border p-3 align-top">
                             {period ? (
                               <>
                                 <span className="block text-xs text-slate-500">
@@ -143,13 +145,13 @@ export function WeeklyTimetableView({
                             ) : (
                               <span className="text-slate-300">—</span>
                             )}
-                          </td>
+                          </TableCell>
                         );
                       })}
-                    </tr>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </section>
         );
@@ -201,7 +203,7 @@ export function ExamTimetableView({
                 : "▦  Half Yearly"}
           </button>
         ))}
-        <label className="text-xs font-bold text-[#142456]">
+        <FieldLabel className="text-xs font-bold text-[#142456]">
           Class
           <select
             className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold"
@@ -216,13 +218,13 @@ export function ExamTimetableView({
               </option>
             ))}
           </select>
-        </label>
-        <label className="text-xs font-bold text-[#142456]">
+        </FieldLabel>
+        <FieldLabel className="text-xs font-bold text-[#142456]">
           Academic Session
           <select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)}>
             <option value="all">All Sessions</option>{academicYears.map((year) => <option key={year} value={year}>{year}</option>)}
           </select>
-        </label>
+        </FieldLabel>
       </div>
       {visible.length ? (
         visible.map((exam) => (
@@ -236,33 +238,33 @@ export function ExamTimetableView({
               <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">{exam.academicYear}</span>
             </h2>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] text-left text-sm">
-                <thead>
-                  <tr className="bg-orange-50 text-[#142456]">
-                    <th className="p-3">Date</th>
-                    <th className="p-3">Day</th>
-                    <th className="p-3">Time</th>
-                    <th className="p-3">Subject</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full min-w-[560px] text-left text-sm">
+                <TableHeader>
+                  <TableRow className="bg-orange-50 text-[#142456]">
+                    <TableHead className="p-3">Date</TableHead>
+                    <TableHead className="p-3">Day</TableHead>
+                    <TableHead className="p-3">Time</TableHead>
+                    <TableHead className="p-3">Subject</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {[...exam.entries]
                     .sort((a, b) => a.date.localeCompare(b.date))
                     .map((entry, index) => (
-                      <tr key={`${entry.date}-${index}`} className="border-t border-orange-100 odd:bg-white even:bg-orange-50/30">
-                        <td className="p-3">{entry.date}</td>
-                        <td className="p-3">{entry.day}</td>
-                        <td className="p-3">
+                      <TableRow key={`${entry.date}-${index}`} className="border-t border-orange-100 odd:bg-white even:bg-orange-50/30">
+                        <TableCell className="p-3">{entry.date}</TableCell>
+                        <TableCell className="p-3">{entry.day}</TableCell>
+                        <TableCell className="p-3">
                           {entry.startTime}–{entry.endTime}
-                        </td>
-                        <td className="p-3 font-semibold">
+                        </TableCell>
+                        <TableCell className="p-3 font-semibold">
                           {subjects.find((item) => item.id === entry.subjectId)
                             ?.name || "Subject"}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </section>
         ))
@@ -304,10 +306,10 @@ export function TeacherDirectoryView({
   return (
     <div className="mt-5">
       <div className="mb-6 grid gap-3 rounded-2xl border border-orange-100 bg-white p-3 shadow-sm md:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(155px,auto))_auto]">
-        <label className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-slate-500"><span className="text-xl text-orange-600" aria-hidden="true">⌕</span><span className="sr-only">Search teachers</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search teacher by name or subject..." className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500" /></label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">▱</span><span className="sr-only">Filter by subject</span><select className="w-full bg-transparent outline-none" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}><option value="all">All Subjects</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by qualification</span><select className="w-full bg-transparent outline-none" value={qualificationFilter} onChange={(e) => setQualificationFilter(e.target.value)}><option value="all">All Qualifications</option>{qualifications.map((item) => <option key={item}>{item}</option>)}</select></label>
-        <label className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by department</span><select className="w-full bg-transparent outline-none" value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}><option value="all">All Departments</option>{departments.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <FieldLabel className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-slate-500"><span className="text-xl text-orange-600" aria-hidden="true">⌕</span><span className="sr-only">Search teachers</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search teacher by name or subject..." className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500" /></FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">▱</span><span className="sr-only">Filter by subject</span><select className="w-full bg-transparent outline-none" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}><option value="all">All Subjects</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by qualification</span><select className="w-full bg-transparent outline-none" value={qualificationFilter} onChange={(e) => setQualificationFilter(e.target.value)}><option value="all">All Qualifications</option>{qualifications.map((item) => <option key={item}>{item}</option>)}</select></FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by department</span><select className="w-full bg-transparent outline-none" value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}><option value="all">All Departments</option>{departments.map((item) => <option key={item}>{item}</option>)}</select></FieldLabel>
         <button type="button" onClick={() => { setSearch(""); setSubjectFilter("all"); setQualificationFilter("all"); setDepartmentFilter("all"); }} className="rounded-xl border border-orange-500 px-4 py-2 text-sm font-bold text-orange-700 transition hover:bg-orange-50">⟲ <span className="ml-1">Reset</span></button>
       </div>
       {filteredTeachers.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -414,17 +416,17 @@ export function TeacherDetailView({
           <div className="mb-4 flex flex-wrap items-center justify-between gap-4"><div><h2 className="text-3xl font-black tracking-tight text-[#101a45]">Weekly <span className="text-orange-600">Timetable</span></h2><p className="mt-1 text-sm text-slate-600">Class-wise teaching schedule for {teacher.name}.</p></div><span className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-[#101a45]">Week: Mon – Sat</span></div>
           {weekly.length ? (
             <div className="overflow-x-auto rounded-xl border border-orange-100">
-              <table className="w-full min-w-[650px] text-left text-sm">
-                <thead>
-                  <tr className="bg-orange-50 text-[#101a45]">
-                    <th className="p-3">Day</th>
-                    <th className="p-3">Class</th>
-                    <th className="p-3">Period</th>
-                    <th className="p-3">Time</th>
-                    <th className="p-3">Subject</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full min-w-[650px] text-left text-sm">
+                <TableHeader>
+                  <TableRow className="bg-orange-50 text-[#101a45]">
+                    <TableHead className="p-3">Day</TableHead>
+                    <TableHead className="p-3">Class</TableHead>
+                    <TableHead className="p-3">Period</TableHead>
+                    <TableHead className="p-3">Time</TableHead>
+                    <TableHead className="p-3">Subject</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {weekly
                     .sort(
                       (a, b) =>
@@ -436,29 +438,29 @@ export function TeacherDetailView({
                           ) || a.period.periodNo - b.period.periodNo,
                     )
                     .map(({ day, period, schoolClass }, index) => (
-                      <tr
+                      <TableRow
                         key={`${day}-${period.periodNo}-${index}`}
                         className="border-t border-orange-100 odd:bg-white even:bg-orange-50/30"
                       >
-                        <td className="p-3">{dayLabels[day]}</td>
-                        <td className="p-3">
+                        <TableCell className="p-3">{dayLabels[day]}</TableCell>
+                        <TableCell className="p-3">
                           {schoolClass?.name}
                           {schoolClass?.section
                             ? ` · ${schoolClass.section}`
                             : ""}
-                        </td>
-                        <td className="p-3">{period.periodNo}</td>
-                        <td className="p-3">
+                        </TableCell>
+                        <TableCell className="p-3">{period.periodNo}</TableCell>
+                        <TableCell className="p-3">
                           {period.startTime}–{period.endTime}
-                        </td>
-                        <td className="p-3">
+                        </TableCell>
+                        <TableCell className="p-3">
                           {subjects.find((item) => item.id === period.subjectId)
                             ?.name || "Subject"}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           ) : (
             <p className="text-sm text-slate-600">

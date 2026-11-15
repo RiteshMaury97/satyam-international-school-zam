@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { Button } from "@/components/shared/ui/Button";
 
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -18,6 +19,7 @@ import {
   type AdmissionEnquiryInput,
 } from "@/lib/admission-schema";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { FormSection } from "@/components/shared/form/FormSection";
 import { FieldError } from "@/components/shared/form/FieldError";
 import { FormErrorSummary } from "@/components/shared/form/FormErrorSummary";
@@ -109,15 +111,27 @@ function TextField({
 }) {
   return (
     <FormField label={label} required={required} error={error} hint={hint} htmlFor={name} labelClassName="block text-sm font-semibold text-text-primary">
-      <input
-        id={name}
-        className={inputClassName}
-        type={type}
-        required={required}
-        value={String(values[name] ?? "")}
-        onChange={(e) => setValues(name, e.target.value)}
-        placeholder={placeholder}
-      />
+      {type === "date" ? (
+        <DatePicker
+          id={name}
+          className={inputClassName}
+          type="date"
+          required={required}
+          value={String(values[name] ?? "")}
+          onChange={(event) => setValues(name, event.target.value)}
+          placeholder={placeholder}
+        />
+      ) : (
+        <input
+          id={name}
+          className={inputClassName}
+          type={type}
+          required={required}
+          value={String(values[name] ?? "")}
+          onChange={(e) => setValues(name, e.target.value)}
+          placeholder={placeholder}
+        />
+      )}
     </FormField>
   );
 }
@@ -524,7 +538,7 @@ export function AdmissionForm() {
                     setValues={update}
                     error={fieldErrors.motherName}
                   />
-                  <label className="flex items-center gap-2 text-sm md:col-span-2">
+                  <FieldLabel className="flex items-center gap-2 text-sm md:col-span-2">
                     <input
                       type="checkbox"
                       checked={Boolean(values.guardianIsParent)}
@@ -533,7 +547,7 @@ export function AdmissionForm() {
                       }
                     />
                     If parent names are unavailable, enter guardian details
-                  </label>
+                  </FieldLabel>
                   <TextField
                     name="guardianName"
                     label="Guardian's Name (if applicable)"
@@ -681,7 +695,7 @@ export function AdmissionForm() {
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {uploadFields.map(([key, title, required]) => (
-                    <label
+                    <FieldLabel
                       key={key}
                       className="rounded-xl border border-dashed border-slate-300 p-4 text-sm"
                     >
@@ -722,7 +736,7 @@ export function AdmissionForm() {
                         </span>
                       )}
                       <FieldError id={`${key}-error`} message={fieldErrors[key]} />
-                    </label>
+                    </FieldLabel>
                   ))}
                 </div>
               </FormSection>
@@ -765,7 +779,7 @@ export function AdmissionForm() {
                     </div>
                   ))}
                 </dl>
-                <label className="flex items-start gap-3 text-sm text-slate-700">
+                <FieldLabel className="flex items-start gap-3 text-sm text-slate-700">
                   <input
                     id="consent"
                     type="checkbox"
@@ -787,7 +801,7 @@ export function AdmissionForm() {
                   </a>
                   .
                   <FieldError id="consent-error" message={fieldErrors.consent} />
-                </label>
+                </FieldLabel>
                 <Turnstile
                   key={turnstileKey}
                   siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""}

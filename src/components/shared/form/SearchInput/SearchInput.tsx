@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useEffect, useState, type KeyboardEventHandler, type ReactNode, type RefObject } from "react";
 import { controlClassName } from "../FormField";
 
@@ -37,7 +38,7 @@ export function SearchInput({
   }, [debounceMs, draft, onChange, value]);
   return (
     <div className={className}>
-      <label className="relative block">
+      <FieldLabel className="relative block">
         <span className={visibleLabel ? "mb-2 block text-sm font-semibold text-text-secondary" : "sr-only"}>{label}</span>
         {icon && (
           <span
@@ -59,7 +60,7 @@ export function SearchInput({
           placeholder={placeholder}
           className={`${controlClassName} ${icon ? "pl-10" : ""}`}
         />
-      </label>
+      </FieldLabel>
     </div>
   );
 }

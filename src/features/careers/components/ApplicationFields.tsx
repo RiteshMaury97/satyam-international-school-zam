@@ -1,4 +1,5 @@
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 export { positionQuestions } from "@/features/careers/position-questions";
 
 export function CareerField({
@@ -22,13 +23,11 @@ export function CareerField({
       error={error}
       labelClassName="block text-sm font-semibold text-text-primary"
     >
-      <input
-        id={name}
-        className={inputClassName}
-        name={name}
-        type={type}
-        required={required}
-      />
+      {type === "date" ? (
+        <DatePicker id={name} className={inputClassName} name={name} type="date" required={required} />
+      ) : (
+        <input id={name} className={inputClassName} name={name} type={type} required={required} />
+      )}
     </FormField>
   );
 }

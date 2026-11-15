@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { SearchInput } from "@/components/shared/form/SearchInput";
@@ -601,14 +602,14 @@ export function UsersDirectory({
             </dl>
             {canManage && !selectedUser.profileMissing && (
               <div className="flex flex-wrap items-end gap-2">
-                <label className="flex-1 text-sm font-semibold">
+                <FieldLabel className="flex-1 text-sm font-semibold">
                   Username
                   <input
                     className="mt-1 w-full rounded-lg border p-2 font-normal"
                     value={usernameDraft}
                     onChange={(event) => setUsernameDraft(event.target.value)}
                   />
-                </label>
+                </FieldLabel>
                 <Button type="button" onClick={() => void saveUsername()}>
                   Save username
                 </Button>
@@ -671,7 +672,7 @@ export function UsersDirectory({
               {pendingConfirmation.description}
             </p>
             {pendingConfirmation.requiredInput && (
-              <label className="block text-sm font-semibold">
+              <FieldLabel className="block text-sm font-semibold">
                 Type {pendingConfirmation.requiredInput}
                 <input
                   autoComplete="off"
@@ -679,7 +680,7 @@ export function UsersDirectory({
                   value={confirmationInput}
                   onChange={(event) => setConfirmationInput(event.target.value)}
                 />
-              </label>
+              </FieldLabel>
             )}
             <div className="flex justify-end gap-2">
               <Button

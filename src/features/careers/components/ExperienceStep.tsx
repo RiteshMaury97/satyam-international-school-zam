@@ -1,3 +1,4 @@
+import { FieldLabel } from "@/components/shared/form/Field";
 import { inputClassName as careerInput } from "@/components/shared/form/FormField";
 import { CareerField } from "./ApplicationFields";
 
@@ -47,14 +48,14 @@ export function ExperienceStep({
           />
           <CareerField label="Total experience" name={`work-${i}-experience`} error={errors[`employmentHistory.${i}.experience`]} />
           <CareerField label="Reason for leaving" name={`work-${i}-reason`} error={errors[`employmentHistory.${i}.reason`]} />
-          <label className="text-sm font-semibold">
+          <FieldLabel className="text-sm font-semibold">
             Responsibilities
             <textarea
               name={`work-${i}-responsibilities`}
               rows={2}
               className={careerInput}
             />
-          </label>
+          </FieldLabel>
         </fieldset>
       ))}
     </section>

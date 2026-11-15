@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { Button } from "@/components/shared/ui/Button";
 
 import { useState } from "react";
@@ -110,12 +111,12 @@ export function FileUpload({
       }
     >
       {!compact && (
-        <label
+        <FieldLabel
           className="text-sm font-medium leading-5 mb-3 block"
           htmlFor={`upload-${folder}`}
         >
           Upload file
-        </label>
+        </FieldLabel>
       )}
       <input
         id={`upload-${folder}`}

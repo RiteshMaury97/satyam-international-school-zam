@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -617,10 +619,10 @@ export function AnalyticsSection({
           ]} allLabel="All Activities" icon={<Layers3 size={16} />} onChange={(value) => { setWorkspaceType(value); setPage(1); }} />
         )}
         {isPrivacy && (
-          <label className="grid gap-1 text-xs font-semibold text-slate-700">
+          <FieldLabel className="grid gap-1 text-xs font-semibold text-slate-700">
             Data Subject
             <input value={dataSubject} onChange={(event) => { setDataSubject(event.target.value); setPage(1); }} onKeyDown={(event) => { if (event.key === "Enter") void load(); }} placeholder="All users" className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-[#111b46] outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
-          </label>
+          </FieldLabel>
         )}
         {isEnquiries && (
           <FilterSelect
@@ -1160,9 +1162,9 @@ export function AnalyticsSection({
                 </span>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
-                  <thead className="bg-orange-50 text-[#111b46]">
-                    <tr>
+                <Table className="w-full min-w-[1000px] border-collapse text-left text-sm">
+                  <TableHeader className="bg-orange-50 text-[#111b46]">
+                    <TableRow>
                       {[
                         "#",
                         "Application No.",
@@ -1173,27 +1175,27 @@ export function AnalyticsSection({
                         "Applied On",
                         "Actions",
                       ].map((label) => (
-                        <th
+                        <TableHead
                           key={label}
                           className="px-3 py-2.5 text-xs font-bold"
                         >
                           {label}
-                        </th>
+                        </TableHead>
                       ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className="divide-y divide-slate-100">
                     {report.rows.map((row, index) => {
                       const applicationNo = row.applicationNumber || row.id;
                       return (
-                        <tr key={row.id} className="hover:bg-orange-50/40">
-                          <td className="px-3 py-2.5 font-semibold text-slate-500">
+                        <TableRow key={row.id} className="hover:bg-orange-50/40">
+                          <TableCell className="px-3 py-2.5 font-semibold text-slate-500">
                             {(page - 1) * pageSize + index + 1}.
-                          </td>
-                          <td className="px-3 py-2.5 font-semibold text-[#111b46]">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 font-semibold text-[#111b46]">
                             {applicationNo}
-                          </td>
-                          <td className="px-3 py-2.5">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5">
                             <span className="flex items-center gap-2">
                               <span className="grid size-8 place-items-center rounded-full bg-violet-100 text-xs font-bold text-violet-800">
                                 {(row.studentName || "?")
@@ -1205,16 +1207,16 @@ export function AnalyticsSection({
                               </span>
                               {row.studentName || "—"}
                             </span>
-                          </td>
-                          <td className="px-3 py-2.5">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5">
                             {row.className || "—"}
-                          </td>
-                          <td className="px-3 py-2.5">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5">
                             <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
                               {row.applicationType || "Admission"}
                             </span>
-                          </td>
-                          <td className="px-3 py-2.5">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5">
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${statusStyles[row.status.toLowerCase()] ?? "bg-slate-100 text-slate-700"}`}
                             >
@@ -1227,8 +1229,8 @@ export function AnalyticsSection({
                               )}
                               {statusName(row.status)}
                             </span>
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-2.5">
+                          </TableCell>
+                          <TableCell className="whitespace-nowrap px-3 py-2.5">
                             {row.createdAt ? (
                               <>
                                 <CalendarDays
@@ -1249,8 +1251,8 @@ export function AnalyticsSection({
                             ) : (
                               "—"
                             )}
-                          </td>
-                          <td className="px-3 py-2.5">
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5">
                             <div className="flex gap-1">
                               <Link
                                 aria-label={`View ${applicationNo}`}
@@ -1267,12 +1269,12 @@ export function AnalyticsSection({
                                 <Pencil size={15} />
                               </Link>
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               {!report.rows.length && (
                 <EmptyState
@@ -1281,7 +1283,7 @@ export function AnalyticsSection({
                 />
               )}
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                <FieldLabel className="flex items-center gap-2 text-xs font-medium text-slate-600">
                   Rows per page
                   <select
                     aria-label="Rows per page"
@@ -1296,7 +1298,7 @@ export function AnalyticsSection({
                     <option value={10}>10</option>
                     <option value={25}>25</option>
                   </select>
-                </label>
+                </FieldLabel>
                 <Pagination
                   page={page}
                   pageCount={report.hasMore ? Math.min(page + 1, 100) : page}
@@ -1329,7 +1331,7 @@ export function AnalyticsSection({
                 emptyDescription="Try adjusting the date range or filters."
               />
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-600">
+                <FieldLabel className="flex items-center gap-2 text-xs font-medium text-slate-600">
                   Rows per page
                   <select
                     aria-label="Rows per page"
@@ -1344,7 +1346,7 @@ export function AnalyticsSection({
                     <option value={10}>10</option>
                     <option value={25}>25</option>
                   </select>
-                </label>
+                </FieldLabel>
                 <Pagination
                   page={page}
                   pageCount={report.hasMore ? Math.min(page + 1, 100) : page}

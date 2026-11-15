@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useCallback, useEffect, useState } from "react";
 import {
   BlockEditor,
@@ -120,7 +121,7 @@ export function PagesManager({
   return (
     <section className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-        <label className="text-sm font-semibold text-text-secondary">
+        <FieldLabel className="text-sm font-semibold text-text-secondary">
           Choose page
           <select
             value={slug}
@@ -133,8 +134,8 @@ export function PagesManager({
               </option>
             ))}
           </select>
-        </label>
-        <label className="text-sm font-semibold text-text-secondary">
+        </FieldLabel>
+        <FieldLabel className="text-sm font-semibold text-text-secondary">
           Page title
           <input
             value={title}
@@ -142,7 +143,7 @@ export function PagesManager({
             readOnly={!canEdit}
             className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm"
           />
-        </label>
+        </FieldLabel>
       </div>
       {loading ? (
         <LoadingRows />
@@ -165,7 +166,7 @@ export function PagesManager({
             slug !== "general-instruction" &&
             slug !== "principal-desk" &&
             slug !== "special-features" && (
-              <label className="block text-sm font-semibold text-text-secondary">
+              <FieldLabel className="block text-sm font-semibold text-text-secondary">
                 Structured page data (JSON)
                 {canEdit ? (
                   <textarea
@@ -189,10 +190,10 @@ export function PagesManager({
                   image fields accept ImageKit file paths or URLs. Keep
                   unconfirmed details marked with double braces.
                 </span>
-              </label>
+              </FieldLabel>
             )}
           {(slug === "directors-desk" || slug === "principal-desk") && (
-            <label className="block text-sm font-semibold text-text-secondary">
+            <FieldLabel className="block text-sm font-semibold text-text-secondary">
               Portrait ImageKit file path
               <input
                 value={portrait}
@@ -201,7 +202,7 @@ export function PagesManager({
                 placeholder="sis-school/portrait"
                 className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm"
               />
-            </label>
+            </FieldLabel>
           )}
           {error && (
             <p role="alert" className="text-sm text-status-danger">

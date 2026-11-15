@@ -1,5 +1,8 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
 import { CalendarDots, CheckCircle, GraduationCap, Stack, UsersThree } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/shared/ui/Button";
@@ -284,7 +287,7 @@ function WeeklyBuilder({
           <h2 className="m-0 text-xl font-extrabold text-[#10234f]">Select Timetable</h2>
           <p className="mb-0 mt-1 text-sm text-slate-600">Choose a class and day to review or update its schedule.</p>
         </div>
-        <label className="text-sm font-semibold">
+        <FieldLabel className="text-sm font-semibold">
           Class
           <select
             className={`${controlClass} mt-1`}
@@ -299,8 +302,8 @@ function WeeklyBuilder({
               </option>
             ))}
           </select>
-        </label>
-        <label className="text-sm font-semibold">
+        </FieldLabel>
+        <FieldLabel className="text-sm font-semibold">
           Day
           <select
             className={`${controlClass} mt-1`}
@@ -313,7 +316,7 @@ function WeeklyBuilder({
               </option>
             ))}
           </select>
-        </label>
+        </FieldLabel>
       </section>
       {!records.classes.length ? (
         <EmptyState
@@ -329,18 +332,18 @@ function WeeklyBuilder({
               <p className="mb-0 mt-1 text-sm text-slate-600">Subjects and teachers assigned across the school week.</p>
             </div>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] border-separate border-spacing-0 text-center text-sm">
-                <thead><tr className="bg-orange-50 text-[#10234f]"><th className="rounded-tl-lg p-3">Period</th>{days.map((weekday, index) => <th key={weekday} className={`p-3 ${index === days.length - 1 ? "rounded-tr-lg" : ""}`}>{labels[weekday]}</th>)}</tr></thead>
-                <tbody>
-                  {Array.from({ length: maxPeriod }, (_, index) => index + 1).map((periodNo) => <tr key={periodNo} className="even:bg-orange-50/40"><th className="border-b border-orange-100 p-3">{periodNo}</th>{days.map((weekday) => {
+              <Table className="w-full min-w-[760px] border-separate border-spacing-0 text-center text-sm">
+                <TableHeader><TableRow className="bg-orange-50 text-[#10234f]"><TableHead className="rounded-tl-lg p-3">Period</TableHead>{days.map((weekday, index) => <TableHead key={weekday} className={`p-3 ${index === days.length - 1 ? "rounded-tr-lg" : ""}`}>{labels[weekday]}</TableHead>)}</TableRow></TableHeader>
+                <TableBody>
+                  {Array.from({ length: maxPeriod }, (_, index) => index + 1).map((periodNo) => <TableRow key={periodNo} className="even:bg-orange-50/40"><TableHead className="border-b border-orange-100 p-3">{periodNo}</TableHead>{days.map((weekday) => {
                     const slot = classSchedules.find((entry) => entry.day === weekday)?.periods.find((period) => period.periodNo === periodNo);
                     const subject = slot ? records.subjects.find((entry) => entry.id === slot.subjectId)?.name : "";
                     const teacher = slot ? records.teachers.find((entry) => entry.id === slot.teacherId)?.name : "";
-                    return <td key={weekday} className="border-b border-orange-100 p-2">{slot ? <span title={teacher} className="inline-flex rounded-lg bg-blue-100 px-3 py-2 font-semibold text-blue-900">{subject || "Subject"}</span> : <span className="text-slate-300">—</span>}</td>;
-                  })}</tr>)}
-                  {!maxPeriod && <tr><td colSpan={days.length + 1} className="p-6 text-slate-500">No periods saved for this class yet. Add periods below.</td></tr>}
-                </tbody>
-              </table>
+                    return <TableCell key={weekday} className="border-b border-orange-100 p-2">{slot ? <span title={teacher} className="inline-flex rounded-lg bg-blue-100 px-3 py-2 font-semibold text-blue-900">{subject || "Subject"}</span> : <span className="text-slate-300">—</span>}</TableCell>;
+                  })}</TableRow>)}
+                  {!maxPeriod && <TableRow><TableCell colSpan={days.length + 1} className="p-6 text-slate-500">No periods saved for this class yet. Add periods below.</TableCell></TableRow>}
+                </TableBody>
+              </Table>
             </div>
           </section>
           <section className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -385,7 +388,7 @@ function WeeklyBuilder({
                     key={`${index}-${period.periodNo}`}
                     className="grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-2"
                   >
-                    <label className="text-xs font-semibold">
+                    <FieldLabel className="text-xs font-semibold">
                       Period
                       <input
                         type="number"
@@ -406,8 +409,8 @@ function WeeklyBuilder({
                           )
                         }
                       />
-                    </label>
-                    <label className="text-xs font-semibold">
+                    </FieldLabel>
+                    <FieldLabel className="text-xs font-semibold">
                       Start
                       <input
                         type="time"
@@ -423,8 +426,8 @@ function WeeklyBuilder({
                           )
                         }
                       />
-                    </label>
-                    <label className="text-xs font-semibold">
+                    </FieldLabel>
+                    <FieldLabel className="text-xs font-semibold">
                       End
                       <input
                         type="time"
@@ -440,8 +443,8 @@ function WeeklyBuilder({
                           )
                         }
                       />
-                    </label>
-                    <label className="text-xs font-semibold">
+                    </FieldLabel>
+                    <FieldLabel className="text-xs font-semibold">
                       Subject
                       <select
                         className={`${controlClass} mt-1`}
@@ -472,8 +475,8 @@ function WeeklyBuilder({
                           </option>
                         ))}
                       </select>
-                    </label>
-                    <label className="text-xs font-semibold">
+                    </FieldLabel>
+                    <FieldLabel className="text-xs font-semibold">
                       Teacher
                       <select
                         className={`${controlClass} mt-1`}
@@ -498,7 +501,7 @@ function WeeklyBuilder({
                           </option>
                         ))}
                       </select>
-                    </label>
+                    </FieldLabel>
                     <Button
                       type="button"
                       size="sm"
@@ -544,37 +547,37 @@ function WeeklyBuilder({
           {timetable && (
             <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5">
               <h3 className="mb-3 font-bold">Saved schedule preview</h3>
-              <table className="w-full min-w-[620px] text-left text-sm">
-                <thead>
-                  <tr className="border-b text-xs uppercase text-slate-500">
-                    <th className="p-3">Period</th>
-                    <th className="p-3">Time</th>
-                    <th className="p-3">Subject</th>
-                    <th className="p-3">Teacher</th>
-                  </tr>
-                </thead>
-                <tbody>
+              <Table className="w-full min-w-[620px] text-left text-sm">
+                <TableHeader>
+                  <TableRow className="border-b text-xs uppercase text-slate-500">
+                    <TableHead className="p-3">Period</TableHead>
+                    <TableHead className="p-3">Time</TableHead>
+                    <TableHead className="p-3">Subject</TableHead>
+                    <TableHead className="p-3">Teacher</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
                   {[...timetable.periods]
                     .sort((a, b) => a.periodNo - b.periodNo)
                     .map((period) => (
-                      <tr
+                      <TableRow
                         key={period.periodNo}
                         className="border-b last:border-0"
                       >
-                        <td className="p-3">{period.periodNo}</td>
-                        <td className="p-3">
+                        <TableCell className="p-3">{period.periodNo}</TableCell>
+                        <TableCell className="p-3">
                           {period.startTime}–{period.endTime}
-                        </td>
-                        <td className="p-3">
+                        </TableCell>
+                        <TableCell className="p-3">
                           {subjectNames(period.subjectId)}
-                        </td>
-                        <td className="p-3">
+                        </TableCell>
+                        <TableCell className="p-3">
                           {teacherNames(period.teacherId)}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </section>
           )}
           <section className="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-5">
@@ -588,7 +591,7 @@ function WeeklyBuilder({
               {days
                 .filter((target) => target !== day)
                 .map((target) => (
-                  <label
+                  <FieldLabel
                     key={target}
                     className="flex items-center gap-1 text-sm"
                   >
@@ -604,7 +607,7 @@ function WeeklyBuilder({
                       }
                     />
                     {target}
-                  </label>
+                  </FieldLabel>
                 ))}
             </fieldset>
             <Button
@@ -754,7 +757,7 @@ function ExamBuilder({
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-end gap-2">
-                <label className="text-xs font-semibold">
+                <FieldLabel className="text-xs font-semibold">
                   Duplicate to class
                   <select
                     className={`${controlClass} mt-1 min-w-44`}
@@ -770,7 +773,7 @@ function ExamBuilder({
                         </option>
                       ))}
                   </select>
-                </label>
+                </FieldLabel>
                 <Button
                   size="sm"
                   variant="outline"
@@ -807,7 +810,7 @@ function ExamBuilder({
           )}
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-sm font-semibold">
+          <FieldLabel className="text-sm font-semibold">
             Exam type
             <select
               className={`${controlClass} mt-1`}
@@ -820,8 +823,8 @@ function ExamBuilder({
               <option value="annual">Annual</option>
               <option value="pre-board">Pre-board</option>
             </select>
-          </label>
-          <label className="text-sm font-semibold">
+          </FieldLabel>
+          <FieldLabel className="text-sm font-semibold">
             Session / academic year
             <input
               className={`${controlClass} mt-1`}
@@ -838,9 +841,9 @@ function ExamBuilder({
             <span className="mt-1 block text-xs font-normal text-slate-500">
               Enter a new session year or choose one already in use.
             </span>
-          </label>
+          </FieldLabel>
         </div>
-        <label className="block text-sm font-semibold">
+        <FieldLabel className="block text-sm font-semibold">
           Class
           <select
             className={`${controlClass} mt-1`}
@@ -854,31 +857,31 @@ function ExamBuilder({
               </option>
             ))}
           </select>
-        </label>
+        </FieldLabel>
         <div className="space-y-3">
           {entries.map((entry, index) => (
             <div
               key={index}
               className="grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-2"
             >
-              <label className="text-xs font-semibold">
+              <FieldLabel className="text-xs font-semibold">
                 Date
-                <input
+                <DatePicker
                   type="date"
                   className={`${controlClass} mt-1`}
                   value={entry.date}
                   onChange={(event) => setDate(index, event.target.value)}
-                />
-              </label>
-              <label className="text-xs font-semibold">
+                 />
+              </FieldLabel>
+              <FieldLabel className="text-xs font-semibold">
                 Day (from date)
                 <input
                   readOnly
                   className={`${controlClass} mt-1`}
                   value={entry.day}
                 />
-              </label>
-              <label className="text-xs font-semibold">
+              </FieldLabel>
+              <FieldLabel className="text-xs font-semibold">
                 Start
                 <input
                   type="time"
@@ -894,8 +897,8 @@ function ExamBuilder({
                     )
                   }
                 />
-              </label>
-              <label className="text-xs font-semibold">
+              </FieldLabel>
+              <FieldLabel className="text-xs font-semibold">
                 End
                 <input
                   type="time"
@@ -911,8 +914,8 @@ function ExamBuilder({
                     )
                   }
                 />
-              </label>
-              <label className="text-xs font-semibold sm:col-span-2">
+              </FieldLabel>
+              <FieldLabel className="text-xs font-semibold sm:col-span-2">
                 Subject
                 <select
                   className={`${controlClass} mt-1`}
@@ -934,7 +937,7 @@ function ExamBuilder({
                     </option>
                   ))}
                 </select>
-              </label>
+              </FieldLabel>
               <Button
                 type="button"
                 size="sm"

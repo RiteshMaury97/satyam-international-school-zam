@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CareerApplication, CareerStatus } from "@/features/careers/types";
 import { ApplicantProfile } from "./ApplicantProfile";
@@ -298,7 +300,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
         onSubmit={searchApplications}
         className="grid gap-3 rounded-2xl border border-[#eee5df] bg-white p-3 shadow-sm md:grid-cols-[minmax(220px,1fr)_minmax(160px,.5fr)_minmax(150px,.45fr)_auto_auto] md:items-end sm:p-4"
       >
-        <label className="block">
+        <FieldLabel className="block">
           <span className="sr-only">Search applications</span>
           <span className="relative block">
             <MagnifyingGlass
@@ -312,8 +314,8 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
               placeholder="Search by applicant name, job title, email or phone..."
             />
           </span>
-        </label>
-        <label className="block text-xs font-bold text-slate-700">
+        </FieldLabel>
+        <FieldLabel className="block text-xs font-bold text-slate-700">
           Filter by Position
           <select
             className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-[#10234f]"
@@ -328,8 +330,8 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
               <option key={item}>{item}</option>
             ))}
           </select>
-        </label>
-        <label className="block text-xs font-bold text-slate-700">
+        </FieldLabel>
+        <FieldLabel className="block text-xs font-bold text-slate-700">
           Application Status
           <select
             className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-[#10234f]"
@@ -346,7 +348,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
               </option>
             ))}
           </select>
-        </label>
+        </FieldLabel>
         <button
           type="submit"
           className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 text-sm font-bold text-white hover:bg-orange-700"
@@ -384,9 +386,9 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
       </div>
       <div className="overflow-hidden rounded-2xl border border-[#eee5df] bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1200px] border-collapse text-left text-sm">
-            <thead className="bg-[#fff5ee] text-[#10234f]">
-              <tr>
+          <Table className="w-full min-w-[1200px] border-collapse text-left text-sm">
+            <TableHeader className="bg-[#fff5ee] text-[#10234f]">
+              <TableRow>
                 {[
                   "#",
                   "Applicant Name",
@@ -398,27 +400,27 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
                   "Documents",
                   "Actions",
                 ].map((heading) => (
-                  <th
+                  <TableHead
                     key={heading}
                     className="px-3 py-3 text-xs font-extrabold"
                   >
                     {heading}
-                  </th>
+                  </TableHead>
                 ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#f0e8e3]">
+              </TableRow>
+            </TableHeader>
+            <TableBody className="divide-y divide-[#f0e8e3]">
               {shown.map((application, index) => {
                 const applicant = application.applicant;
                 const name = applicantName(application);
                 const email = String(applicant.email || "");
                 const docs = application.documents || [];
                 return (
-                  <tr key={application.id} className="hover:bg-orange-50/40">
-                    <td className="px-3 py-2.5 text-xs font-bold text-slate-500">
+                  <TableRow key={application.id} className="hover:bg-orange-50/40">
+                    <TableCell className="px-3 py-2.5 text-xs font-bold text-slate-500">
                       {(page - 1) * pageSize + index + 1}
-                    </td>
-                    <td className="px-3 py-2.5">
+                    </TableCell>
+                    <TableCell className="px-3 py-2.5">
                       <div className="flex min-w-[190px] items-center gap-2.5">
                         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-xs font-extrabold text-blue-700">
                           {initials(name)}
@@ -432,39 +434,39 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
                           </span>
                         </span>
                       </div>
-                    </td>
-                    <td className="px-3 py-2.5 font-medium">
+                    </TableCell>
+                    <TableCell className="px-3 py-2.5 font-medium">
                       {application.jobTitle}
-                    </td>
-                    <td className="px-3 py-2.5">
+                    </TableCell>
+                    <TableCell className="px-3 py-2.5">
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                         <UsersThree size={16} className="text-orange-600" />
                         {application.department || "—"}
                       </span>
-                    </td>
-                    <td
+                    </TableCell>
+                    <TableCell
                       className="max-w-[190px] truncate px-3 py-2.5"
                       title={qualifications(applicant)}
                     >
                       {qualifications(applicant)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-2.5">
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap px-3 py-2.5">
                       {appDate(application.submittedAt)}
-                    </td>
-                    <td className="px-3 py-2.5">
+                    </TableCell>
+                    <TableCell className="px-3 py-2.5">
                       <span
                         className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold ${statusTone(application.status)}`}
                       >
                         {statusLabel(application.status)}
                       </span>
-                    </td>
-                    <td className="px-3 py-2.5">
+                    </TableCell>
+                    <TableCell className="px-3 py-2.5">
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                         <FileText size={16} className="text-slate-600" />
                         {docs.length} {docs.length === 1 ? "File" : "Files"}
                       </span>
-                    </td>
-                    <td className="px-3 py-2.5">
+                    </TableCell>
+                    <TableCell className="px-3 py-2.5">
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
@@ -512,12 +514,12 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
                           <DotsThree size={19} weight="bold" />
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         {loading && (
           <p role="status" className="p-5 text-sm text-slate-500">
@@ -537,9 +539,9 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
           applications
         </span>
         <div className="flex flex-wrap items-center gap-2">
-          <label htmlFor="application-page-size" className="text-xs">
+          <FieldLabel htmlFor="application-page-size" className="text-xs">
             Rows per page:
-          </label>
+          </FieldLabel>
           <select
             id="application-page-size"
             value={pageSize}

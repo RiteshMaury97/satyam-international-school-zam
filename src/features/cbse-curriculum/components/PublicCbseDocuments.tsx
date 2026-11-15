@@ -1,3 +1,4 @@
+import { FieldLabel } from "@/components/shared/form/Field";
 import Link from "next/link";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 import { getPublicCbseCurriculum } from "@/features/cbse-curriculum/server";
@@ -119,12 +120,12 @@ export async function PublicCbseDocuments({
       <div className="mx-auto max-w-7xl space-y-6 px-5 py-6 sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <form method="get" className="flex flex-wrap items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
-            <label
+            <FieldLabel
               htmlFor="session"
               className="text-sm font-semibold text-[#142456]"
             >
               Academic session
-            </label>
+            </FieldLabel>
             <select
               id="session"
               name="session"
@@ -137,7 +138,7 @@ export async function PublicCbseDocuments({
                 </option>
               ))}
             </select>
-            {kind === "syllabus" && <><label htmlFor="class" className="text-sm font-semibold text-[#142456]">Class</label><select id="class" name="class" defaultValue={selectedClassId} className="rounded-xl border border-slate-200 bg-white px-4 py-3">{classes.map((item) => <option key={item.id} value={item.id}>{String(item.name)}{item.section ? ` - ${String(item.section)}` : ""}</option>)}</select><label htmlFor="section" className="text-sm font-semibold text-[#142456]">Section</label><select id="section" name="section" defaultValue={selectedSection} className="rounded-xl border border-slate-200 bg-white px-4 py-3"><option value="all">All Sections</option>{sections.map((item) => <option key={item} value={item}>{item}</option>)}</select></>}
+            {kind === "syllabus" && <><FieldLabel htmlFor="class" className="text-sm font-semibold text-[#142456]">Class</FieldLabel><select id="class" name="class" defaultValue={selectedClassId} className="rounded-xl border border-slate-200 bg-white px-4 py-3">{classes.map((item) => <option key={item.id} value={item.id}>{String(item.name)}{item.section ? ` - ${String(item.section)}` : ""}</option>)}</select><FieldLabel htmlFor="section" className="text-sm font-semibold text-[#142456]">Section</FieldLabel><select id="section" name="section" defaultValue={selectedSection} className="rounded-xl border border-slate-200 bg-white px-4 py-3"><option value="all">All Sections</option>{sections.map((item) => <option key={item} value={item}>{item}</option>)}</select></>}
             <button className="rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white hover:bg-orange-700">
               Show
             </button>

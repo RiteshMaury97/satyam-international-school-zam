@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { Button } from "@/components/shared/ui/Button";
 
 import { useEffect, useState } from "react";
@@ -146,12 +148,12 @@ export function ActiveAdminSessions() {
         </p>
       ) : sessions.length ? (
         <div className="mt-4 overflow-x-auto rounded-xl border border-orange-100">
-          <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <thead className="bg-orange-50 text-xs font-bold text-[#142456]"><tr><th className="px-3 py-3">Device / Browser</th><th className="px-3 py-3">Location</th><th className="px-3 py-3">IP Address</th><th className="px-3 py-3">Last Active</th><th className="px-3 py-3">Status</th><th className="px-3 py-3">Action</th></tr></thead>
-            <tbody className="divide-y divide-slate-100">
-              {sessions.map((session) => <tr key={session.id}><td className="px-3 py-3 font-semibold text-[#142456]">{session.device}</td><td className="px-3 py-3 text-slate-600">Not available</td><td className="px-3 py-3 font-mono text-xs text-slate-700">{session.ip}</td><td className="px-3 py-3 text-slate-700">{dateLabel(session.lastActiveAt)}</td><td className="px-3 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${session.current ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}>{session.current ? "Current session" : "Active"}</span></td><td className="px-3 py-3">{!session.current && <Button variant="custom" type="button" onClick={() => void revokeOne(session.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</Button>}{session.current && <span className="text-slate-400">—</span>}</td></tr>)}
-            </tbody>
-          </table>
+          <Table className="w-full min-w-[900px] border-collapse text-left text-sm">
+            <TableHeader className="bg-orange-50 text-xs font-bold text-[#142456]"><TableRow><TableHead className="px-3 py-3">Device / Browser</TableHead><TableHead className="px-3 py-3">Location</TableHead><TableHead className="px-3 py-3">IP Address</TableHead><TableHead className="px-3 py-3">Last Active</TableHead><TableHead className="px-3 py-3">Status</TableHead><TableHead className="px-3 py-3">Action</TableHead></TableRow></TableHeader>
+            <TableBody className="divide-y divide-slate-100">
+              {sessions.map((session) => <TableRow key={session.id}><TableCell className="px-3 py-3 font-semibold text-[#142456]">{session.device}</TableCell><TableCell className="px-3 py-3 text-slate-600">Not available</TableCell><TableCell className="px-3 py-3 font-mono text-xs text-slate-700">{session.ip}</TableCell><TableCell className="px-3 py-3 text-slate-700">{dateLabel(session.lastActiveAt)}</TableCell><TableCell className="px-3 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${session.current ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}>{session.current ? "Current session" : "Active"}</span></TableCell><TableCell className="px-3 py-3">{!session.current && <Button variant="custom" type="button" onClick={() => void revokeOne(session.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</Button>}{session.current && <span className="text-slate-400">—</span>}</TableCell></TableRow>)}
+            </TableBody>
+          </Table>
         </div>
       ) : (
         <p className="mb-0 mt-4 text-sm text-slate-500">
@@ -219,7 +221,7 @@ export function ChangeAdminPassword({ email }: { email: string }) {
         Confirm your current password before saving a new one for {email}.
       </p>
       <form noValidate onSubmit={submit} className="grid gap-x-5 gap-y-4 lg:grid-cols-3">
-        <label className="text-sm font-semibold">
+        <FieldLabel className="text-sm font-semibold">
           Current password
           <span className="relative block"><input
             id="currentPassword"
@@ -230,12 +232,12 @@ export function ChangeAdminPassword({ email }: { email: string }) {
             className={`${inputClassName} pr-11`}
             required
           /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
-        </label>
-        <label className="text-sm font-semibold">
+        </FieldLabel>
+        <FieldLabel className="text-sm font-semibold">
           Confirm new password
           <span className="relative block"><input id="confirmPassword" type={showPasswords ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={`${inputClassName} pr-11`} required /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
-        </label>
-        <label className="text-sm font-semibold">
+        </FieldLabel>
+        <FieldLabel className="text-sm font-semibold">
           New password
           <span className="relative block"><input
             id="newPassword"
@@ -246,7 +248,7 @@ export function ChangeAdminPassword({ email }: { email: string }) {
             className={`${inputClassName} pr-11`}
             required
           /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
-        </label>
+        </FieldLabel>
         <div className="lg:col-span-2">
           <div
             className="flex gap-1"

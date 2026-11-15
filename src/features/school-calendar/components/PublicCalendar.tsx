@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { Button } from "@/components/shared/ui/Button";
@@ -371,7 +373,7 @@ export function PublicCalendar({
                   Next
                 </Button>
               </div>
-              <label className="flex items-center gap-2 text-sm text-slate-600">
+              <FieldLabel className="flex items-center gap-2 text-sm text-slate-600">
                 Month{" "}
                 <input
                   aria-label="Choose calendar month"
@@ -380,7 +382,7 @@ export function PublicCalendar({
                   onChange={(event) => setViewMonth(event.target.value)}
                   className="rounded-lg border border-slate-300 px-2 py-1.5"
                 />
-              </label>
+              </FieldLabel>
             </div>
             <CalendarGrid
               year={year}
@@ -409,51 +411,51 @@ export function PublicCalendar({
                   {monthName(monthKey)}
                 </h3>
                 <div className="overflow-x-auto rounded-xl border border-slate-200">
-                  <table className="w-full min-w-[720px] text-left text-sm">
-                    <thead className="bg-slate-50 text-xs uppercase text-slate-600">
-                      <tr>
-                        <th className="p-3">Date</th>
-                        <th className="p-3">Event</th>
-                        <th className="p-3">Type</th>
-                        <th className="p-3">Session</th>
-                        <th className="p-3">Details</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full min-w-[720px] text-left text-sm">
+                    <TableHeader className="bg-slate-50 text-xs uppercase text-slate-600">
+                      <TableRow>
+                        <TableHead className="p-3">Date</TableHead>
+                        <TableHead className="p-3">Event</TableHead>
+                        <TableHead className="p-3">Type</TableHead>
+                        <TableHead className="p-3">Session</TableHead>
+                        <TableHead className="p-3">Details</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {items.map((event) => (
-                        <tr key={event.id} className="border-t">
-                          <td className="p-3 align-top">
+                        <TableRow key={event.id} className="border-t">
+                          <TableCell className="p-3 align-top">
                             {displayDate(event.startDate)}
                             {event.endDate !== event.startDate && (
                               <span className="block text-xs text-slate-500">
                                 through {displayDate(event.endDate)}
                               </span>
                             )}
-                          </td>
-                          <td className="p-3 align-top font-semibold">
+                          </TableCell>
+                          <TableCell className="p-3 align-top font-semibold">
                             {event.title}
-                          </td>
-                          <td className="p-3 align-top">
+                          </TableCell>
+                          <TableCell className="p-3 align-top">
                             <EventBadge type={event.type} />
-                          </td>
-                          <td className="p-3 align-top">
+                          </TableCell>
+                          <TableCell className="p-3 align-top">
                             {event.sessionName || "—"}
                             {event.legacySessionText && (
                               <span className="block text-xs text-slate-500">
                                 {event.legacySessionText}
                               </span>
                             )}
-                          </td>
-                          <td className="p-3 align-top text-slate-600">
+                          </TableCell>
+                          <TableCell className="p-3 align-top text-slate-600">
                             {event.description ||
                               (event.isAllDay
                                 ? "All day"
                                 : `${event.startTime}–${event.endTime}`)}
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </section>
             ))}
@@ -482,36 +484,36 @@ export function PublicCalendar({
         </div>
         {holidays.length ? (
           <div className="overflow-x-auto rounded-xl border border-orange-100 bg-white">
-            <table className="w-full min-w-[540px] text-left text-sm">
-              <thead className="bg-orange-50 text-xs uppercase text-[#142b50]">
-                <tr>
-                  <th className="p-3">Date</th>
-                  <th className="p-3">Day</th>
-                  <th className="p-3">Holiday</th>
-                  <th className="p-3">Duration</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table className="w-full min-w-[540px] text-left text-sm">
+              <TableHeader className="bg-orange-50 text-xs uppercase text-[#142b50]">
+                <TableRow>
+                  <TableHead className="p-3">Date</TableHead>
+                  <TableHead className="p-3">Day</TableHead>
+                  <TableHead className="p-3">Holiday</TableHead>
+                  <TableHead className="p-3">Duration</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {holidays.map((event) => (
-                  <tr key={event.id} className="border-t">
-                    <td className="p-3">
+                  <TableRow key={event.id} className="border-t">
+                    <TableCell className="p-3">
                       {displayDate(event.startDate)}
                       {event.startDate !== event.endDate && (
                         <span className="block text-xs text-slate-500">
                           to {displayDate(event.endDate)}
                         </span>
                       )}
-                    </td>
-                    <td className="p-3">{dayName(event.startDate)}</td>
-                    <td className="p-3 font-semibold">{event.title}</td>
-                    <td className="p-3">
+                    </TableCell>
+                    <TableCell className="p-3">{dayName(event.startDate)}</TableCell>
+                    <TableCell className="p-3 font-semibold">{event.title}</TableCell>
+                    <TableCell className="p-3">
                       {durationDays(event)}{" "}
                       {durationDays(event) === 1 ? "day" : "days"}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : (
           <EmptyState

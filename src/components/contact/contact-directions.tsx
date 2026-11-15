@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useState, type FormEvent } from "react";
 
 const destination =
@@ -127,9 +128,9 @@ export function ContactDirections() {
         onSubmit={submitOrigin}
         className="mt-5 flex flex-col gap-2 sm:flex-row"
       >
-        <label className="sr-only" htmlFor="route-origin">
+        <FieldLabel className="sr-only" htmlFor="route-origin">
           Starting location
-        </label>
+        </FieldLabel>
         <input
           id="route-origin"
           value={origin}

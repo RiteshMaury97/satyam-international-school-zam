@@ -1,4 +1,5 @@
 "use client";
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import type { ModelPaperFile } from "@/features/cbse-model-papers/schema";
 
@@ -69,7 +70,7 @@ export function FileOrLinkInput({
         {required ? " *" : " (optional)"}
       </legend>
       <div className="flex gap-4 text-sm">
-        <label className="flex items-center gap-2">
+        <FieldLabel className="flex items-center gap-2">
           <input
             type="radio"
             checked={value?.sourceType !== "link"}
@@ -79,8 +80,8 @@ export function FileOrLinkInput({
             }}
           />
           Upload PDF
-        </label>
-        <label className="flex items-center gap-2">
+        </FieldLabel>
+        <FieldLabel className="flex items-center gap-2">
           <input
             type="radio"
             checked={value?.sourceType === "link"}
@@ -90,7 +91,7 @@ export function FileOrLinkInput({
             }}
           />
           Document Link
-        </label>
+        </FieldLabel>
       </div>
       {value?.sourceType === "link" ? (
         <div className="flex flex-wrap gap-2">

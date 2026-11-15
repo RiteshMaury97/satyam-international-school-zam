@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Button } from "@/components/shared/ui/Button";
 
 import Link from "next/link";
@@ -309,16 +311,16 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
             <FilterSelect label="Academic session" value={session} onChange={(value) => { setSession(value); setPage(1); }} options={choices.sessions} allLabel="All Academic Sessions" icon={<CalendarBlank size={16} />} />
             <FilterSelect label="Target audience" value={audience} onChange={(value) => { setAudience(value); setPage(1); }} options={choices.audiences} allLabel="All Target Audiences" icon={<UsersThree size={16} />} />
             <FilterSelect label="Language" value={language} onChange={(value) => { setLanguage(value); setPage(1); }} options={choices.languages} allLabel="All Languages" icon={<Translate size={16} />} />
-            <label className="text-xs font-semibold text-slate-600">Published From<input type="date" value={fromDate} onChange={(event) => { setFromDate(event.target.value); setPage(1); }} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
-            <label className="text-xs font-semibold text-slate-600">Published To<input type="date" value={toDate} onChange={(event) => { setToDate(event.target.value); setPage(1); }} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" /></label>
+            <FieldLabel className="text-xs font-semibold text-slate-600">Published From<DatePicker type="date" value={fromDate} onChange={(event) => { setFromDate(event.target.value); setPage(1); }} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"  /></FieldLabel>
+            <FieldLabel className="text-xs font-semibold text-slate-600">Published To<DatePicker type="date" value={toDate} onChange={(event) => { setToDate(event.target.value); setPage(1); }} className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"  /></FieldLabel>
           </FilterBar>
         </div>
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
           <span className="font-semibold text-slate-700">{filtered.length} notices found in loaded results</span>
-          <label className="flex items-center gap-2 font-semibold text-slate-700"><ArrowsDownUp size={17} className="text-orange-600" /> Sort by:
+          <FieldLabel className="flex items-center gap-2 font-semibold text-slate-700"><ArrowsDownUp size={17} className="text-orange-600" /> Sort by:
               <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#111b46]"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="title">Title A-Z</option></select>
-          </label>
+          </FieldLabel>
         </div>
 
         {pageNotices.length ? (

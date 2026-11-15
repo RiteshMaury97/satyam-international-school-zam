@@ -1,5 +1,7 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useState } from "react";
@@ -140,7 +142,7 @@ export function ParentComplaintForm() {
       </header>
 
       <div className="grid gap-x-5 gap-y-3 sm:grid-cols-2">
-        <label className="block text-sm font-semibold text-[#101f50]">
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Parent&apos;s Name *
           <input
             id="parentName"
@@ -153,8 +155,8 @@ export function ParentComplaintForm() {
             placeholder="Enter parent or guardian name"
           />
           <FieldError id="parentName-error" message={errors.parentName?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Mobile Number *
           <input
             id="phone"
@@ -169,8 +171,8 @@ export function ParentComplaintForm() {
             placeholder="Enter 10-digit mobile number"
           />
           <FieldError id="phone-error" message={errors.phone?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Student&apos;s Name *
           <input
             id="studentName"
@@ -182,8 +184,8 @@ export function ParentComplaintForm() {
             placeholder="Enter student's name"
           />
           <FieldError id="studentName-error" message={errors.studentName?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Class / Section *
           <input
             id="classSection"
@@ -195,8 +197,8 @@ export function ParentComplaintForm() {
             placeholder="e.g. Class 8 - A"
           />
           <FieldError id="classSection-error" message={errors.classSection?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Complaint Category *
           <select
             id="category"
@@ -219,20 +221,20 @@ export function ParentComplaintForm() {
             <option>Other</option>
           </select>
           <FieldError id="category-error" message={errors.category?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50]">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Date of Incident (if any)
-          <input
+          <DatePicker
             id="incidentDate"
             {...register("incidentDate")}
             type="date"
             aria-invalid={Boolean(errors.incidentDate)}
             aria-describedby={errors.incidentDate ? "incidentDate-error" : undefined}
             className={fieldClass}
-          />
+           />
           <FieldError id="incidentDate-error" message={errors.incidentDate?.message} />
-        </label>
-        <label className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
           Your Complaint / Concern *
           <textarea
             id="message"
@@ -249,7 +251,7 @@ export function ParentComplaintForm() {
             {messageLength} / 1000
           </span>
           <FieldError id="message-error" message={errors.message?.message} />
-        </label>
+        </FieldLabel>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 sm:items-center">

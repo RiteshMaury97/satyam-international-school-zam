@@ -1,4 +1,5 @@
 ﻿"use client";
+import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import type { CareerApplication, CareerStatus } from "@/features/careers/types";
 import { DetailRecords, EvaluationForm, InterviewForm } from "./ApplicantRecruitmentTools";
@@ -141,7 +142,7 @@ export function ApplicantProfile({
             records={detail?.emailLogs}
           />
         </section>
-        {canManage && <label className="block text-sm font-semibold">
+        {canManage && <FieldLabel className="block text-sm font-semibold">
           Private recruitment notes
           <textarea
             defaultValue={application.notes || ""}
@@ -149,7 +150,7 @@ export function ApplicantProfile({
             rows={3}
             className="mt-2 w-full rounded-lg border p-3"
           />
-        </label>}
+        </FieldLabel>}
         {canManage && <button
           onClick={() => {
             const node = document.getElementById(

@@ -1,5 +1,6 @@
 "use client";
 
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { useState, type FormEvent } from "react";
 import type { CareerApplication } from "@/features/careers/types";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
@@ -57,7 +58,7 @@ export function InterviewForm({ application, onSave }: { application: CareerAppl
   return <form noValidate className="grid gap-3 rounded-xl bg-orange-50 p-4 sm:grid-cols-2" onSubmit={submit}>
     <h3 className="font-bold sm:col-span-2">Schedule interview / demo class</h3>
     <FormErrorSummary errors={Object.entries(errors).map(([id, error]) => ({ id, label: id, message: error }))} />
-    <FormField label="Date" htmlFor="date" required error={errors.date}><input id="date" name="date" type="date" className={inputClassName} /></FormField>
+    <FormField label="Date" htmlFor="date" required error={errors.date}><DatePicker id="date" name="date" type="date" className={inputClassName}  /></FormField>
     <FormField label="Time" htmlFor="time" required error={errors.time}><input id="time" name="time" type="time" className={inputClassName} /></FormField>
     <FormField label="Mode" htmlFor="mode" required error={errors.mode}><select id="mode" name="mode" className={inputClassName}><option value="offline">In person</option><option value="online">Online</option></select></FormField>
     <FormField label="Type" htmlFor="type" required error={errors.type}><select id="type" name="type" className={inputClassName}><option value="interview">Interview</option><option value="demo">Demo class</option></select></FormField>

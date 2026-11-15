@@ -1,5 +1,8 @@
 "use client";
 
+import { FieldLabel } from "@/components/shared/form/Field";
+import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
+import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import { BookOpen, CheckCircle, UsersThree, UserMinus } from "@phosphor-icons/react/dist/ssr";
@@ -405,26 +408,26 @@ export function AcademicsManager({
                 {loading ? (
                   <Skeleton className="h-24 w-full" />
                 ) : orderedTeachers.length ? (
-                  <table className="w-full min-w-[760px] text-left text-sm">
-                    <thead>
-                      <tr className="border-b text-xs uppercase text-slate-500">
-                        <th className="p-3">Teacher</th>
-                        <th className="p-3">Subjects</th>
-                        <th className="p-3">Status</th>
-                        <th className="p-3">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                  <Table className="w-full min-w-[760px] text-left text-sm">
+                    <TableHeader>
+                      <TableRow className="border-b text-xs uppercase text-slate-500">
+                        <TableHead className="p-3">Teacher</TableHead>
+                        <TableHead className="p-3">Subjects</TableHead>
+                        <TableHead className="p-3">Status</TableHead>
+                        <TableHead className="p-3">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
                       {orderedTeachers.map((teacher) => (
-                        <tr key={teacher.id} className="border-b last:border-0">
-                          <td className="p-3">
+                        <TableRow key={teacher.id} className="border-b last:border-0">
+                          <TableCell className="p-3">
                             <strong>{teacher.name}</strong>
                             <span className="block text-xs text-slate-500">
                               {teacher.designation} ·{" "}
                               {teacher.email || teacher.phone}
                             </span>
-                          </td>
-                          <td className="p-3">
+                          </TableCell>
+                          <TableCell className="p-3">
                             {(teacher.subjectIds || [])
                               .map(
                                 (id) =>
@@ -432,11 +435,11 @@ export function AcademicsManager({
                                     ?.name || "Unknown subject",
                               )
                               .join(", ") || "—"}
-                          </td>
-                          <td className="p-3">
+                          </TableCell>
+                          <TableCell className="p-3">
                             {teacher.isActive ? "Active" : "Inactive"}
-                          </td>
-                          <td className="p-3">
+                          </TableCell>
+                          <TableCell className="p-3">
                             <div className="flex gap-2">
                               {canEditTeacher && <Button
                                 size="sm"
@@ -471,11 +474,11 @@ export function AcademicsManager({
                                 Delete
                               </Button>}
                             </div>
-                          </td>
-                        </tr>
+                          </TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 ) : (
                   <EmptyState
                     title="No teachers yet"
@@ -515,32 +518,32 @@ export function AcademicsManager({
               {importRows.length > 0 && (
                 <>
                   <div className="mt-4 max-h-72 overflow-auto rounded-lg border">
-                    <table className="w-full min-w-[650px] text-left text-xs">
-                      <thead>
-                        <tr className="bg-slate-50">
-                          <th className="p-2">Row</th>
-                          <th className="p-2">Name</th>
-                          <th className="p-2">Email</th>
-                          <th className="p-2">Subjects</th>
-                          <th className="p-2">Validation</th>
-                        </tr>
-                      </thead>
-                      <tbody>
+                    <Table className="w-full min-w-[650px] text-left text-xs">
+                      <TableHeader>
+                        <TableRow className="bg-slate-50">
+                          <TableHead className="p-2">Row</TableHead>
+                          <TableHead className="p-2">Name</TableHead>
+                          <TableHead className="p-2">Email</TableHead>
+                          <TableHead className="p-2">Subjects</TableHead>
+                          <TableHead className="p-2">Validation</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
                         {importRows.map((row) => (
-                          <tr key={row.row} className="border-t">
-                            <td className="p-2">{row.row}</td>
-                            <td className="p-2">{row.values.name}</td>
-                            <td className="p-2">{row.values.email}</td>
-                            <td className="p-2">{row.values.subjects}</td>
-                            <td
+                          <TableRow key={row.row} className="border-t">
+                            <TableCell className="p-2">{row.row}</TableCell>
+                            <TableCell className="p-2">{row.values.name}</TableCell>
+                            <TableCell className="p-2">{row.values.email}</TableCell>
+                            <TableCell className="p-2">{row.values.subjects}</TableCell>
+                            <TableCell
                               className={`p-2 ${row.errors.length ? "text-red-700" : "text-green-700"}`}
                             >
                               {row.errors.join(" ") || "Ready"}
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         ))}
-                      </tbody>
-                    </table>
+                      </TableBody>
+                    </Table>
                   </div>
                   <Button
                     type="button"
@@ -567,7 +570,7 @@ export function AcademicsManager({
                 Teacher details are referenced by ID in timetables.
               </p>
             </div>
-            <label className="block text-sm font-semibold">
+            <FieldLabel className="block text-sm font-semibold">
               Name *
               <input
                 required
@@ -578,8 +581,8 @@ export function AcademicsManager({
                   setDraft({ ...draft, name: event.target.value })
                 }
               />
-            </label>
-            <label className="block text-sm font-semibold">
+            </FieldLabel>
+            <FieldLabel className="block text-sm font-semibold">
               Designation
               <input
                 className={inputClass}
@@ -588,9 +591,9 @@ export function AcademicsManager({
                   setDraft({ ...draft, designation: event.target.value })
                 }
               />
-            </label>
+            </FieldLabel>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm font-semibold">
+              <FieldLabel className="block text-sm font-semibold">
                 Email
                 <input
                   type="email"
@@ -600,8 +603,8 @@ export function AcademicsManager({
                     setDraft({ ...draft, email: event.target.value })
                   }
                 />
-              </label>
-              <label className="block text-sm font-semibold">
+              </FieldLabel>
+              <FieldLabel className="block text-sm font-semibold">
                 Phone
                 <input
                   className={inputClass}
@@ -610,9 +613,9 @@ export function AcademicsManager({
                     setDraft({ ...draft, phone: event.target.value })
                   }
                 />
-              </label>
+              </FieldLabel>
             </div>
-            <label className="block text-sm font-semibold">
+            <FieldLabel className="block text-sm font-semibold">
               Subjects taught
               <select
                 multiple
@@ -633,9 +636,9 @@ export function AcademicsManager({
                   </option>
                 ))}
               </select>
-            </label>
+            </FieldLabel>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-sm font-semibold">
+              <FieldLabel className="block text-sm font-semibold">
                 Qualification
                 <input
                   className={inputClass}
@@ -644,8 +647,8 @@ export function AcademicsManager({
                     setDraft({ ...draft, qualification: event.target.value })
                   }
                 />
-              </label>
-              <label className="block text-sm font-semibold">
+              </FieldLabel>
+              <FieldLabel className="block text-sm font-semibold">
                 Experience
                 <input
                   className={inputClass}
@@ -655,20 +658,20 @@ export function AcademicsManager({
                   }
                   placeholder="e.g. 5 years"
                 />
-              </label>
+              </FieldLabel>
             </div>
-            <label className="block text-sm font-semibold">
+            <FieldLabel className="block text-sm font-semibold">
               Joining date
-              <input
+              <DatePicker
                 type="date"
                 className={inputClass}
                 value={draft.joiningDate}
                 onChange={(event) =>
                   setDraft({ ...draft, joiningDate: event.target.value })
                 }
-              />
-            </label>
-            <label className="block text-sm font-semibold">
+               />
+            </FieldLabel>
+            <FieldLabel className="block text-sm font-semibold">
               Biography
               <textarea
                 rows={3}
@@ -678,7 +681,7 @@ export function AcademicsManager({
                   setDraft({ ...draft, bio: event.target.value })
                 }
               />
-            </label>
+            </FieldLabel>
             <div>
               <span className="text-sm font-semibold">Teacher photo</span>
               <FileUpload
@@ -700,7 +703,7 @@ export function AcademicsManager({
                 </p>
               )}
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <FieldLabel className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={draft.isActive}
@@ -709,7 +712,7 @@ export function AcademicsManager({
                 }
               />
               Active on public teacher directory
-            </label>
+            </FieldLabel>
             <div className="flex gap-2">
               <Button loading={saving} type="submit">
                 {editingTeacher ? "Save teacher" : "Add teacher"}
@@ -799,22 +802,22 @@ function ReferenceManager({
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="text-lg font-bold">{title}</h2>
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b text-xs uppercase text-slate-500">
-                <th className="p-3">Name</th>
-                <th className="p-3">Section / order</th>
-                <th className="p-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table className="w-full text-left text-sm">
+            <TableHeader>
+              <TableRow className="border-b text-xs uppercase text-slate-500">
+                <TableHead className="p-3">Name</TableHead>
+                <TableHead className="p-3">Section / order</TableHead>
+                <TableHead className="p-3">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((row) => (
-                <tr key={row.id} className="border-b last:border-0">
-                  <td className="p-3">{row.name}</td>
-                  <td className="p-3">
+                <TableRow key={row.id} className="border-b last:border-0">
+                  <TableCell className="p-3">{row.name}</TableCell>
+                  <TableCell className="p-3">
                     {`${row.section || "—"} / ${row.order}`}
-                  </td>
-                  <td className="p-3">
+                  </TableCell>
+                  <TableCell className="p-3">
                     <div className="flex gap-2">
                       {canEdit && <Button
                         size="sm"
@@ -840,11 +843,11 @@ function ReferenceManager({
                         Delete
                       </Button>}
                     </div>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
           {!rows.length && (
             <EmptyState
               title={`No ${title.toLowerCase()} yet`}
@@ -862,7 +865,7 @@ function ReferenceManager({
             ? `Edit ${title.slice(0, -1).toLowerCase()}`
             : `Add ${title.slice(0, -1).toLowerCase()}`}
         </h2>
-        <label className="block text-sm font-semibold">
+        <FieldLabel className="block text-sm font-semibold">
           Name *
           <input
             required
@@ -872,8 +875,8 @@ function ReferenceManager({
               setDraft({ ...values, name: event.target.value } as never)
             }
           />
-        </label>
-        <label className="block text-sm font-semibold">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold">
           Section
           <input
             className={inputClass}
@@ -882,8 +885,8 @@ function ReferenceManager({
               setDraft({ ...values, section: event.target.value } as never)
             }
           />
-        </label>
-        <label className="block text-sm font-semibold">
+        </FieldLabel>
+        <FieldLabel className="block text-sm font-semibold">
           Display order
           <input
             type="number"
@@ -897,7 +900,7 @@ function ReferenceManager({
               } as never)
             }
           />
-        </label>
+        </FieldLabel>
         <div className="flex gap-2">
           {(editingId ? canEdit : canCreate) && <Button type="submit" loading={saving}>
             {editingId ? "Save" : "Add"}
