@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import type { ReactNode } from "react";
 import { controlClassName } from "../FormField";
@@ -40,7 +41,7 @@ export function FilterSelect({
             {icon}
           </span>
         )}
-        <select
+        <Select
           aria-label={label}
           value={value}
           onChange={(event) => onChange(event.target.value)}
@@ -56,7 +57,7 @@ export function FilterSelect({
               </option>
             );
           })}
-        </select>
+        </Select>
       </span>
     </FieldLabel>
   );

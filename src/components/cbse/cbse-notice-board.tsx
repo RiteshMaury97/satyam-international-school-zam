@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Button } from "@/components/shared/ui/Button";
@@ -319,7 +320,7 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 text-sm">
           <span className="font-semibold text-slate-700">{filtered.length} notices found in loaded results</span>
           <FieldLabel className="flex items-center gap-2 font-semibold text-slate-700"><ArrowsDownUp size={17} className="text-orange-600" /> Sort by:
-              <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#111b46]"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="title">Title A-Z</option></select>
+              <Select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1); }} className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-[#111b46]"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="title">Title A-Z</option></Select>
           </FieldLabel>
         </div>
 

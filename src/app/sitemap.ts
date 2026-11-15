@@ -66,7 +66,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...careerRoutes,
       ...modelPaperRoutes,
     ]),
-  ];
+  ].filter((route) => route !== "/careers/apply");
   return uniqueRoutes.map((route) => ({
     url: `${siteUrl}${route}`,
     changeFrequency: route === "/" ? ("weekly" as const) : ("monthly" as const),

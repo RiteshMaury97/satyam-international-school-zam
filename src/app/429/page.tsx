@@ -1,4 +1,10 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Please wait | Satyam International School",
+  robots: { index: false, follow: false },
+};
 
 export default function TooManyRequestsPage() {
   return (

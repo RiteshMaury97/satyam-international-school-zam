@@ -2,12 +2,9 @@ import type { Metadata } from "next";
 import { FileLock2, Laptop, LockKeyhole, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { PrivacyDataRequestForm } from "@/components/privacy-data-request-form";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Privacy Data Request | Satyam International School",
-  description:
-    "Request access, correction or deletion of personal information submitted through the school website.",
-};
+export const metadata: Metadata = pageMetadata("Privacy Data Request", "Request access, correction or deletion of personal information submitted through the school website.", "/privacy-request");
 
 export default function PrivacyRequestPage() {
   return (

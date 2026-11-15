@@ -15,6 +15,7 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { notFound } from "next/navigation";
 import { getSchoolPartner, schoolPartners } from "@/lib/school-partners";
+import { pageMetadata } from "@/lib/seo";
 
 const detailPartners = schoolPartners.filter(
   (partner) => partner.slug !== "satyam-international-school",
@@ -32,14 +33,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const partner = getSchoolPartner(slug);
   if (!partner || partner.slug === "satyam-international-school") {
-    return { title: "Partner not found | Satyam International School" };
+    return { title: "Partner not found | Satyam International School", robots: { index: false, follow: false } };
   }
 
-  return {
-    title: `${partner.fullName} | Satyam International School`,
-    description: partner.description,
-    alternates: { canonical: `/partners/${partner.slug}` },
-  };
+  return pageMetadata(
+    partner.fullName,
+    partner.description,
+    `/partners/${partner.slug}`,
+  );
 }
 
 export default async function PartnerPage({

@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Button } from "@/components/shared/ui/Button";
@@ -878,7 +880,7 @@ export function RoleManagementPanel({
                       customize them below.
                     </p>
                   </div>
-                  <select
+                  <Select
                     value=""
                     onChange={(event) =>
                       copyRolePermissions(event.target.value)
@@ -897,7 +899,7 @@ export function RoleManagementPanel({
                           {role.name}
                         </option>
                       ))}
-                  </select>
+                  </Select>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {roles
@@ -920,14 +922,12 @@ export function RoleManagementPanel({
                 </div>
               </section>
               <FieldLabel className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={restrictAssignedCreated}
                   onChange={(event) =>
                     setRestrictAssignedCreated(event.target.checked)
                   }
-                  className="mt-1"
-                />
+                  className="mt-1" />
                 <span>
                   <span className="font-semibold">
                     Restrict class B work to assigned or created records
@@ -961,8 +961,7 @@ export function RoleManagementPanel({
                   />
                 </FieldLabel>
                 <FieldLabel className="inline-flex items-center gap-2 px-2 py-2 text-xs font-semibold">
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={ADMIN_PERMISSION_CATALOG.every((item) =>
                       permissions.includes(item.id),
                     )}
@@ -971,8 +970,7 @@ export function RoleManagementPanel({
                         ADMIN_PERMISSION_CATALOG.map((item) => item.id),
                       )
                     }
-                    className="accent-orange-600"
-                  />
+                    className="accent-orange-600" />
                   Select All
                 </FieldLabel>
                 <Button
@@ -1066,15 +1064,13 @@ export function RoleManagementPanel({
                             selected / {ids.length}
                           </span>
                           <FieldLabel className="inline-flex items-center gap-2 text-xs font-semibold">
-                            <input
-                              type="checkbox"
+                            <Checkbox
                               checked={
                                 ids.length > 0 &&
                                 ids.every((id) => permissions.includes(id))
                               }
                               onChange={() => togglePermissionSet(ids)}
-                              className="accent-orange-600"
-                            />
+                              className="accent-orange-600" />
                             Select all
                           </FieldLabel>
                           <button
@@ -1099,12 +1095,10 @@ export function RoleManagementPanel({
                               key={item.id}
                               className="flex cursor-pointer items-start gap-2 rounded-lg bg-background-secondary p-2"
                             >
-                              <input
-                                type="checkbox"
+                              <Checkbox
                                 checked={permissions.includes(item.id)}
                                 onChange={() => togglePermission(item.id)}
-                                className="mt-1 accent-orange-600"
-                              />
+                                className="mt-1 accent-orange-600" />
                               <span>
                                 <span className="block text-xs font-semibold">
                                   {item.action}
@@ -1305,7 +1299,7 @@ export function RoleManagementPanel({
               </FormField>
               <FieldLabel className="block text-sm font-semibold">
                 Account type{" "}
-                <select
+                <Select
                   className={inputClassName}
                   value={newAccountType}
                   onChange={(event) => {
@@ -1316,12 +1310,12 @@ export function RoleManagementPanel({
                   <option value="admin">Admin</option>
                   <option value="teacher">Teacher</option>
                   <option value="staff">Staff</option>
-                </select>
+                </Select>
               </FieldLabel>
               {newAccountType === "teacher" && (
                 <FieldLabel className="block text-sm font-semibold">
                   Teacher profile <span className="text-red-600">*</span>
-                  <select
+                  <Select
                     className={inputClassName}
                     value={newTeacherId}
                     onChange={(event) => setNewTeacherId(event.target.value)}
@@ -1332,7 +1326,7 @@ export function RoleManagementPanel({
                         {teacher.name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </FieldLabel>
               )}
               {newAccountType === "staff" && (
@@ -1352,7 +1346,7 @@ export function RoleManagementPanel({
               )}
               <FieldLabel className="block text-sm font-semibold">
                 Designation (optional)
-                <select
+                <Select
                   className={inputClassName}
                   value={newDesignationId}
                   onChange={(event) => setNewDesignationId(event.target.value)}
@@ -1363,7 +1357,7 @@ export function RoleManagementPanel({
                       {item.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FieldLabel>
               <FormField
                 label="Employee ID (optional)"
@@ -1392,7 +1386,7 @@ export function RoleManagementPanel({
               </FormField>
               <FieldLabel className="block text-sm font-semibold">
                 Status{" "}
-                <select
+                <Select
                   className={inputClassName}
                   value={newStatus}
                   onChange={(event) =>
@@ -1401,16 +1395,14 @@ export function RoleManagementPanel({
                 >
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
-                </select>
+                </Select>
               </FieldLabel>
               <FieldLabel className="flex items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={requirePasswordChange}
                   onChange={(event) =>
                     setRequirePasswordChange(event.target.checked)
-                  }
-                />{" "}
+                  } />{" "}
                 Require password change on first login
               </FieldLabel>
               <fieldset className="space-y-2">
@@ -1426,8 +1418,7 @@ export function RoleManagementPanel({
                   )
                   .map((role) => (
                     <FieldLabel key={role.id} className="flex gap-2 text-sm">
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         checked={createUserRoleIds.includes(role.id)}
                         onChange={() =>
                           setCreateUserRoleIds((current) =>
@@ -1435,8 +1426,7 @@ export function RoleManagementPanel({
                               ? current.filter((id) => id !== role.id)
                               : [...current, role.id],
                           )
-                        }
-                      />
+                        } />
                       {role.name}
                     </FieldLabel>
                   ))}
@@ -1577,7 +1567,7 @@ export function RoleManagementPanel({
                 required
                 error={fieldErrors.roleIds}
               >
-                <select
+                <Select
                   id="newUserRoleId"
                   multiple
                   value={newUserRoleIds}
@@ -1598,7 +1588,7 @@ export function RoleManagementPanel({
                         {role.name}
                       </option>
                     ))}
-                </select>
+                </Select>
               </FormField>
               <Button
                 variant="custom"
@@ -1726,7 +1716,7 @@ export function RoleManagementPanel({
                     )}
                     {!user.superadmin && (
                       <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <select
+                        <Select
                           aria-label={`Role for ${user.email || user.uid}`}
                           multiple
                           value={pendingRoles[user.uid] ?? []}
@@ -1746,7 +1736,7 @@ export function RoleManagementPanel({
                               {role.name}
                             </option>
                           ))}
-                        </select>
+                        </Select>
                         <Button
                           variant="custom"
                           type="button"
@@ -1770,7 +1760,7 @@ export function RoleManagementPanel({
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <FieldLabel className="text-xs font-semibold">
                           Grant extra permissions
-                          <select
+                          <Select
                             multiple
                             className="mt-1 min-h-28 w-full rounded border p-2"
                             value={pendingExtras[user.uid] ?? []}
@@ -1789,11 +1779,11 @@ export function RoleManagementPanel({
                                 {item.label}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         </FieldLabel>
                         <FieldLabel className="text-xs font-semibold">
                           Deny permissions
-                          <select
+                          <Select
                             multiple
                             className="mt-1 min-h-28 w-full rounded border p-2"
                             value={pendingDenied[user.uid] ?? []}
@@ -1812,19 +1802,17 @@ export function RoleManagementPanel({
                                 {item.label}
                               </option>
                             ))}
-                          </select>
+                          </Select>
                         </FieldLabel>
                         <FieldLabel className="flex items-center gap-2 text-sm">
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={pendingActive[user.uid] ?? true}
                             onChange={(event) =>
                               setPendingActive((current) => ({
                                 ...current,
                                 [user.uid]: event.target.checked,
                               }))
-                            }
-                          />
+                            } />
                           Account active
                         </FieldLabel>
                       </div>

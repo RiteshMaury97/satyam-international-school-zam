@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Trophy } from "@phosphor-icons/react/dist/ssr";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "School Awards & Recognition | Satyam International School",
-  description:
-    "School awards, student recognition, and achievements at Satyam International School, Zamania.",
-  alternates: { canonical: "/school-info/school-awards" },
-};
+export const metadata: Metadata = pageMetadata("School Awards & Recognition", "School awards, student recognition, and achievements at Satyam International School, Zamania.", "/school-info/school-awards");
 
 export default function SchoolAwardsPage() {
   return (

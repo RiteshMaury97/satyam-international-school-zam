@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import { getPublicCalendarEvents } from "@/lib/school-calendar-data";
 import { listMasterData } from "@/lib/services/masterDataService";
 import { PublicCalendar } from "@/features/school-calendar/components/PublicCalendar";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Academic Calendar & Holidays | Satyam International School",
-  description:
-    "Academic events, school dates, and holidays at Satyam International School.",
-  alternates: { canonical: "/school-info/academic-calendar" },
-};
+export const metadata: Metadata = pageMetadata("Academic Calendar & Holidays", "Academic events, school dates, and holidays at Satyam International School.", "/school-info/academic-calendar");
 export const revalidate = 3600;
 
 export default async function AcademicCalendarPage() {

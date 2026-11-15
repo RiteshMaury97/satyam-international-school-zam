@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import Image from "next/image";
@@ -48,9 +49,9 @@ export function WeeklyTimetableView({
   return (
     <div className="space-y-6">
       <div className="grid gap-3 rounded-2xl border border-orange-100 bg-white p-4 shadow-sm md:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_auto]">
-        <FieldLabel className="text-xs font-bold text-[#142456]">Academic Session<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" defaultValue="2026 – 27"><option>2026 – 27</option></select></FieldLabel>
-        <FieldLabel className="text-xs font-bold text-[#142456]">View Class<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="all">All Classes</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.section ? ` - ${item.section}` : ""}</option>)}</select></FieldLabel>
-        <FieldLabel className="text-xs font-bold text-[#142456]">Section<select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedSection} onChange={(event) => setSelectedSection(event.target.value)}><option value="all">All Sections</option>{sections.map((item) => <option key={item} value={item}>{item}</option>)}</select></FieldLabel>
+        <FieldLabel className="text-xs font-bold text-[#142456]">Academic Session<Select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" defaultValue="2026 – 27"><option>2026 – 27</option></Select></FieldLabel>
+        <FieldLabel className="text-xs font-bold text-[#142456]">View Class<Select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedClass} onChange={(event) => setSelectedClass(event.target.value)}><option value="all">All Classes</option>{classes.map((item) => <option key={item.id} value={item.id}>{item.name}{item.section ? ` - ${item.section}` : ""}</option>)}</Select></FieldLabel>
+        <FieldLabel className="text-xs font-bold text-[#142456]">Section<Select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold" value={selectedSection} onChange={(event) => setSelectedSection(event.target.value)}><option value="all">All Sections</option>{sections.map((item) => <option key={item} value={item}>{item}</option>)}</Select></FieldLabel>
         <button type="button" onClick={() => { setSelectedClass("all"); setSelectedSection("all"); }} className="self-end rounded-xl border border-orange-500 px-5 py-3 text-sm font-extrabold text-orange-700 hover:bg-orange-50">⟲ Reset Filters</button>
       </div>
       <div className="flex items-center gap-4 rounded-2xl bg-orange-50 px-5 py-4"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-3xl text-orange-600" aria-hidden="true">▦</span><div><h2 className="text-xl font-extrabold text-[#142456]">Class-wise Timetables</h2><p className="mt-1 text-sm text-slate-600">Select any class below to view its weekly timetable, subject details and teacher allocation.</p></div></div>
@@ -205,7 +206,7 @@ export function ExamTimetableView({
         ))}
         <FieldLabel className="text-xs font-bold text-[#142456]">
           Class
-          <select
+          <Select
             className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold"
             value={classId}
             onChange={(event) => setClassId(event.target.value)}
@@ -217,13 +218,13 @@ export function ExamTimetableView({
                 {item.section ? ` - ${item.section}` : ""}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="text-xs font-bold text-[#142456]">
           Academic Session
-          <select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)}>
+          <Select className="mt-1 block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold" value={academicYear} onChange={(event) => setAcademicYear(event.target.value)}>
             <option value="all">All Sessions</option>{academicYears.map((year) => <option key={year} value={year}>{year}</option>)}
-          </select>
+          </Select>
         </FieldLabel>
       </div>
       {visible.length ? (
@@ -307,9 +308,9 @@ export function TeacherDirectoryView({
     <div className="mt-5">
       <div className="mb-6 grid gap-3 rounded-2xl border border-orange-100 bg-white p-3 shadow-sm md:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(155px,auto))_auto]">
         <FieldLabel className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-slate-500"><span className="text-xl text-orange-600" aria-hidden="true">⌕</span><span className="sr-only">Search teachers</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search teacher by name or subject..." className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500" /></FieldLabel>
-        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">▱</span><span className="sr-only">Filter by subject</span><select className="w-full bg-transparent outline-none" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}><option value="all">All Subjects</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</select></FieldLabel>
-        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by qualification</span><select className="w-full bg-transparent outline-none" value={qualificationFilter} onChange={(e) => setQualificationFilter(e.target.value)}><option value="all">All Qualifications</option>{qualifications.map((item) => <option key={item}>{item}</option>)}</select></FieldLabel>
-        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by department</span><select className="w-full bg-transparent outline-none" value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}><option value="all">All Departments</option>{departments.map((item) => <option key={item}>{item}</option>)}</select></FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">▱</span><span className="sr-only">Filter by subject</span><Select className="w-full bg-transparent outline-none" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}><option value="all">All Subjects</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</Select></FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by qualification</span><Select className="w-full bg-transparent outline-none" value={qualificationFilter} onChange={(e) => setQualificationFilter(e.target.value)}><option value="all">All Qualifications</option>{qualifications.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>
+        <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by department</span><Select className="w-full bg-transparent outline-none" value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}><option value="all">All Departments</option>{departments.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>
         <button type="button" onClick={() => { setSearch(""); setSubjectFilter("all"); setQualificationFilter("all"); setDepartmentFilter("all"); }} className="rounded-xl border border-orange-500 px-4 py-2 text-sm font-bold text-orange-700 transition hover:bg-orange-50">⟲ <span className="ml-1">Reset</span></button>
       </div>
       {filteredTeachers.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

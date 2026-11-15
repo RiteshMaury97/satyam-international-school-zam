@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -123,7 +124,7 @@ export function PagesManager({
       <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
         <FieldLabel className="text-sm font-semibold text-text-secondary">
           Choose page
-          <select
+          <Select
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
             className="mt-2 w-full rounded-xl border border-border bg-white px-3 py-3 text-sm"
@@ -133,7 +134,7 @@ export function PagesManager({
                 {label}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold text-text-secondary">
           Page title

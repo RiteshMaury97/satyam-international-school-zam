@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Button } from "@/components/shared/ui/Button";
 
@@ -72,19 +74,57 @@ const emptyValues: Record<string, string | boolean> = {
   website: "",
 };
 const stepFields: Record<number, string[]> = {
-  0: ["studentName", "gender", "aadhaarNumber", "panNumber", "dateOfBirth", "classApplyingFor"],
-  1: ["fatherName", "motherName", "guardianIsParent", "guardianName", "guardianRelation", "phone", "email"],
-  2: ["previousSchool", "previousSchoolAddress", "lastClassPassed", "board", "previousRollNumber", "previousResult", "address", "message"],
+  0: [
+    "studentName",
+    "gender",
+    "aadhaarNumber",
+    "panNumber",
+    "dateOfBirth",
+    "classApplyingFor",
+  ],
+  1: [
+    "fatherName",
+    "motherName",
+    "guardianIsParent",
+    "guardianName",
+    "guardianRelation",
+    "phone",
+    "email",
+  ],
+  2: [
+    "previousSchool",
+    "previousSchoolAddress",
+    "lastClassPassed",
+    "board",
+    "previousRollNumber",
+    "previousResult",
+    "address",
+    "message",
+  ],
   4: ["consent"],
 };
 const fieldStep: Record<string, number> = Object.fromEntries(
-  Object.entries(stepFields).flatMap(([stepNumber, fields]) => fields.map((field) => [field, Number(stepNumber)])),
+  Object.entries(stepFields).flatMap(([stepNumber, fields]) =>
+    fields.map((field) => [field, Number(stepNumber)]),
+  ),
 );
 function isAllowedUpload(key: string, file: File): boolean {
   const extension = file.name.split(".").pop()?.toLowerCase();
   const photo = key === "studentPhoto";
-  const extensionMatches = file.type === "image/jpeg" ? ["jpg", "jpeg"].includes(extension ?? "") : file.type === "image/png" ? extension === "png" : file.type === "application/pdf" && !photo ? extension === "pdf" : false;
-  const safeName = file.name.length > 0 && file.name.length <= 180 && !(/[\\/\u0000-\u001f\u007f]/.test(file.name)) && file.name !== "." && file.name !== "..";
+  const extensionMatches =
+    file.type === "image/jpeg"
+      ? ["jpg", "jpeg"].includes(extension ?? "")
+      : file.type === "image/png"
+        ? extension === "png"
+        : file.type === "application/pdf" && !photo
+          ? extension === "pdf"
+          : false;
+  const safeName =
+    file.name.length > 0 &&
+    file.name.length <= 180 &&
+    !/[\\/\u0000-\u001f\u007f]/.test(file.name) &&
+    file.name !== "." &&
+    file.name !== "..";
   return Boolean(extensionMatches && safeName && file.size > 0);
 }
 
@@ -110,7 +150,14 @@ function TextField({
   hint?: string;
 }) {
   return (
-    <FormField label={label} required={required} error={error} hint={hint} htmlFor={name} labelClassName="block text-sm font-semibold text-text-primary">
+    <FormField
+      label={label}
+      required={required}
+      error={error}
+      hint={hint}
+      htmlFor={name}
+      labelClassName="block text-sm font-semibold text-text-primary"
+    >
       {type === "date" ? (
         <DatePicker
           id={name}
@@ -138,7 +185,8 @@ function TextField({
 
 export function AdmissionForm() {
   const [step, setStep] = useState(0);
-  const [values, setFormValues] = useState<Record<string, string | boolean>>(emptyValues);
+  const [values, setFormValues] =
+    useState<Record<string, string | boolean>>(emptyValues);
   const [files, setFiles] = useState<Record<string, File>>({});
   const [token, setToken] = useState("");
   const [turnstileKey, setTurnstileKey] = useState(0);
@@ -147,34 +195,66 @@ export function AdmissionForm() {
   const [success, setSuccess] = useState(false);
   const [saving, setSaving] = useState(false);
   const [draftLoaded, setDraftLoaded] = useState(false);
-  const [draftStatus, setDraftStatus] = useState("Drafts are saved in this browser.");
+  const [draftStatus, setDraftStatus] = useState(
+    "Drafts are saved in this browser.",
+  );
   const birthDate = String(values.dateOfBirth ?? "");
   const applyingClass = String(values.classApplyingFor ?? "");
-  const usualMinimumAge = applyingClass === "Nursery" ? 3 : applyingClass === "LKG" ? 4 : applyingClass === "UKG" ? 5 : applyingClass.startsWith("Class ") ? Number(applyingClass.slice(6)) + 5 : null;
-  const classAgeHint = birthDate && usualMinimumAge !== null && isoDateSchema.safeParse(birthDate).success && ageOnDate(birthDate) < usualMinimumAge
-    ? `The student is below the usual minimum age of ${usualMinimumAge} for ${applyingClass}. The school office will review this.`
-    : undefined;
+  const usualMinimumAge =
+    applyingClass === "Nursery"
+      ? 3
+      : applyingClass === "LKG"
+        ? 4
+        : applyingClass === "UKG"
+          ? 5
+          : applyingClass.startsWith("Class ")
+            ? Number(applyingClass.slice(6)) + 5
+            : null;
+  const classAgeHint =
+    birthDate &&
+    usualMinimumAge !== null &&
+    isoDateSchema.safeParse(birthDate).success &&
+    ageOnDate(birthDate) < usualMinimumAge
+      ? `The student is below the usual minimum age of ${usualMinimumAge} for ${applyingClass}. The school office will review this.`
+      : undefined;
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved) {
-        const parsed = JSON.parse(saved) as { values?: Record<string, unknown>; step?: unknown };
+        const parsed = JSON.parse(saved) as {
+          values?: Record<string, unknown>;
+          step?: unknown;
+        };
         const restored = { ...emptyValues };
         for (const key of Object.keys(emptyValues)) {
-          if (key === "aadhaarNumber" || key === "panNumber" || key === "website") continue;
+          if (
+            key === "aadhaarNumber" ||
+            key === "panNumber" ||
+            key === "website"
+          )
+            continue;
           const value = parsed.values?.[key];
-          if (typeof value === typeof emptyValues[key]) restored[key] = value as string | boolean;
+          if (typeof value === typeof emptyValues[key])
+            restored[key] = value as string | boolean;
         }
         setFormValues(restored);
         if (typeof parsed.step === "number" && Number.isInteger(parsed.step)) {
           setStep(Math.max(0, Math.min(4, parsed.step)));
         }
-        setDraftStatus("Draft restored. Re-enter Aadhaar/PAN and reselect documents for privacy.");
+        setDraftStatus(
+          "Draft restored. Re-enter Aadhaar/PAN and reselect documents for privacy.",
+        );
       }
     } catch {
-      try { localStorage.removeItem(draftKey); } catch { /* Storage can be disabled by browser policy. */ }
-      setDraftStatus("A saved draft could not be read. You can start a new one.");
+      try {
+        localStorage.removeItem(draftKey);
+      } catch {
+        /* Storage can be disabled by browser policy. */
+      }
+      setDraftStatus(
+        "A saved draft could not be read. You can start a new one.",
+      );
     } finally {
       setDraftLoaded(true);
     }
@@ -188,10 +268,17 @@ export function AdmissionForm() {
       delete draftValues.panNumber;
       delete draftValues.website;
       try {
-        localStorage.setItem(draftKey, JSON.stringify({ values: draftValues, step }));
-        setDraftStatus("Draft autosaved. Aadhaar/PAN and uploaded files are not stored in the browser.");
+        localStorage.setItem(
+          draftKey,
+          JSON.stringify({ values: draftValues, step }),
+        );
+        setDraftStatus(
+          "Draft autosaved. Aadhaar/PAN and uploaded files are not stored in the browser.",
+        );
       } catch {
-        setDraftStatus("Autosave is unavailable in this browser. Use Save Draft or keep this tab open.");
+        setDraftStatus(
+          "Autosave is unavailable in this browser. Use Save Draft or keep this tab open.",
+        );
       }
     }, 400);
     return () => window.clearTimeout(timeout);
@@ -201,7 +288,10 @@ export function AdmissionForm() {
     setError("");
     setFormValues((current) => ({ ...current, [name]: value }));
     if (fieldErrors[name]) {
-      const parsed = admissionEnquirySchema.safeParse({ ...values, [name]: value });
+      const parsed = admissionEnquirySchema.safeParse({
+        ...values,
+        [name]: value,
+      });
       setFieldErrors(parsed.success ? {} : zodFieldErrors(parsed.error));
     }
   }
@@ -211,8 +301,13 @@ export function AdmissionForm() {
     delete draftValues.panNumber;
     delete draftValues.website;
     try {
-      localStorage.setItem(draftKey, JSON.stringify({ values: draftValues, step }));
-      setDraftStatus("Draft saved. Aadhaar/PAN and uploaded files are not stored in the browser.");
+      localStorage.setItem(
+        draftKey,
+        JSON.stringify({ values: draftValues, step }),
+      );
+      setDraftStatus(
+        "Draft saved. Aadhaar/PAN and uploaded files are not stored in the browser.",
+      );
     } catch {
       setDraftStatus("Draft could not be saved in this browser.");
     }
@@ -221,9 +316,18 @@ export function AdmissionForm() {
     if (step <= 2) {
       const parsed = admissionEnquirySchema.safeParse(values);
       const allowedFields = new Set(stepFields[step]);
-      const issues = parsed.success ? [] : parsed.error.issues.filter((issue) => allowedFields.has(String(issue.path[0] ?? "")));
+      const issues = parsed.success
+        ? []
+        : parsed.error.issues.filter((issue) =>
+            allowedFields.has(String(issue.path[0] ?? "")),
+          );
       if (issues.length) {
-        setFieldErrors((current) => ({ ...current, ...Object.fromEntries(issues.map((issue) => [String(issue.path[0]), issue.message])) }));
+        setFieldErrors((current) => ({
+          ...current,
+          ...Object.fromEntries(
+            issues.map((issue) => [String(issue.path[0]), issue.message]),
+          ),
+        }));
         setError(issues.map((issue) => issue.message).join(" "));
         requestAnimationFrame(() => {
           const first = String(issues[0]?.path[0] ?? "");
@@ -240,10 +344,21 @@ export function AdmissionForm() {
       const nextFileErrors: Record<string, string> = {};
       for (const [key, label, required] of uploadFields) {
         const file = files[key];
-        if (required && !file) { fileIssues.push(`Upload ${label.toLowerCase()}.`); nextFileErrors[key] = `Upload ${label.toLowerCase()}.`; }
+        if (required && !file) {
+          fileIssues.push(`Upload ${label.toLowerCase()}.`);
+          nextFileErrors[key] = `Upload ${label.toLowerCase()}.`;
+        }
         if (!file) continue;
-        if (file.size > 5 * 1024 * 1024) { fileIssues.push(`${label} must be 5 MB or smaller.`); nextFileErrors[key] = `${label} must be 5 MB or smaller.`; }
-        else if (!isAllowedUpload(key, file)) { fileIssues.push(`${label} must be a valid JPG, PNG, or PDF${key === "studentPhoto" ? " image" : ""} file with a safe filename.`); nextFileErrors[key] = "Choose a valid JPG, PNG, or PDF file with a safe filename."; }
+        if (file.size > 5 * 1024 * 1024) {
+          fileIssues.push(`${label} must be 5 MB or smaller.`);
+          nextFileErrors[key] = `${label} must be 5 MB or smaller.`;
+        } else if (!isAllowedUpload(key, file)) {
+          fileIssues.push(
+            `${label} must be a valid JPG, PNG, or PDF${key === "studentPhoto" ? " image" : ""} file with a safe filename.`,
+          );
+          nextFileErrors[key] =
+            "Choose a valid JPG, PNG, or PDF file with a safe filename.";
+        }
       }
       if (fileIssues.length) {
         setFieldErrors((current) => ({ ...current, ...nextFileErrors }));
@@ -268,7 +383,15 @@ export function AdmissionForm() {
       const firstIssue = parsed.error.issues[0];
       const invalidStep = fieldStep[String(firstIssue?.path[0] ?? "")] ?? 0;
       setStep(invalidStep);
-      setError(parsed.error.issues.filter((issue) => (fieldStep[String(issue.path[0] ?? "")] ?? 0) === invalidStep).map((issue) => issue.message).join(" ") || "Check the required fields.");
+      setError(
+        parsed.error.issues
+          .filter(
+            (issue) =>
+              (fieldStep[String(issue.path[0] ?? "")] ?? 0) === invalidStep,
+          )
+          .map((issue) => issue.message)
+          .join(" ") || "Check the required fields.",
+      );
       requestAnimationFrame(() => {
         const first = String(firstIssue?.path[0] ?? "");
         const control = document.getElementById(first);
@@ -281,10 +404,20 @@ export function AdmissionForm() {
     const nextFileErrors: Record<string, string> = {};
     for (const [key, label, required] of uploadFields) {
       const file = files[key];
-      if (required && !file) { fileIssues.push(`Upload ${label.toLowerCase()}.`); nextFileErrors[key] = `Upload ${label.toLowerCase()}.`; }
-      if (file && file.size > 5 * 1024 * 1024) { fileIssues.push(`${label} must be 5 MB or smaller.`); nextFileErrors[key] = `${label} must be 5 MB or smaller.`; }
+      if (required && !file) {
+        fileIssues.push(`Upload ${label.toLowerCase()}.`);
+        nextFileErrors[key] = `Upload ${label.toLowerCase()}.`;
+      }
+      if (file && file.size > 5 * 1024 * 1024) {
+        fileIssues.push(`${label} must be 5 MB or smaller.`);
+        nextFileErrors[key] = `${label} must be 5 MB or smaller.`;
+      }
       if (file) {
-        if (!isAllowedUpload(key, file)) { fileIssues.push(`${label} has an unsupported file type or filename.`); nextFileErrors[key] = "Choose a valid JPG, PNG, or PDF file with a safe filename."; }
+        if (!isAllowedUpload(key, file)) {
+          fileIssues.push(`${label} has an unsupported file type or filename.`);
+          nextFileErrors[key] =
+            "Choose a valid JPG, PNG, or PDF file with a safe filename.";
+        }
       }
     }
     if (fileIssues.length) {
@@ -439,7 +572,13 @@ export function AdmissionForm() {
             </li>
           ))}
         </ol>
-        <FormErrorSummary errors={Object.entries(fieldErrors).map(([id, message]) => ({ id, label: id.replace(/([A-Z])/g, " $1"), message }))} />
+        <FormErrorSummary
+          errors={Object.entries(fieldErrors).map(([id, message]) => ({
+            id,
+            label: id.replace(/([A-Z])/g, " $1"),
+            message,
+          }))}
+        />
         <div className="space-y-6">
           {step === 0 && (
             <div data-admission-step="0" className="space-y-5">
@@ -466,8 +605,14 @@ export function AdmissionForm() {
                     error={fieldErrors.dateOfBirth}
                     hint={classAgeHint}
                   />
-                  <FormField label="Gender" required error={fieldErrors.gender} htmlFor="gender" labelClassName="block text-sm font-semibold text-text-primary">
-                    <select
+                  <FormField
+                    label="Gender"
+                    required
+                    error={fieldErrors.gender}
+                    htmlFor="gender"
+                    labelClassName="block text-sm font-semibold text-text-primary"
+                  >
+                    <Select
                       id="gender"
                       required
                       className={inputClassName}
@@ -478,7 +623,7 @@ export function AdmissionForm() {
                       <option>Male</option>
                       <option>Female</option>
                       <option>Other</option>
-                    </select>
+                    </Select>
                   </FormField>
                   <TextField
                     name="aadhaarNumber"
@@ -495,8 +640,14 @@ export function AdmissionForm() {
                     setValues={update}
                     placeholder="Enter PAN number"
                   />
-                  <FormField label="Class Applying For" required error={fieldErrors.classApplyingFor} htmlFor="classApplyingFor" labelClassName="block text-sm font-semibold text-text-primary">
-                    <select
+                  <FormField
+                    label="Class Applying For"
+                    required
+                    error={fieldErrors.classApplyingFor}
+                    htmlFor="classApplyingFor"
+                    labelClassName="block text-sm font-semibold text-text-primary"
+                  >
+                    <Select
                       id="classApplyingFor"
                       required
                       className={inputClassName}
@@ -509,7 +660,7 @@ export function AdmissionForm() {
                       {ADMISSION_CLASSES.map((c) => (
                         <option key={c}>{c}</option>
                       ))}
-                    </select>
+                    </Select>
                   </FormField>
                 </div>
               </FormSection>
@@ -539,13 +690,11 @@ export function AdmissionForm() {
                     error={fieldErrors.motherName}
                   />
                   <FieldLabel className="flex items-center gap-2 text-sm md:col-span-2">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={Boolean(values.guardianIsParent)}
                       onChange={(e) =>
                         update("guardianIsParent", e.target.checked)
-                      }
-                    />
+                      } />
                     If parent names are unavailable, enter guardian details
                   </FieldLabel>
                   <TextField
@@ -556,8 +705,14 @@ export function AdmissionForm() {
                     setValues={update}
                     error={fieldErrors.guardianName}
                   />
-                  <FormField label="Relation with Student" required={Boolean(values.guardianIsParent)} error={fieldErrors.guardianRelation} htmlFor="guardianRelation" labelClassName="block text-sm font-semibold text-text-primary">
-                    <select
+                  <FormField
+                    label="Relation with Student"
+                    required={Boolean(values.guardianIsParent)}
+                    error={fieldErrors.guardianRelation}
+                    htmlFor="guardianRelation"
+                    labelClassName="block text-sm font-semibold text-text-primary"
+                  >
+                    <Select
                       id="guardianRelation"
                       required={Boolean(values.guardianIsParent)}
                       className={inputClassName}
@@ -575,7 +730,7 @@ export function AdmissionForm() {
                       ].map((x) => (
                         <option key={x}>{x}</option>
                       ))}
-                    </select>
+                    </Select>
                   </FormField>
                   <TextField
                     name="phone"
@@ -625,8 +780,14 @@ export function AdmissionForm() {
                     setValues={update}
                     error={fieldErrors.previousSchoolAddress}
                   />
-                  <FormField label="Last Class Passed" required error={fieldErrors.lastClassPassed} htmlFor="lastClassPassed" labelClassName="block text-sm font-semibold text-text-primary">
-                    <select
+                  <FormField
+                    label="Last Class Passed"
+                    required
+                    error={fieldErrors.lastClassPassed}
+                    htmlFor="lastClassPassed"
+                    labelClassName="block text-sm font-semibold text-text-primary"
+                  >
+                    <Select
                       id="lastClassPassed"
                       required
                       className={inputClassName}
@@ -639,10 +800,15 @@ export function AdmissionForm() {
                       {ADMISSION_CLASSES.map((c) => (
                         <option key={c}>{c}</option>
                       ))}
-                    </select>
+                    </Select>
                   </FormField>
-                  <FormField label="Board / Affiliation" error={fieldErrors.board} htmlFor="board" labelClassName="block text-sm font-semibold text-text-primary">
-                    <select
+                  <FormField
+                    label="Board / Affiliation"
+                    error={fieldErrors.board}
+                    htmlFor="board"
+                    labelClassName="block text-sm font-semibold text-text-primary"
+                  >
+                    <Select
                       id="board"
                       className={inputClassName}
                       value={String(values.board)}
@@ -652,7 +818,7 @@ export function AdmissionForm() {
                       {ADMISSION_BOARDS.map((x) => (
                         <option key={x}>{x}</option>
                       ))}
-                    </select>
+                    </Select>
                   </FormField>
                   <TextField
                     name="previousRollNumber"
@@ -670,7 +836,13 @@ export function AdmissionForm() {
                     error={fieldErrors.previousResult}
                     placeholder="e.g. 85.50"
                   />
-                  <FormField className="md:col-span-3" label="Residential Address" error={fieldErrors.address} htmlFor="address" labelClassName="block text-sm font-semibold text-text-primary">
+                  <FormField
+                    className="md:col-span-3"
+                    label="Residential Address"
+                    error={fieldErrors.address}
+                    htmlFor="address"
+                    labelClassName="block text-sm font-semibold text-text-primary"
+                  >
                     <textarea
                       id="address"
                       className={inputClassName}
@@ -714,18 +886,37 @@ export function AdmissionForm() {
                         required={required}
                         aria-required={required || undefined}
                         aria-invalid={Boolean(fieldErrors[key])}
-                        aria-describedby={fieldErrors[key] ? `${key}-error` : undefined}
+                        aria-describedby={
+                          fieldErrors[key] ? `${key}-error` : undefined
+                        }
                         onChange={(e) => {
                           setError("");
                           const file = e.target.files?.[0];
                           if (!file) return;
-                          if (file.size > 5 * 1024 * 1024 || !isAllowedUpload(key, file)) {
-                            setFieldErrors((current) => ({ ...current, [key]: file.size > 5 * 1024 * 1024 ? "Choose a file no larger than 5 MB." : "Choose a valid JPG, PNG, or PDF file with a safe filename." }));
-                            setFiles((current) => { const next = { ...current }; delete next[key]; return next; });
+                          if (
+                            file.size > 5 * 1024 * 1024 ||
+                            !isAllowedUpload(key, file)
+                          ) {
+                            setFieldErrors((current) => ({
+                              ...current,
+                              [key]:
+                                file.size > 5 * 1024 * 1024
+                                  ? "Choose a file no larger than 5 MB."
+                                  : "Choose a valid JPG, PNG, or PDF file with a safe filename.",
+                            }));
+                            setFiles((current) => {
+                              const next = { ...current };
+                              delete next[key];
+                              return next;
+                            });
                             e.currentTarget.value = "";
                             return;
                           }
-                          setFieldErrors((current) => { const next = { ...current }; delete next[key]; return next; });
+                          setFieldErrors((current) => {
+                            const next = { ...current };
+                            delete next[key];
+                            return next;
+                          });
                           setFiles((current) => ({ ...current, [key]: file }));
                         }}
                         className="mt-3 block w-full text-xs"
@@ -735,7 +926,10 @@ export function AdmissionForm() {
                           {files[key].name}
                         </span>
                       )}
-                      <FieldError id={`${key}-error`} message={fieldErrors[key]} />
+                      <FieldError
+                        id={`${key}-error`}
+                        message={fieldErrors[key]}
+                      />
                     </FieldLabel>
                   ))}
                 </div>
@@ -780,19 +974,21 @@ export function AdmissionForm() {
                   ))}
                 </dl>
                 <FieldLabel className="flex items-start gap-3 text-sm text-slate-700">
-                  <input
+                  <Checkbox
                     id="consent"
-                    type="checkbox"
                     checked={Boolean(values.consent)}
                     onChange={(e) => update("consent", e.target.checked)}
                     className="mt-1"
                     required
                     aria-required="true"
                     aria-invalid={Boolean(fieldErrors.consent)}
-                    aria-describedby={fieldErrors.consent ? "consent-error" : undefined}
-                  />
-                  I agree that the school may use these details to process this
-                  application. I have read the{" "}
+                    aria-describedby={
+                      fieldErrors.consent ? "consent-error" : undefined
+                    } />
+                  I am the parent or lawful guardian (where applying for a
+                  child), and I agree that the school may use the student and
+                  guardian details and documents provided to assess and respond
+                  to this admission application. I have read the{" "}
                   <a
                     href="/privacy-policy"
                     className="text-orange-700 underline"
@@ -800,7 +996,10 @@ export function AdmissionForm() {
                     Privacy Policy
                   </a>
                   .
-                  <FieldError id="consent-error" message={fieldErrors.consent} />
+                  <FieldError
+                    id="consent-error"
+                    message={fieldErrors.consent}
+                  />
                 </FieldLabel>
                 <Turnstile
                   key={turnstileKey}
@@ -835,7 +1034,8 @@ export function AdmissionForm() {
           </p>
         )}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
-          <Button variant="custom"
+          <Button
+            variant="custom"
             type="button"
             onClick={() => {
               setError("");
@@ -847,17 +1047,21 @@ export function AdmissionForm() {
             ← Back
           </Button>
           <div className="flex min-w-0 flex-1 flex-wrap items-center justify-center gap-2">
-            <Button variant="custom"
+            <Button
+              variant="custom"
               type="button"
               onClick={saveDraft}
               className="rounded-lg border border-orange-500 px-4 py-2.5 text-sm font-semibold text-orange-800 transition hover:bg-orange-50"
             >
               Save Draft
             </Button>
-            <span aria-live="polite" className="text-xs text-slate-500">{draftStatus}</span>
+            <span aria-live="polite" className="text-xs text-slate-500">
+              {draftStatus}
+            </span>
           </div>
           {step < 4 ? (
-            <Button variant="custom"
+            <Button
+              variant="custom"
               type="button"
               onClick={nextStep}
               className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-700"
@@ -865,7 +1069,8 @@ export function AdmissionForm() {
               Next: {steps[step + 1]} →
             </Button>
           ) : (
-            <Button variant="custom"
+            <Button
+              variant="custom"
               type="submit"
               disabled={saving || !token}
               className="rounded-lg bg-orange-600 px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50"

@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Turnstile } from "@marsidev/react-turnstile";
 import Link from "next/link";
@@ -62,12 +63,12 @@ export function DocumentUploadStep({
         {errors.documents && <span id="documents-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.documents}</span>}
       </FieldLabel>
       <FieldLabel className="flex gap-3 text-sm">
-        <input name="declaration" type="checkbox" required aria-required="true" aria-invalid={Boolean(errors.declaration)} aria-describedby={errors.declaration ? "declaration-error" : undefined} />
+        <Checkbox name="declaration" required aria-required="true" aria-invalid={Boolean(errors.declaration)} aria-describedby={errors.declaration ? "declaration-error" : undefined} />
         <span>I confirm the information submitted is accurate.</span>
       </FieldLabel>
       {errors.declaration && <p id="declaration-error" className="text-sm text-red-700" role="alert">{errors.declaration}</p>}
       <FieldLabel className="flex gap-3 text-sm">
-        <input name="privacyConsent" type="checkbox" required aria-required="true" aria-invalid={Boolean(errors.privacyConsent)} aria-describedby={errors.privacyConsent ? "privacyConsent-error" : undefined} />
+        <Checkbox name="privacyConsent" required aria-required="true" aria-invalid={Boolean(errors.privacyConsent)} aria-describedby={errors.privacyConsent ? "privacyConsent-error" : undefined} />
         <span>
           I consent to recruitment processing and have read the{" "}
           <Link

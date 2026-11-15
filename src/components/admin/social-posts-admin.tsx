@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import {
@@ -506,12 +508,10 @@ export function SocialPostsAdmin({
                 </div>
               </div>
               <FieldLabel className="inline-flex min-h-8 items-center gap-2 text-sm font-semibold text-[#10234f]">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={isPinned}
                   onChange={(event) => setIsPinned(event.target.checked)}
-                  className="size-4 accent-orange-600"
-                />
+                  className="size-4 accent-orange-600" />
                 Pin this post (show at top)
               </FieldLabel>
               <div className="grid gap-4 lg:grid-cols-2">
@@ -561,7 +561,7 @@ export function SocialPostsAdmin({
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
                 <div className="flex items-center gap-2">
                   <FileText size={18} className="text-slate-600" />
-                  <select
+                  <Select
                     aria-label="Post status"
                     value={status}
                     onChange={(event) =>
@@ -572,7 +572,7 @@ export function SocialPostsAdmin({
                     <option value="draft">Draft</option>
                     <option value="published">Published</option>
                     <option value="archived">Archived</option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="flex gap-2">
                   {editingId && (
@@ -674,7 +674,7 @@ export function SocialPostsAdmin({
                     placeholder="Search by title or caption..."
                   />
                 </FieldLabel>
-                <select
+                <Select
                   aria-label="Filter by platform"
                   value={platformFilter}
                   onChange={(event) => {
@@ -696,8 +696,8 @@ export function SocialPostsAdmin({
                       {platformLabel(platform as SocialPost["platform"])}
                     </option>
                   ))}
-                </select>
-                <select
+                </Select>
+                <Select
                   aria-label="Filter by status"
                   value={statusFilter}
                   onChange={(event) => {
@@ -710,7 +710,7 @@ export function SocialPostsAdmin({
                   <option value="published">Published</option>
                   <option value="draft">Draft</option>
                   <option value="archived">Archived</option>
-                </select>
+                </Select>
               </div>
               <div className="overflow-x-auto border-t border-[#f0e8e3]">
                 <Table className="w-full min-w-[900px] border-collapse text-left text-sm">

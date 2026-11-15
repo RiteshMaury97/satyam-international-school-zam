@@ -356,7 +356,7 @@ export async function POST(request: NextRequest) {
     }
     rateLimitReserved = production;
 
-    const { website, aadhaarNumber, panNumber, ...enquiry } = parsed.data;
+    const { website, aadhaarNumber, panNumber, consent, ...enquiry } = parsed.data;
     void website;
     const db = getFirebaseAdminFirestore();
     const attachments: AdmissionAttachment[] = [];
@@ -364,6 +364,13 @@ export async function POST(request: NextRequest) {
       attachments.push(await uploadAdmissionFile(kind, file));
     const document = {
       ...enquiry,
+      privacyConsent: {
+        granted: consent,
+        purpose: "assess-admission-application",
+        policyPath: "/privacy-policy",
+        policyVersion: "2026-11-15",
+        recordedAt: new Date(),
+      },
       aadhaarNumber,
       panNumber,
       attachments,

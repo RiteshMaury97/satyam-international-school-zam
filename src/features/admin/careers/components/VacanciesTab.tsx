@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
@@ -319,7 +320,7 @@ export function VacanciesTab() {
             required
             error={field("department")}
           >
-            <select
+            <Select
               id="department"
               className={input}
               name="department"
@@ -328,7 +329,7 @@ export function VacanciesTab() {
               <option>Teaching Staff</option>
               <option>Administrative Staff</option>
               <option>Support Staff</option>
-            </select>
+            </Select>
           </FormField>
           <FormField
             label="Employment type"
@@ -336,7 +337,7 @@ export function VacanciesTab() {
             required
             error={field("employmentType")}
           >
-            <select
+            <Select
               id="employmentType"
               className={input}
               name="employmentType"
@@ -348,7 +349,7 @@ export function VacanciesTab() {
               <option>Full-time</option>
               <option>Part-time</option>
               <option>Contract</option>
-            </select>
+            </Select>
           </FormField>
           <FormField
             label="Location"
@@ -551,7 +552,7 @@ export function VacanciesTab() {
             required
             error={field("status")}
           >
-            <select
+            <Select
               id="status"
               className={input}
               name="status"
@@ -560,7 +561,7 @@ export function VacanciesTab() {
               <option value="draft">Draft</option>
               <option value="published">Published</option>
               <option value="closed">Closed</option>
-            </select>
+            </Select>
           </FormField>
         </div>
         {error && (
@@ -663,7 +664,7 @@ export function VacanciesTab() {
               placeholder="Search by job title, department or location..."
             />
           </FieldLabel>
-          <select
+          <Select
             aria-label="Filter by department"
             className={input}
             value={department}
@@ -676,8 +677,8 @@ export function VacanciesTab() {
             {departments.map((item) => (
               <option key={item}>{item}</option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             aria-label="Filter by employment type"
             className={input}
             value={employment}
@@ -690,8 +691,8 @@ export function VacanciesTab() {
             {employmentTypes.map((item) => (
               <option key={item}>{item}</option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             aria-label="Filter by status"
             className={input}
             value={status}
@@ -704,7 +705,7 @@ export function VacanciesTab() {
             <option value="published">Published</option>
             <option value="draft">Draft</option>
             <option value="closed">Closed</option>
-          </select>
+          </Select>
           <button
             type="button"
             onClick={resetFilters}

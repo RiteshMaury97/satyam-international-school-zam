@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { SchoolNoticeBoard } from "@/components/notices/school-notice-board";
 import { getPublicNotices } from "@/lib/school-calendar-data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "School Notice Board | Satyam International School",
-  description:
-    "Official school announcements, circulars and important updates for students, parents and staff of Satyam International School.",
-  alternates: { canonical: "/notices" },
-};
+export const metadata: Metadata = pageMetadata("School Notice Board", "Official school announcements, circulars and important updates for students, parents and staff of Satyam International School.", "/notices");
 
 export const revalidate = 3600;
 

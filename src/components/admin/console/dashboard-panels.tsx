@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
@@ -243,7 +245,7 @@ export function SubmissionsPanel({
           }
           className="min-w-0 flex-1 rounded-xl border border-border bg-white px-4 py-3 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
         />
-        <select
+        <Select
           aria-label="Filter by status"
           value={status}
           onChange={(event) => onStatusChange(event.target.value)}
@@ -253,12 +255,12 @@ export function SubmissionsPanel({
           <option value="new">New</option>
           <option value="contacted">Contacted</option>
           <option value="closed">Closed</option>
-        </select>
-        <select aria-label="Filter by assignment" value={assignment} onChange={(event) => setAssignment(event.target.value)} className="rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold">
+        </Select>
+        <Select aria-label="Filter by assignment" value={assignment} onChange={(event) => setAssignment(event.target.value)} className="rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold">
           <option value="all">All assignment states</option>
           <option value="unassigned">Unassigned</option>
           <option value="assigned">Assigned</option>
-        </select>
+        </Select>
         <Button type="button" onClick={onSearch} variant="outline">
           Search
         </Button>
@@ -530,7 +532,7 @@ export function ContactEnquiriesPanel({
         </FieldLabel>
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
           <CalendarBlank className="text-orange-600" size={18} />
-          <select
+          <Select
             aria-label="Filter by date"
             value={period}
             onChange={(event) => {
@@ -543,11 +545,11 @@ export function ContactEnquiriesPanel({
             <option value="7d">Last 7 days</option>
             <option value="30d">Last 30 days</option>
             <option value="year">Last 12 months</option>
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
           <Tag className="text-orange-600" size={18} />
-          <select
+          <Select
             aria-label={
               allSubmissionsMode ? "Filter by form type" : complaintMode
                 ? "Filter by complaint category"
@@ -614,11 +616,11 @@ export function ContactEnquiriesPanel({
                 <option value="feedback">Feedback</option>
               </>
             )}
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
           <Clock className="text-orange-600" size={18} />
-          <select
+          <Select
             aria-label="Filter by status"
             value={status}
             onChange={(event) => {
@@ -633,14 +635,14 @@ export function ContactEnquiriesPanel({
             <option value="closed">
               {privacyMode || allSubmissionsMode ? "Completed" : "Resolved"}
             </option>
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
-          <select aria-label="Filter by assignment" value={assignment} onChange={(event) => { setAssignment(event.target.value); setPage(1); }} className="bg-transparent outline-none">
+          <Select aria-label="Filter by assignment" value={assignment} onChange={(event) => { setAssignment(event.target.value); setPage(1); }} className="bg-transparent outline-none">
             <option value="all">All assignment states</option>
             <option value="unassigned">Unassigned</option>
             <option value="assigned">Assigned</option>
-          </select>
+          </Select>
         </FieldLabel>
         {canExport && <button
           type="button"
@@ -689,8 +691,7 @@ export function ContactEnquiriesPanel({
                 ].map((heading, index) => (
                   <TableHead key={heading || index} className="px-4 py-3 font-bold">
                     {heading || (
-                      <input
-                        type="checkbox"
+                      <Checkbox
                         aria-label={privacyMode ? "Select all privacy requests" : "Select all complaints"}
                         onChange={(event) => {
                           const boxes =
@@ -700,8 +701,7 @@ export function ContactEnquiriesPanel({
                           boxes.forEach((box) => {
                             box.checked = event.target.checked;
                           });
-                        }}
-                      />
+                        }} />
                     )}
                   </TableHead>
                 ))}
@@ -730,12 +730,10 @@ export function ContactEnquiriesPanel({
                   <FragmentRow key={`${row.submissionType}-${row.id}`}>
                     <TableRow className="hover:bg-orange-50/25">
                       <TableCell className="w-10 px-4 py-3">
-                        <input
+                        <Checkbox
                           data-enquiry-row
-                          type="checkbox"
                           aria-label={`Select ${contactName}`}
-                          className="accent-orange-600"
-                        />
+                          className="accent-orange-600" />
                       </TableCell>
                       <TableCell className="px-3 py-3">
                         <button
@@ -1121,7 +1119,7 @@ export function ContactEnquiriesPanel({
               ))}
               <FieldLabel className="text-sm font-semibold text-slate-700">
                 Subject <span aria-hidden="true" className="text-red-600">*</span>
-                <select
+                <Select
                   name="subject"
                   required
                   aria-required="true"
@@ -1139,7 +1137,7 @@ export function ContactEnquiriesPanel({
                   ].map((subject) => (
                     <option key={subject}>{subject}</option>
                   ))}
-                </select>
+                </Select>
               </FieldLabel>
               <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
                 Message <span aria-hidden="true" className="text-red-600">*</span>

@@ -2,13 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
 import { CbseResourceDirectory } from "./CbseResourceDirectory";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Important CBSE Resources | Satyam International School",
-  description:
-    "Official CBSE portals, examination services, circulars, curricula, sample papers, and student resources.",
-  alternates: { canonical: "/school-info/cbse-links" },
-};
+export const metadata: Metadata = pageMetadata("Important CBSE Resources", "Official CBSE portals, examination services, circulars, curricula, sample papers, and student resources.", "/school-info/cbse-links");
 
 export default function CbseLinksPage() {
   return (

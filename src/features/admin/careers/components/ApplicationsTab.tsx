@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -317,7 +318,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
         </FieldLabel>
         <FieldLabel className="block text-xs font-bold text-slate-700">
           Filter by Position
-          <select
+          <Select
             className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-[#10234f]"
             value={position}
             onChange={(event) => {
@@ -329,11 +330,11 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
             {positions.map((item) => (
               <option key={item}>{item}</option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="block text-xs font-bold text-slate-700">
           Application Status
-          <select
+          <Select
             className="mt-1 min-h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-medium text-[#10234f]"
             value={status}
             onChange={(event) => {
@@ -347,7 +348,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
                 {statusLabel(item)}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
         <button
           type="submit"
@@ -542,7 +543,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
           <FieldLabel htmlFor="application-page-size" className="text-xs">
             Rows per page:
           </FieldLabel>
-          <select
+          <Select
             id="application-page-size"
             value={pageSize}
             onChange={(event) => {
@@ -554,7 +555,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
             <option value={5}>5</option>
             <option value={10}>10</option>
             <option value={20}>20</option>
-          </select>
+          </Select>
           <div className="ml-2 flex items-center gap-1">
             <button
               type="button"

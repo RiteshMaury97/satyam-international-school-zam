@@ -1,5 +1,6 @@
 "use client";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
 import { useState } from "react";
 import type { ModelPaperFile } from "@/features/cbse-model-papers/schema";
 
@@ -69,30 +70,29 @@ export function FileOrLinkInput({
         {label}
         {required ? " *" : " (optional)"}
       </legend>
-      <div className="flex gap-4 text-sm">
+      <RadioGroup
+        aria-label={`${label} source`}
+        value={value?.sourceType === "link" ? "link" : "upload"}
+        onValueChange={(source) => {
+          if (source === "link") {
+            setPreviewUrl("");
+            onChange({ sourceType: "link", url: "" });
+          } else {
+            setError("");
+            if (value?.sourceType === "link") onChange(null);
+          }
+        }}
+        className="flex-row gap-4 text-sm"
+      >
         <FieldLabel className="flex items-center gap-2">
-          <input
-            type="radio"
-            checked={value?.sourceType !== "link"}
-            onChange={() => {
-              setError("");
-              if (value?.sourceType === "link") onChange(null);
-            }}
-          />
+          <RadioGroupItem value="upload" />
           Upload PDF
         </FieldLabel>
         <FieldLabel className="flex items-center gap-2">
-          <input
-            type="radio"
-            checked={value?.sourceType === "link"}
-            onChange={() => {
-              setPreviewUrl("");
-              onChange({ sourceType: "link", url: "" });
-            }}
-          />
+          <RadioGroupItem value="link" />
           Document Link
         </FieldLabel>
-      </div>
+      </RadioGroup>
       {value?.sourceType === "link" ? (
         <div className="flex flex-wrap gap-2">
           <input

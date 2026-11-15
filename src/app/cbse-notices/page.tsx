@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { CbseNoticeBoard } from "@/components/cbse/cbse-notice-board";
 import { getPublicCbseNoticePage } from "@/lib/cbse-notice-data";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "CBSE Notice Board | Satyam International School",
-  description:
-    "Official CBSE notices and circulars collected for the Satyam International School community.",
-  alternates: { canonical: "/cbse-notices" },
-};
+export const metadata: Metadata = pageMetadata("CBSE Notice Board", "Official CBSE notices and circulars collected for the Satyam International School community.", "/cbse-notices");
 
 export const revalidate = 300;
 

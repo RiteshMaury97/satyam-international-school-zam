@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useMemo, useState } from "react";
 import type { DocumentPageConfig, SchoolDocument } from "@/lib/document-data";
@@ -69,7 +70,7 @@ export function DocumentListPage({ config, documents }: Props) {
           >
             Filter by class
           </FieldLabel>
-          <select
+          <Select
             id="document-class-filter"
             value={selectedClass}
             onChange={(event) => setSelectedClass(event.target.value)}
@@ -81,7 +82,7 @@ export function DocumentListPage({ config, documents }: Props) {
                 {className}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
       )}
 

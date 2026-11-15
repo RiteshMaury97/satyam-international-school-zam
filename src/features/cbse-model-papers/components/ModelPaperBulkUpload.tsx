@@ -1,4 +1,5 @@
 "use client";
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useEffect, useState } from "react";
 import * as XLSX from "xlsx";
@@ -251,7 +252,7 @@ export function ModelPaperBulkUpload({
       <div className="grid gap-4 md:grid-cols-2">
         <FieldLabel className="text-sm font-semibold">
           Session
-          <select
+          <Select
             required
             className="mt-1 w-full rounded-lg border p-2.5"
             value={sessionId}
@@ -262,11 +263,11 @@ export function ModelPaperBulkUpload({
                 {x.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold">
           Class
-          <select
+          <Select
             required
             className="mt-1 w-full rounded-lg border p-2.5"
             value={classId}
@@ -277,7 +278,7 @@ export function ModelPaperBulkUpload({
                 {x.name}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
       </div>
       {rows.map((row, index) => (
@@ -288,7 +289,7 @@ export function ModelPaperBulkUpload({
           <legend className="px-2 font-semibold">Paper {index + 1}</legend>
           <FieldLabel className="text-sm font-semibold">
             Subject
-            <select
+            <Select
               required
               className="mt-1 w-full rounded-lg border p-2.5"
               value={row.subjectId}
@@ -308,11 +309,11 @@ export function ModelPaperBulkUpload({
                     {x.name}
                   </option>
                 ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Paper type
-            <select
+            <Select
               className="mt-1 w-full rounded-lg border p-2.5"
               value={row.paperType}
               onChange={(e) =>
@@ -328,11 +329,11 @@ export function ModelPaperBulkUpload({
               {PAPER_TYPES.map((x) => (
                 <option key={x}>{x}</option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Difficulty
-            <select
+            <Select
               className="mt-1 w-full rounded-lg border p-2.5"
               value={row.difficulty}
               onChange={(e) =>
@@ -351,7 +352,7 @@ export function ModelPaperBulkUpload({
               {PAPER_DIFFICULTIES.map((x) => (
                 <option key={x}>{x}</option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FileOrLinkInput
             label={`Question Paper ${index + 1}`}

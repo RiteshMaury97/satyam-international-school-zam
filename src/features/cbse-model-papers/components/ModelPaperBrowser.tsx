@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
@@ -180,7 +182,7 @@ export function ModelPaperBrowser({
         >
           <FieldLabel className="text-sm font-semibold">
             Session
-            <select
+            <Select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
               value={filters.sessionId || ""}
               onChange={(e) => change("sessionId", e.target.value)}
@@ -191,11 +193,11 @@ export function ModelPaperBrowser({
                   {x.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Class
-            <select
+            <Select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
               value={filters.classId || ""}
               onChange={(e) => change("classId", e.target.value)}
@@ -206,11 +208,11 @@ export function ModelPaperBrowser({
                   {x.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Subject
-            <select
+            <Select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
               value={filters.subjectId || ""}
               onChange={(e) => change("subjectId", e.target.value)}
@@ -221,11 +223,11 @@ export function ModelPaperBrowser({
                   {x.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Paper type
-            <select
+            <Select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
               value={filters.paperType || ""}
               onChange={(e) => change("paperType", e.target.value)}
@@ -234,11 +236,11 @@ export function ModelPaperBrowser({
               {types.map((x) => (
                 <option key={x}>{x}</option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Difficulty
-            <select
+            <Select
               className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
               value={filters.difficulty || ""}
               onChange={(e) => change("difficulty", e.target.value)}
@@ -247,14 +249,12 @@ export function ModelPaperBrowser({
               {difficulties.map((x) => (
                 <option key={x}>{x}</option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="flex items-center gap-2 pt-6 text-sm font-semibold">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={Boolean(filters.hasMarkingScheme)}
-              onChange={(e) => change("hasMarkingScheme", e.target.checked)}
-            />
+              onChange={(e) => change("hasMarkingScheme", e.target.checked)} />
             Has marking scheme
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold sm:col-span-2">

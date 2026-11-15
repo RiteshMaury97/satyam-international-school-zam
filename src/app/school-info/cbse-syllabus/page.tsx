@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { PublicCbseDocuments } from "@/features/cbse-curriculum/components/PublicCbseDocuments";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "SIS Syllabus | Satyam International School",
-  description:
-    "Browse published SIS syllabus documents by academic session and class.",
-  alternates: { canonical: "/school-info/cbse-syllabus" },
-};
+export const metadata: Metadata = pageMetadata("SIS Syllabus", "Browse published Satyam International School syllabus documents by academic session and class.", "/school-info/cbse-syllabus");
 
 export default function CbseSyllabusPage({
   searchParams,

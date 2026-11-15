@@ -7,13 +7,9 @@ import { listModelPapers } from "@/lib/services/cbseModelPapers";
 import type { CbseModelPaper } from "@/features/cbse-model-papers/schema";
 import { SITE_MAP_SECTIONS } from "@/lib/site-map-sections";
 import SiteMapDirectory from "./site-map-directory";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Sitemap | Satyam International School",
-  description:
-    "Browse the pages and resources on the Satyam International School website.",
-  alternates: { canonical: "/site-map" },
-};
+export const metadata: Metadata = pageMetadata("Sitemap", "Browse the pages and resources on the Satyam International School website.", "/site-map");
 
 export default async function SitemapPage() {
   const [albumsResult, noticesResult, academicsResult, jobsResult, papersResult] =

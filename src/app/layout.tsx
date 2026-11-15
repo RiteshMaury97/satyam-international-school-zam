@@ -32,14 +32,10 @@ export const metadata: Metadata = {
   description:
     "Satyam International School, Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh.",
   metadataBase: new URL("https://sischool.in"),
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_IN",
     siteName: "Satyam International School",
-    title: "Satyam International School | Zamania",
-    description:
-      "Satyam International School, Devi Dayal Marg, Lodipur, Zamania, Uttar Pradesh.",
   },
   twitter: { card: "summary_large_image" },
 };

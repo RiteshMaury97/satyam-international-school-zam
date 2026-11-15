@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import {
@@ -852,7 +854,7 @@ export function CbseNoticesManager({
               {canPublish && (
                 <FieldLabel className="text-sm font-semibold text-slate-700">
                   Status
-                  <select
+                  <Select
                     value={form.status}
                     onChange={(event) =>
                       setForm({
@@ -867,7 +869,7 @@ export function CbseNoticesManager({
                     <option value="pending">Pending approval</option>
                     <option value="published">Published</option>
                     <option value="unpublished">Unpublished</option>
-                  </select>
+                  </Select>
                 </FieldLabel>
               )}
               <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
@@ -901,23 +903,19 @@ export function CbseNoticesManager({
                 />
               </FieldLabel>
               <FieldLabel className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={form.isPinned}
                   onChange={(event) =>
                     setForm({ ...form, isPinned: event.target.checked })
-                  }
-                />
+                  } />
                 Pin this notice
               </FieldLabel>
               <FieldLabel className="flex items-center gap-2 text-sm font-semibold text-slate-700">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={form.isFeatured}
                   onChange={(event) =>
                     setForm({ ...form, isFeatured: event.target.checked })
-                  }
-                />
+                  } />
                 <Star size={16} />
                 Feature this notice
               </FieldLabel>

@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarBlank, Clock } from "@phosphor-icons/react/dist/ssr";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Fee Structure by Academic Session | Satyam International School",
-  description:
-    "View Satyam International School fee schedules arranged by academic session. Session-wise details are coming soon.",
-  alternates: { canonical: "/fee-structure" },
-};
+export const metadata: Metadata = pageMetadata("Fee Structure by Academic Session", "View Satyam International School fee schedules arranged by academic session. Contact the school office for current fee details.", "/fee-structure");
 
 export default function FeeStructurePage() {
   return (

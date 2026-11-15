@@ -18,13 +18,9 @@ import {
   PhoneCall,
   ShieldCheck,
 } from "@phosphor-icons/react/dist/ssr";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Fee Payment | Satyam International School",
-  description:
-    "Pay school fees using the SIS payment QR code or Union Bank of India account. Contact the school office to verify fee details.",
-  alternates: { canonical: "/fee-payment" },
-};
+export const metadata: Metadata = pageMetadata("Fee Payment", "Pay school fees using the Satyam International School payment QR code or Union Bank of India account. Contact the school office to verify details.", "/fee-payment");
 
 const supportPhone = "tel:+919125884343";
 const supportEmail = "mailto:sischoolzam@gmail.com";

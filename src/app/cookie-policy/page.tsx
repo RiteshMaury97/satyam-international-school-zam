@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Cookie Policy | Satyam International School",
-  description:
-    "How essential browser storage and optional analytics work on the school website.",
-};
+export const metadata: Metadata = pageMetadata("Cookie Policy", "How essential browser storage and optional analytics work on the school website.", "/cookie-policy");
 
 export default function CookiePolicyPage() {
   return (

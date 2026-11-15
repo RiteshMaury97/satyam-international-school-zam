@@ -4,6 +4,7 @@ export function pageMetadata(
   title: string,
   description: string,
   path: string,
+  options: { index?: boolean } = {},
 ): Metadata {
   const canonical = path.startsWith("/") ? path : `/${path}`;
   const fullTitle = `${title} | Satyam International School`;
@@ -33,6 +34,6 @@ export function pageMetadata(
       description,
       images: ["/opengraph-image"],
     },
-    robots: { index: true, follow: true },
+    robots: { index: options.index ?? true, follow: true },
   };
 }

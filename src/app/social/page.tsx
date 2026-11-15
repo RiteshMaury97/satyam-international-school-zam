@@ -1,12 +1,10 @@
+import { Select } from "@/components/shared/ui/Select";
 import type { Metadata } from "next";
 import { listSocialPosts } from "@/lib/services/socialPosts";
 import { SocialWall } from "@/components/social/social-wall";
+import { pageMetadata } from "@/lib/seo";
 export const revalidate = 300;
-export const metadata: Metadata = {
-  title: "Social Wall | Satyam International School",
-  description:
-    "Updates and moments from Satyam International School on social media.",
-};
+export const metadata: Metadata = pageMetadata("Social Wall", "School news, activities and community moments from Satyam International School, Zamania.", "/social");
 export default async function SocialPage({ searchParams }: { searchParams: Promise<{ platform?: string; category?: string; q?: string; range?: string }> }) {
   const params = await searchParams;
   const platform = params.platform || "all";
@@ -33,8 +31,8 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
         </header>
         <form action="/social" className="mt-4 grid gap-3 rounded-2xl border border-orange-100 bg-white p-3 shadow-sm md:grid-cols-[minmax(220px,1fr)_minmax(160px,.5fr)_minmax(150px,.45fr)_auto]">
           <input aria-label="Search social posts" name="q" defaultValue={params.q} placeholder="Search posts, events or keywords..." className="min-w-0 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-orange-400" />
-          <select aria-label="Filter by category" name="category" defaultValue={category} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-[#142b50]"><option value="">All Categories</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select>
-          <select aria-label="Filter by time" name="range" defaultValue={range} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-[#142b50]"><option value="all">All Time</option><option value="week">Past Week</option><option value="month">Past Month</option></select>
+          <Select aria-label="Filter by category" name="category" defaultValue={category} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-[#142b50]"><option value="">All Categories</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</Select>
+          <Select aria-label="Filter by time" name="range" defaultValue={range} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-[#142b50]"><option value="all">All Time</option><option value="week">Past Week</option><option value="month">Past Month</option></Select>
           <input type="hidden" name="platform" value={platform} /><button className="rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white hover:bg-orange-700">⌕ Search</button>
         </form>
         <nav aria-label="Filter posts by platform" className="my-4 flex flex-wrap gap-2">

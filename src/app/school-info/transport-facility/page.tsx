@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import {
   Bus,
   CaretRight,
@@ -83,12 +84,7 @@ const routes = [
   "DHANUTA",
 ];
 
-export const metadata: Metadata = {
-  title: "School Transport Facility | Satyam International School",
-  description:
-    "Ask Satyam International School about school transport availability and current bus pickup routes in Zamania.",
-  alternates: { canonical: "/school-info/transport-facility" },
-};
+export const metadata: Metadata = pageMetadata("School Transport Facility", "Ask Satyam International School about school transport availability and current bus pickup routes in Zamania.", "/school-info/transport-facility");
 
 export default function TransportFacilityPage() {
   return (

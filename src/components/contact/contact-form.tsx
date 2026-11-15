@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -53,6 +55,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           email: "",
           subject: "General Enquiry",
           message: "",
+          privacyConsent: false,
           website: "",
         }
       : {
@@ -61,6 +64,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           email: "",
           category: "",
           message: "",
+          privacyConsent: false,
           website: "",
         },
   });
@@ -74,7 +78,10 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
     setError,
   } = form;
   const messageLength = String(watch("message") ?? "").length;
-  const noContactMethodError = !isEnquiry && errors.phone?.message === "Enter a phone number or email address so the school can respond";
+  const noContactMethodError =
+    !isEnquiry &&
+    errors.phone?.message ===
+      "Enter a phone number or email address so the school can respond";
 
   async function submit(values: GeneralEnquiryOutput | ComplaintOutput) {
     if (!token) {
@@ -93,8 +100,18 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
       });
       if (!response.ok) {
         const failure = await readValidationFailure(response);
-        setFormError(failure.message ?? "Your message could not be submitted. Please try again.");
-        for (const key of ["name", "phone", "email", "subject", "category", "message"] as const) {
+        setFormError(
+          failure.message ??
+            "Your message could not be submitted. Please try again.",
+        );
+        for (const key of [
+          "name",
+          "phone",
+          "email",
+          "subject",
+          "category",
+          "message",
+        ] as const) {
           const message = failure.errors?.[key];
           if (message) setError(key, { type: "server", message });
         }
@@ -164,9 +181,19 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
       onSubmit={handleSubmit(submit, (invalid) => {
         const first = Object.keys(invalid)[0];
         if (!first) return;
-        const fieldName = first as "name" | "phone" | "email" | "subject" | "category" | "message";
+        const fieldName = first as
+          | "name"
+          | "phone"
+          | "email"
+          | "subject"
+          | "category"
+          | "message";
         form.setFocus(fieldName);
-        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[name="${fieldName}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>(`[name="${fieldName}"]`)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        );
       })}
       noValidate
       className={`space-y-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-8 ${isEnquiry ? "h-full rounded-3xl border border-[#f3d8ca]" : ""}`}
@@ -239,7 +266,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             {...register("phone")}
             aria-required={isEnquiry || undefined}
             aria-invalid={Boolean(errors.phone)}
-            aria-describedby={errors.phone && !noContactMethodError ? "phone-error" : undefined}
+            aria-describedby={
+              errors.phone && !noContactMethodError ? "phone-error" : undefined
+            }
             type="tel"
             inputMode="tel"
             autoComplete="tel"
@@ -250,10 +279,15 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
                 : "10 digit mobile number"
             }
           />
-          <FieldError id="phone-error" message={noContactMethodError ? undefined : errors.phone?.message} />
+          <FieldError
+            id="phone-error"
+            message={noContactMethodError ? undefined : errors.phone?.message}
+          />
         </FieldLabel>
 
-        <FieldLabel className={`block ${isEnquiry ? "order-2" : "sm:col-span-2"}`}>
+        <FieldLabel
+          className={`block ${isEnquiry ? "order-2" : "sm:col-span-2"}`}
+        >
           <span
             className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
           >
@@ -277,7 +311,12 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             }
           />
           <FieldError id="email-error" message={errors.email?.message} />
-          {noContactMethodError && <FieldError id="contact-method-error" message={errors.phone?.message} />}
+          {noContactMethodError && (
+            <FieldError
+              id="contact-method-error"
+              message={errors.phone?.message}
+            />
+          )}
         </FieldLabel>
 
         {isEnquiry ? (
@@ -285,12 +324,18 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             <span className="text-sm font-semibold text-[#101f50]">
               Enquiry Type *
             </span>
-            <select
+            <Select
               id="subject"
               {...register("subject")}
               aria-required="true"
-              aria-invalid={Boolean((errors as FieldErrors<GeneralEnquiryInput>).subject)}
-              aria-describedby={(errors as FieldErrors<GeneralEnquiryInput>).subject ? "subject-error" : undefined}
+              aria-invalid={Boolean(
+                (errors as FieldErrors<GeneralEnquiryInput>).subject,
+              )}
+              aria-describedby={
+                (errors as FieldErrors<GeneralEnquiryInput>).subject
+                  ? "subject-error"
+                  : undefined
+              }
               className={enquiryInputClass}
               defaultValue=""
             >
@@ -301,7 +346,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               <option>Academics</option>
               <option>Facilities</option>
               <option>General Enquiry</option>
-            </select>
+            </Select>
             <FieldError
               id="subject-error"
               message={
@@ -314,12 +359,18 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             <span className="text-sm font-medium leading-5 text-text-primary">
               Category *
             </span>
-            <select
+            <Select
               id="category"
               {...register("category")}
               aria-required="true"
-              aria-invalid={Boolean((errors as FieldErrors<ComplaintInput>).category)}
-              aria-describedby={(errors as FieldErrors<ComplaintInput>).category ? "category-error" : undefined}
+              aria-invalid={Boolean(
+                (errors as FieldErrors<ComplaintInput>).category,
+              )}
+              aria-describedby={
+                (errors as FieldErrors<ComplaintInput>).category
+                  ? "category-error"
+                  : undefined
+              }
               className={inputClass}
               defaultValue=""
             >
@@ -331,7 +382,7 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
               <option value="Facilities">Facilities</option>
               <option value="Student support">Student support</option>
               <option value="Other">Other</option>
-            </select>
+            </Select>
             <FieldError
               id="category-error"
               message={
@@ -341,7 +392,9 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           </FieldLabel>
         )}
 
-        <FieldLabel className={`block sm:col-span-2 ${isEnquiry ? "order-5" : ""}`}>
+        <FieldLabel
+          className={`block sm:col-span-2 ${isEnquiry ? "order-5" : ""}`}
+        >
           <span
             className={`text-sm font-semibold ${isEnquiry ? "text-[#101f50]" : "leading-5 text-text-primary"}`}
           >
@@ -378,6 +431,26 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
           Messages sent through this form go to the school office for review.
         </p>
       )}
+
+      <FieldLabel className="flex items-start gap-3 text-sm leading-5 text-text-secondary">
+        <Checkbox
+          {...register("privacyConsent")}
+          className="mt-1"
+          aria-invalid={Boolean(errors.privacyConsent)} />
+        <span>
+          I have read the{" "}
+          <a className="font-semibold underline" href="/privacy-policy">
+            Privacy Policy
+          </a>
+          . I agree that the school may use the details I provide to respond to
+          this enquiry or complaint and keep the related record as described
+          there.
+        </span>
+        <FieldError
+          id="privacy-consent-error"
+          message={errors.privacyConsent?.message}
+        />
+      </FieldLabel>
 
       <div
         className={isEnquiry ? "grid gap-4 sm:grid-cols-2 sm:items-center" : ""}

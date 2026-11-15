@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
@@ -428,7 +430,7 @@ export function ModelPapersManager({
           </div>
           <FieldLabel className="text-sm font-semibold">
             Academic session
-            <select
+            <Select
               required
               className={input}
               value={draft.sessionId}
@@ -444,11 +446,11 @@ export function ModelPapersManager({
                     {x.name}
                   </option>
                 ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Class
-            <select
+            <Select
               required
               className={input}
               value={draft.classId}
@@ -463,12 +465,12 @@ export function ModelPapersManager({
                   {x.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           {senior && (
             <FieldLabel className="text-sm font-semibold">
               Stream (optional)
-              <select
+              <Select
                 className={input}
                 value={draft.streamId || ""}
                 onChange={(e) =>
@@ -484,12 +486,12 @@ export function ModelPapersManager({
                     {x.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FieldLabel>
           )}
           <FieldLabel className="text-sm font-semibold">
             Subject
-            <select
+            <Select
               required
               className={input}
               value={draft.subjectId}
@@ -506,11 +508,11 @@ export function ModelPapersManager({
                     {x.code ? ` (${x.code})` : ""}
                   </option>
                 ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Paper type
-            <select
+            <Select
               className={input}
               value={draft.paperType}
               onChange={(e) =>
@@ -542,11 +544,11 @@ export function ModelPapersManager({
               {PAPER_TYPES.map((x) => (
                 <option key={x}>{x}</option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Difficulty
-            <select
+            <Select
               className={input}
               value={draft.difficulty}
               onChange={(e) =>
@@ -560,7 +562,7 @@ export function ModelPapersManager({
               {PAPER_DIFFICULTIES.map((x) => (
                 <option key={x}>{x}</option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Description
@@ -621,13 +623,11 @@ export function ModelPapersManager({
           />
           {canPublish && (
             <FieldLabel className="flex items-center gap-2 text-sm font-semibold">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.isPublished}
                 onChange={(e) =>
                   setDraft((old) => ({ ...old, isPublished: e.target.checked }))
-                }
-              />
+                } />
               Publish immediately
             </FieldLabel>
           )}
@@ -698,7 +698,7 @@ export function ModelPapersManager({
                   ? masters.classes
                   : masters.subjects;
             return (
-              <select
+              <Select
                 key={key}
                 aria-label={`Filter by ${key}`}
                 className="rounded-lg border border-slate-300 bg-white px-3 py-2"
@@ -713,10 +713,10 @@ export function ModelPapersManager({
                     {x.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             );
           })}
-          <select
+          <Select
             aria-label="Filter by paper type"
             className="rounded-lg border border-slate-300 bg-white px-3 py-2"
             value={filters.paperType}
@@ -728,8 +728,8 @@ export function ModelPapersManager({
             {PAPER_TYPES.map((x) => (
               <option key={x}>{x}</option>
             ))}
-          </select>
-          <select
+          </Select>
+          <Select
             aria-label="Filter by publication status"
             className="rounded-lg border border-slate-300 bg-white px-3 py-2"
             value={filters.status}
@@ -740,7 +740,7 @@ export function ModelPapersManager({
             <option value="">All statuses</option>
             <option value="published">Published</option>
             <option value="draft">Draft</option>
-          </select>
+          </Select>
         </div>
         <div className="overflow-x-auto">
           <Table className="w-full min-w-[1100px] text-left text-sm">

@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,6 +38,7 @@ export function ParentComplaintForm() {
       incidentDate: "",
       message: "",
       website: "",
+      privacyConsent: false,
     },
   });
   const {
@@ -200,7 +203,7 @@ export function ParentComplaintForm() {
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Complaint Category *
-          <select
+          <Select
             id="category"
             {...register("category")}
             aria-required="true"
@@ -219,7 +222,7 @@ export function ParentComplaintForm() {
             <option>Safety concern</option>
             <option>Staff concern</option>
             <option>Other</option>
-          </select>
+          </Select>
           <FieldError id="category-error" message={errors.category?.message} />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
@@ -254,6 +257,11 @@ export function ParentComplaintForm() {
         </FieldLabel>
       </div>
 
+      <FieldLabel className="flex items-start gap-3 text-sm leading-5 text-text-secondary">
+        <Checkbox {...register("privacyConsent")} className="mt-1" aria-invalid={Boolean(errors.privacyConsent)} />
+        <span>I have read the <a className="font-semibold underline" href="/privacy-policy">Privacy Policy</a>. I agree that the school may use these details to review and respond to this complaint.</span>
+        <FieldError id="privacy-consent-error" message={errors.privacyConsent?.message} />
+      </FieldLabel>
       <div className="grid gap-4 sm:grid-cols-2 sm:items-center">
         <Turnstile
           key={widgetKey}

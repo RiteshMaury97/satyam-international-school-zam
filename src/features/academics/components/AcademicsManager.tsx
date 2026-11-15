@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
@@ -617,7 +619,7 @@ export function AcademicsManager({
             </div>
             <FieldLabel className="block text-sm font-semibold">
               Subjects taught
-              <select
+              <Select
                 multiple
                 className={`${inputClass} min-h-28`}
                 value={draft.subjectIds}
@@ -635,7 +637,7 @@ export function AcademicsManager({
                     {subject.name} ({subject.code})
                   </option>
                 ))}
-              </select>
+              </Select>
             </FieldLabel>
             <div className="grid gap-3 sm:grid-cols-2">
               <FieldLabel className="block text-sm font-semibold">
@@ -704,13 +706,11 @@ export function AcademicsManager({
               )}
             </div>
             <FieldLabel className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.isActive}
                 onChange={(event) =>
                   setDraft({ ...draft, isActive: event.target.checked })
-                }
-              />
+                } />
               Active on public teacher directory
             </FieldLabel>
             <div className="flex gap-2">

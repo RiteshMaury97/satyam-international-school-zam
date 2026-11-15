@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -1285,7 +1286,7 @@ export function AnalyticsSection({
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                 <FieldLabel className="flex items-center gap-2 text-xs font-medium text-slate-600">
                   Rows per page
-                  <select
+                  <Select
                     aria-label="Rows per page"
                     value={pageSize}
                     onChange={(event) => {
@@ -1297,7 +1298,7 @@ export function AnalyticsSection({
                     <option value={5}>5</option>
                     <option value={10}>10</option>
                     <option value={25}>25</option>
-                  </select>
+                  </Select>
                 </FieldLabel>
                 <Pagination
                   page={page}
@@ -1333,7 +1334,7 @@ export function AnalyticsSection({
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
                 <FieldLabel className="flex items-center gap-2 text-xs font-medium text-slate-600">
                   Rows per page
-                  <select
+                  <Select
                     aria-label="Rows per page"
                     value={pageSize}
                     onChange={(event) => {
@@ -1345,7 +1346,7 @@ export function AnalyticsSection({
                     <option value={5}>5</option>
                     <option value={10}>10</option>
                     <option value={25}>25</option>
-                  </select>
+                  </Select>
                 </FieldLabel>
                 <Pagination
                   page={page}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import {
@@ -271,7 +272,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <select
+          <Select
             aria-label="Activity time range"
             value={quickRange}
             onChange={(event) => changeQuickRange(event.target.value)}
@@ -282,7 +283,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
             <option value="90">Last 90 Days</option>
             <option value="all">All Time</option>
             <option value="custom">Custom Range</option>
-          </select>
+          </Select>
           {canExport && (
             <button
               type="button"
@@ -324,7 +325,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
           <FieldLabel className="text-xs font-bold">
             User
-            <select
+            <Select
               value={uid}
               onChange={(event) => {
                 const value = event.target.value;
@@ -339,11 +340,11 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                   {user.displayName || user.username || user.email}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-xs font-bold">
             Role
-            <select
+            <Select
               value={filters.role}
               onChange={(event) =>
                 setFilters({ ...filters, role: event.target.value })
@@ -356,11 +357,11 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                   {roleLabel(role)}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-xs font-bold">
             Module / Category
-            <select
+            <Select
               value={filters.category}
               onChange={(event) =>
                 setFilters({ ...filters, category: event.target.value })
@@ -383,11 +384,11 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                   {roleLabel(value)}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-xs font-bold">
             Action
-            <select
+            <Select
               value={filters.action}
               onChange={(event) =>
                 setFilters({ ...filters, action: event.target.value })
@@ -400,11 +401,11 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                   {roleLabel(action)}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-xs font-bold">
             Status
-            <select
+            <Select
               value={filters.status}
               onChange={(event) =>
                 setFilters({ ...filters, status: event.target.value })
@@ -415,7 +416,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
               <option value="success">Success</option>
               <option value="failure">Failed</option>
               <option value="blocked">Blocked</option>
-            </select>
+            </Select>
           </FieldLabel>
         </div>
         <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,.8fr)_minmax(0,2fr)_auto]">
@@ -631,7 +632,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
           <div className="flex items-center gap-2">
             <FieldLabel className="flex items-center gap-2">
               Rows per page:
-              <select
+              <Select
                 value={rowsPerPage}
                 onChange={(event) => {
                   setRowsPerPage(Number(event.target.value));
@@ -642,7 +643,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                 <option value={10}>10</option>
                 <option value={25}>25</option>
                 <option value={50}>50</option>
-              </select>
+              </Select>
             </FieldLabel>
             <button
               type="button"

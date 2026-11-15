@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { useState, type FormEvent } from "react";
 import type { CareerApplication } from "@/features/careers/types";
@@ -60,8 +61,8 @@ export function InterviewForm({ application, onSave }: { application: CareerAppl
     <FormErrorSummary errors={Object.entries(errors).map(([id, error]) => ({ id, label: id, message: error }))} />
     <FormField label="Date" htmlFor="date" required error={errors.date}><DatePicker id="date" name="date" type="date" className={inputClassName}  /></FormField>
     <FormField label="Time" htmlFor="time" required error={errors.time}><input id="time" name="time" type="time" className={inputClassName} /></FormField>
-    <FormField label="Mode" htmlFor="mode" required error={errors.mode}><select id="mode" name="mode" className={inputClassName}><option value="offline">In person</option><option value="online">Online</option></select></FormField>
-    <FormField label="Type" htmlFor="type" required error={errors.type}><select id="type" name="type" className={inputClassName}><option value="interview">Interview</option><option value="demo">Demo class</option></select></FormField>
+    <FormField label="Mode" htmlFor="mode" required error={errors.mode}><Select id="mode" name="mode" className={inputClassName}><option value="offline">In person</option><option value="online">Online</option></Select></FormField>
+    <FormField label="Type" htmlFor="type" required error={errors.type}><Select id="type" name="type" className={inputClassName}><option value="interview">Interview</option><option value="demo">Demo class</option></Select></FormField>
     <FormField label="Venue" htmlFor="venue" error={errors.venue}><input id="venue" name="venue" className={inputClassName} /></FormField>
     <FormField label="Meeting link" htmlFor="meetingLink" error={errors.meetingLink}><input id="meetingLink" name="meetingLink" className={inputClassName} /></FormField>
     <FormField label="Instructions" htmlFor="instructions" error={errors.instructions}><textarea id="instructions" name="instructions" className={inputClassName} /></FormField>

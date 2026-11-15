@@ -11,13 +11,9 @@ import {
   ShieldCheck,
   SignIn,
 } from "@phosphor-icons/react/dist/ssr";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Choose a sign-in | Satyam International School",
-  description:
-    "Choose the Satyam International School service you want to access.",
-  alternates: { canonical: "/login" },
-};
+export const metadata: Metadata = pageMetadata("Choose a Sign-in", "Choose the Satyam International School service you want to access.", "/login", { index: false });
 
 const loginOptions = [
   {

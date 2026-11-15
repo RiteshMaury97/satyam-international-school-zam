@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import type { MasterType } from "@/lib/services/masterDataService";
 import {
@@ -45,7 +46,7 @@ export function MasterSelect({
   return (
     <FieldLabel className={`block text-sm font-semibold ${className}`}>
       {label}
-      <select
+      <Select
         className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal"
         value={value}
         required={required}
@@ -80,7 +81,7 @@ export function MasterSelect({
               : ""}
           </option>
         ))}
-      </select>
+      </Select>
       {data.loading && (
         <span className="mt-1 block text-xs font-normal text-slate-500">
           Loading options…

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { ModelPaperBrowser } from "@/features/cbse-model-papers/components/ModelPaperBrowser";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "CBSE Model Papers | Satyam International School",
-};
+export const metadata: Metadata = pageMetadata("CBSE Model Papers", "Browse published CBSE practice and model papers for senior secondary students at Satyam International School.", "/student/model-papers");
 
 export default async function StudentModelPapersPage({
   searchParams,

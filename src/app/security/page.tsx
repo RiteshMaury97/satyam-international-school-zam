@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Security & Responsible Disclosure | Satyam International School",
-  description: "How to report a security issue affecting the school website.",
-};
+export const metadata: Metadata = pageMetadata("Security & Responsible Disclosure", "How to report a security issue affecting the Satyam International School website.", "/security");
 
 export default function SecurityPage() {
   return (

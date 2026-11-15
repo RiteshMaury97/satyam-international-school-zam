@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Turnstile } from "@marsidev/react-turnstile";
@@ -34,6 +36,7 @@ export function StudentComplaintForm() {
       category: "",
       message: "",
       website: "",
+      privacyConsent: false,
     },
   });
   const {
@@ -83,8 +86,17 @@ export function StudentComplaintForm() {
       });
       if (!response.ok) {
         const failure = await readValidationFailure(response);
-        setRequestError(failure.message ?? "Your complaint could not be submitted. Please try again.");
-        for (const key of ["studentName", "classSection", "rollNumber", "category", "message"] as const) {
+        setRequestError(
+          failure.message ??
+            "Your complaint could not be submitted. Please try again.",
+        );
+        for (const key of [
+          "studentName",
+          "classSection",
+          "rollNumber",
+          "category",
+          "message",
+        ] as const) {
           const message = failure.errors?.[key];
           if (message) setError(key, { type: "server", message });
         }
@@ -139,10 +151,20 @@ export function StudentComplaintForm() {
   return (
     <form
       onSubmit={handleSubmit(submit, (invalid) => {
-        const first = Object.keys(invalid)[0] as "studentName" | "classSection" | "rollNumber" | "category" | "message" | undefined;
+        const first = Object.keys(invalid)[0] as
+          | "studentName"
+          | "classSection"
+          | "rollNumber"
+          | "category"
+          | "message"
+          | undefined;
         if (!first) return;
         form.setFocus(first);
-        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[name="${first}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>(`[name="${first}"]`)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        );
       })}
       noValidate
       className="h-full space-y-4 rounded-3xl border border-[#f3d8ca] bg-white p-5 shadow-sm sm:p-7 lg:p-8"
@@ -171,12 +193,17 @@ export function StudentComplaintForm() {
             {...register("studentName")}
             aria-required="true"
             aria-invalid={Boolean(errors.studentName)}
-            aria-describedby={errors.studentName ? "studentName-error" : undefined}
+            aria-describedby={
+              errors.studentName ? "studentName-error" : undefined
+            }
             autoComplete="name"
             className={fieldClass}
             placeholder="Enter your full name"
           />
-          <FieldError id="studentName-error" message={errors.studentName?.message} />
+          <FieldError
+            id="studentName-error"
+            message={errors.studentName?.message}
+          />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Class / Section *
@@ -185,11 +212,16 @@ export function StudentComplaintForm() {
             {...register("classSection")}
             aria-required="true"
             aria-invalid={Boolean(errors.classSection)}
-            aria-describedby={errors.classSection ? "classSection-error" : undefined}
+            aria-describedby={
+              errors.classSection ? "classSection-error" : undefined
+            }
             className={fieldClass}
             placeholder="Enter your class / section"
           />
-          <FieldError id="classSection-error" message={errors.classSection?.message} />
+          <FieldError
+            id="classSection-error"
+            message={errors.classSection?.message}
+          />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Roll Number
@@ -197,15 +229,20 @@ export function StudentComplaintForm() {
             id="rollNumber"
             {...register("rollNumber")}
             aria-invalid={Boolean(errors.rollNumber)}
-            aria-describedby={errors.rollNumber ? "rollNumber-error" : undefined}
+            aria-describedby={
+              errors.rollNumber ? "rollNumber-error" : undefined
+            }
             className={fieldClass}
             placeholder="Enter roll number (optional)"
           />
-          <FieldError id="rollNumber-error" message={errors.rollNumber?.message} />
+          <FieldError
+            id="rollNumber-error"
+            message={errors.rollNumber?.message}
+          />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Complaint Category *
-          <select
+          <Select
             id="category"
             {...register("category")}
             defaultValue=""
@@ -225,7 +262,7 @@ export function StudentComplaintForm() {
             <option>Staff concern</option>
             <option>Suggestion</option>
             <option>Other</option>
-          </select>
+          </Select>
           <FieldError id="category-error" message={errors.category?.message} />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
@@ -270,6 +307,24 @@ export function StudentComplaintForm() {
         </p>
       </div>
 
+      <FieldLabel className="flex items-start gap-3 text-sm leading-5 text-text-secondary">
+        <Checkbox
+          {...register("privacyConsent")}
+          className="mt-1"
+          aria-invalid={Boolean(errors.privacyConsent)} />
+        <span>
+          I have read the{" "}
+          <a className="font-semibold underline" href="/privacy-policy">
+            Privacy Policy
+          </a>
+          . I agree that the school may use these details to review and respond
+          to this complaint.
+        </span>
+        <FieldError
+          id="privacy-consent-error"
+          message={errors.privacyConsent?.message}
+        />
+      </FieldLabel>
       <div className="grid gap-4 sm:grid-cols-[1fr_1.3fr] sm:items-center">
         <Turnstile
           key={widgetKey}

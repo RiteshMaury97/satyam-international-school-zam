@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
@@ -289,7 +291,7 @@ function WeeklyBuilder({
         </div>
         <FieldLabel className="text-sm font-semibold">
           Class
-          <select
+          <Select
             className={`${controlClass} mt-1`}
             value={classId}
             onChange={(event) => setClassId(event.target.value)}
@@ -301,11 +303,11 @@ function WeeklyBuilder({
                 {item.section ? ` - ${item.section}` : ""}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold">
           Day
-          <select
+          <Select
             className={`${controlClass} mt-1`}
             value={day}
             onChange={(event) => setDay(event.target.value as typeof day)}
@@ -315,7 +317,7 @@ function WeeklyBuilder({
                 {labels[item]}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
       </section>
       {!records.classes.length ? (
@@ -446,7 +448,7 @@ function WeeklyBuilder({
                     </FieldLabel>
                     <FieldLabel className="text-xs font-semibold">
                       Subject
-                      <select
+                      <Select
                         className={`${controlClass} mt-1`}
                         value={period.subjectId}
                         onChange={(event) =>
@@ -474,11 +476,11 @@ function WeeklyBuilder({
                             {subject.name}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </FieldLabel>
                     <FieldLabel className="text-xs font-semibold">
                       Teacher
-                      <select
+                      <Select
                         className={`${controlClass} mt-1`}
                         value={period.teacherId}
                         onChange={(event) =>
@@ -500,7 +502,7 @@ function WeeklyBuilder({
                               : ""}
                           </option>
                         ))}
-                      </select>
+                      </Select>
                     </FieldLabel>
                     <Button
                       type="button"
@@ -595,8 +597,7 @@ function WeeklyBuilder({
                     key={target}
                     className="flex items-center gap-1 text-sm"
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={copyTargets.includes(target)}
                       onChange={(event) =>
                         setCopyTargets(
@@ -604,8 +605,7 @@ function WeeklyBuilder({
                             ? [...copyTargets, target]
                             : copyTargets.filter((item) => item !== target),
                         )
-                      }
-                    />
+                      } />
                     {target}
                   </FieldLabel>
                 ))}
@@ -759,7 +759,7 @@ function ExamBuilder({
               <div className="mt-3 flex flex-wrap items-end gap-2">
                 <FieldLabel className="text-xs font-semibold">
                   Duplicate to class
-                  <select
+                  <Select
                     className={`${controlClass} mt-1 min-w-44`}
                     value={duplicateClass}
                     onChange={(event) => setDuplicateClass(event.target.value)}
@@ -772,7 +772,7 @@ function ExamBuilder({
                           {item.name} {item.section}
                         </option>
                       ))}
-                  </select>
+                  </Select>
                 </FieldLabel>
                 <Button
                   size="sm"
@@ -812,7 +812,7 @@ function ExamBuilder({
         <div className="grid gap-3 sm:grid-cols-2">
           <FieldLabel className="text-sm font-semibold">
             Exam type
-            <select
+            <Select
               className={`${controlClass} mt-1`}
               value={examType}
               onChange={(event) =>
@@ -822,7 +822,7 @@ function ExamBuilder({
               <option value="half-yearly">Half-yearly</option>
               <option value="annual">Annual</option>
               <option value="pre-board">Pre-board</option>
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-semibold">
             Session / academic year
@@ -845,7 +845,7 @@ function ExamBuilder({
         </div>
         <FieldLabel className="block text-sm font-semibold">
           Class
-          <select
+          <Select
             className={`${controlClass} mt-1`}
             value={classId}
             onChange={(event) => setClassId(event.target.value)}
@@ -856,7 +856,7 @@ function ExamBuilder({
                 {item.name} {item.section}
               </option>
             ))}
-          </select>
+          </Select>
         </FieldLabel>
         <div className="space-y-3">
           {entries.map((entry, index) => (
@@ -917,7 +917,7 @@ function ExamBuilder({
               </FieldLabel>
               <FieldLabel className="text-xs font-semibold sm:col-span-2">
                 Subject
-                <select
+                <Select
                   className={`${controlClass} mt-1`}
                   value={entry.subjectId}
                   onChange={(event) =>
@@ -936,7 +936,7 @@ function ExamBuilder({
                       {subject.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FieldLabel>
               <Button
                 type="button"

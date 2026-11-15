@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useMemo, useState } from "react";
 import { Button } from "@/components/shared/ui/Button";
@@ -1004,13 +1005,11 @@ function CatalogMasterDataManager({
                     key={field.key}
                     className="flex items-center gap-2 text-sm font-medium"
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={Boolean(draft[field.key])}
                       onChange={(event) =>
                         update(field.key, event.target.checked)
-                      }
-                    />
+                      } />
                     {field.label}
                   </FieldLabel>
                 ) : (

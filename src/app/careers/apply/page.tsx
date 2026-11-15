@@ -1,7 +1,13 @@
 import { ApplicationWizard } from "@/features/careers/components/ApplicationWizard";
 import { careerApplicationQuerySchema } from "@/lib/validation/admin";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Apply for a Position | Satyam International School" };
+export const metadata = pageMetadata(
+  "Job Application",
+  "Apply for a teaching or staff position at Satyam International School. Review the current vacancy and submit your application.",
+  "/careers/apply",
+  { index: false },
+);
 
 export default async function ApplyPage({ searchParams }: { searchParams: Promise<{ job?: string }> }) {
   const parsed = careerApplicationQuerySchema.safeParse(await searchParams);

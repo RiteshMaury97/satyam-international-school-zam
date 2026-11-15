@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import {
   Table,
@@ -207,7 +209,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
           }}
           placeholder="Search roles..."
         />
-        <select
+        <Select
           aria-label="Filter role status"
           className="rounded-lg border p-2"
           value={status}
@@ -219,7 +221,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
           <option value="all">All statuses</option>
           <option value="active">Active</option>
           <option value="inactive">Inactive</option>
-        </select>
+        </Select>
       </div>
       {loading ? (
         <p className="py-10 text-center">Loading roles…</p>
@@ -389,7 +391,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
           </FieldLabel>
           <FieldLabel className="block text-sm font-semibold">
             Account type <span className="text-red-600">*</span>
-            <select
+            <Select
               className="mt-1 w-full rounded-lg border p-2"
               value={draft.accountType}
               onChange={(event) =>
@@ -402,7 +404,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
               <option value="admin">Admin</option>
               <option value="teacher">Teacher</option>
               <option value="staff">Staff</option>
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="block text-sm font-semibold">
             Description
@@ -415,13 +417,11 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
             />
           </FieldLabel>
           <FieldLabel className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={draft.isActive}
               onChange={(event) =>
                 setDraft({ ...draft, isActive: event.target.checked })
-              }
-            />{" "}
+              } />{" "}
             Active
           </FieldLabel>
           {draft.key === "super_admin" ? (
@@ -434,8 +434,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                 <fieldset key={module} className="rounded-lg border p-3">
                   <legend className="font-semibold">{module}</legend>
                   <FieldLabel className="mr-3">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={permissions.every((permission) =>
                         draft.permissions.includes(permission.id),
                       )}
@@ -458,15 +457,13 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                                   ),
                               ),
                         })
-                      }
-                    />{" "}
+                      } />{" "}
                     Select all
                   </FieldLabel>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {permissions.map((permission) => (
                       <FieldLabel key={permission.id} className="text-sm">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={draft.permissions.includes(permission.id)}
                           onChange={(event) =>
                             setDraft({
@@ -477,8 +474,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                                     (key) => key !== permission.id,
                                   ),
                             })
-                          }
-                        />{" "}
+                          } />{" "}
                         {permission.label}
                       </FieldLabel>
                     ))}

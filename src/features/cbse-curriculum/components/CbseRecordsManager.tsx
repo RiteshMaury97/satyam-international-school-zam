@@ -1,6 +1,8 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CheckCircle, FileText, Stack, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
@@ -342,7 +344,7 @@ export function CbseRecordsManager({
           </FieldLabel>
           <FieldLabel className="text-sm font-medium">
             Academic session
-            <select
+            <Select
               required
               className={input}
               value={String(draft.sessionId || "")}
@@ -356,12 +358,12 @@ export function CbseRecordsManager({
                   {x.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           {kind === "curriculum" ? (
             <FieldLabel className="text-sm font-medium">
               Class group
-              <select
+              <Select
                 required
                 className={input}
                 value={String(draft.classGroupId || "")}
@@ -375,13 +377,13 @@ export function CbseRecordsManager({
                     {x.name}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FieldLabel>
           ) : (
             <>
               <FieldLabel className="text-sm font-medium">
                 Class
-                <select
+                <Select
                   required
                   className={input}
                   value={String(draft.classId || "")}
@@ -396,11 +398,11 @@ export function CbseRecordsManager({
                       {x.section ? ` - ${x.section}` : ""}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FieldLabel>
               <FieldLabel className="text-sm font-medium">
                 Subject
-                <select
+                <Select
                   required
                   className={input}
                   value={String(draft.subjectId || "")}
@@ -414,13 +416,13 @@ export function CbseRecordsManager({
                       {x.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </FieldLabel>
             </>
           )}
           <FieldLabel className="text-sm font-medium">
             Resource type
-            <select
+            <Select
               className={input}
               value={String(draft.resourceType || kind)}
               onChange={(e) =>
@@ -438,7 +440,7 @@ export function CbseRecordsManager({
                   {label}
                 </option>
               ))}
-            </select>
+            </Select>
           </FieldLabel>
           <FieldLabel className="text-sm font-medium">
             Description
@@ -454,28 +456,25 @@ export function CbseRecordsManager({
           </FieldLabel>
           <fieldset className="space-y-2 text-sm">
             <legend className="font-medium">Document source</legend>
-            <div className="flex gap-4">
+            <RadioGroup
+              aria-label="Document source"
+              value={draft.source}
+              onValueChange={(source) => setDraft((d) => ({
+                ...d,
+                source: source as typeof d.source,
+                ...(source === "file" ? { externalUrl: "" } : { file: null }),
+              }))}
+              className="flex-row gap-4"
+            >
               <FieldLabel>
-                <input
-                  type="radio"
-                  checked={draft.source === "file"}
-                  onChange={() =>
-                    setDraft((d) => ({ ...d, source: "file", externalUrl: "" }))
-                  }
-                />{" "}
+                <RadioGroupItem value="file" />{" "}
                 Upload document
               </FieldLabel>
               <FieldLabel>
-                <input
-                  type="radio"
-                  checked={draft.source === "link"}
-                  onChange={() =>
-                    setDraft((d) => ({ ...d, source: "link", file: null }))
-                  }
-                />{" "}
+                <RadioGroupItem value="link" />{" "}
                 HTTPS link
               </FieldLabel>
-            </div>
+            </RadioGroup>
             {draft.source === "file" ? (
               <>
                 <input
@@ -555,13 +554,13 @@ export function CbseRecordsManager({
               <MagnifyingGlass size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
               <input className="w-64 rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm" placeholder="Search by title or description..." value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search CBSE records" />
             </FieldLabel>
-            <select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter records by status">
+            <Select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter records by status">
               <option value="all">All Status</option><option value="published">Published</option><option value="draft">Draft</option><option value="inactive">Inactive</option>
-            </select>
-            {kind === "curriculum" && <select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} aria-label="Filter by class group"><option value="all">All Class Groups</option>{liveGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</select>}
-            <select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Filter by resource type">
+            </Select>
+            {kind === "curriculum" && <Select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} aria-label="Filter by class group"><option value="all">All Class Groups</option>{liveGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</Select>}
+            <Select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Filter by resource type">
               <option value="all">All Resource Types</option>{[["curriculum", "Curriculum"], ["syllabus", "Syllabus"], ["course-structure", "Course structure"], ["scheme-of-assessment", "Scheme of assessment"], ["other", "Other"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
+            </Select>
           </div>
         </div>
       <div className="overflow-x-auto">

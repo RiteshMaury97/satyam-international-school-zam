@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -402,9 +404,8 @@ export function SchoolCalendarManager({
       key: "select",
       label: "Select",
       render: (event) => (
-        <input
+        <Checkbox
           aria-label={`Select ${event.title}`}
-          type="checkbox"
           checked={selectedIds.includes(event.id)}
           onChange={(e) =>
             setSelectedIds((ids) =>
@@ -412,8 +413,7 @@ export function SchoolCalendarManager({
                 ? [...ids, event.id]
                 : ids.filter((id) => id !== event.id),
             )
-          }
-        />
+          } />
       ),
     },
     {
@@ -707,7 +707,7 @@ export function SchoolCalendarManager({
               />
             </FormField>
             <FormField label="Type" htmlFor="event-type" required>
-              <select
+              <Select
                 id="event-type"
                 value={draft.type}
                 onChange={(e) =>
@@ -720,7 +720,7 @@ export function SchoolCalendarManager({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </FormField>
             <FormField label="Start date" htmlFor="event-start" required>
               <DatePicker
@@ -733,11 +733,9 @@ export function SchoolCalendarManager({
                />
             </FormField>
             <FieldLabel className="flex items-center gap-2 self-end pb-3 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.singleDay}
-                onChange={(e) => updateDraft("singleDay", e.target.checked)}
-              />
+                onChange={(e) => updateDraft("singleDay", e.target.checked)} />
               Single day event
             </FieldLabel>
             {!draft.singleDay && (
@@ -780,11 +778,9 @@ export function SchoolCalendarManager({
               />
             </div>
             <FieldLabel className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.isAllDay}
-                onChange={(e) => updateDraft("isAllDay", e.target.checked)}
-              />
+                onChange={(e) => updateDraft("isAllDay", e.target.checked)} />
               All-day event
             </FieldLabel>
             {!draft.isAllDay && (
@@ -817,20 +813,16 @@ export function SchoolCalendarManager({
             )}
             <FieldLabel className="flex items-center gap-2 text-sm">
               {canPublish && (
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={draft.isPublished}
-                  onChange={(e) => updateDraft("isPublished", e.target.checked)}
-                />
+                  onChange={(e) => updateDraft("isPublished", e.target.checked)} />
               )}
               {canPublish ? "Published" : "Publication state unchanged"}
             </FieldLabel>
             <FieldLabel className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={draft.isActive}
-                onChange={(e) => updateDraft("isActive", e.target.checked)}
-              />
+                onChange={(e) => updateDraft("isActive", e.target.checked)} />
               Active
             </FieldLabel>
             <FormField

@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { MasterSelect } from "@/features/master-data/components/MasterSelect";
 import { useEffect, useState } from "react";
@@ -62,7 +63,7 @@ export function ClassSectionSessionFilter({
         />
       )}
       {showSection && (
-        <FieldLabel className="block text-sm font-semibold">Section<select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal" value={filters.sectionId} onChange={(event) => update("sectionId", event.target.value)} disabled={sectionOptions.loading || !sectionOptions.items.length}><option value="all">All sections</option>{sectionOptions.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></FieldLabel>
+        <FieldLabel className="block text-sm font-semibold">Section<Select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-normal" value={filters.sectionId} onChange={(event) => update("sectionId", event.target.value)} disabled={sectionOptions.loading || !sectionOptions.items.length}><option value="all">All sections</option>{sectionOptions.items.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select></FieldLabel>
       )}
       {showSession && (
         <MasterSelect

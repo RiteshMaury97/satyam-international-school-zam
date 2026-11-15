@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { LeadershipProfilePage } from "@/components/pages/leadership-profile-page";
 import { LeadershipMessagePage } from "@/components/pages/leadership-message-page";
 import { getLeadershipProfile } from "@/lib/leadership-profiles";
+import { pageMetadata } from "@/lib/seo";
 
 const newProfileSlugs = [
   "founder",
@@ -23,13 +24,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const profile = getLeadershipProfile(slug);
   if (!profile || !newProfileSlugs.includes(slug)) {
-    return { title: "Page not found | Satyam International School" };
+    return { title: "Page not found | Satyam International School", robots: { index: false, follow: false } };
   }
-  return {
-    title: `${profile.name} | Satyam International School`,
-    description: `${profile.role} at Satyam International School, Lodipur, Zamania.`,
-    alternates: { canonical: `/leadership/${slug}` },
-  };
+  return pageMetadata(
+    profile.name,
+    `${profile.role} at Satyam International School, Lodipur, Zamania, Ghazipur, Uttar Pradesh. Read the school's leadership message and learn about their role in the school community.`,
+    `/leadership/${slug}`,
+  );
 }
 
 export default async function LeadershipPage({

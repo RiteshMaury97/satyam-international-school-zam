@@ -1,4 +1,5 @@
 ﻿"use client";
+import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import type { CareerApplication, CareerStatus } from "@/features/careers/types";
@@ -61,7 +62,7 @@ export function ApplicantProfile({
       </summary>
       <div className="space-y-5 border-t p-4">
         <div className="flex flex-wrap items-center gap-3">
-          {canManage && <select
+          {canManage && <Select
             aria-label="Application status"
             defaultValue={application.status}
             onChange={(e) => void update({ status: e.target.value })}
@@ -72,7 +73,7 @@ export function ApplicantProfile({
                 {s.replaceAll("_", " ")}
               </option>
             ))}
-          </select>}
+          </Select>}
           <span className="text-xs text-slate-500">
             Received {new Date(application.submittedAt).toLocaleString("en-IN")}
           </span>

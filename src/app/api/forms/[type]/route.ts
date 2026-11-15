@@ -315,7 +315,7 @@ export async function POST(
       );
     }
 
-    const { website, ...fields } = parsed.data;
+    const { website, privacyConsent, ...fields } = parsed.data;
     void website;
     const db = getFirebaseAdminFirestore();
     let attachment: ComplaintAttachment | undefined;
@@ -340,6 +340,13 @@ export async function POST(
       );
     const saved = await db.collection(String(registryEntry.collection)).add({
       ...fields,
+      privacyConsent: {
+        granted: privacyConsent,
+        purpose: "respond-to-form-submission",
+        policyPath: "/privacy-policy",
+        policyVersion: "2026-11-15",
+        recordedAt: new Date(),
+      },
       ...(attachment ? { attachment } : {}),
       status: "new",
       createdAt: new Date(),

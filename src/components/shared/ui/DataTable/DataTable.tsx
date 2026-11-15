@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
@@ -36,19 +37,19 @@ export function DataTable<T extends { id: string }>({
     <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white md:block">
       <Table className="min-w-[900px] text-left">
         <TableHeader className="bg-slate-50 text-xs uppercase text-slate-500"><TableRow className="hover:bg-transparent">
-          {selectable && <TableHead className="w-10 p-3"><input aria-label="Select all rows on this page" type="checkbox" checked={allSelected} onChange={() => onSelectionChange?.(allSelected ? selectedIds!.filter((id) => !rows.some((row) => row.id === id)) : [...new Set([...(selectedIds ?? []), ...rows.map((row) => row.id)])])} /></TableHead>}
+          {selectable && <TableHead className="w-10 p-3"><Checkbox aria-label="Select all rows on this page" checked={allSelected} onChange={() => onSelectionChange?.(allSelected ? selectedIds!.filter((id) => !rows.some((row) => row.id === id)) : [...new Set([...(selectedIds ?? []), ...rows.map((row) => row.id)])])} /></TableHead>}
           {columns.map((column) => <TableHead key={column.key} className={`p-3 ${column.className ?? ""}`}>{column.sortable && onSort ? <button type="button" onClick={() => onSort(column.key)} className="font-semibold">{column.label}{sortKey === column.key ? sortDirection === "asc" ? " ↑" : " ↓" : " ↕"}</button> : column.label}</TableHead>)}
           {actions && <TableHead className="p-3">Actions</TableHead>}
         </TableRow></TableHeader>
         <TableBody>{rows.map((row) => <TableRow key={row.id} className="border-t border-slate-100 hover:bg-orange-50/40">
-          {selectable && <TableCell className="p-3"><input aria-label={`Select ${row.id}`} type="checkbox" checked={selectedIds?.includes(row.id)} onChange={() => toggle(row)} /></TableCell>}
+          {selectable && <TableCell className="p-3"><Checkbox aria-label={`Select ${row.id}`} checked={selectedIds?.includes(row.id)} onChange={() => toggle(row)} /></TableCell>}
           {columns.map((column) => <TableCell key={column.key} className={`p-3 ${column.className ?? ""}`}>{cell(row, column)}</TableCell>)}
           {actions && <TableCell className="p-3">{actions(row)}</TableCell>}
         </TableRow>)}</TableBody>
       </Table>
     </div>
     <div className="space-y-3 md:hidden">{rows.map((row) => <article key={row.id} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-      {selectable && <FieldLabel className="mb-2 flex items-center gap-2 text-xs"><input type="checkbox" checked={selectedIds?.includes(row.id)} onChange={() => toggle(row)} />Select</FieldLabel>}
+      {selectable && <FieldLabel className="mb-2 flex items-center gap-2 text-xs"><Checkbox checked={selectedIds?.includes(row.id)} onChange={() => toggle(row)} />Select</FieldLabel>}
       <dl className="grid grid-cols-1 gap-2">{columns.map((column) => <div key={column.key} className="grid grid-cols-[minmax(6rem,35%)_1fr] gap-2 text-sm"><dt className="font-semibold text-slate-500">{column.label}</dt><dd className="m-0 min-w-0 break-words">{cell(row, column)}</dd></div>)}</dl>
       {actions && <div className="mt-3 border-t pt-3">{actions(row)}</div>}
     </article>)}</div>

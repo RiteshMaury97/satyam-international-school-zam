@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Terms of Use | Satyam International School",
-  description: "Rules for using the Satyam International School website.",
-};
+export const metadata: Metadata = pageMetadata("Terms of Use", "Rules and conditions for using the Satyam International School website.", "/terms-of-use");
 
 export default function TermsOfUsePage() {
   return (

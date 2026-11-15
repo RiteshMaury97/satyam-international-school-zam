@@ -1,4 +1,7 @@
 "use client";
+import { Select } from "@/components/shared/ui/Select";
+import { Checkbox } from "@/components/shared/ui/Checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
 import { FieldLabel } from "@/components/shared/form/Field";
 import {
   Table,
@@ -308,7 +311,7 @@ export function NotificationCenter({
                   placeholder="Search notifications…"
                   className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm"
                 />
-                <select
+                <Select
                   aria-label="Filter by category"
                   value={settingsCategory}
                   onChange={(event) => setSettingsCategory(event.target.value)}
@@ -320,7 +323,7 @@ export function NotificationCenter({
                       {category}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -438,14 +441,12 @@ export function NotificationCenter({
                       Turn optional event notifications on or off.
                     </span>
                   </span>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={allOptionalEnabled}
                     onChange={(event) =>
                       setOptionalPreferences(event.target.checked)
                     }
-                    className="size-5 accent-green-600"
-                  />
+                    className="size-5 accent-green-600" />
                 </FieldLabel>
                 <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                   <span>
@@ -656,7 +657,7 @@ export function NotificationCenter({
                 placeholder="Search notification types…"
                 className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
               />
-              <select
+              <Select
                 aria-label="Category"
                 value={settingsCategory}
                 onChange={(event) => setSettingsCategory(event.target.value)}
@@ -668,8 +669,8 @@ export function NotificationCenter({
                     {category}
                   </option>
                 ))}
-              </select>
-              <select
+              </Select>
+              <Select
                 aria-label="Status"
                 value={settingsStatus}
                 onChange={(event) => setSettingsStatus(event.target.value)}
@@ -678,7 +679,7 @@ export function NotificationCenter({
                 <option value="all">Status: All</option>
                 <option value="enabled">Enabled</option>
                 <option value="disabled">Disabled</option>
-              </select>
+              </Select>
               <button
                 type="button"
                 onClick={() => setShowBulkUpdate((current) => !current)}
@@ -790,9 +791,8 @@ export function NotificationCenter({
                           settings[key]?.roles?.[role.id] !== false;
                         return (
                           <TableCell key={role.id} className="p-2 text-center">
-                            <input
+                            <Checkbox
                               aria-label={`${key} for ${role.name}`}
-                              type="checkbox"
                               disabled={item.mandatory}
                               checked={checked}
                               onChange={(event) => {
@@ -826,8 +826,7 @@ export function NotificationCenter({
                                       `Could not update ${key} for ${role.name}.`,
                                     );
                                 });
-                              }}
-                            />
+                              }} />
                           </TableCell>
                         );
                       })}
@@ -866,14 +865,14 @@ export function NotificationCenter({
             </span>
             <FieldLabel className="flex items-center gap-2">
               Rows per page:{" "}
-              <select
+              <Select
                 defaultValue="25"
                 className="rounded-lg border border-slate-300 bg-white px-3 py-2"
               >
                 <option>25</option>
                 <option>50</option>
                 <option>100</option>
-              </select>
+              </Select>
             </FieldLabel>
           </footer>
         </section>
@@ -989,7 +988,7 @@ export function NotificationCenter({
                 </FieldLabel>
                 <FieldLabel className="space-y-1.5 text-sm font-bold">
                   Category <span className="text-red-600">*</span>
-                  <select
+                  <Select
                     value={broadcastCategory}
                     onChange={(event) =>
                       setBroadcastCategory(event.target.value)
@@ -1002,7 +1001,7 @@ export function NotificationCenter({
                     <option>Careers</option>
                     <option>Admissions</option>
                     <option>Notices</option>
-                  </select>
+                  </Select>
                 </FieldLabel>
               </div>
               <FieldLabel className="block space-y-1.5 text-sm font-bold">
@@ -1048,12 +1047,10 @@ export function NotificationCenter({
                     Delivery Options
                   </legend>
                   <FieldLabel className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked
                       readOnly
-                      className="accent-orange-600"
-                    />{" "}
+                      className="accent-orange-600" />{" "}
                     In-App Notification
                   </FieldLabel>
                   <p className="mt-1 pl-6 text-xs text-slate-500">
@@ -1062,15 +1059,11 @@ export function NotificationCenter({
                 </fieldset>
                 <fieldset className="rounded-xl border border-slate-200 p-3">
                   <legend className="px-1 text-sm font-bold">Schedule</legend>
-                  <FieldLabel className="flex items-center gap-2 text-sm">
-                    <input
-                      type="radio"
-                      checked
-                      readOnly
-                      className="accent-orange-600"
-                    />{" "}
-                    Send Now
-                  </FieldLabel>
+                  <RadioGroup value="now" readOnly aria-label="Schedule">
+                    <FieldLabel className="flex items-center gap-2 text-sm">
+                      <RadioGroupItem value="now" /> Send Now
+                    </FieldLabel>
+                  </RadioGroup>
                   <p className="mt-1 pl-6 text-xs text-slate-500">
                     Scheduled delivery is not configured.
                   </p>
@@ -1274,7 +1267,7 @@ export function NotificationCenter({
               placeholder="Search notifications…"
               className="rounded-xl border border-slate-300 p-2.5"
             />
-            <select
+            <Select
               value={state}
               onChange={(e) => setState(e.target.value)}
               className="rounded border p-2"
@@ -1283,8 +1276,8 @@ export function NotificationCenter({
               <option value="unread">Unread</option>
               <option value="read">Read</option>
               <option value="archived">Archived</option>
-            </select>
-            <select
+            </Select>
+            <Select
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="rounded border p-2"
@@ -1293,7 +1286,7 @@ export function NotificationCenter({
               {Object.keys(NOTIFICATION_TYPES).map((key) => (
                 <option key={key}>{key}</option>
               ))}
-            </select>
+            </Select>
             <button
               onClick={() =>
                 void fetch("/api/admin/notifications/read-all", {

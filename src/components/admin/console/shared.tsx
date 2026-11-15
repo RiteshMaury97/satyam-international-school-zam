@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/shared/ui/Select";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { LoadingRows } from "@/components/shared/ui/Skeleton";
@@ -322,7 +323,7 @@ export function SubmissionTable({
               </TableCell>
               <TableCell className="px-4 py-4">
                 {canUpdateStatus(row) ? (
-                  <select
+                  <Select
                     aria-label={`Update status for ${displayName(row)}`}
                     value={row.status || "new"}
                     onChange={(event) =>
@@ -336,7 +337,7 @@ export function SubmissionTable({
                     <option value="new">New</option>
                     <option value="contacted">Contacted</option>
                     <option value="closed">Closed</option>
-                  </select>
+                  </Select>
                 ) : (
                   <span className="text-text-muted">—</span>
                 )}
