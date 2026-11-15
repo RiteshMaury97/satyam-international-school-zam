@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Button } from "@/components/shared/ui/Button";
 import { JsonRecordManager, NewsManager, PagesManager } from "./managers";
 import { ContactEnquiriesPanel, SubmissionsPanel } from "./dashboard-panels";
-import { api, tabs, type Submission, type Tab } from "./shared";
+import { api, type Submission, type Tab } from "./shared";
 import { CbseNoticesManager } from "./cbse-notices-manager";
 import { CareerManagement } from "@/features/admin/careers/components/CareerDashboard";
 import { AcademicsManager } from "@/features/academics/components/AcademicsManager";
@@ -15,7 +16,6 @@ import { ModelPapersManager } from "@/features/cbse-model-papers/components/Mode
 import { MasterDataManager } from "@/features/master-data/components/MasterDataManager";
 import { SchoolCalendarManager } from "@/features/school-calendar/components/SchoolCalendarManager";
 import type { MasterType } from "@/lib/services/masterDataService";
-import { ALL_PERMISSIONS } from "@/lib/permissions";
 import { Can } from "@/components/admin/can";
 import { NotificationBell } from "@/components/admin/notifications/notification-bell";
 import { NotificationCenter } from "@/components/admin/notifications/notification-center";
@@ -24,15 +24,16 @@ import { SecuritySettings } from "@/components/admin/security-settings";
 import { SocialPostsAdmin } from "@/components/admin/social-posts-admin";
 import { RoleAwareOverview } from "@/features/dashboard/components/RoleAwareOverview";
 import { DASHBOARD_WIDGETS } from "@/features/dashboard/registry";
+import type { AdminNavigationItem } from "@/config/admin-navigation";
 import Image from "next/image";
 import {
   Bell,
+  ArrowSquareOut,
   BookOpen,
   CalendarBlank,
   ClipboardText,
   BellRinging,
   CaretDown,
-  Gear,
   House,
   List,
   MagnifyingGlass,
@@ -41,7 +42,6 @@ import {
   Shield,
   SignOut,
   UsersThree,
-  UserCircle,
   X,
 } from "@phosphor-icons/react";
 
@@ -57,6 +57,7 @@ export function AdminConsole({
   initialNotificationMode,
   initialDashboardSections = [],
   initialRoleLabel = "Administrator",
+  initialVisibleTabs,
 }: {
   initialAdminEmail: string;
   initialPermissions: string[];
@@ -75,86 +76,10 @@ export function AdminConsole({
   initialNotificationMode?: "list" | "preferences" | "settings" | "broadcast";
   initialDashboardSections?: string[];
   initialRoleLabel?: string;
+  initialVisibleTabs?: AdminNavigationItem[];
 }) {
-  const tabPermission: Partial<Record<Tab, string[]>> = {
-    academics: [
-      "academics.manage",
-      ...ALL_PERMISSIONS.filter(
-        (permission) =>
-          permission.startsWith("academics.") &&
-          permission.split(".").length > 2,
-      ),
-    ],
-    masterData: ["masterData.view", "masterData.manage"],
-    careers: ["careers.view", "careers.manage", "careers.applications.view"],
-    overview: ["overview.view"],
-    submissions: [
-      "submissions.admission.view",
-      "submissions.enquiries.view",
-      "submissions.complaints.view",
-      "submissions.privacy.view",
-    ],
-    cbseNotices: [
-      "cbseNotices.view",
-      "cbseNotices.create",
-      "cbseNotices.edit",
-      "cbseNotices.delete",
-      "cbseNotices.publish",
-    ],
-    content: [
-      "pages.view",
-      "pages.create",
-      "pages.edit",
-      "pages.delete",
-      "pages.publish",
-    ],
-    news: ["notices.view"],
-    calendar: [
-      "calendar.view",
-      "calendar.create",
-      "calendar.edit",
-      "calendar.delete",
-      "calendar.publish",
-      "calendar.manage",
-    ],
-    socialPosts: [
-      "socialPosts.view",
-      "socialPosts.create",
-      "socialPosts.edit",
-      "socialPosts.delete",
-      "socialPosts.publish",
-    ],
-    disclosure: ["disclosure.view", "disclosure.manage"],
-    notifications: [
-      "notifications.view",
-      "notifications.settings",
-      "notifications.broadcast",
-    ],
-    activity: ["activity.view"],
-    securitySettings: [],
-  };
-  const visibleTabs = tabs.filter((item) =>
-    item.id === "overview"
-      ? true
-      : item.id === "roles"
-        ? initialSuperadmin ||
-          initialPermissions.some((permission) =>
-            [
-              "users.view",
-              "users.manage",
-              "roles.view",
-              "roles.manage",
-              "masterData.roles.manage",
-            ].includes(permission),
-          )
-        : item.id === "securitySettings"
-          ? initialSuperadmin
-          : initialSuperadmin ||
-            (tabPermission[item.id]?.some((permission) =>
-              initialPermissions.includes(permission),
-            ) ??
-              false),
-  );
+  const visibleTabs = initialVisibleTabs ?? [];
+  const pathname = usePathname();
   const dashboardWidgets = DASHBOARD_WIDGETS.filter((widget) =>
     initialDashboardSections.includes(widget.id),
   );
@@ -166,18 +91,44 @@ export function AdminConsole({
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [search, setSearch] = useState("");
   const [sectionSearch, setSectionSearch] = useState("");
+  const dashboardLabels: Record<string, string> = {
+    admissions: "Admissions",
+    enquiries: "Enquiries",
+    careers: "Careers",
+    academics: "Academics",
+    content: "Content",
+    users: "Users & Access",
+    security: "Security & Activity",
+    privacy: "Privacy & Compliance",
+    "my-workspace": "My Workspace",
+    certificates: "Certificates",
+  };
+  const childSearchLabels: Partial<Record<Tab, string[]>> = {
+    overview: dashboardWidgets.map((widget) => dashboardLabels[widget.id] ?? widget.title),
+    submissions: ["Online Admission", "Contact Enquiries", "Parent Complaints", "Student Complaints", "Privacy Requests"],
+    academics: ["Teachers", "Classes", "Class Timetable", "Exam Timetable", "Curriculum", "Syllabus", "Model Papers"],
+    masterData: ["Sessions", "Class Groups", "Streams", "Classes", "Sections", "Subjects", "Designations", "Exam Types", "Weekdays", "Period Slots"],
+    roles: ["Users", "Roles & Permissions"],
+    notifications: ["Broadcast", "Notification Settings"],
+  };
+  const menuQuery = sectionSearch.trim().toLowerCase();
+  const searchFilteredTabs = visibleTabs.filter((item) =>
+    !menuQuery || item.label.toLowerCase().includes(menuQuery) ||
+      childSearchLabels[item.id]?.some((label) => label.toLowerCase().includes(menuQuery)),
+  );
+  const matchesMenuLabel = (label: string) =>
+    !menuQuery || label.toLowerCase().includes(menuQuery);
   const [status, setStatus] = useState("all");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [openMenuGroups, setOpenMenuGroups] = useState<Tab[]>([initialTab]);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const touchStartX = useRef<number | null>(null);
   const adminEmail = initialAdminEmail;
-  const canViewUserRoles = initialSuperadmin || initialPermissions.some((permission) =>
-    ["users.view", "users.manage", "roles.view", "roles.manage", "masterData.roles.manage"].includes(permission),
-  );
-  const canViewSecuritySettings = visibleTabs.some((item) => item.id === "securitySettings");
   const navIcons = {
     careers: UsersThree,
     overview: House,
@@ -195,6 +146,29 @@ export function AdminConsole({
     activity: ClipboardText,
     securitySettings: Shield,
   };
+  const menuGroupsWithChildren: Tab[] = ["overview", "submissions", "academics", "masterData", "roles", "notifications"];
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("sis-admin-menu-groups");
+      if (stored) {
+        const parsed: unknown = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          setOpenMenuGroups(parsed.filter((id): id is Tab =>
+            typeof id === "string" && ["overview", "submissions", "academics", "masterData", "roles", "notifications"].includes(id),
+          ));
+        }
+      }
+    } catch {
+      // Keep the active group's initial state when storage is unavailable.
+    }
+  }, []);
+  function toggleMenuGroup(id: Tab) {
+    setOpenMenuGroups((current) => {
+      const next = current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+      try { window.localStorage.setItem("sis-admin-menu-groups", JSON.stringify(next)); } catch { /* Storage is optional. */ }
+      return next;
+    });
+  }
 
   const loadSubmissions = useCallback(async () => {
     setLoading(true);
@@ -325,7 +299,10 @@ export function AdminConsole({
         event.preventDefault();
         searchInputRef.current?.focus();
       }
-      if (event.key === "Escape") setProfileMenuOpen(false);
+      if (event.key === "Escape") {
+        setProfileMenuOpen(false);
+        setMobileNavOpen(false);
+      }
     }
     function onPointerDown(event: PointerEvent) {
       if (!profileMenuRef.current?.contains(event.target as Node))
@@ -338,6 +315,38 @@ export function AdminConsole({
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
+  useEffect(() => setMobileNavOpen(false), [pathname]);
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    document.body.style.overflow = "hidden";
+    const sidebar = sidebarRef.current;
+    const focusable = () => sidebar?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    focusable()?.[0]?.focus();
+    function trapFocus(event: KeyboardEvent) {
+      if (event.key !== "Tab") return;
+      const items = focusable();
+      if (!items?.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", trapFocus);
+    return () => {
+      document.removeEventListener("keydown", trapFocus);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [mobileNavOpen]);
   async function exportCsv(filters?: {
     type?: string;
     status?: string;
@@ -385,72 +394,94 @@ export function AdminConsole({
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[292px] flex-col bg-[#171a3a] text-white shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}
+        id="admin-sidebar"
+        ref={sidebarRef}
+        onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(event) => {
+          const start = touchStartX.current;
+          if (start !== null && start - event.changedTouches[0].clientX > 60) setMobileNavOpen(false);
+          touchStartX.current = null;
+        }}
+        aria-label="Admin menu"
+        className={`fixed inset-y-0 left-0 z-40 flex w-[292px] flex-col bg-[var(--admin-sidebar-bg)] text-[var(--admin-sidebar-text)] shadow-xl transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
-        <div className="flex min-h-[112px] items-center gap-3 border-b border-white/10 px-6">
+        <div className="flex min-h-[84px] shrink-0 items-center gap-3 border-b border-[var(--admin-sidebar-border)] px-4">
           <Image
             src="/sis-logo.png"
             alt=""
             width={52}
             height={52}
-            className="h-[52px] w-[52px] rounded-xl bg-white object-contain p-1"
+            className="h-[44px] w-[44px] shrink-0 rounded-xl bg-white object-contain p-1"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-[15px] font-bold leading-5">
+            <p className="m-0 whitespace-normal text-[14px] font-bold leading-[1.2]">
               Satyam International School
             </p>
-            <p className="mt-1 text-xs text-slate-300">Admin Console</p>
+            <p className="mb-0 mt-1 text-[11px] text-[var(--admin-sidebar-muted)]">Admin Console</p>
           </div>
           <Button
             variant="custom"
             type="button"
             iconOnly
-            className="rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden"
+            className="min-h-11 min-w-11 rounded-lg p-2 text-slate-300 hover:bg-white/10 lg:hidden"
             aria-label="Close menu"
             onClick={() => setMobileNavOpen(false)}
           >
             <X size={20} />
           </Button>
         </div>
+        <div className="shrink-0 px-3 pb-2 pt-3">
+          <SearchInput
+            inputRef={searchInputRef}
+            className="w-full [&_input]:min-h-10 [&_input]:border-[var(--admin-sidebar-border)] [&_input]:bg-[var(--admin-sidebar-hover)] [&_input]:text-white [&_input]:placeholder:text-slate-300"
+            label="Search menu"
+            value={sectionSearch}
+            onChange={setSectionSearch}
+            placeholder="Search menu"
+            icon={<MagnifyingGlass size={17} />}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                const match = searchFilteredTabs.find((item) =>
+                  item.label.toLowerCase().includes(event.currentTarget.value.toLowerCase()),
+                ) ?? searchFilteredTabs[0];
+                if (match) setTab(match.id);
+              }
+            }}
+          />
+          <p className="mb-0 mt-1 text-right text-[10px] text-[var(--admin-sidebar-muted)]">Ctrl / ⌘ K</p>
+        </div>
         <nav
-          aria-label="Admin sections"
-          className="flex-1 space-y-1 overflow-y-auto px-4 py-5"
+          aria-label="Admin"
+          className="admin-sidebar-scroll relative min-h-0 flex-1 space-y-0 overflow-y-auto px-3 pb-4 pt-1"
         >
-          {visibleTabs.map((item) => {
-            const destinations: Record<Tab, string> = {
-              overview: "/admin",
-              submissions: "/admin/submissions",
-              careers: "/admin/careers",
-              cbseNotices: "/admin/cbse-notices",
-              content: "/admin/pages",
-              news: "/admin/news",
-              calendar: "/admin/school-calendar",
-              socialPosts: "/admin/social-posts",
-              academics: "/admin/academics/teachers",
-              masterData: "/admin/master-data/classes",
-              disclosure: "/admin/disclosure",
-              roles: "/admin/users",
-              notifications: "/admin/notifications",
-              activity: "/admin/system-activity",
-              securitySettings: "/admin/security-settings",
-            };
+          {searchFilteredTabs.map((item, index) => {
             const Icon = navIcons[item.id];
-            const selected = tab === item.id && !initialSubmissionType;
+            const selected =
+              pathname === item.href &&
+              !["academics", "masterData", "roles"].includes(item.id);
+            const containsActive = tab === item.id && !selected;
             return (
               <div key={item.id}>
+                {(index === 0 || item.group !== searchFilteredTabs[index - 1]?.group) && (
+                  <p className="mb-1.5 mt-4 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-[var(--admin-sidebar-muted)]">
+                    {item.group}
+                  </p>
+                )}
+                <div className="flex items-center gap-1">
                 <Link
-                  href={destinations[item.id]}
+                  href={item.href}
                   onClick={() => setMobileNavOpen(false)}
                   aria-current={selected ? "page" : undefined}
-                  className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition-colors ${selected ? "bg-[#ed6a08] text-white shadow-lg shadow-orange-950/20" : "text-slate-200 hover:bg-white/10 hover:text-white"}`}
+                  className={`relative flex min-h-10 max-lg:min-h-11 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 text-left text-[13px] font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--admin-sidebar-accent)] motion-reduce:transition-none ${selected ? "bg-[var(--admin-sidebar-active)] text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-[var(--admin-sidebar-active-border)]" : containsActive ? "text-white" : "text-[var(--admin-sidebar-text)] hover:bg-[var(--admin-sidebar-hover)]"}`}
                 >
                   <Icon
-                    size={21}
+                    size={20}
                     weight={selected ? "fill" : "regular"}
+                    className={selected ? "text-[var(--admin-sidebar-accent)]" : "text-[var(--admin-sidebar-muted)]"}
                     aria-hidden="true"
                   />
                   <span>
-                    {item.label === "Overview" ? "Dashboard" : item.label}
+                    {item.label}
                   </span>
                   {item.id === "submissions" && (
                     <span className="ml-auto text-slate-400" aria-hidden="true">
@@ -458,34 +489,65 @@ export function AdminConsole({
                     </span>
                   )}
                 </Link>
+                {menuGroupsWithChildren.includes(item.id) && (
+                  <button
+                    type="button"
+                    aria-label={`${openMenuGroups.includes(item.id) ? "Collapse" : "Expand"} ${item.label}`}
+                    aria-expanded={openMenuGroups.includes(item.id)}
+                    aria-controls={`admin-menu-children-${item.id}`}
+                    onClick={() => toggleMenuGroup(item.id)}
+                    className={`grid size-10 shrink-0 place-items-center rounded-lg text-[var(--admin-sidebar-muted)] transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--admin-sidebar-accent)] max-lg:size-11 motion-reduce:transition-none ${containsActive ? "text-white" : ""}`}
+                  >
+                    <CaretDown size={16} className={`transition-transform duration-150 motion-reduce:transition-none ${openMenuGroups.includes(item.id) ? "rotate-180" : ""}`} aria-hidden="true" />
+                  </button>
+                )}
+                </div>
+                <div
+                  id={`admin-menu-children-${item.id}`}
+                  className={`grid transition-[grid-template-rows] duration-200 motion-reduce:transition-none ${menuGroupsWithChildren.includes(item.id) && openMenuGroups.includes(item.id) ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                >
+                <div className="min-h-0 overflow-hidden">
                 {item.id === "roles" && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
+                    {matchesMenuLabel("Users") && (
                     <Link
                       href="/admin/users"
                       onClick={() => setMobileNavOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === "/admin/users" ? "bg-white/10 text-white" : "text-[var(--admin-sidebar-muted)]"}`}
+                    aria-current={pathname === "/admin/users" ? "page" : undefined}
                     >
                       Users
                     </Link>
+                    )}
+                    {matchesMenuLabel("Roles & Permissions") && (
                     <Link
                       href="/admin/roles"
                       onClick={() => setMobileNavOpen(false)}
-                      className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                    className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === "/admin/roles" ? "bg-white/10 text-white" : "text-[var(--admin-sidebar-muted)]"}`}
+                    aria-current={pathname === "/admin/roles" ? "page" : undefined}
                     >
-                      Roles &amp; permissions
+                      Roles &amp; Permissions
                     </Link>
+                    )}
+                  </div>
+                )}
+                {item.id === "notifications" && (
+                  <div className="ml-9 mt-1 space-y-0.5 border-l border-[var(--admin-sidebar-border)] pl-3">
+                    {initialPermissions.includes("notifications.broadcast") && matchesMenuLabel("Broadcast") && <Link href="/admin/notifications/broadcast" onClick={() => setMobileNavOpen(false)} aria-current={pathname === "/admin/notifications/broadcast" ? "page" : undefined} className={`flex min-h-9 max-lg:min-h-11 items-center rounded-lg px-3 text-[13px] font-medium text-[var(--admin-sidebar-muted)] transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === "/admin/notifications/broadcast" ? "bg-white/10 text-white" : ""}`}>Broadcast</Link>}
+                    {initialPermissions.includes("notifications.settings") && matchesMenuLabel("Notification Settings") && <Link href="/admin/notifications/settings" onClick={() => setMobileNavOpen(false)} aria-current={pathname === "/admin/notifications/settings" ? "page" : undefined} className={`flex min-h-9 max-lg:min-h-11 items-center rounded-lg px-3 text-[13px] font-medium text-[var(--admin-sidebar-muted)] transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === "/admin/notifications/settings" ? "bg-white/10 text-white" : ""}`}>Notification Settings</Link>}
                   </div>
                 )}
                 {item.id === "overview" && dashboardWidgets.length > 0 && (
                   <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
-                    {dashboardWidgets.map((widget) => (
+                    {dashboardWidgets.filter((widget) => matchesMenuLabel(dashboardLabels[widget.id] ?? widget.title)).map((widget) => (
                       <Link
                         key={widget.id}
                         href={`/admin/dashboard/${widget.id}`}
                         onClick={() => setMobileNavOpen(false)}
-                        className="block rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white"
+                        aria-current={pathname === `/admin/dashboard/${widget.id}` ? "page" : undefined}
+                        className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === `/admin/dashboard/${widget.id}` ? "bg-white/10 text-white before:mr-2 before:size-1.5 before:rounded-full before:bg-[var(--admin-sidebar-accent)] before:content-['']" : "text-[var(--admin-sidebar-muted)]"}`}
                       >
-                        {widget.title}
+                        {dashboardLabels[widget.id] ?? widget.title}
                       </Link>
                     ))}
                   </div>
@@ -499,31 +561,31 @@ export function AdminConsole({
                       {(
                         [
                           [
-                            "Online admission",
+                            "Online Admission",
                             "admissionEnquiries",
                             "online-admission",
                             "submissions.admission.view",
                           ],
                           [
-                            "Contact enquiries",
+                            "Contact Enquiries",
                             "generalEnquiries",
                             "contact",
                             "submissions.enquiries.view",
                           ],
                           [
-                            "Parent complaints",
+                            "Parent Complaints",
                             "parentComplaints",
                             "parent-complaints",
                             "submissions.complaints.view",
                           ],
                           [
-                            "Student complaints",
+                            "Student Complaints",
                             "studentComplaints",
                             "student-complaints",
                             "submissions.complaints.view",
                           ],
                           [
-                            "Privacy requests",
+                            "Privacy Requests",
                             "privacyRequests",
                             "privacy-requests",
                             "submissions.privacy.view",
@@ -531,16 +593,17 @@ export function AdminConsole({
                         ] as const
                       )
                         .filter(
-                          ([, , , permission]) =>
-                            initialSuperadmin ||
-                            initialPermissions.includes(permission),
+                          ([label, , , permission]) =>
+                            matchesMenuLabel(label) &&
+                            (initialSuperadmin || initialPermissions.includes(permission)),
                         )
                         .map(([label, type, slug]) => (
                           <Link
                             key={type}
                             href={`/admin/submissions/${slug}`}
                             onClick={() => setMobileNavOpen(false)}
-                            className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialSubmissionType === type ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                            aria-current={initialSubmissionType === type ? "page" : undefined}
+                            className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${initialSubmissionType === type ? "bg-white/10 text-white before:mr-2 before:size-1.5 before:rounded-full before:bg-[var(--admin-sidebar-accent)] before:content-['']" : "text-[var(--admin-sidebar-muted)]"}`}
                           >
                             {label}
                           </Link>
@@ -558,38 +621,38 @@ export function AdminConsole({
                           ["Teachers", "teachers", "academics.teachers."],
                           ["Classes", "classes", "academics.classes."],
                           [
-                            "Class timetable",
+                            "Class Timetable",
                             "timetables/class",
                             "academics.timetables.",
                           ],
                           [
-                            "Exam timetable",
+                            "Exam Timetable",
                             "timetables/exam",
                             "academics.timetables.",
                           ],
                           [
-                            "CBSE Curriculum",
+                            "Curriculum",
                             "curriculum",
                             "academics.cbseCurriculum.",
                           ],
                           [
-                            "CBSE Syllabus",
+                            "Syllabus",
                             "syllabus",
                             "academics.cbseSyllabus.",
                           ],
                           [
-                            "CBSE Model Papers",
+                            "Model Papers",
                             "cbse-model-papers",
                             "academics.modelPapers.",
                           ],
                         ] as const
                       )
                         .filter(
-                          ([, , prefix]) =>
-                            initialSuperadmin ||
-                            initialPermissions.some((permission) =>
+                          ([label, , prefix]) =>
+                            matchesMenuLabel(label) &&
+                            (initialSuperadmin || initialPermissions.some((permission) =>
                               permission.startsWith(prefix),
-                            ),
+                            )),
                         )
                         .map(([label, section]) => (
                           <Link
@@ -605,7 +668,7 @@ export function AdminConsole({
                                 ? "page"
                                 : undefined
                             }
-                            className={`block rounded-lg px-3 py-2 text-xs font-medium ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                            className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${(section === "timetables/class" && initialTimetableSection === "weekly") || (section === "timetables/exam" && initialTimetableSection === "exam") || section === initialAcademicSection ? "bg-white/10 text-white before:mr-2 before:size-1.5 before:rounded-full before:bg-[var(--admin-sidebar-accent)] before:content-['']" : "text-[var(--admin-sidebar-muted)]"}`}
                           >
                             {label}
                           </Link>
@@ -620,80 +683,51 @@ export function AdminConsole({
                     <div className="ml-9 mt-1 space-y-1 border-l border-white/10 pl-3">
                       {(
                         [
-                          ["Roles", "roles"],
-                          ["Class groups", "class-groups"],
+                          ["Sessions", "sessions"],
+                          ["Class Groups", "class-groups"],
                           ["Streams", "streams"],
                           ["Classes", "classes"],
                           ["Sections", "sections"],
-                          ["Sessions", "sessions"],
                           ["Subjects", "subjects"],
                           ["Designations", "designations"],
-                          ["Exam types", "exam-types"],
+                          ["Exam Types", "exam-types"],
                           ["Weekdays", "weekdays"],
                           ["Period slots", "period-slots"],
                         ] as const
-                      )
-                        .filter(
-                          ([, slug]) =>
-                            slug !== "roles" ||
-                            initialSuperadmin ||
-                            initialPermissions.includes(
-                              "masterData.roles.manage",
-                            ),
-                        )
-                        .map(([label, slug]) => (
+                      ).filter(([label]) => matchesMenuLabel(label)).map(([label, slug]) => (
                           <Link
                             key={slug}
-                            href={
-                              slug === "roles"
-                                ? "/admin/roles"
-                                : `/admin/master-data/${slug}`
-                            }
+                            href={`/admin/master-data/${slug}`}
                             onClick={() => setMobileNavOpen(false)}
-                            aria-current={
-                              initialMasterDataType ===
-                                (
-                                  {
-                                    "exam-types": "examTypes",
-                                    "period-slots": "periodSlots",
-                                    "class-groups": "classGroups",
-                                    roles: "roles",
-                                  } as Record<string, MasterType | "roles">
-                                )[slug] || initialMasterDataType === slug
-                                ? "page"
-                                : undefined
-                            }
-                            className={`block rounded-lg px-3 py-2 text-xs font-medium ${initialMasterDataType === ({ "exam-types": "examTypes", "period-slots": "periodSlots", "class-groups": "classGroups", roles: "roles" } as Record<string, MasterType | "roles">)[slug] || initialMasterDataType === slug ? "bg-white/10 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}
+                            aria-current={pathname === `/admin/master-data/${slug}` ? "page" : undefined}
+                            className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === `/admin/master-data/${slug}` ? "bg-white/10 text-white before:mr-2 before:size-1.5 before:rounded-full before:bg-[var(--admin-sidebar-accent)] before:content-['']" : "text-[var(--admin-sidebar-muted)]"}`}
                           >
                             {label}
                           </Link>
                         ))}
                     </div>
                   )}
+            </div>
+              </div>
               </div>
             );
           })}
-          <Link
-            href="/admin/profile"
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <UserCircle size={21} aria-hidden="true" />
-            <span>My profile</span>
-          </Link>
         </nav>
-        <div className="border-t border-white/15 p-4">
+        <div className="shrink-0 border-t border-[var(--admin-sidebar-border)] p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <a href="/" target="_blank" rel="noopener noreferrer" className="mb-2 flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-[var(--admin-sidebar-text)] hover:bg-[var(--admin-sidebar-hover)] hover:text-white"><ArrowSquareOut size={17} aria-hidden="true" />View website</a>
           <div className="flex items-center gap-2 rounded-xl px-2 py-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#ed6a08] text-lg font-semibold">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--admin-sidebar-accent)] text-sm font-bold text-[var(--admin-sidebar-bg)]">
               {(adminEmail[0] || "A").toUpperCase()}
             </span>
             <Link
               href="/admin/profile"
+              title={adminEmail}
               className="min-w-0 flex-1 rounded-lg px-1 py-1 text-white hover:text-orange-200"
             >
               <span className="block truncate text-sm font-semibold">
-                {adminEmail}
+                {adminEmail.split("@")[0] || "Administrator"}
               </span>
-              <span className="block text-xs text-slate-300">
+              <span className="mt-0.5 inline-flex max-w-full truncate rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[var(--admin-sidebar-muted)]">
                 {initialSuperadmin
                   ? "Superadmin · Profile"
                   : "Administrator · Profile"}
@@ -715,64 +749,31 @@ export function AdminConsole({
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-20 overflow-visible border-b-[3px] border-orange-500 bg-white/95 shadow-[0_8px_24px_-24px_rgba(16,35,79,.8)] backdrop-blur">
-          <div className="relative z-10 flex min-h-[82px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:flex-nowrap lg:px-8">
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:text-slate-900 focus:shadow-lg">Skip to main content</a>
+        <header role="banner" className="sticky top-0 z-20 border-b border-[var(--admin-header-border)] bg-[var(--admin-header-bg)]/95 text-[var(--admin-header-text)] shadow-[0_8px_20px_-22px_rgba(16,35,79,.45)] backdrop-blur">
+          <div className="flex min-h-16 items-center gap-3 px-3 sm:px-5 lg:px-7">
             <Button
               variant="custom"
               type="button"
               iconOnly
               aria-label="Open navigation"
+              aria-controls="admin-sidebar"
+              aria-expanded={mobileNavOpen}
               onClick={() => setMobileNavOpen(true)}
-              className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="min-h-11 min-w-11 rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
             >
               <List size={23} />
             </Button>
-            <Link href="/admin" className="relative z-10 flex min-w-0 shrink-0 items-center gap-3 rounded-lg pr-2 text-[#10234f] focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600">
-              <Image src="/sis-logo.png" alt="" width={50} height={50} className="size-12 shrink-0 object-contain sm:size-[50px]" />
-              <span className="hidden min-w-0 sm:block">
-                <span className="block max-w-[220px] truncate text-sm font-extrabold leading-5 xl:max-w-[270px] xl:text-base">Satyam International School</span>
-                <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-orange-600 px-2.5 py-1 text-[10px] font-bold leading-none text-white"><Gear size={12} weight="fill" aria-hidden="true" />Admin Console</span>
-              </span>
-            </Link>
-            <div className="relative z-10 order-3 w-full min-w-0 lg:order-none lg:ml-auto lg:max-w-[520px] [&_input]:pr-20">
-            <SearchInput
-              inputRef={searchInputRef}
-              className="w-full"
-              label="Search admin sections"
-              value={sectionSearch}
-              onChange={setSectionSearch}
-              placeholder="Search students, admissions..."
-              icon={<MagnifyingGlass size={20} />}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  const match = visibleTabs.find((item) =>
-                    item.label
-                      .toLowerCase()
-                      .includes(event.currentTarget.value.toLowerCase()),
-                  );
-                  if (match) setTab(match.id);
-                }
-              }}
-            />
-              <kbd aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-md border border-slate-300 bg-slate-50 px-2 py-1 text-[10px] font-semibold text-slate-500">Ctrl + K</kbd>
+            <div className="min-w-0 flex-1" title={initialSubmissionType ? ({ admissionEnquiries: "Admissions", generalEnquiries: "Enquiries", contactEnquiries: "Enquiries", parentComplaints: "Parent Complaints", studentComplaints: "Student Complaints", privacyRequests: "Privacy Requests" } as Record<string, string>)[initialSubmissionType] : visibleTabs.find((item) => item.id === tab)?.label ?? "Admin Console"}>
+              <p className="m-0 hidden truncate text-[11px] font-medium text-[var(--admin-header-muted)] sm:block">Admin Console <span aria-hidden="true">/</span> {visibleTabs.find((item) => item.id === tab)?.label ?? "Dashboard"}</p>
+              <p className="m-0 truncate text-sm font-semibold text-[var(--admin-header-text)] sm:text-base">{initialSubmissionType ? ({ admissionEnquiries: "Admissions", generalEnquiries: "Enquiries", contactEnquiries: "Enquiries", parentComplaints: "Parent Complaints", studentComplaints: "Student Complaints", privacyRequests: "Privacy Requests" } as Record<string, string>)[initialSubmissionType] : visibleTabs.find((item) => item.id === tab)?.label ?? "Dashboard"}</p>
             </div>
-            {canViewUserRoles && (
-              <Link
-                href="/admin/users"
-                className="relative z-10 hidden min-h-12 shrink-0 items-center gap-2 rounded-xl border border-orange-500 px-4 text-sm font-bold text-[#142456] transition hover:bg-orange-50 hover:text-orange-700 xl:inline-flex"
-              >
-                <UsersThree size={18} />
-                Users &amp; roles
-              </Link>
-            )}
-            <div className="relative z-10 ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-              <Link href={canViewSecuritySettings ? "/admin/security-settings" : "/admin/profile"} aria-label="Settings" title="Settings" className="grid size-10 place-items-center rounded-xl text-[#142456] transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600">
-                <Gear size={22} />
-              </Link>
+            {process.env.NEXT_PUBLIC_APP_ENV && process.env.NEXT_PUBLIC_APP_ENV !== "production" && <span className="hidden rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-900 md:inline-flex">{process.env.NEXT_PUBLIC_APP_ENV === "staging" ? "Staging" : "Development"}</span>}
+            <nav aria-label="Admin header actions" className="ml-auto flex shrink-0 items-center gap-1">
               <span aria-hidden="true" className="hidden h-9 w-px bg-slate-200 sm:block" />
               <Can permission="notifications.view"><NotificationBell /></Can>
-              <span aria-hidden="true" className="hidden h-9 w-px bg-slate-200 sm:block" />
-              <div ref={profileMenuRef} className="relative">
+            </nav>
+            <div ref={profileMenuRef} className="relative">
                 <button type="button" aria-haspopup="menu" aria-expanded={profileMenuOpen} onClick={() => setProfileMenuOpen((value) => !value)} className="flex min-h-12 items-center gap-2 rounded-xl px-2 text-left transition hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 sm:gap-3 sm:px-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-600 text-lg font-extrabold text-white">{(adminEmail[0] || "A").toUpperCase()}</span>
                   <span className="hidden max-w-[160px] sm:block">
@@ -782,23 +783,19 @@ export function AdminConsole({
                   <CaretDown size={16} className={`hidden text-[#142456] transition-transform sm:block ${profileMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
                 </button>
                 {profileMenuOpen && (
-                  <div role="menu" aria-label="Admin profile" className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
-                    <div className="border-b border-slate-100 px-3 py-2 sm:hidden">
-                      <p className="m-0 truncate text-sm font-bold text-[#10234f]">{adminEmail}</p>
+                  <div role="menu" aria-label="Admin profile" className="absolute right-0 top-full z-50 mt-2 w-[min(18rem,calc(100vw-1.5rem))] rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <div className="border-b border-slate-100 px-3 py-2">
+                      <p className="m-0 break-words text-sm font-bold text-[#10234f]">{adminEmail}</p>
                       <p className="m-0 text-xs text-slate-500">{initialSuperadmin ? "Super Admin" : initialRoleLabel}</p>
                     </div>
                     <Link role="menuitem" href="/admin/profile" onClick={() => setProfileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#142456] hover:bg-orange-50">My profile</Link>
-                    {canViewSecuritySettings && <Link role="menuitem" href="/admin/security-settings" onClick={() => setProfileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#142456] hover:bg-orange-50">Security settings</Link>}
+                    {initialSuperadmin && <Link role="menuitem" href="/admin/security-settings" onClick={() => setProfileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#142456] hover:bg-orange-50">Security Settings</Link>}
+                    {initialPermissions.includes("notifications.view") && <Link role="menuitem" href="/admin/notifications/preferences" onClick={() => setProfileMenuOpen(false)} className="block rounded-lg px-3 py-2 text-sm font-semibold text-[#142456] hover:bg-orange-50">Notification Preferences</Link>}
                     <button role="menuitem" type="button" onClick={() => void logout()} className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-red-700 hover:bg-red-50">Sign out</button>
                   </div>
                 )}
               </div>
             </div>
-          </div>
-          <svg aria-hidden="true" viewBox="0 0 1440 38" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-7 w-full">
-            <path d="M0 36C170 34 300 38 420 35C520 33 536 8 630 0C565 2 535 22 482 31C400 39 194 31 0 29Z" fill="#f97316" />
-            <path d="M0 31C170 29 300 33 420 30C505 28 528 10 580 3C539 7 513 20 466 27C390 34 190 26 0 24Z" fill="#10234f" />
-          </svg>
         </header>
 
         <div className="px-4 py-7 sm:px-6 lg:px-8">
@@ -1012,7 +1009,7 @@ export function AdminConsole({
             {tab === "news" &&
               (initialSuperadmin ||
                 initialPermissions.some((permission) =>
-                  permission.startsWith("calendar."),
+                  permission.startsWith("notices."),
                 )) && (
                 <NewsManager
                   onSaved={revalidate}

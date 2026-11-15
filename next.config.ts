@@ -82,6 +82,22 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Retired admin aliases. Keep these direct to their canonical pages.
+      {
+        source: "/admin/user-roles",
+        destination: "/admin/users",
+        permanent: true,
+      },
+      {
+        source: "/admin/master-data/roles",
+        destination: "/admin/roles",
+        permanent: true,
+      },
+      {
+        source: "/admin/careers/applications",
+        destination: "/admin/careers?tab=applications",
+        permanent: true,
+      },
       // Canonicalize duplicate public pages and the two approved slug renames.
       {
         source: "/school-info/class-time-table",

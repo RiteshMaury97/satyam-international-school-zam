@@ -5,23 +5,9 @@ import { LoadingRows } from "@/components/shared/ui/Skeleton";
 import { StatusBadge } from "@/components/shared/ui/StatusBadge";
 import { formatSchoolDate } from "@/lib/format/date";
 import { readValidationFailure } from "@/lib/validation/client-errors";
+import { ADMIN_NAVIGATION } from "@/config/admin-navigation";
 
-export type Tab =
-  | "overview"
-  | "submissions"
-  | "careers"
-  | "cbseNotices"
-  | "content"
-  | "news"
-  | "calendar"
-  | "socialPosts"
-  | "academics"
-  | "masterData"
-  | "disclosure"
-  | "roles"
-  | "notifications"
-  | "activity"
-  | "securitySettings";
+export type Tab = (typeof ADMIN_NAVIGATION)[number]["id"];
 export type RecordData = Record<string, unknown>;
 export type Submission = RecordData & {
   id: string;
@@ -49,21 +35,7 @@ export type DashboardData = {
   latest: Submission[];
 };
 
-export const tabs: { id: Tab; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "submissions", label: "Submissions" },
-  { id: "careers", label: "Career Management" },
-  { id: "cbseNotices", label: "CBSE Notice Management" },
-  { id: "news", label: "School Notices" },
-  { id: "calendar", label: "School Calendar" },
-  { id: "socialPosts", label: "Social Posts" },
-  { id: "academics", label: "Academics" },
-  { id: "masterData", label: "Master Data" },
-  { id: "roles", label: "Access control" },
-  { id: "notifications", label: "Notifications" },
-  { id: "activity", label: "System Activity" },
-  { id: "securitySettings", label: "Security Settings" },
-];
+export const tabs = ADMIN_NAVIGATION;
 
 export const pageLabels: Record<string, string> = {
   "about-school": "About School",

@@ -96,6 +96,21 @@
   --radius-lg: 14px;
   --radius-xl: 20px;
   --motion-curve: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Admin sidebar palette: muted and primary text both exceed AA on navy. */
+  --admin-sidebar-bg: #171a3a;
+  --admin-sidebar-hover: #252a4d;
+  --admin-sidebar-text: #f3f4f6;
+  --admin-sidebar-muted: #bfc7d5;
+  --admin-sidebar-border: #3b4262;
+  --admin-sidebar-accent: #ffb17a;
+  --admin-sidebar-active: #4a2b20;
+  --admin-sidebar-active-border: #f28c45;
+  --admin-header-bg: #ffffff;
+  --admin-header-border: #e2e8f0;
+  --admin-header-text: #172033;
+  --admin-header-muted: #526078;
+  --admin-header-focus: #a84405;
   scrollbar-color: #e36005 #f7e6dc;
   scrollbar-width: thin;
 }
@@ -117,6 +132,53 @@
 
 *::-webkit-scrollbar-thumb:hover {
   background: #c94d00;
+}
+
+.admin-sidebar-scroll {
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 28%) transparent;
+  scrollbar-gutter: stable;
+}
+
+.admin-sidebar-scroll::before,
+.admin-sidebar-scroll::after {
+  position: sticky;
+  z-index: 5;
+  display: block;
+  height: 8px;
+  content: "";
+  pointer-events: none;
+}
+
+.admin-sidebar-scroll::before {
+  top: 0;
+  margin-bottom: -8px;
+  box-shadow: 0 6px 8px -8px rgb(0 0 0 / 75%);
+}
+
+.admin-sidebar-scroll::after {
+  bottom: 0;
+  margin-top: -8px;
+  box-shadow: 0 -6px 8px -8px rgb(0 0 0 / 75%);
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 28%);
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 52%);
 }
 
 @layer base {

@@ -22,7 +22,6 @@ const masterDataTypes = {
   "exam-types": "examTypes",
   weekdays: "weekdays",
   "period-slots": "periodSlots",
-  roles: "roles",
 } as const;
 
 export default async function AdminAcademicModulePage({
@@ -31,8 +30,6 @@ export default async function AdminAcademicModulePage({
   params: Promise<{ section: string; module: string }>;
 }) {
   const { section, module } = await params;
-  if (section === "careers" && module === "applications")
-    redirect("/admin/careers?tab=applications");
   if (section === "academics") {
     const legacyAcademicModules: Record<string, string> = {
       "model-papers": "cbse-model-papers",
@@ -42,7 +39,6 @@ export default async function AdminAcademicModulePage({
     const canonicalModule = legacyAcademicModules[module];
     if (canonicalModule) redirect(`/admin/academics/${canonicalModule}`);
   }
-  if (section === "master-data" && module === "roles") redirect("/admin/roles");
   const academicSection = academicSections.find((value) => value === module);
   const masterDataType =
     masterDataTypes[module as keyof typeof masterDataTypes];

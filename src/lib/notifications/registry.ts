@@ -301,7 +301,7 @@ export const NOTIFICATION_TYPES: Record<
     "Administrator session revoked by a super admin",
     "warning",
     "roles.view",
-    "/admin/user-roles",
+    "/admin/roles",
     true,
   ),
   "system.error": def(

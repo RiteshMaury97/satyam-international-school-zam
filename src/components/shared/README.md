@@ -65,4 +65,6 @@ shared/
 
 Import from a feature folder's `index.ts` barrel when one exists, for example `@/components/shared/ui/Button`. Dashboard components without a barrel are imported directly: `@/components/shared/form/DateRangePicker/DateRangePicker`, `@/components/shared/ui/ChartCard/ChartCard`, and `@/components/shared/ui/SectionNav/SectionNav`.
 
+Admin navigation shells: `components/admin/admin-console.tsx` and `components/admin/admin-profile-shell.tsx` are server wrappers. They filter `ADMIN_NAVIGATION` using the session permissions before passing visible items to their client views; keep interactive menu state in the corresponding `*-client.tsx` modules.
+
 Dashboard additions: `DateRangePicker` supports 7, 30, and 90 day presets plus custom dates; `ChartCard` provides a title, period label, loading, error, and empty states; `SectionNav` links only to the authorized report sections. `StatCard` accepts `trend` for previous-period comparison.

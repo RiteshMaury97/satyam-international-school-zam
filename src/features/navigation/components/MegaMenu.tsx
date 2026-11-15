@@ -81,7 +81,6 @@ export function MegaMenu({
       id={`${menu.id}-panel`}
       role="region"
       aria-labelledby={`${menu.id}-trigger`}
-      aria-hidden={!open}
       inert={!open}
       className={`absolute left-0 right-0 top-full z-50 mx-auto max-h-[calc(100dvh-8rem)] w-full overflow-y-auto border-y border-orange-200 bg-white/95 px-3 py-3 shadow-[0_22px_50px_-30px_rgba(20,36,86,.55)] backdrop-blur-xl transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none sm:px-5 ${open ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0"}`}
     >
