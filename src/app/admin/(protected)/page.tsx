@@ -12,6 +12,7 @@ export default async function AdminHomePage() {
   return (
     <AdminConsole
       initialAdminEmail={admin.email || "School administrator"}
+      initialDisplayName={admin.displayName}
       initialPermissions={access.permissions}
       initialSuperadmin={access.superadmin}
       initialDashboardSections={dashboardSections.map((widget) => widget.id)}

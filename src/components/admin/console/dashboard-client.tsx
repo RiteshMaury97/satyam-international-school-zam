@@ -47,6 +47,7 @@ import {
 
 export function AdminConsole({
   initialAdminEmail,
+  initialDisplayName,
   initialPermissions,
   initialSuperadmin,
   initialTab = "overview",
@@ -60,6 +61,7 @@ export function AdminConsole({
   initialVisibleTabs,
 }: {
   initialAdminEmail: string;
+  initialDisplayName?: string;
   initialPermissions: string[];
   initialSuperadmin: boolean;
   initialTab?: Tab;
@@ -434,9 +436,10 @@ export function AdminConsole({
           <SearchInput
             inputRef={searchInputRef}
             className="w-full"
-            surfaceClassName="h-10 gap-2 rounded-lg border-[var(--admin-sidebar-border)] bg-[var(--admin-sidebar-hover)] px-3"
-            inputClassName="text-sm text-white"
-            placeholderClassName="text-sm text-slate-300"
+            surfaceClassName="h-10 gap-2 rounded-xl border-orange-300 bg-[#fffaf6] px-3 text-[#101f43] shadow-sm transition focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-200"
+            inputClassName="text-sm text-[#101f43]"
+            iconContainerClassName="text-orange-600"
+            placeholderClassName="text-sm text-slate-500"
             label="Search menu"
             value={sectionSearch}
             onChange={setSectionSearch}
@@ -853,6 +856,7 @@ export function AdminConsole({
             {tab === "overview" && (
               <RoleAwareOverview
                 email={initialAdminEmail}
+                displayName={initialDisplayName}
                 superadmin={initialSuperadmin}
                 permissions={initialPermissions}
                 roleLabel={initialRoleLabel}

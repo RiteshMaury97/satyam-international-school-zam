@@ -20,6 +20,7 @@ export type AdminSession = {
   roleId: string | null;
   sessionId?: string;
   username?: string;
+  displayName?: string;
   mustChangePassword?: boolean;
 };
 
@@ -91,6 +92,12 @@ export const verifyAdminSession = cache(
         sessionId,
         username:
           typeof profile?.username === "string" ? profile.username : undefined,
+        displayName:
+          typeof profile?.displayName === "string" && profile.displayName.trim()
+            ? profile.displayName.trim()
+            : typeof authUser.displayName === "string" && authUser.displayName.trim()
+              ? authUser.displayName.trim()
+              : undefined,
         mustChangePassword: profile?.mustChangePassword === true,
       };
     } catch {

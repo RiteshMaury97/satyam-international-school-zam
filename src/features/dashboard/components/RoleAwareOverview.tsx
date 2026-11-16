@@ -70,11 +70,13 @@ const quickIcons = [User, Bell, ImageSquare, FileText, Shield];
 
 export function RoleAwareOverview({
   email,
+  displayName,
   superadmin,
   permissions,
   roleLabel,
 }: {
   email: string;
+  displayName?: string;
   superadmin: boolean;
   permissions: readonly string[];
   roleLabel: string;
@@ -109,11 +111,7 @@ export function RoleAwareOverview({
     void load();
   }, [load]);
 
-  const firstName =
-    email
-      .split("@")[0]
-      ?.replace(/[._-]+/g, " ")
-      .replace(/\b\w/g, (letter) => letter.toUpperCase()) || "there";
+  const greetingName = displayName?.trim() || "there";
   const accessChips = [
     ...(superadmin ? ["Super Admin"] : [roleLabel]),
     ...(permissions.some((item) => item.startsWith("submissions.admission"))
@@ -170,7 +168,7 @@ export function RoleAwareOverview({
             {formattedDate}
           </p>
           <h2 className="m-0 text-3xl font-extrabold tracking-tight text-[#111b46] sm:text-[2rem]">
-            Good day, {firstName}
+            Good day, {greetingName}
           </h2>
           <p className="mb-4 mt-1 text-sm text-slate-600">
             Your school and website overview at a glance.
@@ -414,7 +412,7 @@ export function RoleAwareOverview({
                           </TableCell>
                           <TableCell className="px-3 py-2.5 text-slate-700">
                             <User size={15} className="mr-1 inline" />
-                            {firstName}
+                            {greetingName}
                           </TableCell>
                           <TableCell className="whitespace-nowrap px-3 py-2.5 text-slate-700">
                             {item.createdAt
