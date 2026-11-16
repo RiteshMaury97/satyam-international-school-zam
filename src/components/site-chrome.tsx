@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 
 export function SiteChrome({
@@ -13,7 +14,13 @@ export function SiteChrome({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  if (pathname.startsWith("/admin")) return <>{children}</>;
+  const [isAdminRoute, setIsAdminRoute] = useState(false);
+
+  useEffect(() => {
+    setIsAdminRoute(pathname.startsWith("/admin"));
+  }, [pathname]);
+
+  if (isAdminRoute) return <>{children}</>;
   return (
     <>
       {header}

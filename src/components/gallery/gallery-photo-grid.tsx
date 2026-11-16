@@ -95,6 +95,7 @@ export function GalleryPhotoGrid({
         <GalleryLightbox
           photos={photos}
           activeIndex={activeIndex}
+          albumTitle={albumTitle}
           onClose={() => setActiveIndex(null)}
           onChange={setActiveIndex}
         />
