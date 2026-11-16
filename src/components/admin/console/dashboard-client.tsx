@@ -433,7 +433,10 @@ export function AdminConsole({
         <div className="shrink-0 px-3 pb-2 pt-3">
           <SearchInput
             inputRef={searchInputRef}
-            className="w-full [&_input]:min-h-10 [&_input]:border-[var(--admin-sidebar-border)] [&_input]:bg-[var(--admin-sidebar-hover)] [&_input]:text-white [&_input]:placeholder:text-slate-300"
+            className="w-full"
+            surfaceClassName="h-10 gap-2 rounded-lg border-[var(--admin-sidebar-border)] bg-[var(--admin-sidebar-hover)] px-3"
+            inputClassName="text-sm text-white"
+            placeholderClassName="text-sm text-slate-300"
             label="Search menu"
             value={sectionSearch}
             onChange={setSectionSearch}

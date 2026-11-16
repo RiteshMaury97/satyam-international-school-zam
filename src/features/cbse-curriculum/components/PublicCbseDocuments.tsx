@@ -99,7 +99,7 @@ export async function PublicCbseDocuments({
       <header className="relative overflow-hidden bg-[#142456] px-5 py-8 text-white sm:px-8 sm:py-9">
         <div className="relative z-10 mx-auto max-w-7xl">
           <SiteBreadcrumb
-            className="mb-6 text-white/75 [&_a]:text-white/75 [&_a:hover]:text-white [&_[aria-current=page]]:text-white"
+            className="mb-6 text-orange-200 [&_a]:!text-orange-300 [&_a:hover]:!text-orange-100 [&_[aria-current=page]]:!text-white"
             items={[
               { label: "Home", href: "/" },
               { label: "School Info", href: "/school-info/academic-calendar" },

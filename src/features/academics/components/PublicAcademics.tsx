@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import Image from "next/image";
 import Link from "next/link";
@@ -307,7 +308,7 @@ export function TeacherDirectoryView({
   return (
     <div className="mt-5">
       <div className="mb-6 grid gap-3 rounded-2xl border border-orange-100 bg-white p-3 shadow-sm md:grid-cols-2 xl:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(155px,auto))_auto]">
-        <FieldLabel className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-slate-500"><span className="text-xl text-orange-600" aria-hidden="true">⌕</span><span className="sr-only">Search teachers</span><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search teacher by name or subject..." className="w-full bg-transparent text-sm outline-none placeholder:text-slate-500" /></FieldLabel>
+        <SearchInput className="min-w-0" label="Search teachers" value={search} onChange={setSearch} debounceMs={0} placeholder="Search teacher by name or subject..." />
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">▱</span><span className="sr-only">Filter by subject</span><Select className="w-full bg-transparent outline-none" value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)}><option value="all">All Subjects</option>{subjects.map((subject) => <option key={subject.id} value={subject.id}>{subject.name}</option>)}</Select></FieldLabel>
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by qualification</span><Select className="w-full bg-transparent outline-none" value={qualificationFilter} onChange={(e) => setQualificationFilter(e.target.value)}><option value="all">All Qualifications</option>{qualifications.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-[#111b46]"><span className="text-orange-600" aria-hidden="true">♧</span><span className="sr-only">Filter by department</span><Select className="w-full bg-transparent outline-none" value={departmentFilter} onChange={(e) => setDepartmentFilter(e.target.value)}><option value="all">All Departments</option>{departments.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>

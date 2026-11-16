@@ -3,6 +3,7 @@
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CheckCircle, FileText, GraduationCap, Stack, Lightbulb } from "@phosphor-icons/react/dist/ssr";
@@ -681,14 +682,13 @@ export function ModelPapersManager({
           </div>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
-          <input
-            aria-label="Search titles"
+          <SearchInput
+            label="Search titles"
             placeholder="Search by title, subject or tags..."
-            className="rounded-lg border border-slate-300 px-3 py-2"
+            className="sm:col-span-2"
             value={filters.search}
-            onChange={(e) =>
-              setFilters((x) => ({ ...x, search: e.target.value }))
-            }
+            onChange={(search) => setFilters((x) => ({ ...x, search }))}
+            debounceMs={0}
           />
           {(["sessionId", "classId", "subjectId"] as const).map((key) => {
             const rows =

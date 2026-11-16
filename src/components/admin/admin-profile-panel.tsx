@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
@@ -783,7 +784,7 @@ export function AdminProfilePanel() {
               <Panel title="Permission Directory" icon={Stack} action={<button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-orange-300 px-3 text-xs font-bold text-orange-700 hover:bg-orange-50 disabled:opacity-50"><ArrowsClockwise size={16} className={loading ? "animate-spin" : ""} />Refresh Permissions</button>}>
                 <p className="-mt-2 mb-4 text-sm text-slate-600">Search and review the permissions assigned to your role.</p>
                 <div className="mb-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
-                  <input aria-label="Search permissions" value={permissionSearch} onChange={(event) => setPermissionSearch(event.target.value)} placeholder="Search permissions (e.g. workspace, overview, certificate)…" className="min-h-11 w-full rounded-xl border border-slate-300 px-4 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100" />
+                  <SearchInput className="w-full" label="Search permissions" value={permissionSearch} onChange={setPermissionSearch} debounceMs={0} placeholder="Search permissions (e.g. workspace, overview, certificate)…" />
                   <Select aria-label="Filter permissions by module" value={permissionModule} onChange={(event) => setPermissionModule(event.target.value)} className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-[#142456]"><option value="all">All Modules</option>{permissionModules.map((module) => <option key={module} value={module}>{module.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[._-]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}</option>)}</Select>
                 </div>
                 <div className="space-y-5">{Object.entries(permissionGroups).map(([group, permissions]) => <section key={group}>

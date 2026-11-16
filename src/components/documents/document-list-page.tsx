@@ -5,6 +5,7 @@ import { FieldLabel } from "@/components/shared/form/Field";
 import { useMemo, useState } from "react";
 import type { DocumentPageConfig, SchoolDocument } from "@/lib/document-data";
 import { SiteBreadcrumb } from "@/components/shared/layout/Breadcrumb";
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
 
 type Props = { config: DocumentPageConfig; documents: SchoolDocument[] };
 
@@ -115,9 +116,14 @@ export function DocumentListPage({ config, documents }: Props) {
                     {document.title}
                   </h2>
                   {document.fileName && (
-                    <p className="mt-1 truncate text-xs text-text-muted">
-                      {document.fileName}
-                    </p>
+                    <Attachment size="xs" className="mt-2 max-w-full border-slate-200 bg-white">
+                      <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                      <AttachmentContent>
+                        <AttachmentTitle className="text-xs">{document.fileName}</AttachmentTitle>
+                        <AttachmentDescription>{document.fileSize} · View document</AttachmentDescription>
+                      </AttachmentContent>
+                      <AttachmentTrigger render={<a href={document.secureUrl} target="_blank" rel="noopener noreferrer" aria-label={`View ${document.fileName}`} />} />
+                    </Attachment>
                   )}
                 </div>
                 <div className="text-sm text-text-secondary">

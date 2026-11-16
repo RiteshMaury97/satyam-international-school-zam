@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowClockwise, CalendarCheck, CheckCircle, DownloadSimple, Eye, Hourglass, MapPin, MagnifyingGlass, PencilSimple, UsersThree, XCircle } from "@phosphor-icons/react/dist/ssr";
@@ -109,7 +110,7 @@ export function InterviewsTab() {
   return <section className="space-y-4">
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5"><Metric title="Total Interviews" value={items.length} icon={CalendarCheck} tone="bg-sky-100 text-sky-700"/><Metric title="Scheduled" value={scheduledCount} icon={Hourglass} tone="bg-amber-100 text-amber-700"/><Metric title="Completed" value={completedCount} icon={CheckCircle} tone="bg-emerald-100 text-emerald-700"/><Metric title="Selected" value={selectedCount} icon={UsersThree} tone="bg-violet-100 text-violet-700"/><Metric title="Not Selected" value={notSelectedCount} icon={XCircle} tone="bg-red-100 text-red-700"/></div>
     <form onSubmit={applySearch} className="grid gap-3 rounded-2xl border border-[#eee5df] bg-white p-3 shadow-sm md:grid-cols-[minmax(220px,1fr)_minmax(150px,.4fr)_minmax(145px,.4fr)_minmax(150px,.45fr)_auto_auto] md:items-end sm:p-4">
-      <FieldLabel className="relative block"><span className="sr-only">Search interviews</span><MagnifyingGlass size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/><input value={draftSearch} onChange={(event) => setDraftSearch(event.target.value)} className={`${control} w-full pl-10`} placeholder="Search by applicant name, job title or interview ID..."/></FieldLabel>
+      <SearchInput label="Search interviews" value={draftSearch} onChange={setDraftSearch} debounceMs={0} placeholder="Search by applicant name, job title or interview ID..." />
       <FieldLabel className="block text-xs font-bold text-slate-700">Department<Select className={`${control} mt-1 w-full`} value={department} onChange={(event) => { setDepartment(event.target.value); setPage(1); }}><option value="all">All Departments</option>{departments.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>
       <FieldLabel className="block text-xs font-bold text-slate-700">Status<Select className={`${control} mt-1 w-full`} value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}><option value="all">All Statuses</option>{["scheduled", "completed", "selected", "not_selected"].map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}</Select></FieldLabel>
       <FieldLabel className="block text-xs font-bold text-slate-700">Date Range<Select className={`${control} mt-1 w-full`} value={range} onChange={(event) => { setRange(event.target.value); setPage(1); }}><option value="all">All dates</option><option value="upcoming">Upcoming</option><option value="30days">Next 30 days</option><option value="past">Past</option></Select></FieldLabel>

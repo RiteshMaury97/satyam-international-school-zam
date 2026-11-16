@@ -3,6 +3,7 @@ import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import {
   Table,
   TableBody,
@@ -304,12 +305,13 @@ export function NotificationCenter({
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <input
-                  aria-label="Search notifications"
+                <SearchInput
+                  label="Search notifications"
                   value={search}
-                  onChange={(event) => setSearch(event.target.value)}
+                  onChange={setSearch}
                   placeholder="Search notifications…"
-                  className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm"
+                  debounceMs={0}
+                  className="min-w-[220px]"
                 />
                 <Select
                   aria-label="Filter by category"
@@ -650,12 +652,13 @@ export function NotificationCenter({
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <input
-                aria-label="Search notification types"
+              <SearchInput
+                label="Search notification types"
                 value={settingsSearch}
-                onChange={(event) => setSettingsSearch(event.target.value)}
+                onChange={setSettingsSearch}
                 placeholder="Search notification types…"
-                className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm"
+                debounceMs={0}
+                className="min-w-[220px]"
               />
               <Select
                 aria-label="Category"
@@ -1260,12 +1263,13 @@ export function NotificationCenter({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <input
-              aria-label="Search notifications"
+            <SearchInput
+              label="Search notifications"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={setSearch}
               placeholder="Search notifications…"
-              className="rounded-xl border border-slate-300 p-2.5"
+              debounceMs={0}
+              className="min-w-[220px]"
             />
             <Select
               value={state}

@@ -11,6 +11,20 @@
   --secondary: #252b4e;
   --secondary-dark: #131325;
   --background: #faf3f0;
+  --foreground: #131325;
+  --popover: #ffffff;
+  --popover-foreground: #131325;
+  --primary-foreground: #ffffff;
+  --secondary-foreground: #ffffff;
+  --muted: #fdf9f7;
+  --muted-foreground: #4f4e67;
+  --destructive: #b42332;
+  --destructive-foreground: #ffffff;
+  --ui-accent: #fff3e8;
+  --accent-foreground: #252b4e;
+  --input: #e5e7eb;
+  --ring: #e36005;
+  --radius: 8px;
   --surface: #ffffff;
   --surface-peach: #f7ccac;
   --border: #e9ae94;
@@ -239,7 +253,11 @@
   :focus-visible {
     @apply outline outline-2 outline-offset-[3px] outline-brand-sky;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="hidden"]):not([type="button"]):not([type="submit"]):not(
+      [type="reset"]
+    ),
   textarea,
   select {
     background-color: var(--input-bg) !important;
@@ -253,25 +271,41 @@
       border-color 200ms ease,
       box-shadow 200ms ease;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="hidden"]):not([type="button"]):not([type="submit"]):not(
+      [type="reset"]
+    ),
   select {
     min-height: 2.75rem;
   }
   input[type="search"][data-has-icon="true"] {
     padding-left: 2.5rem !important;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):hover,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="hidden"]):not([type="button"]):not([type="submit"]):not(
+      [type="reset"]
+    ):hover,
   textarea:hover,
   select:hover {
     border-color: var(--input-hover-border) !important;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):focus-visible,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="hidden"]):not([type="button"]):not([type="submit"]):not(
+      [type="reset"]
+    ):focus-visible,
   textarea:focus-visible,
   select:focus-visible {
     border-color: var(--input-focus-border) !important;
     box-shadow: 0 0 0 3px var(--input-focus-ring) !important;
   }
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):disabled,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ):not([type="hidden"]):not([type="button"]):not([type="submit"]):not(
+      [type="reset"]
+    ):disabled,
   textarea:disabled,
   select:disabled {
     cursor: not-allowed;

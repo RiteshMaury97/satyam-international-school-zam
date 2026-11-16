@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CareerApplication, CareerStatus } from "@/features/careers/types";
@@ -301,21 +302,13 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
         onSubmit={searchApplications}
         className="grid gap-3 rounded-2xl border border-[#eee5df] bg-white p-3 shadow-sm md:grid-cols-[minmax(220px,1fr)_minmax(160px,.5fr)_minmax(150px,.45fr)_auto_auto] md:items-end sm:p-4"
       >
-        <FieldLabel className="block">
-          <span className="sr-only">Search applications</span>
-          <span className="relative block">
-            <MagnifyingGlass
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-            />
-            <input
-              value={draftSearch}
-              onChange={(event) => setDraftSearch(event.target.value)}
-              className="min-h-10 w-full rounded-xl border border-slate-300 bg-white pl-10 pr-3 text-sm text-[#10234f] outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-              placeholder="Search by applicant name, job title, email or phone..."
-            />
-          </span>
-        </FieldLabel>
+        <SearchInput
+          label="Search applications"
+          value={draftSearch}
+          onChange={setDraftSearch}
+          debounceMs={0}
+          placeholder="Search by applicant name, job title, email or phone..."
+        />
         <FieldLabel className="block text-xs font-bold text-slate-700">
           Filter by Position
           <Select

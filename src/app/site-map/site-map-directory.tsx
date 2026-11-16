@@ -1,6 +1,7 @@
 "use client";
 
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -92,21 +93,15 @@ export default function SiteMapDirectory({
               with a short description of each page.
             </p>
           </div>
-          <FieldLabel className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 shadow-sm focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-100 lg:max-w-[470px]">
-            <MagnifyingGlass
-              size={20}
-              className="shrink-0 text-[#142456]"
-              aria-hidden="true"
-            />
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value.slice(0, 100))}
-              maxLength={100}
-              placeholder="Search a page (e.g. Admission, Uniform, Calendar...)"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-slate-400"
-              aria-label="Search sitemap pages"
-            />
-          </FieldLabel>
+          <SearchInput
+            className="w-full lg:max-w-[470px]"
+            label="Search sitemap pages"
+            value={query}
+            onChange={(value) => setQuery(value.slice(0, 100))}
+            maxLength={100}
+            debounceMs={0}
+            placeholder="Search a page (e.g. Admission, Uniform, Calendar...)"
+          />
         </div>
 
         <nav

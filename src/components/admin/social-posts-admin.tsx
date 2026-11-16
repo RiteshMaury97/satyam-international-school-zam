@@ -3,6 +3,7 @@
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import {
   Table,
@@ -658,22 +659,16 @@ export function SocialPostsAdmin({
                 </div>
               </div>
               <div className="grid gap-2 px-4 pb-4 sm:grid-cols-[minmax(220px,1fr)_170px_150px] sm:px-5">
-                <FieldLabel className="relative block">
-                  <span className="sr-only">Search posts</span>
-                  <MagnifyingGlass
-                    size={17}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-                  />
-                  <input
-                    value={query}
-                    onChange={(event) => {
-                      setQuery(event.target.value);
-                      setPage(1);
-                    }}
-                    className={`${input} pl-9`}
-                    placeholder="Search by title or caption..."
-                  />
-                </FieldLabel>
+                <SearchInput
+                  label="Search posts"
+                  value={query}
+                  onChange={(value) => {
+                    setQuery(value);
+                    setPage(1);
+                  }}
+                  debounceMs={0}
+                  placeholder="Search by title or caption..."
+                />
                 <Select
                   aria-label="Filter by platform"
                   value={platformFilter}

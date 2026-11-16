@@ -40,10 +40,22 @@ const localEventAlbums = [
     title: "Student Leaders Group 2026",
     date: "2026",
   },
+  {
+    id: "school-cultural-event-2026",
+    folder: "school-cultural-event-2026",
+    title: "School Cultural Event 2026",
+    date: "2026-11-15",
+  },
+  {
+    id: "science-exhibition-2026",
+    folder: "science-exhibition-2026",
+    title: "Science Exhibition 2026",
+    date: "2026-11-15",
+  },
 ] as const;
 
 async function getLocalEventAlbums(): Promise<GalleryAlbum[]> {
-  const eventsRoot = path.join(process.cwd(), "public", "Events");
+  const eventsRoot = path.join(process.cwd(), "public", "img", "Events");
   const albums = await Promise.all(
     localEventAlbums.map(async (event): Promise<GalleryAlbum | null> => {
       try {
@@ -187,7 +199,7 @@ export const getGalleryAlbums = unstable_cache(
           Date.parse(a.date || "1970-01-01"),
       );
   },
-  ["school-gallery", "local-event-assets-v2"],
+  ["school-gallery", "local-event-assets-v4"],
   { revalidate: 3600, tags: ["school-gallery"] },
 );
 

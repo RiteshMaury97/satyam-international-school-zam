@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
+import { MultipleSelector, type Option } from "@/components/shared/ui/MultipleSelector";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
@@ -617,28 +618,35 @@ export function AcademicsManager({
                 />
               </FieldLabel>
             </div>
-            <FieldLabel className="block text-sm font-semibold">
-              Subjects taught
-              <Select
-                multiple
-                className={`${inputClass} min-h-28`}
-                value={draft.subjectIds}
-                onChange={(event) =>
-                  setDraft({
-                    ...draft,
-                    subjectIds: [...event.target.selectedOptions].map(
-                      (option) => option.value,
-                    ),
-                  })
-                }
-              >
-                {subjects.map((subject) => (
-                  <option key={subject.id} value={subject.id}>
-                    {subject.name} ({subject.code})
-                  </option>
-                ))}
-              </Select>
-            </FieldLabel>
+              <div className="block text-sm font-semibold">
+                <FieldLabel htmlFor="teacher-subjects">Subjects taught</FieldLabel>
+                <MultipleSelector
+                  value={subjects
+                    .filter((subject) => draft.subjectIds.includes(subject.id))
+                    .map((subject): Option => ({
+                      label: `${subject.name} (${subject.code})`,
+                      value: subject.id,
+                    }))}
+                  defaultOptions={subjects.map((subject): Option => ({
+                    label: `${subject.name} (${subject.code})`,
+                    value: subject.id,
+                  }))}
+                  onChange={(selected) =>
+                    setDraft({
+                      ...draft,
+                      subjectIds: selected.map((option) => option.value),
+                    })
+                  }
+                  placeholder="Select subjects..."
+                  className="mt-1 bg-white"
+                  inputProps={{ id: "teacher-subjects", "aria-label": "Subjects taught" }}
+                  emptyIndicator={
+                    <p className="py-2 text-center text-sm text-text-muted">
+                      No matching subjects.
+                    </p>
+                  }
+                />
+              </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <FieldLabel className="block text-sm font-semibold">
                 Qualification

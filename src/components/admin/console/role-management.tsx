@@ -2,7 +2,9 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
+import { MultipleSelector, type Option } from "@/components/shared/ui/MultipleSelector";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Button } from "@/components/shared/ui/Button";
 
@@ -949,17 +951,15 @@ export function RoleManagementPanel({
               </FieldLabel>
 
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <FieldLabel className="min-w-[240px] flex-1 text-sm font-semibold">
-                  Search permissions
-                  <input
-                    value={permissionSearch}
-                    onChange={(event) =>
-                      setPermissionSearch(event.target.value)
-                    }
-                    className={`${inputClassName} mt-1`}
-                    placeholder="Search by permission or action"
-                  />
-                </FieldLabel>
+                <SearchInput
+                  className="min-w-[240px] flex-1"
+                  label="Search permissions"
+                  visibleLabel
+                  value={permissionSearch}
+                  onChange={setPermissionSearch}
+                  debounceMs={0}
+                  placeholder="Search by permission or action"
+                />
                 <FieldLabel className="inline-flex items-center gap-2 px-2 py-2 text-xs font-semibold">
                   <Checkbox
                     checked={ADMIN_PERMISSION_CATALOG.every((item) =>
@@ -1497,11 +1497,11 @@ export function RoleManagementPanel({
                 label="Search by email or username"
                 htmlFor="accountSearch"
               >
-                <input
+                <SearchInput
                   id="accountSearch"
+                  label="Search by email or username"
                   value={accountSearch}
-                  onChange={async (event) => {
-                    const value = event.target.value;
+                  onChange={async (value) => {
                     setAccountSearch(value);
                     if (value.trim().length < 3) {
                       setAccountMatches([]);
@@ -1524,7 +1524,7 @@ export function RoleManagementPanel({
                     }
                   }}
                   placeholder="Search email or username"
-                  className={inputClassName}
+                  debounceMs={0}
                 />
               </FormField>
               {accountMatches.length > 0 && (
@@ -1567,28 +1567,25 @@ export function RoleManagementPanel({
                 required
                 error={fieldErrors.roleIds}
               >
-                <Select
-                  id="newUserRoleId"
-                  multiple
-                  value={newUserRoleIds}
-                  onChange={(event) =>
-                    setNewUserRoleIds(
-                      Array.from(
-                        event.target.selectedOptions,
-                        (option) => option.value,
-                      ),
-                    )
-                  }
-                  className={inputClassName}
-                >
-                  {roles
+                <MultipleSelector
+                  value={roles
+                    .filter((role) => newUserRoleIds.includes(role.id))
+                    .map((role): Option => ({ value: role.id, label: role.name }))}
+                  defaultOptions={roles
                     .filter((role) => role.key !== "super_admin")
-                    .map((role) => (
-                      <option key={role.id} value={role.id}>
-                        {role.name}
-                      </option>
-                    ))}
-                </Select>
+                    .map((role): Option => ({ value: role.id, label: role.name }))}
+                  onChange={(selected) => setNewUserRoleIds(selected.map((option) => option.value))}
+                  placeholder="Select roles to assign..."
+                  className="mt-1 bg-white"
+                  inputProps={{
+                    id: "newUserRoleId",
+                    "aria-label": "Roles to assign",
+                    "aria-required": true,
+                    "aria-invalid": Boolean(fieldErrors.roleIds),
+                    "aria-describedby": fieldErrors.roleIds ? "newUserRoleId-error" : undefined,
+                  }}
+                  emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching roles.</p>}
+                />
               </FormField>
               <Button
                 variant="custom"
@@ -1716,27 +1713,22 @@ export function RoleManagementPanel({
                     )}
                     {!user.superadmin && (
                       <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <Select
-                          aria-label={`Role for ${user.email || user.uid}`}
-                          multiple
-                          value={pendingRoles[user.uid] ?? []}
-                          onChange={(event) =>
+                        <MultipleSelector
+                          value={roles
+                            .filter((role) => (pendingRoles[user.uid] ?? []).includes(role.id))
+                            .map((role): Option => ({ value: role.id, label: role.name }))}
+                          defaultOptions={roles.map((role): Option => ({ value: role.id, label: role.name }))}
+                          onChange={(selected) =>
                             setPendingRoles((current) => ({
                               ...current,
-                              [user.uid]: Array.from(
-                                event.target.selectedOptions,
-                                (option) => option.value,
-                              ),
+                              [user.uid]: selected.map((option) => option.value),
                             }))
                           }
-                          className="min-w-0 flex-1 rounded-lg border border-border bg-white px-3 py-2 text-sm"
-                        >
-                          {roles.map((role) => (
-                            <option key={role.id} value={role.id}>
-                              {role.name}
-                            </option>
-                          ))}
-                        </Select>
+                          placeholder="Select roles..."
+                          className="min-w-0 flex-1 bg-white"
+                          inputProps={{ "aria-label": `Roles for ${user.email || user.uid}` }}
+                          emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching roles.</p>}
+                        />
                         <Button
                           variant="custom"
                           type="button"
@@ -1758,52 +1750,44 @@ export function RoleManagementPanel({
                     )}
                     {!user.superadmin && (
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                        <FieldLabel className="text-xs font-semibold">
-                          Grant extra permissions
-                          <Select
-                            multiple
-                            className="mt-1 min-h-28 w-full rounded border p-2"
-                            value={pendingExtras[user.uid] ?? []}
-                            onChange={(event) =>
+                        <div className="text-xs font-semibold">
+                          <FieldLabel htmlFor={`extra-permissions-${user.uid}`}>Grant extra permissions</FieldLabel>
+                          <MultipleSelector
+                            value={ADMIN_PERMISSION_CATALOG
+                              .filter((item) => (pendingExtras[user.uid] ?? []).includes(item.id))
+                              .map((item): Option => ({ value: item.id, label: item.label }))}
+                            defaultOptions={ADMIN_PERMISSION_CATALOG.map((item): Option => ({ value: item.id, label: item.label }))}
+                            onChange={(selected) =>
                               setPendingExtras((current) => ({
                                 ...current,
-                                [user.uid]: Array.from(
-                                  event.target.selectedOptions,
-                                  (option) => option.value as AdminPermission,
-                                ),
+                                [user.uid]: selected.map((option) => option.value as AdminPermission),
                               }))
                             }
-                          >
-                            {ADMIN_PERMISSION_CATALOG.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.label}
-                              </option>
-                            ))}
-                          </Select>
-                        </FieldLabel>
-                        <FieldLabel className="text-xs font-semibold">
-                          Deny permissions
-                          <Select
-                            multiple
-                            className="mt-1 min-h-28 w-full rounded border p-2"
-                            value={pendingDenied[user.uid] ?? []}
-                            onChange={(event) =>
+                            placeholder="Select extra permissions..."
+                            className="mt-1 bg-white"
+                            inputProps={{ id: `extra-permissions-${user.uid}`, "aria-label": `Grant extra permissions for ${user.email || user.uid}` }}
+                            emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching permissions.</p>}
+                          />
+                        </div>
+                        <div className="text-xs font-semibold">
+                          <FieldLabel htmlFor={`denied-permissions-${user.uid}`}>Deny permissions</FieldLabel>
+                          <MultipleSelector
+                            value={ADMIN_PERMISSION_CATALOG
+                              .filter((item) => (pendingDenied[user.uid] ?? []).includes(item.id))
+                              .map((item): Option => ({ value: item.id, label: item.label }))}
+                            defaultOptions={ADMIN_PERMISSION_CATALOG.map((item): Option => ({ value: item.id, label: item.label }))}
+                            onChange={(selected) =>
                               setPendingDenied((current) => ({
                                 ...current,
-                                [user.uid]: Array.from(
-                                  event.target.selectedOptions,
-                                  (option) => option.value as AdminPermission,
-                                ),
+                                [user.uid]: selected.map((option) => option.value as AdminPermission),
                               }))
                             }
-                          >
-                            {ADMIN_PERMISSION_CATALOG.map((item) => (
-                              <option key={item.id} value={item.id}>
-                                {item.label}
-                              </option>
-                            ))}
-                          </Select>
-                        </FieldLabel>
+                            placeholder="Select denied permissions..."
+                            className="mt-1 bg-white"
+                            inputProps={{ id: `denied-permissions-${user.uid}`, "aria-label": `Deny permissions for ${user.email || user.uid}` }}
+                            emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching permissions.</p>}
+                          />
+                        </div>
                         <FieldLabel className="flex items-center gap-2 text-sm">
                           <Checkbox
                             checked={pendingActive[user.uid] ?? true}

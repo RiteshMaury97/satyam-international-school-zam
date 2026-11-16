@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import {
   Table,
@@ -448,20 +449,17 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                />
             </div>
           </FieldLabel>
-          <FieldLabel className="text-xs font-bold">
-            Search
-            <input
-              value={filters.q}
-              onChange={(event) =>
-                setFilters({ ...filters, q: event.target.value })
-              }
-              onKeyDown={(event) => {
-                if (event.key === "Enter") applyFilters();
-              }}
-              placeholder="Search by user, action, description or IP address..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-normal"
-            />
-          </FieldLabel>
+          <SearchInput
+            label="Search"
+            visibleLabel
+            value={filters.q}
+            onChange={(q) => setFilters({ ...filters, q })}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") applyFilters();
+            }}
+            debounceMs={0}
+            placeholder="Search by user, action, description or IP address..."
+          />
           <button
             type="button"
             onClick={() => applyFilters()}

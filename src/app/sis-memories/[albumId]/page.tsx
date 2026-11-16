@@ -39,9 +39,12 @@ export default async function GalleryAlbumPage({
   return (
     <main
       id="main-content"
-      className="mx-auto max-w-7xl px-4 pb-20 pt-24 sm:px-6 lg:px-8"
+      className="relative isolate min-h-screen overflow-hidden border-t-[3px] border-orange-500 bg-[#fff9f4]"
     >
-      <GalleryPhotoGrid albumTitle={album.title} photos={album.photos} />
+      <section className="relative mx-auto max-w-[1720px] px-5 pb-20 pt-8 sm:px-8 sm:pt-10 lg:px-16 lg:pt-10">
+        <GalleryPhotoGrid albumTitle={album.title} photos={album.photos} />
+      </section>
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 -z-10 h-8 w-full bg-gradient-to-r from-orange-100 via-orange-50 to-orange-100" />
     </main>
   );
 }

@@ -36,6 +36,7 @@ import { StatCard } from "@/components/shared/ui/StatCard";
 import { Badge } from "@/components/shared/ui/Badge";
 import { InfoItem } from "@/components/shared/ui/InfoItem";
 import { formatSchoolDate } from "@/lib/format/date";
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
 
 type Props = {
   initialNotices: PublicCbseNotice[];
@@ -354,7 +355,7 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
                 {notice.languages.length > 0 && <p className="mb-0 mt-2 text-xs text-slate-500">Languages: {notice.languages.join(", ")}</p>}
                 <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
                   <Link href={`/cbse-notices/${notice.id}`} className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-orange-600 px-3 text-xs font-bold text-white hover:bg-orange-700">View Notice <ArrowUpRight size={14} /></Link>
-                  {notice.attachments.map((attachment) => <a key={attachment.originalUrl} href={attachment.originalUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-300 px-3 text-xs font-bold text-[#111b46] hover:border-orange-400"><ArrowDown size={14} className="text-orange-600" />Download PDF{attachment.fileSize ? ` (${attachment.fileSize})` : attachment.language ? ` (${attachment.language})` : ""}</a>)}
+                  {notice.attachments.map((attachment) => <Attachment key={attachment.originalUrl} size="xs" className="max-w-full border-slate-200 bg-white"><AttachmentMedia className="bg-orange-50 text-orange-700"><FileText size={14} /></AttachmentMedia><AttachmentContent><AttachmentTitle className="text-xs">{attachment.name}</AttachmentTitle><AttachmentDescription>{attachment.fileType}{attachment.fileSize ? ` · ${attachment.fileSize}` : attachment.language ? ` · ${attachment.language}` : ""}</AttachmentDescription></AttachmentContent><AttachmentTrigger render={<a href={attachment.originalUrl} target="_blank" rel="noreferrer" aria-label={`Download ${attachment.name}`} />} /></Attachment>)}
                   {notice.originalNoticeUrl && <a href={notice.originalNoticeUrl} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1 px-1 py-2 text-xs font-semibold text-[#111b46] hover:text-orange-700">Official Source <ArrowUpRight size={14} /></a>}
                 </div>
               </article>

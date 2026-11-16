@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { SearchInput } from "@/components/shared/form/SearchInput";
+import { NotificationBell as SpectrumNotificationBell } from "@/components/spectrumui/notification-bell";
 import {
   ArrowSquareOut,
   Bell,
@@ -68,6 +69,7 @@ export function AdminProfileShell({
   const sidebarRef = useRef<HTMLElement>(null);
   const touchStartX = useRef<number | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
   const dashboardWidgets = permittedWidgets(permissions);
   const searchedTabs = permittedNavigation.filter((item) =>
     item.label.toLowerCase().includes(menuSearch.trim().toLowerCase()),
@@ -181,7 +183,10 @@ export function AdminProfileShell({
         <div className="shrink-0 px-3 pb-2 pt-3">
           <SearchInput
             inputRef={searchInputRef}
-            className="w-full [&_input]:min-h-10 [&_input]:border-[var(--admin-sidebar-border)] [&_input]:bg-[var(--admin-sidebar-hover)] [&_input]:text-white [&_input]:placeholder:text-slate-300"
+            className="w-full"
+            surfaceClassName="h-10 gap-2 rounded-lg border-[var(--admin-sidebar-border)] bg-[var(--admin-sidebar-hover)] px-3"
+            inputClassName="text-sm text-white"
+            placeholderClassName="text-sm text-slate-300"
             label="Search menu"
             value={menuSearch}
             onChange={setMenuSearch}
@@ -560,14 +565,10 @@ export function AdminProfileShell({
               className="ml-auto flex shrink-0 items-center gap-1"
             >
               {permissions.includes("notifications.view") && (
-                <Link
-                  href="/admin/notifications"
-                  aria-label="Notifications"
-                  title="Notifications"
-                  className="grid size-10 place-items-center rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
-                >
-                  <Bell size={20} />
-                </Link>
+                <SpectrumNotificationBell
+                  onClick={() => router.push("/admin/notifications")}
+                  className="h-10 w-10 rounded-lg border-0 bg-transparent text-slate-700 shadow-none hover:bg-slate-100 dark:border-0 dark:bg-transparent dark:text-slate-700 dark:hover:bg-slate-100"
+                />
               )}
               <div className="relative">
                 <button

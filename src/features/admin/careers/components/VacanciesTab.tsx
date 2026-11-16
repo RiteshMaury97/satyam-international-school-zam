@@ -2,6 +2,7 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
@@ -648,22 +649,16 @@ export function VacanciesTab() {
           </div>
         </div>
         <div className="grid gap-2 px-4 pb-4 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1fr)_repeat(3,minmax(130px,.45fr))_auto] sm:px-5">
-          <FieldLabel className="relative block">
-            <span className="sr-only">Search vacancies</span>
-            <MagnifyingGlass
-              size={17}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-            />
-            <input
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setPage(1);
-              }}
-              className={`${input} pl-9`}
-              placeholder="Search by job title, department or location..."
-            />
-          </FieldLabel>
+          <SearchInput
+            label="Search vacancies"
+            value={query}
+            onChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
+            debounceMs={0}
+            placeholder="Search by job title, department or location..."
+          />
           <Select
             aria-label="Filter by department"
             className={input}

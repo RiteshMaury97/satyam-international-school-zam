@@ -1,10 +1,10 @@
 "use client";
 
 import { FieldLabel } from "@/components/shared/form/Field";
-import { Button } from "@/components/shared/ui/Button";
-
 import { useState } from "react";
 import Image from "next/image";
+import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/ui/attachment";
+import { Copy } from "lucide-react";
 
 type UploadedAsset = {
   secure_url: string;
@@ -154,34 +154,20 @@ export function FileUpload({
         </p>
       )}
       {asset && (
-        <div className="mt-4 flex items-start gap-3">
-          {asset.format &&
-            ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(
-              asset.format.toLowerCase(),
-            ) && (
-              <Image
-                src={asset.secure_url}
-                alt="Uploaded image preview"
-                width={80}
-                height={80}
-                unoptimized
-                className="h-20 w-20 rounded-lg object-cover"
-              />
-            )}
-          <div className="min-w-0 text-sm">
-            <p className="font-semibold text-status-success">Upload complete</p>
-            <p className="mt-1 break-all text-text-muted">{asset.public_id}</p>
-            <Button variant="custom"
-              type="button"
-              onClick={() =>
-                void navigator.clipboard.writeText(asset.secure_url)
-              }
-              className="mt-2 text-brand-deep underline"
-            >
-              Copy secure URL
-            </Button>
-          </div>
-        </div>
+        <Attachment className="mt-4 border-border">
+          <AttachmentMedia variant={asset.format && ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(asset.format.toLowerCase()) ? "image" : "icon"} className="size-12">
+            {asset.format && ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(asset.format.toLowerCase()) ? <Image src={asset.secure_url} alt="Uploaded image preview" width={48} height={48} unoptimized className="h-full w-full object-cover" /> : undefined}
+          </AttachmentMedia>
+          <AttachmentContent>
+            <AttachmentTitle>{asset.original_filename || asset.public_id}</AttachmentTitle>
+            <AttachmentDescription className="text-status-success">Upload complete · {asset.public_id}</AttachmentDescription>
+          </AttachmentContent>
+          <AttachmentActions>
+            <AttachmentAction aria-label="Copy secure URL" title="Copy secure URL" onClick={() => void navigator.clipboard.writeText(asset.secure_url)}>
+              <Copy aria-hidden="true" />
+            </AttachmentAction>
+          </AttachmentActions>
+        </Attachment>
       )}
     </section>
   );

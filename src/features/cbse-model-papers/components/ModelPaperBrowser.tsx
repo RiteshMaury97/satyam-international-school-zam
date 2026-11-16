@@ -3,6 +3,7 @@
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -13,16 +14,15 @@ import {
   CalendarBlank,
   CaretDown,
   CaretRight,
-  DownloadSimple,
   Eye,
   FileText,
   GraduationCap,
   House,
   Info,
-  MagnifyingGlass,
   Stack,
 } from "@phosphor-icons/react/dist/ssr";
 import type { ModelPaperFilters } from "@/lib/services/cbseModelPapers";
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
 
 type Master = { id: string; name: string; isCurrent?: boolean };
 type Paper = Record<string, unknown> & {
@@ -257,15 +257,14 @@ export function ModelPaperBrowser({
               onChange={(e) => change("hasMarkingScheme", e.target.checked)} />
             Has marking scheme
           </FieldLabel>
-          <FieldLabel className="text-sm font-semibold sm:col-span-2">
-            <span className="inline-flex items-center gap-1.5"><MagnifyingGlass size={17} className="text-orange-600" aria-hidden="true" />Search Papers</span>
-            <input
-              className="mt-1 w-full rounded-xl border border-[#e4dcd7] bg-white p-2.5 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-              value={filters.search || ""}
-              onChange={(e) => change("search", e.target.value)}
-              placeholder="Search paper titles"
-            />
-          </FieldLabel>
+          <SearchInput
+            className="sm:col-span-2"
+            label="Search paper titles"
+            placeholder="Search paper titles..."
+            value={filters.search || ""}
+            onChange={(value) => change("search", value)}
+            debounceMs={0}
+          />
           <div className="flex items-end justify-end">
             <button
               type="button"
@@ -333,19 +332,17 @@ export function ModelPaperBrowser({
                           >
                             <span className="inline-flex items-center gap-1.5"><Eye size={16} weight="bold" aria-hidden="true" />View</span>
                           </Link>
-                          <a
-                            className="rounded-lg bg-orange-600 px-3 py-2 text-sm font-bold text-white transition hover:bg-orange-700"
-                            href={`/api/cbse-model-papers/${paper.id}/file?asset=questionPaper&mode=download`}
-                          >
-                            <span className="inline-flex items-center gap-1.5"><DownloadSimple size={16} weight="bold" aria-hidden="true" />Download Paper</span>
-                          </a>
+                          <Attachment size="sm" className="min-w-52 flex-1 border-orange-200 bg-white">
+                            <AttachmentMedia className="bg-orange-50 text-orange-700"><FileText size={17} aria-hidden="true" /></AttachmentMedia>
+                            <AttachmentContent><AttachmentTitle>{paper.title}</AttachmentTitle><AttachmentDescription>Question paper · PDF download</AttachmentDescription></AttachmentContent>
+                            <AttachmentTrigger render={<a href={`/api/cbse-model-papers/${paper.id}/file?asset=questionPaper&mode=download`} aria-label={`Download question paper: ${paper.title}`} />} />
+                          </Attachment>
                           {paper.hasMarkingScheme && (
-                            <a
-                              className="rounded-lg border border-[#d9dfea] px-3 py-2 text-sm font-bold text-[#10234f] transition hover:bg-slate-50"
-                              href={`/api/cbse-model-papers/${paper.id}/file?asset=markingScheme&mode=download`}
-                            >
-                              Marking Scheme
-                            </a>
+                            <Attachment size="sm" className="min-w-52 flex-1 border-slate-200 bg-white">
+                              <AttachmentMedia className="bg-slate-100 text-slate-700"><FileText size={17} aria-hidden="true" /></AttachmentMedia>
+                              <AttachmentContent><AttachmentTitle>Marking scheme</AttachmentTitle><AttachmentDescription>PDF download</AttachmentDescription></AttachmentContent>
+                              <AttachmentTrigger render={<a href={`/api/cbse-model-papers/${paper.id}/file?asset=markingScheme&mode=download`} aria-label={`Download marking scheme for ${paper.title}`} />} />
+                            </Attachment>
                           )}
                         </div>
                       </li>

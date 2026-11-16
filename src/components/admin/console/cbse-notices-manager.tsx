@@ -20,6 +20,7 @@ import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { FilterBar } from "@/components/shared/form/FilterBar";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
 import { Dialog } from "@/components/shared/ui/Dialog";
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
 
 import {
   useCallback,
@@ -921,24 +922,17 @@ export function CbseNoticesManager({
               </FieldLabel>
             </div>
             <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-4">
-              <a
-                href={selected.sourcePageUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-blue-800"
-              >
-                Original CBSE source <ArrowUpRight size={14} />
-              </a>
+              <Attachment size="xs" className="border-slate-200 bg-white">
+                <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                <AttachmentContent><AttachmentTitle>Original CBSE source</AttachmentTitle><AttachmentDescription>Open source page</AttachmentDescription></AttachmentContent>
+                <AttachmentTrigger render={<a href={selected.sourcePageUrl} target="_blank" rel="noreferrer" aria-label="Open original CBSE source" />} />
+              </Attachment>
               {selected.attachments.map((item) => (
-                <a
-                  key={item.originalUrl}
-                  href={item.originalUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-800"
-                >
-                  {item.language || "PDF"} <ArrowDown size={13} />
-                </a>
+                <Attachment key={item.originalUrl} size="xs" className="border-slate-200 bg-white">
+                  <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                  <AttachmentContent><AttachmentTitle>{item.name}</AttachmentTitle><AttachmentDescription>{item.fileType}{item.language ? ` · ${item.language}` : ""}{item.fileSize ? ` · ${item.fileSize}` : ""}</AttachmentDescription></AttachmentContent>
+                  <AttachmentTrigger render={<a href={item.originalUrl} target="_blank" rel="noreferrer" aria-label={`Open ${item.name}`} />} />
+                </Attachment>
               ))}
             </div>
             {selected.revisionHistory.length > 0 && (

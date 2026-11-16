@@ -19,6 +19,20 @@ const config: Config = {
         "900": "96px",
       },
       colors: {
+        foreground: "var(--foreground)",
+        popover: {
+          DEFAULT: "var(--popover)",
+          foreground: "var(--popover-foreground)",
+        },
+        muted: {
+          DEFAULT: "var(--muted)",
+          foreground: "var(--muted-foreground)",
+        },
+        destructive: {
+          DEFAULT: "var(--destructive)",
+          foreground: "var(--destructive-foreground)",
+        },
+        ring: "var(--ring)",
         orange: {
           50: "#FAF3F0",
           100: "#F7CCAC",
@@ -73,12 +87,18 @@ const config: Config = {
         },
         primary: {
           DEFAULT: "var(--primary)",
+          foreground: "var(--primary-foreground)",
           hover: "var(--primary-hover)",
           light: "var(--primary-light)",
         },
         secondary: {
           DEFAULT: "var(--secondary)",
+          foreground: "var(--secondary-foreground)",
           dark: "var(--secondary-dark)",
+        },
+        accent: {
+          DEFAULT: "var(--ui-accent)",
+          foreground: "var(--accent-foreground)",
         },
         link: {
           DEFAULT: "var(--link)",
@@ -107,7 +127,7 @@ const config: Config = {
           "active-border": "var(--card-active-border)",
         },
         input: {
-          DEFAULT: "var(--input-bg)",
+          DEFAULT: "var(--input)",
           border: "var(--input-border)",
           "hover-border": "var(--input-hover-border)",
           "focus-border": "var(--input-focus-border)",
@@ -138,6 +158,7 @@ const config: Config = {
           "on-aqua": "var(--text-on-aqua)",
         },
         background: {
+          DEFAULT: "var(--background)",
           primary: "var(--background-primary)",
           secondary: "var(--background-secondary)",
           tertiary: "var(--background-tertiary)",
@@ -150,6 +171,7 @@ const config: Config = {
         },
         border: {
           DEFAULT: "var(--border-default)",
+          border: "var(--border)",
           strong: "var(--border-strong)",
         },
         status: {

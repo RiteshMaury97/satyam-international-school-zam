@@ -9,8 +9,8 @@ import {
   orderBy,
   query,
 } from "firebase/firestore";
-import { Bell } from "@phosphor-icons/react";
 import { getFirebaseAuth, getFirebaseFirestore } from "@/lib/firebase-client";
+import { NotificationBell as SpectrumNotificationBell } from "@/components/spectrumui/notification-bell";
 
 type Item = {
   id: string;
@@ -53,19 +53,11 @@ export function NotificationBell() {
   }, []);
   return (
     <div className="relative">
-      <button
-        type="button"
+      <SpectrumNotificationBell
+        count={unread}
         onClick={() => setOpen((value) => !value)}
-        aria-label={`Notifications, ${unread} unread`}
-        className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100"
-      >
-        <Bell size={21} />
-        {unread > 0 && (
-          <span className="absolute -right-1 -top-1 min-w-4 rounded-full bg-orange-600 px-1 text-center text-[10px] font-bold text-white">
-            {unread > 99 ? "99+" : unread}
-          </span>
-        )}
-      </button>
+        className="h-10 w-10 rounded-lg border-0 bg-transparent text-slate-600 shadow-none hover:bg-slate-100 dark:border-0 dark:bg-transparent dark:text-slate-600 dark:hover:bg-slate-100"
+      />
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-80 rounded-xl border bg-white p-3 shadow-xl">
           <div className="mb-2 flex items-center justify-between">

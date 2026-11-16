@@ -1,4 +1,5 @@
 import { Select } from "@/components/shared/ui/Select";
+import { SpotlightSearch } from "@/components/spectrumui/spotlight-search";
 import type { Metadata } from "next";
 import { listSocialPosts } from "@/lib/services/socialPosts";
 import { SocialWall } from "@/components/social/social-wall";
@@ -30,7 +31,7 @@ export default async function SocialPage({ searchParams }: { searchParams: Promi
           <div aria-hidden="true" className="absolute -right-5 top-3 hidden h-52 w-52 rounded-full bg-orange-100/70 lg:block"/><div aria-hidden="true" className="absolute right-24 top-7 hidden h-44 w-28 rotate-[-4deg] rounded-[24px] border-[7px] border-[#142b50] bg-sky-100 p-2 shadow-lg lg:block"><div className="h-full rounded-xl bg-cover bg-center" style={{backgroundImage:"url('/img/schoolbuilding/satyam-school-building.jpeg')"}}/></div>
         </header>
         <form action="/social" className="mt-4 grid gap-3 rounded-2xl border border-orange-100 bg-white p-3 shadow-sm md:grid-cols-[minmax(220px,1fr)_minmax(160px,.5fr)_minmax(150px,.45fr)_auto]">
-          <input aria-label="Search social posts" name="q" defaultValue={params.q} placeholder="Search posts, events or keywords..." className="min-w-0 rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-orange-400" />
+          <SpotlightSearch ariaLabel="Search social posts" inputName="q" defaultValue={params.q || ""} placeholder="Search posts, events or keywords..." />
           <Select aria-label="Filter by category" name="category" defaultValue={category} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-[#142b50]"><option value="">All Categories</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</Select>
           <Select aria-label="Filter by time" name="range" defaultValue={range} className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm font-semibold text-[#142b50]"><option value="all">All Time</option><option value="week">Past Week</option><option value="month">Past Month</option></Select>
           <input type="hidden" name="platform" value={platform} /><button className="rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white hover:bg-orange-700">⌕ Search</button>

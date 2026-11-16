@@ -11,6 +11,14 @@ import {
 } from "@phosphor-icons/react/dist/ssr";
 import { getPublishedCbseNoticeById } from "@/lib/cbse-notice-data";
 import { formatSchoolDate } from "@/lib/format/date";
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from "@/components/ui/attachment";
 
 export const revalidate = 300;
 
@@ -19,10 +27,10 @@ function dateLabel(value: string | null) {
   const date = new Date(`${value.slice(0, 10)}T00:00:00`);
   return (
     formatSchoolDate(date, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      }) || value
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }) || value
   );
 }
 
@@ -139,29 +147,37 @@ export default async function CbseNoticeDetailPage({
             </h2>
             <ul className="mt-3 space-y-2">
               {notice.attachments.map((attachment) => (
-                <li
-                  key={attachment.originalUrl}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-default p-4"
-                >
-                  <div>
-                    <p className="m-0 text-sm font-semibold text-text-primary">
-                      {attachment.name}
-                    </p>
-                    <p className="m-0 mt-1 text-xs text-text-muted">
-                      {attachment.fileType}
-                      {attachment.language ? ` · ${attachment.language}` : ""}
-                      {attachment.fileSize ? ` · ${attachment.fileSize}` : ""}
-                    </p>
-                  </div>
-                  <a
-                    href={attachment.originalUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-brand-action px-3 py-2 text-xs font-bold text-white"
-                  >
-                    <ArrowDown size={16} />
-                    Open / download
-                  </a>
+                <li key={attachment.originalUrl}>
+                  <Attachment className="border-border-default p-3">
+                    <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                    <AttachmentContent>
+                      <AttachmentTitle>{attachment.name}</AttachmentTitle>
+                      <AttachmentDescription>
+                        {attachment.fileType}
+                        {attachment.language ? ` ? ${attachment.language}` : ""}
+                        {attachment.fileSize ? ` ? ${attachment.fileSize}` : ""}
+                      </AttachmentDescription>
+                    </AttachmentContent>
+                    <AttachmentTrigger
+                      render={
+                        <a
+                          href={attachment.originalUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Open or download ${attachment.name}`}
+                        />
+                      }
+                    />
+                    <a
+                      href={attachment.originalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="relative z-10 inline-flex items-center gap-2 rounded-lg bg-brand-action px-3 py-2 text-xs font-bold text-white"
+                    >
+                      <ArrowDown size={16} />
+                      Open / download
+                    </a>
+                  </Attachment>
                 </li>
               ))}
             </ul>

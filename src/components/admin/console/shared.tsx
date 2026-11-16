@@ -8,6 +8,7 @@ import { StatusBadge } from "@/components/shared/ui/StatusBadge";
 import { formatSchoolDate } from "@/lib/format/date";
 import { readValidationFailure } from "@/lib/validation/client-errors";
 import { ADMIN_NAVIGATION } from "@/config/admin-navigation";
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
 
 export type Tab = (typeof ADMIN_NAVIGATION)[number]["id"];
 export type RecordData = Record<string, unknown>;
@@ -244,16 +245,14 @@ export function SubmissionTable({
                             value !== null &&
                             typeof (value as { originalName?: unknown })
                               .originalName === "string" ? (
-                              <a
-                                href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}`}
-                                className="font-semibold text-brand-deep underline underline-offset-2"
-                              >
-                                Download{" "}
-                                {
-                                  (value as { originalName: string })
-                                    .originalName
-                                }
-                              </a>
+                              <Attachment size="xs" className="max-w-72 border-slate-200 bg-white">
+                                <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                                <AttachmentContent>
+                                  <AttachmentTitle>{(value as { originalName: string }).originalName}</AttachmentTitle>
+                                  <AttachmentDescription>Submitted attachment · Download</AttachmentDescription>
+                                </AttachmentContent>
+                                <AttachmentTrigger render={<a href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}`} aria-label={`Download ${(value as { originalName: string }).originalName}`} />} />
+                              </Attachment>
                             ) : key === "attachments" &&
                               Array.isArray(value) ? (
                               <ul className="space-y-1">
@@ -271,12 +270,14 @@ export function SubmissionTable({
                                   };
                                   return (
                                     <li key={`${attachment.kind}-${index}`}>
-                                      <a
-                                        href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}&kind=${encodeURIComponent(attachment.kind)}`}
-                                        className="font-semibold text-brand-deep underline underline-offset-2"
-                                      >
-                                        Download {attachment.originalName}
-                                      </a>
+                                      <Attachment size="xs" className="max-w-72 border-slate-200 bg-white">
+                                        <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                                        <AttachmentContent>
+                                          <AttachmentTitle>{attachment.originalName}</AttachmentTitle>
+                                          <AttachmentDescription>{attachment.kind} · Download</AttachmentDescription>
+                                        </AttachmentContent>
+                                        <AttachmentTrigger render={<a href={`/api/admin/submission-attachment?id=${encodeURIComponent(row.id)}&collection=${encodeURIComponent(row.submissionType)}&kind=${encodeURIComponent(attachment.kind)}`} aria-label={`Download ${attachment.originalName}`} />} />
+                                      </Attachment>
                                     </li>
                                   );
                                 })}

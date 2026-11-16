@@ -7,6 +7,7 @@ import type {
 } from "@/lib/disclosure-data";
 import Link from "next/link";
 import { PrintButton } from "@/components/shared/ui/PrintButton";
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
 
 type Props = { data: PublicDisclosureData };
 
@@ -39,15 +40,14 @@ function DocumentLink({ row }: { row: DisclosureRow }) {
   }
 
   return (
-    <a
-      href={row.fileUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`Click to view ${row.label}`}
-      className="inline-flex min-h-9 items-center justify-center rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-emerald-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 print:bg-transparent print:p-0 print:text-black"
-    >
-      Click to view
-    </a>
+    <Attachment size="sm" className="max-w-64 border-slate-200 bg-white print:border-0 print:shadow-none">
+      <AttachmentMedia className="bg-emerald-50 text-emerald-700" />
+      <AttachmentContent>
+        <AttachmentTitle>{row.fileName || row.label}</AttachmentTitle>
+        <AttachmentDescription>Document available · Click to view</AttachmentDescription>
+      </AttachmentContent>
+      <AttachmentTrigger render={<a href={row.fileUrl} target="_blank" rel="noopener noreferrer" aria-label={`Click to view ${row.label}`} />} />
+    </Attachment>
   );
 }
 

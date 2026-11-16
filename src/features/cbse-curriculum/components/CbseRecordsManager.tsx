@@ -2,12 +2,14 @@
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
+import { SearchInput } from "@/components/shared/form/SearchInput";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CheckCircle, FileText, Stack, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/shared/ui/Button";
 import { Dialog } from "@/components/shared/ui/Dialog";
+import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
 
 type Item = Record<string, unknown> & { id: string };
 type Master = Item & { name: string };
@@ -550,10 +552,7 @@ export function CbseRecordsManager({
             <p className="mb-0 mt-1 text-sm text-slate-600">View, manage and publish CBSE {kind} documents.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <FieldLabel className="relative">
-              <MagnifyingGlass size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-              <input className="w-64 rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm" placeholder="Search by title or description..." value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search CBSE records" />
-            </FieldLabel>
+            <SearchInput className="w-64" label="Search CBSE records" placeholder="Search by title or description..." value={search} onChange={setSearch} debounceMs={0} />
             <Select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter records by status">
               <option value="all">All Status</option><option value="published">Published</option><option value="draft">Draft</option><option value="inactive">Inactive</option>
             </Select>
@@ -605,7 +604,14 @@ export function CbseRecordsManager({
                   </TableCell>
                   <TableCell className="px-4 py-3">
                     {item.file && typeof item.file === "object" ? (
-                      <a className="font-semibold text-blue-700 underline" href={String((item.file as Record<string, unknown>).url || "#")} target="_blank" rel="noreferrer">{String((item.file as Record<string, unknown>).fileName || "View file")}</a>
+                      <Attachment size="xs" className="max-w-64 border-slate-200 bg-white">
+                        <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                        <AttachmentContent>
+                          <AttachmentTitle>{String((item.file as Record<string, unknown>).fileName || "Document")}</AttachmentTitle>
+                          <AttachmentDescription>Uploaded document · View file</AttachmentDescription>
+                        </AttachmentContent>
+                        <AttachmentTrigger render={<a href={String((item.file as Record<string, unknown>).url || "#")} target="_blank" rel="noreferrer" aria-label={`View ${String((item.file as Record<string, unknown>).fileName || "document")}`} />} />
+                      </Attachment>
                     ) : item.externalUrl ? (
                       <a className="font-semibold text-blue-700 underline" href={String(item.externalUrl)} target="_blank" rel="noreferrer">View link</a>
                     ) : "—"}
