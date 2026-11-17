@@ -481,7 +481,8 @@ export async function POST(
     isPublicationResource &&
     isContentResource(resource) &&
     resource !== "mediaAssets" &&
-    typeof data.id === "string"
+    typeof data.id === "string" &&
+    data.id.trim().length > 0
       ? await getFirebaseAdminFirestore()
           .collection(contentCollections[resource])
           .doc(data.id)
