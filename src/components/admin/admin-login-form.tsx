@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
 import {
   GoogleAuthProvider,
@@ -301,7 +302,7 @@ export function AdminLoginForm() {
                 label="Username or email"
                 required
               >
-                <input
+                <Input
                   id="admin-identifier"
                   type="text"
                   autoComplete="username"
@@ -323,7 +324,7 @@ export function AdminLoginForm() {
               required
             >
               <div className="relative">
-                <input
+                <Input
                   id="admin-password"
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"

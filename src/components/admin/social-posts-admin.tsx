@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -421,7 +423,7 @@ export function SocialPostsAdmin({
                       size={17}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                     />
-                    <input
+                    <Input
                       id="social-url"
                       type="url"
                       value={url}
@@ -448,7 +450,7 @@ export function SocialPostsAdmin({
               <div className="grid gap-3 md:grid-cols-2">
                 <FieldLabel className="block text-xs font-bold text-[#10234f]">
                   Title <span className="text-red-600">*</span>
-                  <input
+                  <Input
                     required
                     maxLength={180}
                     value={title}
@@ -459,7 +461,7 @@ export function SocialPostsAdmin({
                 </FieldLabel>
                 <FieldLabel className="block text-xs font-bold text-[#10234f]">
                   Category
-                  <input
+                  <Input
                     maxLength={60}
                     value={category}
                     onChange={(event) => setCategory(event.target.value)}
@@ -470,7 +472,7 @@ export function SocialPostsAdmin({
               </div>
               <FieldLabel className="block text-xs font-bold text-[#10234f]">
                 Caption
-                <textarea
+                <Textarea
                   maxLength={2000}
                   value={caption}
                   onChange={(event) => setCaption(event.target.value)}
@@ -523,7 +525,7 @@ export function SocialPostsAdmin({
                       size={17}
                       className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
                     />
-                    <input
+                    <Input
                       type="url"
                       value={thumbnail?.url || ""}
                       onChange={(event) =>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useCallback, useEffect, useState } from "react";
 import { EmptyState, LoadingRows, api, type RecordData } from "./shared";
@@ -139,7 +141,7 @@ export function JsonRecordManager({
           <FieldLabel key={field} className="block text-sm font-semibold capitalize">
             {field.replace(/([A-Z])/g, " $1")}
             {["description", "body", "photosJson", "value"].includes(field) ? (
-              <textarea
+              <Textarea
                 rows={4}
                 value={String(record[field] ?? "")}
                 disabled={id ? !canEdit : !canCreate}
@@ -152,7 +154,7 @@ export function JsonRecordManager({
                 className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
               />
             ) : (
-              <input
+              <Input
                 type={
                   field === "order" || field === "bytes" ? "number" : "text"
                 }

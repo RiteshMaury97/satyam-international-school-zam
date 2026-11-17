@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
@@ -132,7 +133,7 @@ export function SecuritySettings() {
                   {label} <span className="text-orange-600">*</span>
                   <span className="mt-1.5 flex h-10 overflow-hidden rounded-lg border border-slate-300 focus-within:border-orange-500 focus-within:ring-2 focus-within:ring-orange-100">
                     <span className="grid w-11 shrink-0 place-items-center border-r border-slate-200 bg-slate-50 text-slate-600"><Icon size={18} /></span>
-                    <input
+                    <Input
                       type="number"
                       min={1}
                       value={Math.floor(settings[key] / divisor)}

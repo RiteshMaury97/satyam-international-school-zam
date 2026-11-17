@@ -1,4 +1,6 @@
 "use client";
+
+import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import Link from "next/link";
@@ -52,7 +54,7 @@ export function SetPasswordForm({ code }: { code: string }) {
       </p>
       <FieldLabel className="block text-sm font-semibold">
         New password
-        <input
+        <Input
           type="password"
           autoComplete="new-password"
           minLength={12}
@@ -64,7 +66,7 @@ export function SetPasswordForm({ code }: { code: string }) {
       </FieldLabel>
       <FieldLabel className="block text-sm font-semibold">
         Confirm password
-        <input
+        <Input
           type="password"
           autoComplete="new-password"
           minLength={12}

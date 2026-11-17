@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useCallback, useEffect, useState } from "react";
@@ -138,7 +140,7 @@ export function PagesManager({
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold text-text-secondary">
           Page title
-          <input
+          <Input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             readOnly={!canEdit}
@@ -170,7 +172,7 @@ export function PagesManager({
               <FieldLabel className="block text-sm font-semibold text-text-secondary">
                 Structured page data (JSON)
                 {canEdit ? (
-                  <textarea
+                  <Textarea
                     value={contentJson}
                     onChange={(event) => setContentJson(event.target.value)}
                     rows={18}
@@ -196,7 +198,7 @@ export function PagesManager({
           {(slug === "directors-desk" || slug === "principal-desk") && (
             <FieldLabel className="block text-sm font-semibold text-text-secondary">
               Portrait ImageKit file path
-              <input
+              <Input
                 value={portrait}
                 onChange={(event) => setPortrait(event.target.value)}
                 readOnly={!canEdit}

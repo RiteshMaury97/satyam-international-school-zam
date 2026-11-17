@@ -1,4 +1,6 @@
 "use client";
+
+import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 export function MandatoryPasswordChange() {
@@ -45,7 +47,7 @@ export function MandatoryPasswordChange() {
       </p>
       <FieldLabel className="block text-sm font-semibold">
         New password
-        <input
+        <Input
           type="password"
           required
           minLength={12}
@@ -57,7 +59,7 @@ export function MandatoryPasswordChange() {
       </FieldLabel>
       <FieldLabel className="block text-sm font-semibold">
         Confirm password
-        <input
+        <Input
           type="password"
           required
           minLength={12}

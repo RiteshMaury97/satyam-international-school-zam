@@ -1,4 +1,6 @@
 "use client";
+
+import { Input } from "@/components/ui/input";
 import { useRef } from "react";
 export function OtpInput({
   value,
@@ -28,7 +30,7 @@ export function OtpInput({
       className="flex gap-2"
     >
       {Array.from({ length: 6 }, (_, index) => (
-        <input
+        <Input
           key={index}
           id={index === 0 ? "admin-otp" : undefined}
           ref={(node) => {

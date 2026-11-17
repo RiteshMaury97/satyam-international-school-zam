@@ -1,4 +1,7 @@
 "use client";
+
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
@@ -980,7 +983,7 @@ export function NotificationCenter({
               <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(220px,.8fr)]">
                 <FieldLabel className="space-y-1.5 text-sm font-bold">
                   Title <span className="text-red-600">*</span>
-                  <input
+                  <Input
                     required
                     maxLength={120}
                     value={broadcastTitle}
@@ -1009,7 +1012,7 @@ export function NotificationCenter({
               </div>
               <FieldLabel className="block space-y-1.5 text-sm font-bold">
                 Message <span className="text-red-600">*</span>
-                <textarea
+                <Textarea
                   required
                   maxLength={2000}
                   rows={6}

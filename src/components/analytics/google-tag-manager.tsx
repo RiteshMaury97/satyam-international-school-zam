@@ -8,7 +8,7 @@ const CONTAINER_ID = "GTM-P6FRKWWK";
 
 declare global {
   interface Window {
-    dataLayer?: unknown[][];
+    dataLayer?: Array<unknown[] | Record<string, unknown>>;
     gtag?: (...args: unknown[]) => void;
   }
 }
@@ -60,6 +60,10 @@ export function GoogleTagManager() {
         ad_personalization: "denied",
       });
       window.gtag("js", new Date());
+      window.dataLayer.push({
+        "gtm.start": Date.now(),
+        event: "gtm.js",
+      });
 
       const script = document.createElement("script");
       script.async = true;

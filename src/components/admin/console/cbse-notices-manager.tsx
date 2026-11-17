@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -875,7 +877,7 @@ export function CbseNoticesManager({
               )}
               <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
                 Description
-                <textarea
+                <Textarea
                   rows={6}
                   value={form.description}
                   onChange={(event) =>
@@ -887,7 +889,7 @@ export function CbseNoticesManager({
               <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
                 PDF attachments · one per line: name | language | official URL |
                 file size
-                <textarea
+                <Textarea
                   rows={4}
                   value={attachmentText(form.attachments)}
                   onChange={(event) => {
@@ -1005,7 +1007,7 @@ function Field({
       label={label}
       labelClassName="block text-sm font-semibold text-text-primary"
     >
-      <input
+      <Input
         id={inputId}
         value={value}
         onChange={(event) => onChange(event.target.value)}

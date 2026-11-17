@@ -1,4 +1,6 @@
 "use client";
+
+import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import { OtpInput } from "@/components/admin/otp-input";
@@ -113,7 +115,7 @@ export function ForgotPasswordForm() {
         <form onSubmit={requestCode} className="mt-5 space-y-4">
           <FieldLabel className="block text-sm font-semibold">
             Username or email
-            <input
+            <Input
               required
               type="text"
               autoComplete="username"
@@ -163,7 +165,7 @@ export function ForgotPasswordForm() {
         <form onSubmit={resetPassword} className="mt-5 space-y-4">
           <FieldLabel className="block text-sm font-semibold">
             New password
-            <input
+            <Input
               type="password"
               autoComplete="new-password"
               minLength={12}
@@ -175,7 +177,7 @@ export function ForgotPasswordForm() {
           </FieldLabel>
           <FieldLabel className="block text-sm font-semibold">
             Confirm password
-            <input
+            <Input
               type="password"
               autoComplete="new-password"
               minLength={12}

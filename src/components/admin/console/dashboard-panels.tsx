@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -232,7 +234,7 @@ export function SubmissionsPanel({
         </div>
       )}
       <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row">
-        <input
+        <Input
           aria-label={
             privacyMode ? "Search privacy requests" : "Search submissions"
           }
@@ -499,7 +501,7 @@ export function ContactEnquiriesPanel({
       <div className="flex flex-col gap-2 xl:flex-row">
         <FieldLabel className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
           <MagnifyingGlass className="shrink-0 text-slate-500" size={19} />
-          <input
+          <Input
             aria-label={
               privacyMode
                 ? "Search privacy requests"
@@ -1014,7 +1016,7 @@ export function ContactEnquiriesPanel({
                                   className="mt-3 space-y-2"
                                 >
                                   <FieldLabel htmlFor="internal-note" className="block text-xs font-semibold text-slate-700">Internal note <span aria-hidden="true" className="text-red-600">*</span></FieldLabel>
-                                  <textarea
+                                  <Textarea
                                     id="internal-note"
                                     required
                                     maxLength={1000}
@@ -1108,7 +1110,7 @@ export function ContactEnquiriesPanel({
                   className="text-sm font-semibold text-slate-700"
                 >
                   {label} <span aria-hidden="true" className="text-red-600">*</span>
-                  <input
+                  <Input
                     name={name}
                     type={inputType}
                     required
@@ -1141,7 +1143,7 @@ export function ContactEnquiriesPanel({
               </FieldLabel>
               <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
                 Message <span aria-hidden="true" className="text-red-600">*</span>
-                <textarea
+                <Textarea
                   name="message"
                   required
                   aria-required="true"

@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { Button } from "@/components/shared/ui/Button";
@@ -223,7 +224,7 @@ export function ChangeAdminPassword({ email }: { email: string }) {
       <form noValidate onSubmit={submit} className="grid gap-x-5 gap-y-4 lg:grid-cols-3">
         <FieldLabel className="text-sm font-semibold">
           Current password
-          <span className="relative block"><input
+          <span className="relative block"><Input
             id="currentPassword"
             type={showPasswords ? "text" : "password"}
             autoComplete="current-password"
@@ -235,11 +236,11 @@ export function ChangeAdminPassword({ email }: { email: string }) {
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold">
           Confirm new password
-          <span className="relative block"><input id="confirmPassword" type={showPasswords ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={`${inputClassName} pr-11`} required /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
+          <span className="relative block"><Input id="confirmPassword" type={showPasswords ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={`${inputClassName} pr-11`} required /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold">
           New password
-          <span className="relative block"><input
+          <span className="relative block"><Input
             id="newPassword"
             type={showPasswords ? "text" : "password"}
             autoComplete="new-password"

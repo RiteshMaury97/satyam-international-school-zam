@@ -1,5 +1,7 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { MultipleSelector, type Option } from "@/components/shared/ui/MultipleSelector";
@@ -817,7 +819,7 @@ export function RoleManagementPanel({
                   required
                   error={fieldErrors.name}
                 >
-                  <input
+                  <Input
                     id="name"
                     value={name}
                     onChange={(event) => setName(event.target.value)}
@@ -831,7 +833,7 @@ export function RoleManagementPanel({
                   required
                   error={fieldErrors.key}
                 >
-                  <input
+                  <Input
                     id="key"
                     value={key}
                     onChange={(event) => setKey(event.target.value)}
@@ -846,7 +848,7 @@ export function RoleManagementPanel({
                 htmlFor="description"
                 error={fieldErrors.description}
               >
-                <textarea
+                <Textarea
                   id="description"
                   rows={2}
                   maxLength={240}
@@ -1192,7 +1194,7 @@ export function RoleManagementPanel({
                 required
                 error={fieldErrors.fullName}
               >
-                <input
+                <Input
                   id="fullName"
                   value={newUserName}
                   onChange={(event) => {
@@ -1212,7 +1214,7 @@ export function RoleManagementPanel({
                 error={fieldErrors.username}
                 hint="4–20 characters; lowercase letters, numbers, dots, underscores, and hyphens."
               >
-                <input
+                <Input
                   id="username"
                   autoComplete="username"
                   value={newUsername}
@@ -1266,7 +1268,7 @@ export function RoleManagementPanel({
                 required
                 error={fieldErrors.email}
               >
-                <input
+                <Input
                   id="email"
                   type="email"
                   autoComplete="email"
@@ -1283,7 +1285,7 @@ export function RoleManagementPanel({
                 error={fieldErrors.phone}
                 hint="Enter a 10-digit Indian mobile number, optionally prefixed with +91."
               >
-                <input
+                <Input
                   id="phone"
                   type="tel"
                   autoComplete="tel"
@@ -1336,7 +1338,7 @@ export function RoleManagementPanel({
                   required
                   error={fieldErrors.department}
                 >
-                  <input
+                  <Input
                     id="department"
                     value={newDepartment}
                     onChange={(event) => setNewDepartment(event.target.value)}
@@ -1364,7 +1366,7 @@ export function RoleManagementPanel({
                 htmlFor="employeeId"
                 error={fieldErrors.employeeId}
               >
-                <input
+                <Input
                   id="employeeId"
                   value={newEmployeeId}
                   onChange={(event) => setNewEmployeeId(event.target.value)}
@@ -1553,7 +1555,7 @@ export function RoleManagementPanel({
                 required
                 error={fieldErrors.uid}
               >
-                <input
+                <Input
                   id="uid"
                   value={uid}
                   onChange={(event) => setUid(event.target.value)}
@@ -1635,7 +1637,7 @@ export function RoleManagementPanel({
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <FieldLabel className="text-xs font-semibold">
                           Username
-                          <input
+                          <Input
                             className="mt-1 w-full rounded border p-2"
                             value={pendingUsername[user.uid] ?? user.username}
                             onChange={(event) =>
@@ -1648,7 +1650,7 @@ export function RoleManagementPanel({
                         </FieldLabel>
                         <FieldLabel className="text-xs font-semibold">
                           Email
-                          <input
+                          <Input
                             type="email"
                             className="mt-1 w-full rounded border p-2"
                             value={pendingEmail[user.uid] ?? user.email}
@@ -1664,7 +1666,7 @@ export function RoleManagementPanel({
                           user.email && (
                           <FieldLabel className="text-xs font-semibold">
                             Email verification code
-                            <input
+                            <Input
                               inputMode="numeric"
                               maxLength={6}
                               className="mt-1 w-full rounded border p-2"

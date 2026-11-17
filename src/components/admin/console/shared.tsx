@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
@@ -400,7 +401,7 @@ export function BlockEditor({
             </button>
           </div>
           {block.type === "list" ? (
-            <textarea
+            <Textarea
               aria-label={`List block ${index + 1} items, one per line`}
               rows={4}
               value={
@@ -415,7 +416,7 @@ export function BlockEditor({
               className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-brand-action"
             />
           ) : (
-            <textarea
+            <Textarea
               aria-label={`${String(block.type)} block ${index + 1} text`}
               rows={block.type === "heading" ? 2 : 5}
               value={String(block.text ?? "")}
