@@ -5,7 +5,7 @@ export const analyticsVisitSchema = z.object({
 }).strict();
 
 export const revalidateRequestSchema = z.object({
-  type: z.enum(["page", "news", "calendar", "gallery", "social", "staff", "disclosure"]),
+  type: z.enum(["page", "news", "calendar", "gallery", "social", "staff"]),
   slug: z.string().trim().min(1).max(120).optional(),
 }).strict();
 
@@ -22,6 +22,6 @@ export const adminResourceParamsSchema = z.object({
   resource: z.enum([
     "dashboard", "submissions", "submission-status", "settings", "calendarEvents",
     "notices", "pages", "news", "gallery", "galleryAlbums", "galleryPhotos",
-    "staff", "disclosure", "mediaAssets",
+    "staff", "mediaAssets",
   ]),
 }).strict();

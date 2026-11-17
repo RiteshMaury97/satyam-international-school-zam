@@ -89,6 +89,12 @@ export async function GET(request: NextRequest) {
           state.lastCompletedAt?.toDate?.().toISOString?.() ?? null,
         lastSuccessfulAt:
           state.lastSuccessfulAt?.toDate?.().toISOString?.() ?? null,
+        lastImported: Number(state.lastImported ?? 0),
+        lastUpdated: Number(state.lastUpdated ?? 0),
+        lastUnchanged: Number(state.lastUnchanged ?? 0),
+        lastSourceResults: Array.isArray(state.lastSourceResults)
+          ? state.lastSourceResults
+          : [],
         failedSources: Array.isArray(state.lastFailedSources)
           ? state.lastFailedSources
           : [],

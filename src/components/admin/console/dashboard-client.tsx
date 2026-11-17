@@ -23,13 +23,15 @@ import { SystemActivity } from "@/components/admin/system-activity";
 import { SecuritySettings } from "@/components/admin/security-settings";
 import { SocialPostsAdmin } from "@/components/admin/social-posts-admin";
 import { RoleAwareOverview } from "@/features/dashboard/components/RoleAwareOverview";
-import { DASHBOARD_WIDGETS } from "@/features/dashboard/registry";
+import {
+  DASHBOARD_WIDGETS,
+  permittedWidgets,
+} from "@/features/dashboard/registry";
 import type { AdminNavigationItem } from "@/config/admin-navigation";
 import Image from "next/image";
 import {
   Bell,
   ArrowSquareOut,
-  BookOpen,
   CalendarBlank,
   ClipboardText,
   BellRinging,
@@ -82,9 +84,11 @@ export function AdminConsole({
 }) {
   const visibleTabs = initialVisibleTabs ?? [];
   const pathname = usePathname();
-  const dashboardWidgets = DASHBOARD_WIDGETS.filter((widget) =>
-    initialDashboardSections.includes(widget.id),
-  );
+  const dashboardWidgets = initialDashboardSections.length
+    ? DASHBOARD_WIDGETS.filter((widget) =>
+        initialDashboardSections.includes(widget.id),
+      )
+    : permittedWidgets(initialPermissions);
   const [tab, setTab] = useState<Tab>(
     visibleTabs.some((item) => item.id === initialTab)
       ? initialTab
@@ -142,7 +146,6 @@ export function AdminConsole({
     socialPosts: Newspaper,
     academics: CalendarBlank,
     masterData: List,
-    disclosure: BookOpen,
     roles: Shield,
     notifications: Bell,
     activity: ClipboardText,
@@ -495,7 +498,8 @@ export function AdminConsole({
                     </span>
                   )}
                 </Link>
-                {menuGroupsWithChildren.includes(item.id) && (
+                {menuGroupsWithChildren.includes(item.id) &&
+                  (item.id !== "overview" || dashboardWidgets.length > 0) && (
                   <button
                     type="button"
                     aria-label={`${openMenuGroups.includes(item.id) ? "Collapse" : "Expand"} ${item.label}`}
@@ -1158,64 +1162,6 @@ export function AdminConsole({
                     initialPermissions.includes("masterData.manage")
                   }
                 />
-              )}
-            {tab === "disclosure" &&
-              (initialSuperadmin ||
-                initialPermissions.some((permission) =>
-                  permission.startsWith("disclosure."),
-                )) && (
-                <div className="space-y-4">
-                  <div className="rounded-xl border border-border bg-white p-4 text-sm text-text-secondary">
-                    <h2 className="mb-2 font-semibold text-text-primary">
-                      Disclosure section keys
-                    </h2>
-                    <p>
-                      Use one of these exact section values:{" "}
-                      <code>general-information</code>,{" "}
-                      <code>documents-and-information</code>,{" "}
-                      <code>results-and-academics</code>,{" "}
-                      <code>staff-teaching</code>,{" "}
-                      <code>school-infrastructure</code>.
-                    </p>
-                    <p className="mt-2">
-                      Enter a stable field key such as <code>principal</code>,{" "}
-                      <code>affiliation-number</code>,{" "}
-                      <code>board-results</code>, or <code>campus-area</code>.
-                      Set a numeric order to control the row position. Records
-                      are published when saved.
-                    </p>
-                    <p className="mt-2">
-                      Board result rows use keys such as{" "}
-                      <code>class-x-year</code>, <code>class-x-registered</code>
-                      , <code>class-x-passed</code>,{" "}
-                      <code>class-x-pass-percentage</code>, and{" "}
-                      <code>class-x-remarks</code>. Use the same keys with{" "}
-                      <code>class-xii</code> for Class XII.
-                    </p>
-                  </div>
-                  <JsonRecordManager
-                    resource="disclosure"
-                    title="Disclosure item"
-                    canCreate={
-                      initialSuperadmin ||
-                      initialPermissions.includes("disclosure.manage")
-                    }
-                    canEdit={
-                      initialSuperadmin ||
-                      initialPermissions.includes("disclosure.manage")
-                    }
-                    canDelete={
-                      initialSuperadmin ||
-                      initialPermissions.includes("disclosure.manage")
-                    }
-                    canPublish={
-                      initialSuperadmin ||
-                      initialPermissions.includes("disclosure.manage")
-                    }
-                    fields={["section", "key", "label", "value", "order"]}
-                    onSaved={revalidate}
-                  />
-                </div>
               )}
           </main>
         </div>

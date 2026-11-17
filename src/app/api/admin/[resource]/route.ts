@@ -17,7 +17,6 @@ import {
   adminCalendarEventSchema,
   adminLegacyCalendarEventSchema,
   adminDeleteContentQuerySchema,
-  adminDisclosureSchema,
   adminGalleryAlbumSchema,
   adminGalleryPhotoRecordSchema,
   adminGalleryPhotoSchema,
@@ -49,7 +48,6 @@ const contentCollections = {
   gallery: getAdminResource("gallery")!.collection as string,
   galleryAlbums: getAdminResource("galleryAlbums")!.collection as string,
   galleryPhotos: getAdminResource("galleryPhotos")!.collection as string,
-  disclosure: getAdminResource("disclosure")!.collection as string,
   mediaAssets: getAdminResource("mediaAssets")!.collection as string,
 } as const;
 
@@ -111,7 +109,7 @@ function permissionsForResource(
   }
   if (!isContentResource(resource)) return null;
   const base = definition.permissionBase;
-  if (resource === "disclosure" || resource === "mediaAssets")
+  if (resource === "mediaAssets")
     return operation === "read"
       ? [`${base}.view` as AdminPermission]
       : [`${base}.manage` as AdminPermission];
@@ -425,7 +423,6 @@ export async function POST(
     galleryAlbums: adminGalleryAlbumSchema,
     galleryPhotos: adminGalleryPhotoRecordSchema,
     mediaAssets: adminMediaAssetSchema,
-    disclosure: adminDisclosureSchema,
     notices: adminSchoolNoticeSchema.or(adminNoticeArchiveSchema),
     pages: adminPageSchema,
     news: adminNewsSchema,
@@ -442,9 +439,7 @@ export async function POST(
       ? getAdminResource(data.collection)
         ? [`${getAdminResource(data.collection)!.permissionBase}.${getAdminResource(data.collection)!.permissionBase.endsWith("complaints") || getAdminResource(data.collection)!.permissionBase.endsWith("privacy") ? "resolve" : "manage"}` as AdminPermission]
         : permissions
-      : isContentResource(resource) &&
-          resource !== "mediaAssets" &&
-          resource !== "disclosure"
+      : isContentResource(resource) && resource !== "mediaAssets"
         ? permissions.filter((permission) =>
             typeof data.id === "string"
               ? permission.endsWith(".edit")

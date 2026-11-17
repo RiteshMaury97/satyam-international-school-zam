@@ -60,6 +60,15 @@ type SyncState = {
   lastStatus: string | null;
   lastCompletedAt: string | null;
   lastSuccessfulAt: string | null;
+  lastImported: number;
+  lastUpdated: number;
+  lastUnchanged: number;
+  lastSourceResults: Array<{
+    name?: string;
+    url?: string;
+    fetched?: number;
+    error?: string;
+  }>;
   failedSources: Array<{ name?: string; url?: string; error?: string }>;
 };
 type ApiPage = {
@@ -82,6 +91,10 @@ const emptySync: SyncState = {
   lastStatus: null,
   lastCompletedAt: null,
   lastSuccessfulAt: null,
+  lastImported: 0,
+  lastUpdated: 0,
+  lastUnchanged: 0,
+  lastSourceResults: [],
   failedSources: [],
 };
 
@@ -368,7 +381,7 @@ export function CbseNoticesManager({
         updated: number;
         unchanged: number;
         retentionDeleted?: number;
-        protectedByFavorite?: number;
+        protectedByFeatured?: number;
         error?: string;
       }>("/api/cbse/sync", { method: "POST", body: JSON.stringify({}) });
       if (result.status === "already-running")
@@ -379,7 +392,7 @@ export function CbseNoticesManager({
         );
       else
         setNoticeMessage(
-          `Sync ${result.status}: ${result.imported} imported, ${result.updated} updated, ${result.unchanged} unchanged; ${result.retentionDeleted ?? 0} expired or out-of-scope notices removed; ${result.protectedByFavorite ?? 0} favorited notices retained.`,
+          `Sync ${result.status}: ${result.imported} imported, ${result.updated} updated, ${result.unchanged} unchanged; ${result.retentionDeleted ?? 0} notices older than 14 days removed; ${result.protectedByFeatured ?? 0} expired featured notices retained.`,
         );
       await load();
     } catch (cause) {
@@ -476,6 +489,21 @@ export function CbseNoticesManager({
           </strong>
         </span>
       </div>
+      {sync.lastCompletedAt && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
+          <span>
+            Last check: <strong className="text-slate-800">{sync.lastImported} new</strong>,{" "}
+            <strong className="text-slate-800">{sync.lastUpdated} updated</strong>,{" "}
+            <strong className="text-slate-800">{sync.lastUnchanged} unchanged</strong>
+          </span>
+          {sync.lastSourceResults.map((source, index) => (
+            <span key={`${source.name ?? "source"}-${index}`}>
+              {source.name ?? "CBSE source"}: {source.fetched ?? 0} notices checked
+              {source.error ? " · check failed" : ""}
+            </span>
+          ))}
+        </div>
+      )}
       {sync.failedSources.length > 0 && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
           <strong>Last sync reported failures</strong>

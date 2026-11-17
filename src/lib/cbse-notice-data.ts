@@ -7,6 +7,7 @@ import {
 } from "firebase-admin/firestore";
 import { unstable_cache } from "next/cache";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { isCbseNoticeWithinRetention } from "@/lib/cbse-notice-retention";
 import {
   cbseAttachmentSchema,
   CBSE_NOTICE_CLASS_SCOPE,
@@ -25,11 +26,6 @@ function inClassScope(value: unknown): boolean {
         typeof schoolClass === "string" && includedClasses.has(schoolClass),
     )
   );
-}
-
-function withinRetention(data: DocumentData): boolean {
-  const expiry = data.expiresAt?.toMillis?.();
-  return typeof expiry !== "number" || expiry > Date.now() || Number(data.favoriteCount ?? 0) > 0;
 }
 
 function iso(value: unknown): string | null {
@@ -209,7 +205,7 @@ export async function getPublicCbseNoticePage(cursor?: string, pageSize = 24) {
         data.isPublished === true &&
         data.status === "published" &&
         inClassScope(data.classes) &&
-        withinRetention(data)
+        isCbseNoticeWithinRetention(data, document.createTime)
       )
         eligible.push(document);
       if (eligible.length > pageLimit) break;
@@ -235,7 +231,10 @@ export const getPublishedCbseNoticeById = unstable_cache(
       snapshot.data()?.isPublished !== true ||
       snapshot.data()?.status !== "published" ||
       !inClassScope(snapshot.data()?.classes) ||
-      !withinRetention(snapshot.data() ?? {})
+      !isCbseNoticeWithinRetention(
+        snapshot.data() ?? {},
+        snapshot.createTime,
+      )
     )
       return null;
     return toPublicNotice(serializeCbseNotice(snapshot));

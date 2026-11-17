@@ -144,7 +144,6 @@ export const PERMISSIONS = {
     roles: { manage: "masterData.roles.manage" },
   },
   users: { view: "users.view", manage: "users.manage" },
-  disclosure: { view: "disclosure.view", manage: "disclosure.manage" },
   roles: { view: "roles.view", manage: "roles.manage", assign: "roles.assign" },
   notifications: {
     view: "notifications.view",
@@ -283,7 +282,6 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "academics.cbseCurriculum.view",
       "academics.cbseSyllabus.view",
       "academics.modelPapers.view",
-      "disclosure.view",
       "notifications.view",
       ...OWN_SCOPE_PERMISSIONS,
     ],
@@ -487,7 +485,6 @@ export const LEGACY_PERMISSION_MAP: Record<string, Permission[]> = {
     "masterData.view",
     "masterData.manage",
   ],
-  disclosure: ["disclosure.view", "disclosure.manage"],
   "masterData.roles.manage": ["roles.manage"],
 };
 

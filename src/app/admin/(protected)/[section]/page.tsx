@@ -46,10 +46,6 @@ const sections: Record<
       "pages.publish",
     ],
   },
-  disclosure: {
-    tab: "disclosure",
-    permissions: ["disclosure.view", "disclosure.manage"],
-  },
   news: { tab: "news", permissions: ["notices.view"] },
   "calendar-notices": {
     tab: "calendar",

@@ -79,7 +79,7 @@ Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`,
 
 - Sign in as a superadmin and open **Roles & access** in the admin console to create roles and choose their section permissions.
 - Assign a role to an existing Firebase Authentication user by UID. The user must sign in again before their new administrator claim takes effect.
-- Roles can grant access to the dashboard, submissions, pages, settings, news, uploads, gallery, documents, staff and disclosure. Role assignment cannot grant superadmin status; that claim must be set through a trusted Firebase Admin process.
+- Roles can grant access to the dashboard, submissions, pages, settings, news, uploads, gallery, documents and staff. Role assignment cannot grant superadmin status; that claim must be set through a trusted Firebase Admin process.
 - Role definitions are stored in the server-only `adminRoles` Firestore collection. API routes check permissions server-side on every request. Existing administrators without a role keep their previous full access until a superadmin assigns a role.
 
 ### Firestore collections
@@ -135,7 +135,6 @@ Replace test keys with production keys before launch. A missing or invalid token
 - **Documents** manages ImageKit PDFs and metadata for timetables, model papers, syllabus and CBSE curriculum pages.
 - **Staff** manages staff name, role, department, ImageKit photo, alt text and display order.
 - **Timetables & Teachers** manages teacher profiles, subject and class references, weekly class schedules and exam schedules. Teacher photos use ImageKit; schedules store only Firestore IDs for linked teachers and subjects.
-- **Disclosure** manages structured mandatory public disclosure records. Supporting PDFs are managed under Documents.
 - **Gallery** manages published SIS Memories albums and photo metadata.
 - Public content is filtered to published records and cached for up to one hour. The admin save flow calls the revalidation endpoint for the relevant content type.
 

@@ -95,13 +95,6 @@ export const ADMIN_RESOURCE_REGISTRY = {
     scopeField: "ownerUid",
     assignedField: "assignedToUid",
   },
-  disclosure: {
-    collection: "disclosure",
-    class: "C",
-    permissionBase: "disclosure",
-    scopeField: "ownerUid",
-    assignedField: "assignedToUid",
-  },
   mediaAssets: {
     collection: "mediaAssets",
     class: "C",

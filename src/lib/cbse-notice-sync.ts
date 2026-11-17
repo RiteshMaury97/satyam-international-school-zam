@@ -12,11 +12,13 @@ import {
 } from "firebase-admin/firestore";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { CBSE_NOTICE_CLASS_SCOPE } from "@/lib/cbse-notice-types";
+import {
+  CBSE_NOTICE_RETENTION_MS,
+  cbseNoticeExpiresAt,
+} from "@/lib/cbse-notice-retention";
 
 const COLLECTION = "cbse_notices";
 const CONTROL = "cbse_sync_control/state";
-const RETENTION_DAYS = 7;
-const RETENTION_MS = RETENTION_DAYS * 24 * 60 * 60 * 1000;
 const INCLUDED_CLASSES = new Set<string>(CBSE_NOTICE_CLASS_SCOPE);
 const MAX_HTML_BYTES = 8 * 1024 * 1024;
 const MAX_NOTICES_PER_SOURCE = 600;
@@ -74,7 +76,7 @@ export type SyncResult = {
   updated: number;
   unchanged: number;
   retentionDeleted: number;
-  protectedByFavorite: number;
+  protectedByFeatured: number;
   failedSources: Array<{ name: string; url: string; error: string }>;
   startedAt: string | null;
   completedAt: string | null;
@@ -662,7 +664,7 @@ async function saveNotice(
         manualFields: [],
         createdAt: now,
         importedAt: now,
-        expiresAt: Timestamp.fromMillis(Date.now() + RETENTION_MS),
+        expiresAt: Timestamp.fromMillis(Date.now() + CBSE_NOTICE_RETENTION_MS),
         favoriteCount: 0,
         updatedAt: now,
         lastCheckedAt: now,
@@ -686,7 +688,8 @@ async function saveNotice(
           ? {}
           : {
               expiresAt: Timestamp.fromMillis(
-                (current.importedAt?.toMillis?.() ?? Date.now()) + RETENTION_MS,
+                (current.importedAt?.toMillis?.() ?? Date.now()) +
+                  CBSE_NOTICE_RETENTION_MS,
               ),
             }),
       });
@@ -743,13 +746,13 @@ async function saveNotice(
 
 async function pruneNotices(): Promise<{
   deleted: number;
-  protectedByFavorite: number;
+  protectedByFeatured: number;
 }> {
   const db = getFirebaseAdminFirestore();
   const collection = db.collection(COLLECTION);
   let cursor: QueryDocumentSnapshot | null = null;
   let deleted = 0;
-  let protectedByFavorite = 0;
+  let protectedByFeatured = 0;
   let hasMore = true;
 
   while (hasMore) {
@@ -774,36 +777,24 @@ async function pruneNotices(): Promise<{
             return { deleted: false, protected: false };
 
           const data = fresh.data() ?? {};
-          const inScope =
-            Array.isArray(data.classes) &&
-            data.classes.some(
-              (schoolClass) =>
-                typeof schoolClass === "string" &&
-                INCLUDED_CLASSES.has(schoolClass),
-            );
-          const importedAt =
-            data.importedAt?.toMillis?.() ?? data.createdAt?.toMillis?.() ?? 0;
-          const expiresAt =
-            data.expiresAt?.toMillis?.() ??
-            (importedAt
-              ? importedAt + RETENTION_MS
-              : Date.now() + RETENTION_MS);
-          const expired = expiresAt <= Date.now();
-
-          if (inScope && !expired) {
-            if (!data.expiresAt)
+          const expiresAt = cbseNoticeExpiresAt(data, fresh.createTime);
+          const expired = expiresAt !== null && expiresAt <= Date.now();
+          if (data.isFeatured === true)
+            return { deleted: false, protected: expired };
+          if (!expired) {
+            if (
+              expiresAt !== null &&
+              data.expiresAt?.toMillis?.() !== expiresAt
+            )
               transaction.update(ref, {
                 expiresAt: Timestamp.fromMillis(expiresAt),
-                favoriteCount: Number(data.favoriteCount ?? 0),
               });
             return { deleted: false, protected: false };
           }
-          if (Number(data.favoriteCount ?? 0) > 0)
-            return { deleted: false, protected: true };
 
           transaction.set(tombstoneRef, {
             noticeId: candidate.id,
-            reason: inScope ? "retention-expired" : "outside-class-scope",
+            reason: "retention-expired",
             deletedAt: FieldValue.serverTimestamp(),
           });
           transaction.delete(ref);
@@ -812,9 +803,9 @@ async function pruneNotices(): Promise<{
       }),
     );
     deleted += results.filter((result) => result.deleted).length;
-    protectedByFavorite += results.filter((result) => result.protected).length;
+    protectedByFeatured += results.filter((result) => result.protected).length;
   }
-  return { deleted, protectedByFavorite };
+  return { deleted, protectedByFeatured };
 }
 
 export async function runCbseNoticeSync(
@@ -856,7 +847,7 @@ export async function runCbseNoticeSync(
       updated: 0,
       unchanged: 0,
       retentionDeleted: 0,
-      protectedByFavorite: 0,
+      protectedByFeatured: 0,
       failedSources: [],
     });
     return "started" as const;
@@ -870,7 +861,7 @@ export async function runCbseNoticeSync(
       updated: 0,
       unchanged: 0,
       retentionDeleted: 0,
-      protectedByFavorite: 0,
+      protectedByFeatured: 0,
       failedSources: [],
       startedAt: null,
       completedAt: null,
@@ -881,7 +872,7 @@ export async function runCbseNoticeSync(
   let updated = 0;
   let unchanged = 0;
   let retentionDeleted = 0;
-  let protectedByFavorite = 0;
+  let protectedByFeatured = 0;
   const failedSources: SyncResult["failedSources"] = [];
   const sourceResults: Array<{
     name: string;
@@ -1016,7 +1007,7 @@ export async function runCbseNoticeSync(
     );
     const retention = await pruneNotices();
     retentionDeleted = retention.deleted;
-    protectedByFavorite = retention.protectedByFavorite;
+    protectedByFeatured = retention.protectedByFeatured;
     const completed = new Date();
     const status = failedSources.length
       ? imported + updated + unchanged
@@ -1030,7 +1021,7 @@ export async function runCbseNoticeSync(
       updated,
       unchanged,
       retentionDeleted,
-      protectedByFavorite,
+      protectedByFeatured,
       failedSources,
       startedAt: started.toISOString(),
       completedAt: completed.toISOString(),
@@ -1043,7 +1034,7 @@ export async function runCbseNoticeSync(
         updated,
         unchanged,
         retentionDeleted,
-        protectedByFavorite,
+        protectedByFeatured,
         failedSources,
         completedAt: FieldValue.serverTimestamp(),
         durationMs: completed.getTime() - started.getTime(),
@@ -1063,6 +1054,9 @@ export async function runCbseNoticeSync(
             : {}),
           lastSourceResults: sourceResults,
           lastFailedSources: failedSources,
+          lastImported: imported,
+          lastUpdated: updated,
+          lastUnchanged: unchanged,
           lockUntil: Timestamp.fromMillis(0),
         },
         { merge: true },
@@ -1094,6 +1088,10 @@ export async function runCbseNoticeSync(
           lastRunId: runId,
           lastStatus: "failed",
           lastCompletedAt: FieldValue.serverTimestamp(),
+          lastSourceResults: sourceResults,
+          lastImported: imported,
+          lastUpdated: updated,
+          lastUnchanged: unchanged,
           lastFailedSources: failedSources,
           lockUntil: Timestamp.fromMillis(0),
         },
@@ -1107,7 +1105,7 @@ export async function runCbseNoticeSync(
       updated,
       unchanged,
       retentionDeleted,
-      protectedByFavorite,
+      protectedByFeatured,
       failedSources,
       startedAt: started.toISOString(),
       completedAt: completed.toISOString(),

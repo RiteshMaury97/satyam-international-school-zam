@@ -117,13 +117,6 @@ export const ADMIN_NAVIGATION = [
     permissions: ["masterData.view", "masterData.manage"],
   },
   {
-    id: "disclosure",
-    group: "Website Content",
-    label: "Mandatory Disclosure",
-    href: "/admin/disclosure",
-    permissions: ["disclosure.view", "disclosure.manage"],
-  },
-  {
     id: "roles",
     group: "Access Control",
     label: "Users & Roles",

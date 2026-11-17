@@ -1,8 +1,9 @@
-import { FieldValue, Timestamp } from "firebase-admin/firestore";
+import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { isCbseNoticeWithinRetention } from "@/lib/cbse-notice-retention";
 import {
   getCbseFavoriteVisitor,
   hashCbseFavoriteVisitor,
@@ -91,16 +92,12 @@ export async function PATCH(
         transaction.delete(favoriteRef);
       }
 
-      const expiresAt = notice.get("expiresAt") as Timestamp | undefined;
-      const expired = Boolean(expiresAt && expiresAt.toMillis() <= Date.now());
-      const classes = notice.get("classes");
-      const inScope = Array.isArray(classes) && classes.some((schoolClass) =>
-        ["Class 8", "Class 9", "Class 10", "Class 11", "Class 12"].includes(String(schoolClass)),
-      );
-      if (!parsed.data.favorite && nextCount === 0 && (expired || !inScope)) {
+      const data = notice.data() ?? {};
+      const expired = !isCbseNoticeWithinRetention(data, notice.createTime);
+      if (!parsed.data.favorite && nextCount === 0 && expired) {
         transaction.set(tombstoneRef, {
           noticeId,
-          reason: inScope ? "retention-expired" : "outside-class-scope",
+          reason: "retention-expired",
           deletedAt: FieldValue.serverTimestamp(),
         });
         transaction.delete(noticeRef);

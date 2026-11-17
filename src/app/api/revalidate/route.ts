@@ -44,7 +44,6 @@ export async function POST(request: NextRequest) {
     gallery: ["gallery.create", "gallery.edit", "gallery.publish"],
     social: ["socialPosts.create", "socialPosts.edit", "socialPosts.publish"],
     staff: ["staff.manage"],
-    disclosure: ["disclosure.manage"],
   } as const;
   const authorization = await authorizeAnyAdminPermission(
     permissionByType[type],
@@ -77,11 +76,6 @@ export async function POST(request: NextRequest) {
     }
     if (type === "staff") {
       revalidateTag("school-staff");
-      revalidatePath("/school-info/mandatory-public-disclosure");
-      revalidateTag("school-disclosure");
-    }
-    if (type === "disclosure") {
-      revalidatePath("/mandatory-public-disclosure");
       revalidatePath("/school-info/mandatory-public-disclosure");
       revalidateTag("school-disclosure");
     }

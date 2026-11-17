@@ -234,23 +234,6 @@ export const adminNewsSchema = z
   })
   .strict();
 
-export const adminDisclosureSchema = z
-  .object({
-    ...recordBase,
-    section: z.enum([
-      "general-information",
-      "documents-and-information",
-      "results-and-academics",
-      "staff-teaching",
-      "school-infrastructure",
-    ]),
-    key: boundedText(120).min(1),
-    label: boundedText(200).min(1),
-    value: boundedText(5000),
-    order: optionalOrder,
-  })
-  .strict();
-
 export const adminGalleryAlbumSchema = z
   .object({
     ...recordBase,
