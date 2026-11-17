@@ -288,6 +288,10 @@ export const adminSchoolNoticeSchema = z
     type: z.literal("School"),
     title: boundedText(200).min(1),
     date: z.iso.date(),
+    eventDate: z
+      .union([z.literal(""), z.iso.date()])
+      .optional()
+      .default(""),
     category: z.enum(noticeCategories),
     className: boundedText(40),
     session: z.string().regex(/^\d{4}-\d{2}$/),
@@ -317,7 +321,10 @@ export const adminDeleteContentQuerySchema = z
 export const adminSubmissionQuerySchema = z
   .object({
     search: z.string().trim().max(100).optional().default(""),
-    assignment: z.enum(["all", "unassigned", "assigned"]).optional().default("all"),
+    assignment: z
+      .enum(["all", "unassigned", "assigned"])
+      .optional()
+      .default("all"),
     category: z.string().trim().max(80).optional(),
     period: z.enum(["all", "7d", "30d", "year"]).optional().default("all"),
     status: z

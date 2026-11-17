@@ -2,12 +2,16 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { listMasterData } from "@/lib/services/masterDataService";
-import { normalizeCalendarEvent, type CalendarEvent } from "@/features/school-calendar/calendar-utils";
+import {
+  normalizeCalendarEvent,
+  type CalendarEvent,
+} from "@/features/school-calendar/calendar-utils";
 
 export type SchoolCalendarItem = {
   id: string;
   title: string;
   date: string;
+  eventDate?: string;
   type: string;
   description: string;
   academicYear: string;
@@ -36,8 +40,13 @@ export const getPublicCalendarEvents = unstable_cache(
     ]);
     const sessions = masterSessions.map(({ id, name }) => ({ id, name }));
     return snapshot.docs
-      .map((doc) => normalizeCalendarEvent({ ...doc.data(), id: doc.id }, sessions))
-      .filter((event) => event.title && event.startDate && event.isPublished && event.isActive)
+      .map((doc) =>
+        normalizeCalendarEvent({ ...doc.data(), id: doc.id }, sessions),
+      )
+      .filter(
+        (event) =>
+          event.title && event.startDate && event.isPublished && event.isActive,
+      )
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
   },
   ["school-calendar-events"],
@@ -57,6 +66,7 @@ export const getPublicNotices = unstable_cache(
           id: doc.id,
           title: value(data, "title"),
           date: value(data, "date"),
+          eventDate: value(data, "eventDate"),
           type: "Notice",
           description: value(data, "summary"),
           summary: value(data, "summary"),
@@ -72,8 +82,14 @@ export const getPublicNotices = unstable_cache(
         };
       })
       .filter((notice) => {
-        const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-        return notice.title && notice.archived !== true && (!notice.date || notice.date <= today);
+        const today = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata",
+        }).format(new Date());
+        return (
+          notice.title &&
+          notice.archived !== true &&
+          (!notice.date || notice.date <= today)
+        );
       })
       .sort((a, b) => b.date.localeCompare(a.date));
   },

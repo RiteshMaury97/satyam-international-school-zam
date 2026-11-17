@@ -303,9 +303,15 @@ export function SchoolNoticeBoard({
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600"
                       >
                         <CalendarBlank size={15} className="text-orange-600" />
-                        {formatDate(notice.date)}
+                        Notice: {formatDate(notice.date)}
                       </time>
                     </div>
+                    {notice.eventDate && (
+                      <p className="mb-3 mt-0 inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700">
+                        <CalendarBlank size={15} aria-hidden="true" />
+                        Event / activity: {formatDate(notice.eventDate)}
+                      </p>
+                    )}
                     <div className="flex items-start gap-3">
                       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
                         <Icon size={24} weight="bold" />

@@ -51,6 +51,7 @@ export function NewsManager({ onSaved, canCreate = true, canEdit = true, canDele
   const [id, setId] = useState("");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(localDate());
+  const [eventDate, setEventDate] = useState("");
   const [className, setClassName] = useState("All Classes");
   const [session, setSession] = useState(currentSession());
   const [category, setCategory] = useState<(typeof categories)[number] | "">("");
@@ -106,7 +107,7 @@ export function NewsManager({ onSaved, canCreate = true, canEdit = true, canDele
   }), [items, view, statusFilter, categoryFilter, classFilter, sessionFilter, fromDate, toDate, search]);
 
   function resetForm() {
-    setId(""); setTitle(""); setDate(localDate()); setCategory(""); setClassName("All Classes"); setSession(currentSession());
+    setId(""); setTitle(""); setDate(localDate()); setEventDate(""); setCategory(""); setClassName("All Classes"); setSession(currentSession());
     setSummary(""); setBody(""); setDocumentUrl(""); setDocumentName(""); setDocumentMode("upload");
     setPublished(true); setShowPreview(false);
     setPinned(false);
@@ -116,6 +117,7 @@ export function NewsManager({ onSaved, canCreate = true, canEdit = true, canDele
     if (!canEdit) return;
     setId(String(item.id)); setTitle(String(item.title ?? ""));
     setDate(String(item.date ?? ""));
+    setEventDate(String(item.eventDate ?? ""));
     setClassName(String(item.className ?? "All Classes"));
     setSession(String(item.session ?? currentSession()));
     setCategory(categories.includes(item.category as (typeof categories)[number]) ? item.category as (typeof categories)[number] : "Others");
@@ -145,7 +147,7 @@ export function NewsManager({ onSaved, canCreate = true, canEdit = true, canDele
     setSaving(true); setError(""); setNotice("");
     try {
       await api("/api/admin/notices", { method: "POST", body: JSON.stringify({
-        id, type: "School", title: title.trim(), date, category, className, session, summary: summary.trim(), body: body.trim(),
+        id, type: "School", title: title.trim(), date, eventDate, category, className, session, summary: summary.trim(), body: body.trim(),
         documentUrl, documentName, documentMode, published: canPublish ? published : Boolean(id && published), pinned, archived: false,
         status: (canPublish ? published : Boolean(id && published)) ? (date > localDate() ? "scheduled" : "published") : "draft",
       }) });
@@ -209,9 +211,10 @@ export function NewsManager({ onSaved, canCreate = true, canEdit = true, canDele
         <div className="space-y-5">
           <FieldLabel className="block text-sm font-bold text-slate-900">Notice Title <span className="text-red-600">*</span><Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Enter a clear and short notice title" className={inputClass} /></FieldLabel>
           <div className="grid gap-5 sm:grid-cols-2">
-            <FieldLabel className="block text-sm font-bold text-slate-900">Notice Date <span className="text-red-600">*</span><DatePicker required type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass}  /></FieldLabel>
+            <FieldLabel className="block text-sm font-bold text-slate-900">Notice Date <span className="text-red-600">*</span><span className="mt-1 block text-xs font-normal text-slate-500">When this notice should appear on the website.</span><DatePicker required type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass}  /></FieldLabel>
             <FieldLabel className="block text-sm font-bold text-slate-900">Category <span className="text-red-600">*</span><Select required value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className={inputClass}><option value="">Select category</option>{categories.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>
           </div>
+          <FieldLabel className="block text-sm font-bold text-slate-900">Event / Activity Date <span className="font-normal text-slate-500">(optional)</span><span className="mt-1 block text-xs font-normal text-slate-500">When the meeting, event, deadline or other activity will happen.</span><DatePicker type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} className={inputClass} /></FieldLabel>
           <div className="grid gap-5 sm:grid-cols-2">
             <FieldLabel className="block text-sm font-bold text-slate-900">Class<Select value={className} onChange={(e) => setClassName(e.target.value)} className={inputClass}>{classes.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>
             <FieldLabel className="block text-sm font-bold text-slate-900">Session<Select value={session} onChange={(e) => setSession(e.target.value)} className={inputClass}>{availableSessions.map((item) => <option key={item}>{item}</option>)}</Select></FieldLabel>
@@ -229,7 +232,7 @@ export function NewsManager({ onSaved, canCreate = true, canEdit = true, canDele
           {canPublish && <FieldLabel className="flex cursor-pointer items-start gap-3 rounded-xl bg-slate-50 p-4 text-sm"><Checkbox checked={published} onChange={(e) => setPublished(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Publish this school notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">{date > localDate() ? "It will appear on the public notice board on its notice date." : "It will be visible on the website notice board after saving."}</span></span></FieldLabel>}
           <FieldLabel className="flex cursor-pointer items-start gap-3 rounded-xl bg-orange-50 p-4 text-sm"><Checkbox checked={pinned} onChange={(e) => setPinned(e.target.checked)} className="mt-0.5 size-4 accent-orange-600" /><span><strong className="block text-slate-900">Pin as an important notice</strong><span className="mt-1 block text-xs leading-5 text-slate-600">Pinned notices are highlighted and appear before other notices.</span></span></FieldLabel>
           {error && <p role="alert" className="m-0 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}{notice && <p role="status" className="m-0 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{notice}</p>}
-          {showPreview && <article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">School</span>{category && <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">{category}</span>}<time className="text-xs text-slate-500">{date}</time></div><h3 className="mt-3 text-xl font-bold text-[#111b46]">{title || "Notice title preview"}</h3>{summary && <p className="mt-2 text-sm text-slate-600">{summary}</p>}<p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{body || "Notice details preview"}</p>{documentUrl && <p className="mt-3 text-sm font-semibold text-orange-700">Document: {documentName || "Open document"}</p>}</article>}
+          {showPreview && <article className="rounded-xl border border-slate-200 bg-slate-50 p-5"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">School</span>{category && <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">{category}</span>}<span className="text-xs text-slate-500">Notice date: {date}</span>{eventDate && <span className="text-xs font-semibold text-orange-700">Event date: {eventDate}</span>}</div><h3 className="mt-3 text-xl font-bold text-[#111b46]">{title || "Notice title preview"}</h3>{summary && <p className="mt-2 text-sm text-slate-600">{summary}</p>}<p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">{body || "Notice details preview"}</p>{documentUrl && <p className="mt-3 text-sm font-semibold text-orange-700">Document: {documentName || "Open document"}</p>}</article>}
           <div className="flex flex-wrap gap-3">{(id ? canEdit : canCreate) && <Button type="button" disabled={saving} onClick={() => void save()} className="min-h-12 px-6">{saving ? "Saving…" : id ? "Update School Notice" : "Create School Notice"}</Button>}<Button variant="custom" type="button" onClick={() => setShowPreview((shown) => !shown)} className="min-h-12 rounded-xl border border-orange-500 px-5 font-bold text-orange-700 hover:bg-orange-50">{showPreview ? "Hide Preview" : "Preview"}</Button>{id && <Button variant="custom" type="button" onClick={() => { resetForm(); setView("all"); }} className="min-h-12 rounded-xl px-4 text-sm font-semibold text-slate-600 underline">Cancel edit</Button>}</div>
         </div>
       </section> : <section className="rounded-2xl border border-orange-200 bg-white p-5 shadow-sm sm:p-7">
