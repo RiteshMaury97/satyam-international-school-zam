@@ -199,14 +199,25 @@ export async function GET(
       { error: "Unknown admin resource." },
       { status: 404 },
     );
-  const auth = await requireAdmin(permissions, resource === "submissions");
+  let auth: Awaited<ReturnType<typeof requireAdmin>>;
+  try {
+    auth = await requireAdmin(permissions, resource === "submissions");
+  } catch (error) {
+    console.error("Admin data authorization failed:", error);
+    return NextResponse.json(
+      { error: "Administrator access could not be verified." },
+      { status: 500 },
+    );
+  }
   if ("response" in auth) return auth.response;
 
-  const db = getFirebaseAdminFirestore();
-  const scopeUser = await getAdminScopeContext(auth.admin);
   const url = new URL(request.url);
 
   try {
+    // Firebase initialization and role scope lookups can fail too; keep them
+    // inside this handler so callers always receive the API's JSON error shape.
+    const db = getFirebaseAdminFirestore();
+    const scopeUser = await getAdminScopeContext(auth.admin);
     if (resource === "dashboard") {
       const canViewSubmissions = await hasAdminPermission(
         auth.admin,
