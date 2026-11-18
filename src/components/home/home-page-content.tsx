@@ -121,6 +121,7 @@ async function AboutAndNotices() {
             id: notice.id,
             title: notice.title,
             date: notice.date,
+            eventDate: notice.eventDate,
           }))}
         />
         <NoticeBoardPreview
@@ -150,7 +151,7 @@ function NoticeBoardPreview({
   description: string;
   badge: "School" | "CBSE";
   href: string;
-  notices: { id: string; title: string; date: string }[];
+  notices: { id: string; title: string; date: string; eventDate?: string }[];
 }) {
   return (
     <aside
@@ -197,7 +198,12 @@ function NoticeBoardPreview({
                     </span>
                     {notice.date && (
                       <span className="mt-1 block text-xs text-text-muted">
-                        {notice.date}
+                        Publish date: {notice.date}
+                      </span>
+                    )}
+                    {notice.eventDate && (
+                      <span className="block text-xs font-semibold text-brand-action">
+                        Event date: {notice.eventDate}
                       </span>
                     )}
                   </span>
