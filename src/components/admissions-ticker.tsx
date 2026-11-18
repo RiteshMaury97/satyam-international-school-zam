@@ -1,18 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-function getAdmissionSession() {
-  const parts = new Intl.DateTimeFormat("en", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "numeric",
-  }).formatToParts(new Date());
-  const year = Number(parts.find((part) => part.type === "year")?.value);
-  const month = Number(parts.find((part) => part.type === "month")?.value);
-  const startYear = month >= 11 ? year + 1 : year;
-  return `${startYear}–${String(startYear + 1).slice(-2)}`;
-}
+import { getAdmissionSession } from "@/lib/admission-session";
 
 export function AdmissionsTicker() {
   const [session, setSession] = useState(getAdmissionSession);

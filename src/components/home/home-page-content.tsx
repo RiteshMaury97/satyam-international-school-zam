@@ -6,6 +6,7 @@ import { ExecutiveLeadership } from "@/components/home/executive-leadership";
 import { schoolPartners } from "@/lib/school-partners";
 import { getPublicCbseNoticePage } from "@/lib/cbse-notice-data";
 import { getPublicNotices } from "@/lib/school-calendar-data";
+import { getAdmissionSession } from "@/lib/admission-session";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -368,12 +369,32 @@ function AcademicInformation() {
 }
 
 export async function HomePageContent() {
+  const admissionSession = getAdmissionSession();
   return (
     <main
       id="main-content"
       className="overflow-hidden bg-white text-text-primary"
     >
       <HeroCarousel />
+      <section aria-labelledby="admissions-counter-heading" className="relative border-y border-orange-200 bg-[linear-gradient(110deg,#fff7ef_0%,#fff_48%,#fff1e4_100%)] px-5 py-7 sm:px-8 lg:px-10">
+        <div className="mx-auto grid max-w-[1440px] gap-5 md:grid-cols-[1.05fr_1fr_1.15fr_auto] md:items-center">
+          <div>
+            <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-action">Now welcoming new students</p>
+            <h2 id="admissions-counter-heading" className="m-0 text-2xl font-black tracking-tight text-brand-deep sm:text-3xl">Admissions Open</h2>
+          </div>
+          <div className="border-l-2 border-orange-300 pl-4">
+            <p className="m-0 text-xs font-bold uppercase tracking-wider text-text-muted">Academic session</p>
+            <p className="mb-0 mt-1 text-2xl font-extrabold text-brand-deep">{admissionSession}</p>
+          </div>
+          <div className="border-l-2 border-orange-300 pl-4">
+            <p className="m-0 text-xs font-bold uppercase tracking-wider text-text-muted">Classes</p>
+            <p className="mb-0 mt-1 text-lg font-extrabold text-brand-deep">Nursery to IX &amp; XI</p>
+          </div>
+          <Link href="/contact/enquiry" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-action px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-french focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700">
+            Enquire now <ArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
       <AboutAndNotices />
       <ExecutiveLeadership />
       <SchoolPartners />
