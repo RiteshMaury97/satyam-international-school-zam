@@ -13,6 +13,26 @@ import {
 
 const gallery = [
   {
+    src: "/img/Events/youth-for-democracy-2026/youth-for-democracy-2026-027.jpg",
+    alt: "Students presenting a democracy themed rangoli to teachers",
+    title: "Youth for Democracy: student creativity",
+  },
+  {
+    src: "/img/Events/youth-for-democracy-2026/youth-for-democracy-2026-019.jpg",
+    alt: "Students attending the Youth for Democracy programme at school",
+    title: "Youth for Democracy: learning together",
+  },
+  {
+    src: "/img/Events/youth-for-democracy-2026/youth-for-democracy-2026-064.jpg",
+    alt: "Students displaying certificates after the Youth for Democracy programme",
+    title: "Youth for Democracy: student achievements",
+  },
+  {
+    src: "/img/Events/youth-for-democracy-2026/youth-for-democracy-2026-083.jpg",
+    alt: "Students and teachers gathered around a democracy themed rangoli",
+    title: "Youth for Democracy: ideas in colour",
+  },
+  {
     src: "/img/school-community-panel-discussion.jpg",
     alt: "Staff and guests speaking during a school gathering",
     title: "School community gathering",

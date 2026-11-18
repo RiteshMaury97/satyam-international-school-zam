@@ -48,6 +48,15 @@ const slides = [
     description:
       "School activities give students meaningful opportunities to learn, collaborate and grow.",
   },
+  {
+    src: "/img/Events/youth-for-democracy-2026/youth-for-democracy-2026-062.jpg",
+    alt: "Satyam International School students holding certificates after the Youth for Democracy programme",
+    eyebrow: "Youth for Democracy 2026 ? Student voice in action",
+    title: "Young Voices,",
+    accent: "Stronger Democracy.",
+    description:
+      "Our students explored civic values, shared ideas and celebrated active citizenship together.",
+  },
 ];
 
 export function HeroCarousel() {

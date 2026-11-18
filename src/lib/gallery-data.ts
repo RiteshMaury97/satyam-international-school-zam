@@ -52,6 +52,12 @@ const localEventAlbums = [
     title: "Science Exhibition 2026",
     date: "2026-11-15",
   },
+  {
+    id: "youth-for-democracy-2026",
+    folder: "youth-for-democracy-2026",
+    title: "Youth for Democracy 2026",
+    date: "2026-11-18",
+  },
 ] as const;
 
 async function getLocalEventAlbums(): Promise<GalleryAlbum[]> {
