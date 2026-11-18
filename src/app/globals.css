@@ -418,3 +418,25 @@
     box-shadow: none !important;
   }
 }
+@keyframes admissions-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.admissions-ticker-track {
+  animation: admissions-ticker-scroll 38s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admissions-ticker-track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+}

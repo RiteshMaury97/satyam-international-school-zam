@@ -20,6 +20,8 @@ import {
   CAREERS_LINK,
   HEADER_CTA_LINKS,
   HOME_LINK,
+  PARENT_REVIEWS_LINK,
+  STUDENT_BENEFITS_LINK,
   NAVIGATION_MENUS,
   SCHOOL_CONTACT,
 } from "@/config/navigation";
@@ -277,6 +279,24 @@ export function HeaderClient() {
             </button>
           );
         })}
+        <Link
+          href={STUDENT_BENEFITS_LINK.href}
+          data-nav-trigger
+          aria-current={isActivePath(pathname, STUDENT_BENEFITS_LINK.href) ? "page" : undefined}
+          onClick={closeMenus}
+          className={`flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#ed570b] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#c94d00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${isActivePath(pathname, STUDENT_BENEFITS_LINK.href) ? "ring-2 ring-orange-300 ring-offset-2" : ""}`}
+        >
+          {STUDENT_BENEFITS_LINK.label}
+        </Link>
+        <Link
+          href={PARENT_REVIEWS_LINK.href}
+          data-nav-trigger
+          aria-current={isActivePath(pathname, PARENT_REVIEWS_LINK.href) ? "page" : undefined}
+          onClick={closeMenus}
+          className={`flex min-h-11 items-center whitespace-nowrap rounded-full border border-[#ed570b] px-4 text-sm font-extrabold text-[#142456] transition hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${isActivePath(pathname, PARENT_REVIEWS_LINK.href) ? "bg-orange-50 ring-2 ring-orange-300 ring-offset-2" : ""}`}
+        >
+          {PARENT_REVIEWS_LINK.label}
+        </Link>
         {promotionData.careersEnabled && (
           <Link
             href={CAREERS_LINK.href}

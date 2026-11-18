@@ -62,6 +62,20 @@ export const HOME_LINK = link(
   "home",
 );
 
+export const STUDENT_BENEFITS_LINK = link(
+  "Student Benefits",
+  "/student/benefits",
+  "Explore learning and productivity benefits for enrolled SIS students.",
+  "computer",
+);
+
+export const PARENT_REVIEWS_LINK = link(
+  "Parent Reviews",
+  "/parent-reviews",
+  "Read parent experiences and share feedback with the school.",
+  "message",
+);
+
 export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
   {
     id: "about",
@@ -354,6 +368,7 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
             "Browse photos from school events and activities.",
             "image",
           ),
+          PARENT_REVIEWS_LINK,
           link(
             "Our Labs",
             "/our-labs",
@@ -480,6 +495,8 @@ export const FOOTER_EXPLORE_LINKS: readonly NavigationLink[] = [
   "/school-info/admission-procedure",
   "/notices",
   "/sis-memories",
+  "/student/benefits",
+  "/parent-reviews",
   "/social",
   "/mandatory-public-disclosure",
 ].flatMap((href) => {
@@ -510,6 +527,12 @@ export const NAVIGATION_SITEMAP_SECTIONS = [
               : "phone") as NavigationIcon,
     links: menu.columns.flatMap((column) => [...column.links]),
   })),
+  {
+    title: "Student Resources",
+    description: "Learning tools and benefits for enrolled students.",
+    icon: "computer" as const,
+    links: [STUDENT_BENEFITS_LINK],
+  },
   {
     title: "Policies",
     description: "Privacy, website terms, cookies, and security information.",
@@ -587,6 +610,8 @@ export const NAVIGATION_PROMOTIONS = {
 export function allNavigationLinks(): NavigationLink[] {
   return [
     HOME_LINK,
+    STUDENT_BENEFITS_LINK,
+    PARENT_REVIEWS_LINK,
     CAREERS_LINK,
     ...NAVIGATION_MENUS.flatMap((menu) =>
       menu.columns.flatMap((column) => [...column.links]),
