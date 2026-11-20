@@ -3,7 +3,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import {
   Building2,
   ChevronDown,
@@ -20,8 +26,6 @@ import {
   CAREERS_LINK,
   HEADER_CTA_LINKS,
   HOME_LINK,
-  PARENT_REVIEWS_LINK,
-  STUDENT_BENEFITS_LINK,
   NAVIGATION_MENUS,
   SCHOOL_CONTACT,
 } from "@/config/navigation";
@@ -163,17 +167,70 @@ export function HeaderClient() {
       className={`sticky top-0 z-[60] border-b border-slate-200 bg-white/95 text-[#142456] shadow-[0_8px_30px_-25px_rgba(20,36,86,.7)] backdrop-blur-xl transition-transform duration-200 motion-reduce:transition-none ${hidden ? "-translate-y-full" : "translate-y-0"}`}
     >
       <div className="relative hidden overflow-hidden bg-[#10234f] text-white lg:block">
-        <div aria-hidden="true" className="absolute -left-8 -top-8 h-24 w-36 -rotate-12 rounded-[45%] bg-[#ed570b]" />
+        <div
+          aria-hidden="true"
+          className="absolute -left-8 -top-8 h-24 w-36 -rotate-12 rounded-[45%] bg-[#ed570b]"
+        />
         <div className="relative mx-auto flex max-w-[1520px] flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-2 lg:px-8 xl:justify-between">
           <div className="flex flex-wrap items-center justify-center divide-x divide-white/50 text-xs font-semibold text-white sm:text-sm">
-            <span className="inline-flex shrink-0 items-center gap-2 px-2 first:pl-0"><GraduationCap size={21} className="shrink-0 text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">CBSE Affiliation <strong className="ml-1 font-extrabold text-white">2134306</strong></span></span>
-            <span className="inline-flex shrink-0 items-center gap-2 px-2"><Building2 size={20} className="shrink-0 text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">School Code <strong className="ml-1 font-extrabold text-white">72252</strong></span></span>
-            <span className="inline-flex shrink-0 items-center gap-2 px-2"><Database size={20} className="shrink-0 text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">UDISE <strong className="ml-1 font-extrabold text-white">09651113316</strong></span></span>
+            <span className="inline-flex shrink-0 items-center gap-2 px-2 first:pl-0">
+              <GraduationCap
+                size={21}
+                className="shrink-0 text-orange-400"
+                aria-hidden="true"
+              />
+              <span className="whitespace-nowrap">
+                CBSE Affiliation{" "}
+                <strong className="ml-1 font-extrabold text-white">
+                  2134306
+                </strong>
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-2 px-2">
+              <Building2
+                size={20}
+                className="shrink-0 text-orange-400"
+                aria-hidden="true"
+              />
+              <span className="whitespace-nowrap">
+                School Code{" "}
+                <strong className="ml-1 font-extrabold text-white">
+                  72252
+                </strong>
+              </span>
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-2 px-2">
+              <Database
+                size={20}
+                className="shrink-0 text-orange-400"
+                aria-hidden="true"
+              />
+              <span className="whitespace-nowrap">
+                UDISE{" "}
+                <strong className="ml-1 font-extrabold text-white">
+                  09651113316
+                </strong>
+              </span>
+            </span>
           </div>
           <div className="flex flex-wrap items-center justify-center rounded-full border border-orange-500 px-2 py-1 text-xs font-semibold sm:text-sm lg:gap-1 lg:px-3">
-            <a href={SCHOOL_CONTACT.phoneHref} className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 visited:text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"><Phone size={17} className="text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">{SCHOOL_CONTACT.phoneLabel}</span></a>
+            <a
+              href={SCHOOL_CONTACT.phoneHref}
+              className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 visited:text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"
+            >
+              <Phone size={17} className="text-orange-400" aria-hidden="true" />
+              <span className="whitespace-nowrap">
+                {SCHOOL_CONTACT.phoneLabel}
+              </span>
+            </a>
             <span aria-hidden="true" className="mx-1 h-6 w-px bg-white/50" />
-            <a href={`mailto:${SCHOOL_CONTACT.email}`} className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 visited:text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"><Mail size={18} className="text-orange-400" aria-hidden="true" /><span className="whitespace-nowrap">{SCHOOL_CONTACT.email}</span></a>
+            <a
+              href={`mailto:${SCHOOL_CONTACT.email}`}
+              className="inline-flex items-center gap-2 rounded-full px-2 py-1 text-white/95 visited:text-white/95 hover:text-orange-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-300"
+            >
+              <Mail size={18} className="text-orange-400" aria-hidden="true" />
+              <span className="whitespace-nowrap">{SCHOOL_CONTACT.email}</span>
+            </a>
           </div>
         </div>
       </div>
@@ -181,7 +238,10 @@ export function HeaderClient() {
       <div
         className={`relative mx-auto flex max-w-[1520px] items-center justify-between gap-3 overflow-hidden px-4 transition-[padding] duration-200 motion-reduce:transition-none sm:px-6 lg:px-8 ${compact ? "py-2" : "py-4"}`}
       >
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 right-[14%] hidden h-32 w-[28%] rotate-[-12deg] rounded-[50%] bg-orange-50 lg:block" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-16 right-[14%] hidden h-32 w-[28%] rotate-[-12deg] rounded-[50%] bg-orange-50 lg:block"
+        />
         <Link
           href="/"
           onClick={closeMenus}
@@ -200,7 +260,10 @@ export function HeaderClient() {
             <strong className="block truncate text-base font-extrabold leading-tight tracking-tight text-[#10234f] sm:text-2xl lg:text-4xl">
               Satyam International School
             </strong>
-            <span className="mt-1 hidden text-sm font-semibold text-slate-600 sm:block lg:text-lg">Nurturing Knowledge <span className="text-orange-600">&bull;</span> Building Character</span>
+            <span className="mt-1 hidden text-sm font-semibold text-slate-600 sm:block lg:text-lg">
+              Nurturing Knowledge{" "}
+              <span className="text-orange-600">&bull;</span> Building Character
+            </span>
           </span>
         </Link>
 
@@ -222,7 +285,9 @@ export function HeaderClient() {
           <button
             type="button"
             className="grid size-11 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-[#142456] shadow-sm transition hover:border-orange-300 hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 xl:hidden"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={
+              mobileOpen ? "Close navigation menu" : "Open navigation menu"
+            }
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-navigation"
             ref={mobileTriggerRef}
@@ -231,7 +296,11 @@ export function HeaderClient() {
               setMobileOpen((value) => !value);
             }}
           >
-            {mobileOpen ? <X size={21} aria-hidden="true" /> : <MenuIcon size={21} aria-hidden="true" />}
+            {mobileOpen ? (
+              <X size={21} aria-hidden="true" />
+            ) : (
+              <MenuIcon size={21} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -243,7 +312,9 @@ export function HeaderClient() {
         <Link
           href={HOME_LINK.href}
           data-nav-trigger
-          aria-current={isActivePath(pathname, HOME_LINK.href) ? "page" : undefined}
+          aria-current={
+            isActivePath(pathname, HOME_LINK.href) ? "page" : undefined
+          }
           onClick={closeMenus}
           className={`flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-sm font-bold transition hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 ${isActivePath(pathname, HOME_LINK.href) ? "bg-orange-50 text-orange-800" : "text-[#142456]"}`}
         >
@@ -279,29 +350,13 @@ export function HeaderClient() {
             </button>
           );
         })}
-        <Link
-          href={STUDENT_BENEFITS_LINK.href}
-          data-nav-trigger
-          aria-current={isActivePath(pathname, STUDENT_BENEFITS_LINK.href) ? "page" : undefined}
-          onClick={closeMenus}
-          className={`flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#ed570b] px-4 text-sm font-extrabold text-white shadow-sm transition hover:bg-[#c94d00] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${isActivePath(pathname, STUDENT_BENEFITS_LINK.href) ? "ring-2 ring-orange-300 ring-offset-2" : ""}`}
-        >
-          {STUDENT_BENEFITS_LINK.label}
-        </Link>
-        <Link
-          href={PARENT_REVIEWS_LINK.href}
-          data-nav-trigger
-          aria-current={isActivePath(pathname, PARENT_REVIEWS_LINK.href) ? "page" : undefined}
-          onClick={closeMenus}
-          className={`flex min-h-11 items-center whitespace-nowrap rounded-full border border-[#ed570b] px-4 text-sm font-extrabold text-[#142456] transition hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${isActivePath(pathname, PARENT_REVIEWS_LINK.href) ? "bg-orange-50 ring-2 ring-orange-300 ring-offset-2" : ""}`}
-        >
-          {PARENT_REVIEWS_LINK.label}
-        </Link>
         {promotionData.careersEnabled && (
           <Link
             href={CAREERS_LINK.href}
             data-nav-trigger
-            aria-current={isActivePath(pathname, CAREERS_LINK.href) ? "page" : undefined}
+            aria-current={
+              isActivePath(pathname, CAREERS_LINK.href) ? "page" : undefined
+            }
             onClick={closeMenus}
             className={`flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-sm font-bold transition hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600 ${isActivePath(pathname, CAREERS_LINK.href) ? "bg-orange-50 text-orange-800" : "text-[#142456]"}`}
           >

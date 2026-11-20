@@ -334,6 +334,16 @@ export function AdminProfileShell({
                             {label}
                           </Link>
                         ))}
+                      {(superadmin || permissions.includes("submissions.enquiries.view")) && (
+                        <Link
+                          href="/admin/reviews"
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium text-[var(--admin-sidebar-muted)] transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === "/admin/reviews" ? "bg-white/10 text-white" : ""}`}
+                          aria-current={pathname === "/admin/reviews" ? "page" : undefined}
+                        >
+                          Parent &amp; Student Reviews
+                        </Link>
+                      )}
                     </div>
                   )}
                 {item.id === "academics" &&

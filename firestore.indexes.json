@@ -1,6 +1,14 @@
 {
   "indexes": [
     {
+      "collectionGroup": "communityReviews",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "approvedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "careerApplications",
       "queryScope": "COLLECTION",
       "fields": [

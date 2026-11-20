@@ -76,6 +76,13 @@ export const PARENT_REVIEWS_LINK = link(
   "message",
 );
 
+export const STUDENT_REVIEWS_LINK = link(
+  "Student Reviews",
+  "/student-reviews",
+  "Read student perspectives and share feedback about school life.",
+  "message",
+);
+
 export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
   {
     id: "about",
@@ -236,6 +243,7 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
       {
         title: "Academic Programs",
         links: [
+          STUDENT_BENEFITS_LINK,
           link(
             "Academic System",
             "/school-info/academic-system",
@@ -368,6 +376,7 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
             "Browse photos from school events and activities.",
             "image",
           ),
+          STUDENT_REVIEWS_LINK,
           PARENT_REVIEWS_LINK,
           link(
             "Our Labs",
@@ -399,7 +408,12 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
             "Find school contact information.",
             "phone",
           ),
-          link("Enquiry", "/contact/enquiry", "Send a question to the school.", "message"),
+          link(
+            "Enquiry",
+            "/contact/enquiry",
+            "Send a question to the school.",
+            "message",
+          ),
           link(
             "Parent Complaint Box",
             "/contact/parent-complaint-box",
@@ -418,7 +432,12 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
         title: "Quick Links",
         links: [
           link("Login", "/login", "Sign in to your school account.", "users"),
-          link("Staff Login", "/admin/login", "Sign in to the staff administration portal.", "users"),
+          link(
+            "Staff Login",
+            "/admin/login",
+            "Sign in to the staff administration portal.",
+            "users",
+          ),
         ],
       },
     ],
@@ -433,8 +452,16 @@ export const CAREERS_LINK = link(
 );
 
 export const HEADER_CTA_LINKS = {
-  apply: link("Apply Now", "/online-admission-form", "Start an admission enquiry."),
-  fees: link("Fee Payment", "/fee-payment", "View verified fee payment instructions."),
+  apply: link(
+    "Apply Now",
+    "/online-admission-form",
+    "Start an admission enquiry.",
+  ),
+  fees: link(
+    "Fee Payment",
+    "/fee-payment",
+    "View verified fee payment instructions.",
+  ),
 } as const;
 
 export const FOOTER_LINKS: readonly NavigationLink[] = [
@@ -545,22 +572,24 @@ export const NAVIGATION_SITEMAP_SECTIONS = [
     icon: "file" as const,
     links: [...ADDITIONAL_SITEMAP_LINKS],
   },
-].map((section) => {
-  const seen = new Set<string>();
-  return {
+]
+  .map((section) => {
+    const seen = new Set<string>();
+    return {
+      ...section,
+      links: section.links.filter((item) => {
+        if (seen.has(item.href)) return false;
+        seen.add(item.href);
+        return true;
+      }),
+    };
+  })
+  .map((section) => ({
     ...section,
-    links: section.links.filter((item) => {
-      if (seen.has(item.href)) return false;
-      seen.add(item.href);
-      return true;
-    }),
-  };
-}).map((section) => ({
-  ...section,
-  links: section.links.filter(
-    (item) => item.href !== "/login" && item.href !== "/admin/login",
-  ),
-}));
+    links: section.links.filter(
+      (item) => item.href !== "/login" && item.href !== "/admin/login",
+    ),
+  }));
 
 export const STATIC_PUBLIC_ROUTES = [
   ...new Set(
@@ -576,9 +605,41 @@ const footerLink = (href: string): NavigationLink => {
   return item;
 };
 export const FOOTER_GROUPS = [
-  { title: "Explore", links: ["/about/about-school", "/school-info/admission-procedure", "/online-admission-form", "/fee-structure", "/fee-payment", "/notices", "/cbse-notices", "/mandatory-public-disclosure", "/school-info/academic-calendar"].map(footerLink) },
-  { title: "Academics and campus", links: ["/teachers", "/timetable", "/exam-timetable", "/school-info/cbse-syllabus", "/student/model-papers", "/sis-memories", "/careers"].map((href) => href === "/careers" ? CAREERS_LINK : footerLink(href)) },
-  { title: "Talk to our team", links: ["/contact/contact-us", "/contact/enquiry", "/contact/parent-complaint-box", "/contact/student-complaint-box"].map(footerLink) },
+  {
+    title: "Explore",
+    links: [
+      "/about/about-school",
+      "/school-info/admission-procedure",
+      "/online-admission-form",
+      "/fee-structure",
+      "/fee-payment",
+      "/notices",
+      "/cbse-notices",
+      "/mandatory-public-disclosure",
+      "/school-info/academic-calendar",
+    ].map(footerLink),
+  },
+  {
+    title: "Academics and campus",
+    links: [
+      "/teachers",
+      "/timetable",
+      "/exam-timetable",
+      "/school-info/cbse-syllabus",
+      "/student/model-papers",
+      "/sis-memories",
+      "/careers",
+    ].map((href) => (href === "/careers" ? CAREERS_LINK : footerLink(href))),
+  },
+  {
+    title: "Talk to our team",
+    links: [
+      "/contact/contact-us",
+      "/contact/enquiry",
+      "/contact/parent-complaint-box",
+      "/contact/student-complaint-box",
+    ].map(footerLink),
+  },
 ] as const;
 
 export const SCHOOL_CONTACT = {
@@ -612,6 +673,7 @@ export function allNavigationLinks(): NavigationLink[] {
     HOME_LINK,
     STUDENT_BENEFITS_LINK,
     PARENT_REVIEWS_LINK,
+    STUDENT_REVIEWS_LINK,
     CAREERS_LINK,
     ...NAVIGATION_MENUS.flatMap((menu) =>
       menu.columns.flatMap((column) => [...column.links]),

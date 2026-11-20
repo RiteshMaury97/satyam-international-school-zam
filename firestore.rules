@@ -244,6 +244,11 @@ service cloud.firestore {
       allow read: if false;
       allow write: if false;
     }
+    // Review submissions, uploaded media references and moderation status are
+    // read and changed only through authenticated server routes.
+    match /communityReviews/{reviewId} {
+      allow read, write: if false;
+    }
 
     match /admissionRateLimits/{id} {
       allow read, write: if false;
@@ -258,6 +263,9 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /privacyRequestRateLimits/{id} {
+      allow read, write: if false;
+    }
+    match /reviewRateLimits/{id} {
       allow read, write: if false;
     }
     match /mediaAssets/{id} {

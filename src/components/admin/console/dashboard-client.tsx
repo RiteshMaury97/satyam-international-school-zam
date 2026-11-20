@@ -618,6 +618,16 @@ export function AdminConsole({
                             {label}
                           </Link>
                         ))}
+                      {(initialSuperadmin || initialPermissions.includes("submissions.enquiries.view")) && matchesMenuLabel("Parent & Student Reviews") && (
+                        <Link
+                          href="/admin/reviews"
+                          onClick={() => setMobileNavOpen(false)}
+                          aria-current={pathname === "/admin/reviews" ? "page" : undefined}
+                          className={`flex min-h-9 items-center rounded-lg px-3 text-[13px] font-medium transition-colors hover:bg-[var(--admin-sidebar-hover)] hover:text-white ${pathname === "/admin/reviews" ? "bg-white/10 text-white before:mr-2 before:size-1.5 before:rounded-full before:bg-[var(--admin-sidebar-accent)] before:content-['']" : "text-[var(--admin-sidebar-muted)]"}`}
+                        >
+                          Parent &amp; Student Reviews
+                        </Link>
+                      )}
                     </div>
                   )}
                 {item.id === "academics" &&
