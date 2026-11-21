@@ -79,7 +79,14 @@ export const PARENT_REVIEWS_LINK = link(
 export const STUDENT_REVIEWS_LINK = link(
   "Student Reviews",
   "/student-reviews",
-  "Read student perspectives and share feedback about school life.",
+  "Read published reviews shared by students.",
+  "message",
+);
+
+export const WRITE_REVIEW_LINK = link(
+  "Write a Review",
+  "/write-review",
+  "Share a review as a parent or student.",
   "message",
 );
 
@@ -378,6 +385,7 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
           ),
           STUDENT_REVIEWS_LINK,
           PARENT_REVIEWS_LINK,
+          WRITE_REVIEW_LINK,
           link(
             "Our Labs",
             "/our-labs",
@@ -523,7 +531,7 @@ export const FOOTER_EXPLORE_LINKS: readonly NavigationLink[] = [
   "/notices",
   "/sis-memories",
   "/student/benefits",
-  "/parent-reviews",
+  "/write-review",
   "/social",
   "/mandatory-public-disclosure",
 ].flatMap((href) => {
@@ -674,6 +682,7 @@ export function allNavigationLinks(): NavigationLink[] {
     STUDENT_BENEFITS_LINK,
     PARENT_REVIEWS_LINK,
     STUDENT_REVIEWS_LINK,
+    WRITE_REVIEW_LINK,
     CAREERS_LINK,
     ...NAVIGATION_MENUS.flatMap((menu) =>
       menu.columns.flatMap((column) => [...column.links]),

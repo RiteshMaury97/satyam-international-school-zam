@@ -9,7 +9,7 @@ import {
   CAREERS_LINK,
   HEADER_CTA_LINKS,
   HOME_LINK,
-  PARENT_REVIEWS_LINK,
+  WRITE_REVIEW_LINK,
   STUDENT_BENEFITS_LINK,
   NAVIGATION_MENUS,
 } from "@/config/navigation";
@@ -143,12 +143,12 @@ export function MobileDrawer({
             {STUDENT_BENEFITS_LINK.label}
           </Link>
           <Link
-            href={PARENT_REVIEWS_LINK.href}
+            href={WRITE_REVIEW_LINK.href}
             onClick={onClose}
-            aria-current={isActivePath(pathname, PARENT_REVIEWS_LINK.href) ? "page" : undefined}
-            className={`my-1 flex min-h-12 items-center rounded-xl px-3 text-sm font-extrabold ${isActivePath(pathname, PARENT_REVIEWS_LINK.href) ? "bg-orange-50 text-orange-800" : "text-[#142456] hover:bg-orange-50"}`}
+            aria-current={isActivePath(pathname, WRITE_REVIEW_LINK.href) ? "page" : undefined}
+            className={`my-1 flex min-h-12 items-center rounded-xl px-3 text-sm font-extrabold ${isActivePath(pathname, WRITE_REVIEW_LINK.href) ? "bg-orange-50 text-orange-800" : "text-[#142456] hover:bg-orange-50"}`}
           >
-            {PARENT_REVIEWS_LINK.label}
+            {WRITE_REVIEW_LINK.label}
           </Link>
           {NAVIGATION_MENUS.map((menu) => {
             const active = menu.columns.some((column) =>

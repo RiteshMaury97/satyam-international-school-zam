@@ -27,8 +27,10 @@ type Review = {
 
 export function ReviewExperience({
   initialRole = "parent",
+  view = "submit",
 }: {
   initialRole?: Role;
+  view?: "submit" | "reviews";
 }) {
   const [role, setRole] = useState<Role>(initialRole);
   const [rating, setRating] = useState(0);
@@ -38,6 +40,7 @@ export function ReviewExperience({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [sending, setSending] = useState(false);
+  const [reviewText, setReviewText] = useState("");
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loadingReviews, setLoadingReviews] = useState(true);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -106,6 +109,7 @@ export function ReviewExperience({
       );
       formElement.reset();
       setRating(0);
+      setReviewText("");
       setFile(null);
       setToken("");
       setWidgetKey((key) => key + 1);
@@ -122,45 +126,41 @@ export function ReviewExperience({
 
   return (
     <>
-      <section className="border-b border-orange-100 bg-white/70">
-        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-3 lg:px-10">
-          {[
-            "Learning and academics",
-            "Teachers and student support",
-            "Facilities and school life",
-          ].map((label, index) => (
-            <article
-              key={label}
-              className="rounded-2xl border border-orange-100 bg-white p-5"
-            >
-              <span className="text-xs font-extrabold uppercase tracking-[.15em] text-orange-700">
-                0{index + 1}
-              </span>
-              <h2 className="mt-2 text-lg font-extrabold">{label}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Share specific experiences that could help the school community
-                understand what is working well.
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section
+      {view === "submit" && <section
         id="write-review"
-        className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[.85fr_1.15fr] lg:px-10 lg:py-16"
+        className="mx-auto grid max-w-[1440px] gap-6 px-4 py-8 sm:px-8 lg:grid-cols-[.82fr_1.18fr] lg:px-10 lg:py-10"
       >
-        <div className="rounded-3xl bg-[#10234f] p-6 text-white sm:p-8">
-          <p className="text-xs font-bold uppercase tracking-[.2em] text-orange-300">
-            Your voice matters
+        <div className="relative flex min-h-[620px] flex-col justify-between overflow-hidden rounded-[2rem] bg-[#10234f] p-6 text-white shadow-[0_24px_60px_-38px_rgba(16,35,79,.75)] sm:p-9 lg:p-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-14 size-64 rounded-full border-[26px] border-orange-400/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-20 size-72 rounded-full bg-gradient-to-tr from-orange-500/30 to-transparent" />
+          <div className="relative">
+          <p className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-sm font-extrabold text-white shadow-sm">
+            <Star size={17} fill="currentColor" /> Share Your Experience
           </p>
-          <h2 className="mt-3 text-3xl font-black">Write a review</h2>
-          <p className="mt-3 leading-7 text-white/80">
-            Tell us what you value about Satyam International School. Honest,
-            respectful feedback helps students, parents and the school
-            community.
+          <h2 className="mt-6 text-4xl font-black leading-[1.05] tracking-tight sm:text-5xl">
+            Write a Review<br />Help Us <span className="text-orange-400">Grow</span>
+          </h2>
+          <div aria-hidden="true" className="mt-2 h-2 w-36 -rotate-2 rounded-[100%] border-t-[5px] border-orange-400" />
+          <p className="mt-6 max-w-lg text-base leading-7 text-white/85 sm:text-lg">
+            Tell us what you think about Satyam International School. Your feedback helps us improve and create a better learning environment for everyone.
           </p>
-          <div className="mt-7 space-y-4 border-t border-white/15 pt-6 text-sm leading-6 text-white/80">
+          <div className="mt-7 flex items-center gap-2 border-y border-white/15 py-4 text-amber-400">
+            {[1, 2, 3, 4, 5].map((value) => <Star key={value} size={29} fill="currentColor" />)}
+          </div>
+          <div className="mt-6 grid grid-cols-3 gap-3 text-center text-sm font-semibold">
+            {[
+              { icon: <MessageCircleHeart size={31} />, label: <>Your Voice<br />Matters</> },
+              { icon: <ShieldCheck size={31} />, label: <>Help Us<br />Improve</> },
+              { icon: <Star size={31} />, label: <>Build a<br />Better School</> },
+            ].map((item, index) => (
+              <div key={index} className="rounded-2xl border border-white/20 bg-white/5 px-2 py-4 text-orange-300">
+                <span className="mx-auto mb-2 grid size-11 place-items-center">{item.icon}</span>
+                <span className="text-white">{item.label}</span>
+              </div>
+            ))}
+          </div>
+          </div>
+          <div className="relative mt-8 space-y-4 border-t border-white/15 pt-6 text-sm leading-6 text-white/80">
             <p className="flex gap-3">
               <ShieldCheck size={20} className="shrink-0 text-orange-300" />{" "}
               Reviews and uploaded media stay private until an administrator
@@ -178,10 +178,10 @@ export function ReviewExperience({
 
         <form
           onSubmit={submit}
-          className="rounded-3xl border border-orange-100 bg-white p-5 shadow-sm sm:p-8"
+          className="rounded-[2rem] border border-orange-200/80 bg-white/95 p-5 shadow-[0_24px_60px_-38px_rgba(16,35,79,.45)] sm:p-7 lg:p-8"
         >
           <div
-            className="mb-6 flex rounded-full bg-[#fff4eb] p-1"
+            className="mb-6 flex rounded-full bg-[#fff0e3] p-1.5"
             role="tablist"
             aria-label="Review author type"
           >
@@ -192,7 +192,7 @@ export function ReviewExperience({
                 role="tab"
                 aria-selected={role === item}
                 onClick={() => setRole(item)}
-                className={`min-h-11 flex-1 rounded-full text-sm font-extrabold capitalize transition ${role === item ? "bg-orange-600 text-white shadow-sm" : "text-[#142456] hover:bg-white"}`}
+                className={`min-h-12 flex-1 rounded-full text-sm font-extrabold capitalize transition sm:text-base ${role === item ? "bg-gradient-to-r from-orange-600 to-[#ed4d00] text-white shadow-md" : "text-[#142456] hover:bg-white"}`}
               >
                 {item} Review
               </button>
@@ -201,14 +201,14 @@ export function ReviewExperience({
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-bold">
-              {role === "parent" ? "Parent name" : "Student name"}
+              {role === "parent" ? "Parent Name" : "Student Name"} <span className="text-red-600">*</span>
               <input
                 name="name"
                 required
                 minLength={2}
                 maxLength={80}
                 autoComplete="name"
-                className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 font-normal outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                className="mt-2 min-h-12 w-full rounded-xl border border-[#cbd8ec] bg-white px-4 font-normal outline-none placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
                 placeholder={role === "parent" ? "Your name" : "Your name"}
               />
             </label>
@@ -219,7 +219,7 @@ export function ReviewExperience({
                 <input
                   name="classStream"
                   maxLength={60}
-                  className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 font-normal outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                  className="mt-2 min-h-12 w-full rounded-xl border border-[#cbd8ec] bg-white px-4 font-normal outline-none placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
                   placeholder="e.g. Class XI · Science"
                 />
               </label>
@@ -230,7 +230,7 @@ export function ReviewExperience({
                 <input
                   name="classStream"
                   maxLength={60}
-                  className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 font-normal outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                  className="mt-2 min-h-12 w-full rounded-xl border border-[#cbd8ec] bg-white px-4 font-normal outline-none placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
                   placeholder="Class or section (no student name)"
                 />
               </label>
@@ -245,14 +245,14 @@ export function ReviewExperience({
                 type="email"
                 maxLength={254}
                 autoComplete="email"
-                className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 px-4 font-normal outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+                className="mt-2 min-h-12 w-full rounded-xl border border-[#cbd8ec] bg-white px-4 font-normal outline-none placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
                 placeholder="you@example.com"
               />
             </label>
           </div>
 
           <fieldset className="mt-5">
-            <legend className="text-sm font-bold">Your rating</legend>
+            <legend className="text-sm font-extrabold">Your Rating <span className="text-red-600">*</span></legend>
             <div className="mt-2 flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((value) => (
                 <button
@@ -264,31 +264,33 @@ export function ReviewExperience({
                   className="rounded-md p-1 text-orange-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-600"
                 >
                   <Star
-                    size={30}
+                    size={34}
                     fill={value <= rating ? "currentColor" : "none"}
                   />
                 </button>
               ))}
-              <span className="ml-2 text-sm text-slate-500">
+              <span className="ml-2 text-sm font-medium text-slate-600">
                 {rating ? `${rating} out of 5` : "Select a rating"}
               </span>
             </div>
           </fieldset>
 
           <label className="mt-5 block text-sm font-bold">
-            Written review
+            Your Review <span className="text-red-600">*</span>
             <textarea
               name="review"
               required
               minLength={20}
               maxLength={1200}
               rows={5}
-              className="mt-2 w-full resize-y rounded-xl border border-slate-300 px-4 py-3 font-normal leading-6 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-              placeholder="What has your experience at SIS been like?"
+              className="mt-2 w-full resize-y rounded-xl border border-[#cbd8ec] px-4 py-3 font-normal leading-6 outline-none placeholder:text-slate-500 focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
+              placeholder="Share your experience, suggestions or feedback…"
+              value={reviewText}
+              onChange={(event) => setReviewText(event.target.value)}
             />
-            <span className="mt-1 block font-normal text-slate-500">
-              20 to 1,200 characters. Please do not include phone numbers or
-              private details.
+            <span className="mt-1 flex justify-between gap-3 font-normal text-slate-500">
+              <span>20 to 1,200 characters. Please do not include private details.</span>
+              <span aria-live="polite">{reviewText.length}/1200</span>
             </span>
           </label>
 
@@ -425,7 +427,7 @@ export function ReviewExperience({
           <button
             type="submit"
             disabled={sending}
-            className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-orange-600 px-6 font-extrabold text-white transition hover:bg-orange-700 disabled:cursor-wait disabled:opacity-60"
+            className="mt-5 inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-[#ed4d00] px-6 text-base font-extrabold text-white shadow-[0_8px_18px_-8px_rgba(237,77,0,.8)] transition hover:brightness-95 disabled:cursor-wait disabled:opacity-60 sm:text-lg"
           >
             {sending ? (
               <>
@@ -439,45 +441,25 @@ export function ReviewExperience({
             )}
           </button>
         </form>
-      </section>
+      </section>}
 
-      <section
+      {view === "reviews" && <section
         id="community-reviews"
-        className="border-y border-orange-100 bg-[#fff5ec]"
+        className="min-h-[60vh] bg-[#fffaf6]"
       >
-        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10 lg:py-16">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-extrabold uppercase tracking-[.2em] text-orange-700">
-              Community voices
-            </p>
-            <h2 className="mt-2 text-3xl font-black">Approved reviews</h2>
-            <p className="mt-3 leading-7 text-slate-600">
-              Parent and student submissions appear here only after an
-              administrator approves them.
-            </p>
-          </div>
+        <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10 lg:py-14">
           {loadingReviews ? (
             <div className="mt-8 flex items-center justify-center gap-2 text-slate-600">
               <LoaderCircle size={20} className="animate-spin" /> Loading
               approved reviews…
             </div>
-          ) : reviews.length === 0 ? (
+          ) : reviews.filter((item) => item.role === initialRole).length === 0 ? (
             <div className="mx-auto mt-8 max-w-3xl rounded-3xl border border-dashed border-orange-300 bg-white p-8 text-center">
-              <MessageCircleHeart
-                size={32}
-                className="mx-auto text-orange-600"
-              />
-              <h3 className="mt-3 font-extrabold">
-                Be the first to share your experience
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
-                Approved parent and student reviews will be shown here. Pending
-                submissions remain private.
-              </p>
+              <p className="text-sm font-semibold text-slate-600">No {initialRole} reviews have been published yet.</p>
             </div>
           ) : (
             <div className="mt-8 grid gap-5 md:grid-cols-2">
-              {reviews.map((item) => (
+              {reviews.filter((item) => item.role === initialRole).map((item) => (
                 <article
                   key={item.id}
                   className="rounded-3xl border border-orange-100 bg-white p-5 shadow-sm sm:p-6"
@@ -538,7 +520,7 @@ export function ReviewExperience({
             </div>
           )}
         </div>
-      </section>
+      </section>}
     </>
   );
 }

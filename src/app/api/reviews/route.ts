@@ -90,12 +90,30 @@ function isoDate(value: unknown) {
 
 export async function GET() {
   try {
-    const snapshot = await getFirebaseAdminFirestore()
-      .collection(reviewCollection)
-      .where("status", "==", "approved")
-      .orderBy("approvedAt", "desc")
-      .limit(60)
-      .get();
+    const collection = getFirebaseAdminFirestore().collection(reviewCollection);
+    let snapshot;
+    try {
+      snapshot = await collection
+        .where("status", "==", "approved")
+        .orderBy("approvedAt", "desc")
+        .limit(60)
+        .get();
+    } catch (error) {
+      // Keep public reviews available while the composite index is deploying.
+      const firestoreError = error as { code?: number | string };
+      if (firestoreError.code !== 9 && firestoreError.code !== "9") throw error;
+      const approved = await collection.where("status", "==", "approved").get();
+      const docs = approved.docs
+        .sort((left, right) => {
+          const leftDate = left.get("approvedAt");
+          const rightDate = right.get("approvedAt");
+          const leftMillis = leftDate?.toMillis?.() ?? 0;
+          const rightMillis = rightDate?.toMillis?.() ?? 0;
+          return rightMillis - leftMillis;
+        })
+        .slice(0, 60);
+      snapshot = { docs };
+    }
     const { createImageKitSignedUrl } = await import("@/lib/imagekit");
     const reviews = snapshot.docs.map((doc) => {
       const data = doc.data();
