@@ -24,7 +24,6 @@ import {
   adminMediaAssetSchema,
   adminNewsSchema,
   adminNoticeArchiveSchema,
-  adminPageSchema,
   adminSchoolNoticeSchema,
   adminSubmissionQuerySchema,
   adminSubmissionStatusSchema,
@@ -35,13 +34,15 @@ import {
   notify,
   resolveNotificationRecipients,
 } from "@/lib/notifications/service";
-import { getAdminResource, SUBMISSION_COLLECTIONS } from "@/lib/admin-resource-registry";
+import {
+  getAdminResource,
+  SUBMISSION_COLLECTIONS,
+} from "@/lib/admin-resource-registry";
 import { getScopedDocuments, requireScopedAccess } from "@/lib/workspace/scope";
 
 export const runtime = "nodejs";
 
 const contentCollections = {
-  pages: getAdminResource("pages")!.collection as string,
   news: getAdminResource("news")!.collection as string,
   calendarEvents: getAdminResource("calendarEvents")!.collection as string,
   notices: getAdminResource("notices")!.collection as string,
@@ -104,7 +105,12 @@ function permissionsForResource(
     return collections.flatMap((collection) => {
       const base = getAdminResource(collection)?.permissionBase;
       if (!base) return [];
-      return [`${base}.manage`, ...(base.endsWith("complaints") || base.endsWith("privacy") ? [`${base}.resolve`] : [])] as AdminPermission[];
+      return [
+        `${base}.manage`,
+        ...(base.endsWith("complaints") || base.endsWith("privacy")
+          ? [`${base}.resolve`]
+          : []),
+      ] as AdminPermission[];
     });
   }
   if (!isContentResource(resource)) return null;
@@ -117,7 +123,10 @@ function permissionsForResource(
     ? [`${base}.view` as AdminPermission]
     : operation === "delete"
       ? [`${base}.delete` as AdminPermission]
-      : [`${base}.create` as AdminPermission, `${base}.edit` as AdminPermission];
+      : [
+          `${base}.create` as AdminPermission,
+          `${base}.edit` as AdminPermission,
+        ];
 }
 
 async function requireAdmin(
@@ -228,10 +237,26 @@ export async function GET(
             submissionCollections.map(async (collection) => {
               const definition = getAdminResource(collection)!;
               const [total, fresh, contacted, closed] = await Promise.all([
-                getScopedDocuments(db.collection(collection), scopeUser, definition),
-                getScopedDocuments(db.collection(collection).where("status", "==", "new"), scopeUser, definition),
-                getScopedDocuments(db.collection(collection).where("status", "==", "contacted"), scopeUser, definition),
-                getScopedDocuments(db.collection(collection).where("status", "==", "closed"), scopeUser, definition),
+                getScopedDocuments(
+                  db.collection(collection),
+                  scopeUser,
+                  definition,
+                ),
+                getScopedDocuments(
+                  db.collection(collection).where("status", "==", "new"),
+                  scopeUser,
+                  definition,
+                ),
+                getScopedDocuments(
+                  db.collection(collection).where("status", "==", "contacted"),
+                  scopeUser,
+                  definition,
+                ),
+                getScopedDocuments(
+                  db.collection(collection).where("status", "==", "closed"),
+                  scopeUser,
+                  definition,
+                ),
               ]);
               return {
                 total: total.length,
@@ -250,11 +275,13 @@ export async function GET(
       let latest: Record<string, unknown>[] = [];
       if (canViewSubmissions) {
         const latestSnapshots = await Promise.all(
-          submissionCollections.map((collection) => getScopedDocuments(
-            db.collection(collection).orderBy("createdAt", "desc").limit(10),
-            scopeUser,
-            getAdminResource(collection)!,
-          )),
+          submissionCollections.map((collection) =>
+            getScopedDocuments(
+              db.collection(collection).orderBy("createdAt", "desc").limit(10),
+              scopeUser,
+              getAdminResource(collection)!,
+            ),
+          ),
         );
         latest = latestSnapshots
           .flatMap((snapshot, index) =>
@@ -313,7 +340,12 @@ export async function GET(
       const allowedCollections = [] as (typeof submissionCollections)[number][];
       for (const collection of selectedCollections) {
         const permissionBase = getAdminResource(collection)!.permissionBase;
-        if (await hasAdminPermission(auth.admin, `${permissionBase}.view` as AdminPermission))
+        if (
+          await hasAdminPermission(
+            auth.admin,
+            `${permissionBase}.view` as AdminPermission,
+          )
+        )
           allowedCollections.push(collection);
       }
       if (type && !allowedCollections.length)
@@ -326,13 +358,15 @@ export async function GET(
           { error: "Your role does not allow viewing submissions." },
           { status: 403 },
         );
-      const snapshots = await Promise.all(allowedCollections.map((collection) =>
-        getScopedDocuments(
-          db.collection(collection).orderBy("createdAt", "desc"),
-          scopeUser,
-          getAdminResource(collection)!,
+      const snapshots = await Promise.all(
+        allowedCollections.map((collection) =>
+          getScopedDocuments(
+            db.collection(collection).orderBy("createdAt", "desc"),
+            scopeUser,
+            getAdminResource(collection)!,
+          ),
         ),
-      ));
+      );
       const records = snapshots
         .flatMap((snapshot, index) =>
           snapshot.map((doc) =>
@@ -435,7 +469,6 @@ export async function POST(
     galleryPhotos: adminGalleryPhotoRecordSchema,
     mediaAssets: adminMediaAssetSchema,
     notices: adminSchoolNoticeSchema.or(adminNoticeArchiveSchema),
-    pages: adminPageSchema,
     news: adminNewsSchema,
   } as const;
   if (resource in validationSchemas) {
@@ -448,7 +481,9 @@ export async function POST(
   const effectivePermissions =
     resource === "submission-status" && typeof data.collection === "string"
       ? getAdminResource(data.collection)
-        ? [`${getAdminResource(data.collection)!.permissionBase}.${getAdminResource(data.collection)!.permissionBase.endsWith("complaints") || getAdminResource(data.collection)!.permissionBase.endsWith("privacy") ? "resolve" : "manage"}` as AdminPermission]
+        ? [
+            `${getAdminResource(data.collection)!.permissionBase}.${getAdminResource(data.collection)!.permissionBase.endsWith("complaints") || getAdminResource(data.collection)!.permissionBase.endsWith("privacy") ? "resolve" : "manage"}` as AdminPermission,
+          ]
         : permissions
       : isContentResource(resource) && resource !== "mediaAssets"
         ? permissions.filter((permission) =>
@@ -468,7 +503,6 @@ export async function POST(
                 ] as const)
               : permissions;
   const publicationResources = [
-    "pages",
     "news",
     "notices",
     "gallery",
@@ -502,7 +536,8 @@ export async function POST(
     data.isPublished === true;
   const nextPublic = hasPublicationState ? requestedPublic : currentPublic;
   const requiresPublish = isPublicationResource && currentPublic !== nextPublic;
-  const publishPermission = `${getAdminResource(resource)?.permissionBase ?? "notices"}.publish` as AdminPermission;
+  const publishPermission =
+    `${getAdminResource(resource)?.permissionBase ?? "notices"}.publish` as AdminPermission;
   const requiredPermissions = requiresPublish
     ? [...effectivePermissions, publishPermission]
     : effectivePermissions;
@@ -548,19 +583,29 @@ export async function POST(
 
     if (resource === "submission-status") {
       const { id, collection, status } = data;
-      const selectedCollection = typeof collection === "string" ? collection : "";
+      const selectedCollection =
+        typeof collection === "string" ? collection : "";
       const recordId = typeof id === "string" ? id : "";
-      const recordSnapshot = selectedCollection && recordId
-        ? await db.collection(selectedCollection).doc(recordId).get()
-        : null;
+      const recordSnapshot =
+        selectedCollection && recordId
+          ? await db.collection(selectedCollection).doc(recordId).get()
+          : null;
       const scopedDefinition = getAdminResource(selectedCollection);
-      if (!recordSnapshot?.exists || !scopedDefinition || !requireScopedAccess(
-        scopeUser,
-        scopedDefinition.permissionBase,
-        recordSnapshot.data() ?? {},
-        scopedDefinition.scopeField,
-        "B",
-      )) return NextResponse.json({ error: "Submission was not found." }, { status: 404 });
+      if (
+        !recordSnapshot?.exists ||
+        !scopedDefinition ||
+        !requireScopedAccess(
+          scopeUser,
+          scopedDefinition.permissionBase,
+          recordSnapshot.data() ?? {},
+          scopedDefinition.scopeField,
+          "B",
+        )
+      )
+        return NextResponse.json(
+          { error: "Submission was not found." },
+          { status: 404 },
+        );
       if (data.action === "assign") {
         if (
           typeof id !== "string" ||
@@ -729,7 +774,11 @@ export async function POST(
         .collection(contentCollections[resource])
         .doc(id)
         .set(
-          { ...fields, updatedAt: FieldValue.serverTimestamp(), updatedBy: auth.admin.uid },
+          {
+            ...fields,
+            updatedAt: FieldValue.serverTimestamp(),
+            updatedBy: auth.admin.uid,
+          },
           { merge: true },
         );
       await auditAdminAction(auth.admin, "content.saved", `${resource}/${id}`);
@@ -819,7 +868,9 @@ export async function DELETE(
   const { id } = parsedQuery.data;
 
   try {
-    const deleteRef = getFirebaseAdminFirestore().collection(contentCollections[resource]).doc(id);
+    const deleteRef = getFirebaseAdminFirestore()
+      .collection(contentCollections[resource])
+      .doc(id);
     await deleteRef.delete();
     await auditAdminAction(auth.admin, "content.deleted", `${resource}/${id}`);
     return NextResponse.json({ deleted: true });

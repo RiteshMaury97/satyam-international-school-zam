@@ -18,6 +18,7 @@ import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { FilterBar } from "@/components/shared/form/FilterBar";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
 import { api, type RecordData } from "./shared";
+import { CaretDown, Check } from "@phosphor-icons/react";
 
 const categories = [
   "General",
@@ -34,6 +35,18 @@ const classes = [
   "All Classes",
   ...Array.from({ length: 12 }, (_, index) => `Class ${index + 1}`),
 ];
+
+function noticeClasses(item: RecordData): string[] {
+  const values = Array.isArray(item.classNames)
+    ? item.classNames
+    : typeof item.className === "string"
+      ? item.className.split(",")
+      : [];
+  const selected = values
+    .map((value) => String(value).trim())
+    .filter((value) => classes.includes(value));
+  return selected.length ? Array.from(new Set(selected)) : ["All Classes"];
+}
 
 function localDate() {
   const now = new Date();
@@ -74,7 +87,7 @@ export function NewsManager({
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(localDate());
   const [eventDate, setEventDate] = useState("");
-  const [className, setClassName] = useState("All Classes");
+  const [classNames, setClassNames] = useState<string[]>(["All Classes"]);
   const [session, setSession] = useState(currentSession());
   const [category, setCategory] = useState<(typeof categories)[number] | "">(
     "",
@@ -153,7 +166,7 @@ export function NewsManager({
           return false;
         if (
           classFilter !== "all" &&
-          (item.className ?? "All Classes") !== classFilter
+          !noticeClasses(item).includes(classFilter)
         )
           return false;
         if (sessionFilter !== "all" && item.session !== sessionFilter)
@@ -166,7 +179,7 @@ export function NewsManager({
           item.summary,
           item.body,
           item.category,
-          item.className,
+          noticeClasses(item).join(" "),
           item.session,
         ]
           .map((value) => String(value ?? ""))
@@ -193,7 +206,7 @@ export function NewsManager({
     setDate(localDate());
     setEventDate("");
     setCategory("");
-    setClassName("All Classes");
+    setClassNames(["All Classes"]);
     setSession(currentSession());
     setSummary("");
     setBody("");
@@ -211,7 +224,7 @@ export function NewsManager({
     setTitle(String(item.title ?? ""));
     setDate(String(item.date ?? ""));
     setEventDate(String(item.eventDate ?? ""));
-    setClassName(String(item.className ?? "All Classes"));
+    setClassNames(noticeClasses(item));
     setSession(String(item.session ?? currentSession()));
     setCategory(
       categories.includes(item.category as (typeof categories)[number])
@@ -268,7 +281,8 @@ export function NewsManager({
           date,
           eventDate,
           category,
-          className,
+          classNames,
+          className: classNames.join(", "),
           session,
           summary: summary.trim(),
           body: body.trim(),
@@ -510,18 +524,47 @@ export function NewsManager({
               />
             </FieldLabel>
             <div className="grid gap-5 sm:grid-cols-2">
-              <FieldLabel className="block text-sm font-bold text-slate-900">
-                Class
-                <Select
-                  value={className}
-                  onChange={(e) => setClassName(e.target.value)}
-                  className={inputClass}
-                >
-                  {classes.map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </Select>
-              </FieldLabel>
+              <div>
+                <span className="block text-sm font-bold text-slate-900">Class</span>
+                <details className="group relative mt-2">
+                  <summary aria-label="Choose one or more classes" className={`${inputClass} flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-left [&::-webkit-details-marker]:hidden`}>
+                    <span className="truncate">
+                      {classNames.includes("All Classes")
+                        ? "All Classes"
+                        : classNames.join(", ") || "Choose classes"}
+                    </span>
+                    <CaretDown size={18} className="shrink-0 text-slate-500 transition group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div role="group" aria-label="Choose notice classes" className="absolute left-0 right-0 top-full z-30 mt-1 max-h-80 overflow-y-auto rounded-xl border-2 border-orange-400 bg-white p-1.5 shadow-xl">
+                    {classes.map((item) => {
+                      const selected = classNames.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          aria-pressed={selected}
+                          onClick={() => {
+                            if (item === "All Classes") {
+                              setClassNames(["All Classes"]);
+                              return;
+                            }
+                            const next = selected
+                              ? classNames.filter((value) => value !== item && value !== "All Classes")
+                              : [...classNames.filter((value) => value !== "All Classes"), item];
+                            setClassNames(next.length ? next : ["All Classes"]);
+                          }}
+                          className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-normal text-slate-700 hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
+                        >
+                          <span className="grid size-4 shrink-0 place-items-center text-[#111b46]">
+                            {selected && <Check size={15} weight="bold" aria-hidden="true" />}
+                          </span>
+                          {item}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </details>
+              </div>
               <FieldLabel className="block text-sm font-bold text-slate-900">
                 Session
                 <Select
@@ -725,6 +768,7 @@ export function NewsManager({
                   <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">
                     School
                   </span>
+                  {classNames.map((item) => <span key={item} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{item}</span>)}
                   {category && (
                     <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold text-slate-700">
                       {category}
@@ -850,7 +894,7 @@ export function NewsManager({
                 value={classFilter}
                 onChange={setClassFilter}
                 allLabel="All class"
-                options={classes}
+                options={classes.slice(1)}
               />
               <FilterSelect
                 label="Session"
@@ -944,10 +988,7 @@ export function NewsManager({
                           : item.published === true
                             ? "Published"
                             : "Draft"}
-                      {typeof item.className === "string" &&
-                      item.className !== "All Classes"
-                        ? ` · ${item.className}`
-                        : ""}
+                      {` · ${noticeClasses(item).join(", ")}`}
                       {typeof item.session === "string"
                         ? ` · ${item.session}`
                         : ""}

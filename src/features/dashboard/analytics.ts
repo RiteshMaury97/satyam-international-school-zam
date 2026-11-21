@@ -1715,11 +1715,6 @@ const QUICK_ACTIONS = [
   { permission: "users.manage", label: "Add user", href: "/admin/add-user" },
   { permission: "notices.create", label: "Add notice", href: "/admin/news" },
   {
-    permission: "pages.edit",
-    label: "Manage content",
-    href: "/admin/pages",
-  },
-  {
     permission: "socialPosts.create",
     label: "Create social post",
     href: "/admin/social-posts",

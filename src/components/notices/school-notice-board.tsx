@@ -67,6 +67,13 @@ function categoryIcon(category: string) {
   return Megaphone;
 }
 
+function noticeClassNames(notice: Pick<SchoolCalendarItem, "classNames" | "className">) {
+  const names = notice.classNames?.length
+    ? notice.classNames
+    : notice.className?.split(",") ?? [];
+  return names.map((name) => name.trim()).filter(Boolean);
+}
+
 export function SchoolNoticeBoard({
   notices,
 }: {
@@ -370,12 +377,11 @@ export function SchoolNoticeBoard({
                           >
                             {notice.category || "General"}
                           </span>
-                          {notice.className &&
-                            notice.className !== "All Classes" && (
-                              <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                                {notice.className}
-                              </span>
-                            )}
+                          {noticeClassNames(notice).map((className) => (
+                            <span key={className} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                              {className}
+                            </span>
+                          ))}
                         </div>
                       </div>
                     </div>
@@ -448,7 +454,7 @@ export function SchoolNoticeBoard({
                   <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-700">
                     {selectedNotice.body || selectedNotice.summary || "No additional details are available for this notice."}
                   </div>
-                  {(selectedNotice.session || selectedNotice.className) && <p className="mt-5 text-sm font-medium text-slate-500">{[selectedNotice.session, selectedNotice.className].filter(Boolean).join(" · ")}</p>}
+                  {(selectedNotice.session || noticeClassNames(selectedNotice).length > 0) && <p className="mt-5 text-sm font-medium text-slate-500">{[selectedNotice.session, noticeClassNames(selectedNotice).join(", ")].filter(Boolean).join(" · ")}</p>}
                   {selectedNotice.documentUrl && <a href={selectedNotice.documentUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-3 text-sm font-bold text-white hover:bg-orange-700"><FileText size={18} />{selectedNotice.documentName || "View attached document"}<ArrowRight size={16} /></a>}
                 </section>
               </div>

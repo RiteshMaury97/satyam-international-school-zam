@@ -46,19 +46,6 @@ export const ADMIN_NAVIGATION = [
     ],
   },
   {
-    id: "content",
-    group: "Website Content",
-    label: "School Pages",
-    href: "/admin/pages",
-    permissions: [
-      "pages.view",
-      "pages.create",
-      "pages.edit",
-      "pages.delete",
-      "pages.publish",
-    ],
-  },
-  {
     id: "news",
     group: "Website Content",
     label: "School Notices",

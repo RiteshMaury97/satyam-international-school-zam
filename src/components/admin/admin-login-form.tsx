@@ -17,6 +17,7 @@ import { Button } from "@/components/shared/ui/Button";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
 import { OtpInput } from "@/components/admin/otp-input";
 import { getFirebaseAuth } from "@/lib/firebase-client";
+import { ArrowRight, EnvelopeSimple, ShieldCheck } from "@phosphor-icons/react";
 
 const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -53,7 +54,11 @@ export function AdminLoginForm() {
     return () => window.clearTimeout(timer);
   }, [resendSeconds]);
   useEffect(() => {
-    if (!siteKey || (captchaState !== "loading" && captchaState !== "verifying")) return;
+    if (
+      !siteKey ||
+      (captchaState !== "loading" && captchaState !== "verifying")
+    )
+      return;
     const timer = window.setTimeout(() => {
       setCaptchaState("error");
       setCaptchaToken("");
@@ -286,7 +291,7 @@ export function AdminLoginForm() {
       <form
         noValidate
         onSubmit={submit}
-        className="space-y-4"
+        className={challengeId ? "space-y-6" : "space-y-4"}
         aria-live="polite"
       >
         {!challengeId ? (
@@ -416,13 +421,23 @@ export function AdminLoginForm() {
           </>
         ) : (
           <>
-            <p className="text-sm text-slate-600">
-              Enter the six-digit code sent to <strong>{maskedEmail}</strong>.
-              It expires in 10 minutes. Never share this code.
-            </p>
+            <div className="rounded-2xl border border-blue-200 bg-blue-50/80 px-4 py-4 text-sm leading-6 text-[#10285c] sm:px-6 sm:text-base">
+              <p className="m-0">
+                Enter the six-digit code sent to <strong>{maskedEmail}</strong>.
+              </p>
+              <p className="m-0">
+                It expires in 10 minutes. Never share this code.
+              </p>
+            </div>
             <FormField
               htmlFor="admin-otp"
-              label="Email verification code"
+              label={
+                <span className="inline-flex items-center gap-3">
+                  <EnvelopeSimple size={25} weight="bold" aria-hidden="true" />
+                  Email verification code
+                </span>
+              }
+              labelClassName="mb-1 block text-lg font-extrabold text-[#10285c] sm:text-2xl"
               required
             >
               <OtpInput value={code} onChange={setCode} />
@@ -441,7 +456,7 @@ export function AdminLoginForm() {
               type="button"
               disabled={passwordBusy || resendSeconds > 0}
               onClick={() => void resend()}
-              className="text-sm font-semibold text-orange-700"
+              className="text-base font-bold text-orange-600 underline-offset-4 hover:underline"
             >
               {resendSeconds > 0
                 ? `Resend code in ${resendSeconds}s`
@@ -466,15 +481,25 @@ export function AdminLoginForm() {
             (!challengeId && !captchaToken) ||
             (Boolean(challengeId) && code.length !== 6)
           }
-          className="flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 font-semibold text-white disabled:opacity-60"
+          className={
+            challengeId
+              ? "flex min-h-[68px] w-full items-center justify-center gap-3 rounded-full border-2 border-orange-300 bg-gradient-to-r from-orange-500 via-orange-600 to-orange-700 px-5 py-4 text-lg font-extrabold text-white shadow-[0_12px_28px_-10px_rgba(234,88,12,.8)] transition hover:-translate-y-0.5 hover:shadow-lg disabled:opacity-60 sm:min-h-20 sm:text-2xl"
+              : "flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-3 font-semibold text-white disabled:opacity-60"
+          }
         >
-          {passwordBusy
-            ? "Please wait…"
-            : challengeId
-              ? "Verify and sign in"
-              : pendingGoogleCredential
-                ? "Link Google and continue"
-                : "Continue"}
+          {passwordBusy ? (
+            "Please wait…"
+          ) : challengeId ? (
+            <>
+              <ShieldCheck size={27} weight="fill" aria-hidden="true" />
+              Verify and sign in
+              <ArrowRight size={24} aria-hidden="true" />
+            </>
+          ) : pendingGoogleCredential ? (
+            "Link Google and continue"
+          ) : (
+            "Continue"
+          )}
         </Button>
         {challengeId && (
           <button

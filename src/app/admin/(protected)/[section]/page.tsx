@@ -36,16 +36,6 @@ const sections: Record<
       "cbseNotices.publish",
     ],
   },
-  pages: {
-    tab: "content",
-    permissions: [
-      "pages.view",
-      "pages.create",
-      "pages.edit",
-      "pages.delete",
-      "pages.publish",
-    ],
-  },
   news: { tab: "news", permissions: ["notices.view"] },
   "calendar-notices": {
     tab: "calendar",

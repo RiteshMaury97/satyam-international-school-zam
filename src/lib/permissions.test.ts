@@ -79,10 +79,10 @@ test("unassigned administrators receive no role permissions; explicit grants and
   assert.deepEqual(
     resolveEffectivePermissions(
       [["overview.view", "pages.view"]],
-      ["pages.edit"],
+      ["pages.view"],
       ["pages.view"],
     ),
-    ["overview.view", "pages.edit"],
+    ["overview.view", "pages.view"],
   );
 });
 

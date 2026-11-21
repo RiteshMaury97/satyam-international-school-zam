@@ -27,7 +27,7 @@ export function OtpInput({
     <div
       role="group"
       aria-label="Six-digit email verification code"
-      className="flex gap-2"
+      className="flex gap-1.5 sm:gap-4"
     >
       {Array.from({ length: 6 }, (_, index) => (
         <Input
@@ -55,7 +55,7 @@ export function OtpInput({
             event.preventDefault();
             update(index, event.clipboardData.getData("text"));
           }}
-          className="size-11 rounded-lg border border-slate-300 text-center text-lg font-bold tracking-normal focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200"
+          className="size-11 rounded-xl border border-blue-200 bg-white/80 text-center text-lg font-bold tracking-normal focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-200 sm:size-[76px] sm:rounded-[1.4rem] sm:text-2xl"
         />
       ))}
     </div>

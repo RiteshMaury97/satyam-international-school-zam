@@ -22,6 +22,7 @@ export type SchoolCalendarItem = {
   category?: string;
   archived?: boolean;
   className?: string;
+  classNames?: string[];
   session?: string;
   pinned?: boolean;
 };
@@ -76,6 +77,12 @@ export const getPublicNotices = unstable_cache(
           category: value(data, "category"),
           archived: data.archived === true,
           className: value(data, "className"),
+          classNames: Array.isArray(data.classNames)
+            ? data.classNames.filter((item): item is string => typeof item === "string")
+            : value(data, "className")
+                .split(",")
+                .map((item) => item.trim())
+                .filter(Boolean),
           session: value(data, "session"),
           pinned: data.pinned === true,
           academicYear: "",

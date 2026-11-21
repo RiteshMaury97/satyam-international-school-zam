@@ -190,23 +190,6 @@ export const adminGallerySchema = z
   })
   .strict();
 
-export const adminPageSchema = z
-  .object({
-    id: boundedId.optional(),
-    slug: z
-      .string()
-      .trim()
-      .min(1)
-      .max(120)
-      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-    title: boundedText(200).min(1),
-    blocks: z.array(z.record(z.string(), z.unknown())).max(100),
-    content: z.record(z.string(), z.unknown()),
-    portraitImagePublicId: boundedText(240).optional(),
-    status: z.enum(["draft", "published"]),
-  })
-  .strict();
-
 export const adminNewsSchema = z
   .object({
     ...recordBase,
@@ -293,7 +276,29 @@ export const adminSchoolNoticeSchema = z
       .optional()
       .default(""),
     category: z.enum(noticeCategories),
-    className: boundedText(40),
+    className: boundedText(500),
+    classNames: z
+      .array(
+        z.enum([
+          "All Classes",
+          "Class 1",
+          "Class 2",
+          "Class 3",
+          "Class 4",
+          "Class 5",
+          "Class 6",
+          "Class 7",
+          "Class 8",
+          "Class 9",
+          "Class 10",
+          "Class 11",
+          "Class 12",
+        ]),
+      )
+      .min(1)
+      .max(13)
+      .refine((items) => !items.includes("All Classes") || items.length === 1)
+      .optional(),
     session: z.string().regex(/^\d{4}-\d{2}$/),
     summary: boundedText(200),
     body: boundedText(12000).min(1),

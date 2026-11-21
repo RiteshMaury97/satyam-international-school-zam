@@ -43,13 +43,7 @@ export const PERMISSIONS = {
     delete: "cbseNotices.delete",
     publish: "cbseNotices.publish",
   },
-  pages: {
-    view: "pages.view",
-    create: "pages.create",
-    edit: "pages.edit",
-    delete: "pages.delete",
-    publish: "pages.publish",
-  },
+  pages: { view: "pages.view" },
   notices: {
     view: "notices.view",
     create: "notices.create",
@@ -366,7 +360,6 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       "uploads.view",
       "uploads.manage",
       "pages.view",
-      "pages.edit",
       "notifications.view",
       ...OWN_SCOPE_PERMISSIONS,
     ],
@@ -446,13 +439,7 @@ export const LEGACY_PERMISSION_MAP: Record<string, Permission[]> = {
     "cbseNotices.delete",
     "cbseNotices.publish",
   ],
-  pages: [
-    "pages.view",
-    "pages.create",
-    "pages.edit",
-    "pages.delete",
-    "pages.publish",
-  ],
+  pages: ["pages.view"],
   news: [
     "notices.view",
     "notices.create",

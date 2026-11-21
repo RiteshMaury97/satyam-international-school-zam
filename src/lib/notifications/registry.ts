@@ -282,7 +282,7 @@ export const NOTIFICATION_TYPES: Record<
     "File upload failed",
     "warning",
     "uploads.manage",
-    "/admin/pages",
+    "/admin/notifications",
   ),
   "broadcast.custom": def(
     "Administrator announcement",
