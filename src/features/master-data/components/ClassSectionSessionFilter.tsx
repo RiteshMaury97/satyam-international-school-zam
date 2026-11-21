@@ -40,7 +40,7 @@ export function ClassSectionSessionFilter({
       setFilters(next);
       onChange?.(next);
     }
-  }, [currentSession.item?.id]);
+  }, [currentSession.item, filters, onChange]);
   function update(key: keyof typeof filters, value: string | string[]) {
     const next = {
       ...filters,

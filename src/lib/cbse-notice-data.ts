@@ -2,7 +2,6 @@ import "server-only";
 
 import {
   FieldPath,
-  type DocumentData,
   type DocumentSnapshot,
 } from "firebase-admin/firestore";
 import { unstable_cache } from "next/cache";

@@ -7,9 +7,7 @@ import { FieldLabel } from "@/components/shared/form/Field";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,

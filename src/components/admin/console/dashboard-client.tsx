@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { Button } from "@/components/shared/ui/Button";
-import { JsonRecordManager, NewsManager } from "./managers";
+import { NewsManager } from "./managers";
 import { ContactEnquiriesPanel, SubmissionsPanel } from "./dashboard-panels";
 import { api, type Submission, type Tab } from "./shared";
 import { CbseNoticesManager } from "./cbse-notices-manager";
@@ -1133,7 +1133,6 @@ export function AdminConsole({
 
             {tab === "overview" && (
               <RoleAwareOverview
-                email={initialAdminEmail}
                 displayName={initialDisplayName}
                 superadmin={initialSuperadmin}
                 permissions={initialPermissions}

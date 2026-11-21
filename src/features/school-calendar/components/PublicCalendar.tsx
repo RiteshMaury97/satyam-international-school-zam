@@ -5,9 +5,7 @@ import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -21,7 +19,6 @@ import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { ClassSectionSessionFilter } from "@/features/master-data/components/ClassSectionSessionFilter";
 import {
-  CALENDAR_EVENT_TYPE_CONFIG,
   CALENDAR_EVENT_TYPE_OPTIONS,
 } from "@/features/school-calendar/calendar-config";
 import {
@@ -95,7 +92,7 @@ export function PublicCalendar({
   );
   const [focusedDate, setFocusedDate] = useState(todayInAsiaKolkata());
   const [selectedDate, setSelectedDate] = useState("");
-  const [error, setError] = useState(initialError);
+  const [error] = useState(initialError);
   const focusAfterKeyboard = useRef(false);
   const today = todayInAsiaKolkata();
 

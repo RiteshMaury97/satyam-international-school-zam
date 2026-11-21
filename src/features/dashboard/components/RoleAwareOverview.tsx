@@ -4,9 +4,7 @@ import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 import {
   Table,
   TableBody,
-  TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
@@ -80,13 +78,11 @@ const metricStyles = [
 const quickIcons = [User, Bell, ImageSquare, FileText, Shield];
 
 export function RoleAwareOverview({
-  email,
   displayName,
   superadmin,
   permissions,
   roleLabel,
 }: {
-  email: string;
   displayName?: string;
   superadmin: boolean;
   permissions: readonly string[];

@@ -335,10 +335,10 @@ export function NewsManager({
   async function deleteNotice(item: RecordData) {
     if (!canDelete) return;
     const noticeId = String(item.id ?? "");
-    // Keep the existing native confirmation before deleting a notice.
-    // eslint-disable-next-line no-alert
     if (
       !noticeId ||
+      // Keep the existing native confirmation before deleting a notice.
+      // eslint-disable-next-line no-alert
       !window.confirm(
         `Permanently delete “${String(item.title ?? "this notice")}” from the database? This cannot be undone.`,
       )
