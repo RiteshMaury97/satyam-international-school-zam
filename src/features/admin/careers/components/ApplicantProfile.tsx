@@ -2,8 +2,13 @@
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
+import { formatSchoolDateTime } from "@/lib/format/date";
 import type { CareerApplication, CareerStatus } from "@/features/careers/types";
-import { DetailRecords, EvaluationForm, InterviewForm } from "./ApplicantRecruitmentTools";
+import {
+  DetailRecords,
+  EvaluationForm,
+  InterviewForm,
+} from "./ApplicantRecruitmentTools";
 
 const statuses: CareerStatus[] = [
   "submitted",
@@ -62,20 +67,22 @@ export function ApplicantProfile({
       </summary>
       <div className="space-y-5 border-t p-4">
         <div className="flex flex-wrap items-center gap-3">
-          {canManage && <Select
-            aria-label="Application status"
-            defaultValue={application.status}
-            onChange={(e) => void update({ status: e.target.value })}
-            className="rounded-lg border px-3 py-2 text-sm"
-          >
-            {statuses.map((s) => (
-              <option key={s} value={s}>
-                {s.replaceAll("_", " ")}
-              </option>
-            ))}
-          </Select>}
+          {canManage && (
+            <Select
+              aria-label="Application status"
+              defaultValue={application.status}
+              onChange={(e) => void update({ status: e.target.value })}
+              className="rounded-lg border px-3 py-2 text-sm"
+            >
+              {statuses.map((s) => (
+                <option key={s} value={s}>
+                  {s.replaceAll("_", " ")}
+                </option>
+              ))}
+            </Select>
+          )}
           <span className="text-xs text-slate-500">
-            Received {new Date(application.submittedAt).toLocaleString("en-IN")}
+            Received {formatSchoolDateTime(application.submittedAt)}
           </span>
           <button
             onClick={() => window.print()}
@@ -124,7 +131,7 @@ export function ApplicantProfile({
             {application.statusHistory?.map((item, index) => (
               <li key={`${item.changedAt}-${index}`}>
                 {item.status.replaceAll("_", " ")} Â·{" "}
-                {new Date(item.changedAt).toLocaleString("en-IN")} Â· {item.by}
+                {formatSchoolDateTime(item.changedAt)} Â· {item.by}
               </li>
             ))}
           </ul>
@@ -143,27 +150,33 @@ export function ApplicantProfile({
             records={detail?.emailLogs}
           />
         </section>
-        {canManage && <FieldLabel className="block text-sm font-semibold">
-          Private recruitment notes
-          <textarea
-            defaultValue={application.notes || ""}
-            id={`note-${application.id}`}
-            rows={3}
-            className="mt-2 w-full rounded-lg border p-3"
-          />
-        </FieldLabel>}
-        {canManage && <button
-          onClick={() => {
-            const node = document.getElementById(
-              `note-${application.id}`,
-            ) as HTMLTextAreaElement | null;
-            if (node) void update({ notes: node.value });
-          }}
-          className="rounded-lg border px-3 py-2 text-sm font-bold"
-        >
-          Save internal note
-        </button>}
-        {canManage && <InterviewForm application={application} onSave={onRefresh} />}
+        {canManage && (
+          <FieldLabel className="block text-sm font-semibold">
+            Private recruitment notes
+            <textarea
+              defaultValue={application.notes || ""}
+              id={`note-${application.id}`}
+              rows={3}
+              className="mt-2 w-full rounded-lg border p-3"
+            />
+          </FieldLabel>
+        )}
+        {canManage && (
+          <button
+            onClick={() => {
+              const node = document.getElementById(
+                `note-${application.id}`,
+              ) as HTMLTextAreaElement | null;
+              if (node) void update({ notes: node.value });
+            }}
+            className="rounded-lg border px-3 py-2 text-sm font-bold"
+          >
+            Save internal note
+          </button>
+        )}
+        {canManage && (
+          <InterviewForm application={application} onSave={onRefresh} />
+        )}
         {canManage && <EvaluationForm applicationId={application.id} />}
       </div>
     </details>

@@ -7,6 +7,7 @@ import { schoolPartners } from "@/lib/school-partners";
 import { getPublicCbseNoticePage } from "@/lib/cbse-notice-data";
 import { getPublicNotices } from "@/lib/school-calendar-data";
 import { getAdmissionSession } from "@/lib/admission-session";
+import { formatSchoolDate } from "@/lib/format/date";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -76,38 +77,76 @@ async function AboutAndNotices() {
   }
 
   return (
-    <section className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_1.05fr_1.12fr] lg:items-center lg:gap-9 lg:px-10">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-md">
-        <Image
-          src="/img/student-leadership-investiture.jpg"
-          alt="Student leaders at Satyam International School's investiture ceremony"
-          fill
-          sizes="(max-width: 1023px) 100vw, 34vw"
-          className="object-cover"
-        />
-      </div>
-
-      <div>
-        <p className="mb-2 flex items-center gap-3 text-sm font-bold text-brand-deep">
-          <span className="h-1 w-8 rounded-full bg-brand-action" />
-          About Our School
-        </p>
-        <h2 className="m-0 text-3xl font-bold leading-tight tracking-tight text-brand-deep sm:text-4xl">
-          Satyam International School
-        </h2>
-        <p className="mt-4 text-sm leading-6 text-text-secondary sm:text-base sm:leading-7">
-          We are committed to providing holistic education that blends academic
-          excellence with moral values, creativity and compassion. Our aim is to
-          empower each student to achieve their best and contribute positively
-          to society.
-        </p>
-        <Link
-          href="/about/about-school"
-          className="btn btn-primary mt-5 min-h-10 rounded-full px-5"
+    <section className="mx-auto grid max-w-[1440px] gap-7 px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
+      <article className="relative isolate grid overflow-hidden rounded-[2rem] border border-orange-100 bg-[linear-gradient(120deg,#fffaf4_0%,#fff_55%,#fff2e4_100%)] p-4 shadow-[0_24px_60px_-36px_rgba(20,43,80,.38)] sm:p-6 lg:grid-cols-[.92fr_1.18fr] lg:items-center lg:gap-10 lg:p-8">
+        <div
+          aria-hidden="true"
+          
+    
+          
+         className="absolute right-8 top-8 -z-10 hidden grid-cols-4 gap-3 text-orange-200 sm:grid"
         >
-          Read More <ArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </div>
+          {Array.from({ length: 16 }, (_, index) => (
+            <span
+              key={index}
+              className="size-2.5 rounded-full bg-orange-200/70"
+            />
+          ))}
+        </div>
+        <div className="relative mx-2 my-2 aspect-[4/3] overflow-hidden rounded-[2rem] border-[5px] border-white shadow-[0_0_0_6px_#f97316,0_18px_36px_-18px_rgba(15,35,70,.5)] sm:mx-4 lg:mx-3 lg:my-3">
+          <Image
+            src="/img/student-leadership-investiture.jpg"
+            alt="Student leaders at Satyam International School's investiture ceremony"
+            fill
+            sizes="(max-width: 1023px) 100vw, 42vw"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="relative px-2 py-5 sm:px-4 lg:px-2 lg:py-8">
+          <div className="mb-6 inline-flex items-center gap-3 rounded-full bg-orange-100/80 px-5 py-3 text-lg font-semibold text-brand-deep sm:text-xl">
+            <GraduationCap
+              size={34}
+              weight="fill"
+              className="text-orange-600"
+              aria-hidden="true"
+            />
+            About Our School
+          </div>
+          <BookOpenText
+            size={130}
+            weight="duotone"
+            aria-hidden="true"
+            className="pointer-events-none absolute right-20 top-1 -z-10 hidden text-orange-200/55 xl:block"
+          />
+          <h2 className="m-0 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-[-.04em] text-[#10284f] sm:text-5xl lg:text-6xl">
+            Satyam <span className="text-orange-600">International</span> School
+          </h2>
+          <div className="my-5 flex items-center gap-2" aria-hidden="true">
+            <span className="h-1.5 w-16 rounded-full bg-orange-500" />
+            <span className="h-1.5 w-24 rounded-full bg-[#10284f]" />
+            <span className="h-1.5 w-16 rounded-full bg-slate-300" />
+          </div>
+          <p className="m-0 max-w-3xl text-base leading-7 text-[#19345b] sm:text-lg sm:leading-8">
+            <strong>Satyam International School</strong>, Lodipur, Zamania,
+            Ghazipur (U.P.), is committed to providing quality{" "}
+            <strong>education</strong>, fostering values, and building a
+            brighter future for every student.
+          </p>
+          <Link
+            href="/about/about-school"
+            className="mt-6 inline-flex min-h-14 items-center gap-4 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 px-7 text-lg font-bold text-white shadow-[0_12px_24px_-12px_rgba(234,88,12,.8)] transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600"
+          >
+            Know More <ArrowRight size={22} aria-hidden="true" />
+          </Link>
+          <Buildings
+            size={150}
+            weight="duotone"
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-10 right-2 -z-10 hidden text-orange-100 sm:block"
+          />
+        </div>
+      </article>
 
       <div
         className="grid gap-4 sm:grid-cols-2 lg:col-span-3"
@@ -199,12 +238,12 @@ function NoticeBoardPreview({
                     </span>
                     {notice.date && (
                       <span className="mt-1 block text-xs text-text-muted">
-                        Publish date: {notice.date}
+                        Publish date: {formatSchoolDate(notice.date)}
                       </span>
                     )}
                     {notice.eventDate && (
                       <span className="block text-xs font-semibold text-brand-action">
-                        Event date: {notice.eventDate}
+                        Event date: {formatSchoolDate(notice.eventDate)}
                       </span>
                     )}
                   </span>
@@ -376,21 +415,42 @@ export async function HomePageContent() {
       className="overflow-hidden bg-white text-text-primary"
     >
       <HeroCarousel />
-      <section aria-labelledby="admissions-counter-heading" className="relative border-y border-orange-200 bg-[linear-gradient(110deg,#fff7ef_0%,#fff_48%,#fff1e4_100%)] px-5 py-7 sm:px-8 lg:px-10">
+      <section
+        aria-labelledby="admissions-counter-heading"
+        className="relative border-y border-orange-200 bg-[linear-gradient(110deg,#fff7ef_0%,#fff_48%,#fff1e4_100%)] px-5 py-7 sm:px-8 lg:px-10"
+      >
         <div className="mx-auto grid max-w-[1440px] gap-5 md:grid-cols-[1.05fr_1fr_1.15fr_auto] md:items-center">
           <div>
-            <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-action">Now welcoming new students</p>
-            <h2 id="admissions-counter-heading" className="m-0 text-2xl font-black tracking-tight text-brand-deep sm:text-3xl">Admissions Open</h2>
+            <p className="mb-1 text-xs font-extrabold uppercase tracking-[0.18em] text-brand-action">
+              Now welcoming new students
+            </p>
+            <h2
+              id="admissions-counter-heading"
+              className="m-0 text-2xl font-black tracking-tight text-brand-deep sm:text-3xl"
+            >
+              Admissions Open
+            </h2>
           </div>
           <div className="border-l-2 border-orange-300 pl-4">
-            <p className="m-0 text-xs font-bold uppercase tracking-wider text-text-muted">Academic session</p>
-            <p className="mb-0 mt-1 text-2xl font-extrabold text-brand-deep">{admissionSession}</p>
+            <p className="m-0 text-xs font-bold uppercase tracking-wider text-text-muted">
+              Academic session
+            </p>
+            <p className="mb-0 mt-1 text-2xl font-extrabold text-brand-deep">
+              {admissionSession}
+            </p>
           </div>
           <div className="border-l-2 border-orange-300 pl-4">
-            <p className="m-0 text-xs font-bold uppercase tracking-wider text-text-muted">Classes</p>
-            <p className="mb-0 mt-1 text-lg font-extrabold text-brand-deep">Nursery to IX &amp; XI</p>
+            <p className="m-0 text-xs font-bold uppercase tracking-wider text-text-muted">
+              Classes
+            </p>
+            <p className="mb-0 mt-1 text-lg font-extrabold text-brand-deep">
+              Nursery to IX &amp; XI
+            </p>
           </div>
-          <Link href="/contact/enquiry" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-action px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-french focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700">
+          <Link
+            href="/contact/enquiry"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-action px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-brand-french focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
+          >
             Enquire now <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>

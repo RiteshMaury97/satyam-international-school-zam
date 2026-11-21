@@ -1,9 +1,20 @@
 "use client";
 
+import { formatSchoolDate } from "@/lib/format/date";
+
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { SearchInput } from "@/components/shared/form/SearchInput";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CareerApplication, CareerStatus } from "@/features/careers/types";
 import { ApplicantProfile } from "./ApplicantProfile";
@@ -38,13 +49,7 @@ const iconButton =
 type Applicant = Record<string, unknown>;
 function appDate(value: string) {
   const date = new Date(value);
-  return Number.isNaN(date.valueOf())
-    ? "—"
-    : date.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
+  return Number.isNaN(date.valueOf()) ? "—" : formatSchoolDate(date);
 }
 function statusLabel(status: string) {
   return status
@@ -410,7 +415,10 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
                 const email = String(applicant.email || "");
                 const docs = application.documents || [];
                 return (
-                  <TableRow key={application.id} className="hover:bg-orange-50/40">
+                  <TableRow
+                    key={application.id}
+                    className="hover:bg-orange-50/40"
+                  >
                     <TableCell className="px-3 py-2.5 text-xs font-bold text-slate-500">
                       {(page - 1) * pageSize + index + 1}
                     </TableCell>

@@ -15,6 +15,7 @@ import {
   TableRow,
 } from "@/components/shared/ui/DataTable/Table";
 import { Fragment, useEffect, useState } from "react";
+import { formatSchoolDateTime } from "@/lib/format/date";
 
 type Activity = {
   id: string;
@@ -434,7 +435,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                   setQuickRange("custom");
                 }}
                 className="min-w-0 w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-normal"
-               />
+              />
               <span className="text-slate-400">to</span>
               <DatePicker
                 aria-label="To date"
@@ -446,7 +447,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                   setQuickRange("custom");
                 }}
                 className="min-w-0 w-full rounded-lg border border-slate-300 px-2 py-2 text-xs font-normal"
-               />
+              />
             </div>
           </FieldLabel>
           <SearchInput
@@ -518,7 +519,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
                       </TableCell>
                       <TableCell className="whitespace-nowrap px-3 py-2.5">
                         {row.createdAt
-                          ? new Date(row.createdAt).toLocaleString()
+                          ? formatSchoolDateTime(row.createdAt)
                           : "—"}
                       </TableCell>
                       <TableCell className="px-3 py-2.5">

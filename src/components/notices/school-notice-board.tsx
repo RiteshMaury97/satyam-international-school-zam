@@ -4,7 +4,7 @@ import { Button } from "@/components/shared/ui/Button";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDown,
   ArrowRight,
@@ -16,6 +16,7 @@ import {
   MagnifyingGlass,
   Megaphone,
   PushPin as Pin,
+  X,
 } from "@phosphor-icons/react";
 import type { SchoolCalendarItem } from "@/lib/school-calendar-data";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
@@ -74,9 +75,9 @@ export function SchoolNoticeBoard({
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
   const [dateRange, setDateRange] = useState("all");
-  const [sort, setSort] = useState("newest");
+  const [sort, setSort] = useState("upcoming");
   const [page, setPage] = useState(1);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [selectedNotice, setSelectedNotice] = useState<SchoolCalendarItem | null>(null);
   const [printAll, setPrintAll] = useState(false);
 
   const categories = useMemo(
@@ -139,6 +140,18 @@ export function SchoolNoticeBoard({
       );
     });
     matches.sort((a, b) => {
+      if (sort === "upcoming") {
+        const aUpcoming = Boolean(a.eventDate && a.eventDate >= today);
+        const bUpcoming = Boolean(b.eventDate && b.eventDate >= today);
+        if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+        if (aUpcoming && bUpcoming) {
+          return a.eventDate!.localeCompare(b.eventDate!) || b.date.localeCompare(a.date);
+        }
+        if (a.eventDate && b.eventDate) {
+          return b.eventDate.localeCompare(a.eventDate) || b.date.localeCompare(a.date);
+        }
+        if (a.eventDate !== b.eventDate) return a.eventDate ? -1 : 1;
+      }
       if (Boolean(a.pinned) !== Boolean(b.pinned)) return a.pinned ? -1 : 1;
       if (sort === "oldest") return a.date.localeCompare(b.date);
       if (sort === "title") return a.title.localeCompare(b.title);
@@ -153,6 +166,38 @@ export function SchoolNoticeBoard({
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
+
+  useEffect(() => {
+    if (!selectedNotice) return;
+    const scrollY = window.scrollY;
+    const bodyStyle = document.body.style;
+    const rootStyle = document.documentElement.style;
+    const previousStyles = {
+      bodyOverflow: bodyStyle.overflow,
+      bodyPosition: bodyStyle.position,
+      bodyTop: bodyStyle.top,
+      bodyWidth: bodyStyle.width,
+      rootOverflow: rootStyle.overflow,
+    };
+    rootStyle.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    bodyStyle.position = "fixed";
+    bodyStyle.top = `-${scrollY}px`;
+    bodyStyle.width = "100%";
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setSelectedNotice(null);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      bodyStyle.overflow = previousStyles.bodyOverflow;
+      bodyStyle.position = previousStyles.bodyPosition;
+      bodyStyle.top = previousStyles.bodyTop;
+      bodyStyle.width = previousStyles.bodyWidth;
+      rootStyle.overflow = previousStyles.rootOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [selectedNotice]);
 
   function downloadAll() {
     setPrintAll(true);
@@ -267,7 +312,7 @@ export function SchoolNoticeBoard({
           <SearchInput className="relative block" label="Search notices" value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search notices by title, keyword or category..." icon={<MagnifyingGlass size={19} />} />
           <FilterSelect label="Filter category" srOnly value={category} allLabel="All Categories" options={categories} icon={<Funnel size={16} />} onChange={(value) => { setCategory(value); setPage(1); }} />
           <FilterSelect label="Filter by date" srOnly value={dateRange} allLabel="All Dates" options={[{ value: "month", label: "This Month" }, { value: "30days", label: "Last 30 Days" }, { value: "year", label: "This Year" }]} icon={<CalendarBlank size={17} />} onChange={(value) => { setDateRange(value); setPage(1); }} />
-          <FilterSelect label="Sort notices" srOnly value={sort} options={[{ value: "newest", label: "Newest First" }, { value: "oldest", label: "Oldest First" }, { value: "title", label: "Title A\u2013Z" }]} onChange={(value) => { setSort(value); setPage(1); }} />
+          <FilterSelect label="Sort notices" srOnly value={sort} options={[{ value: "upcoming", label: "Upcoming Events First" }, { value: "newest", label: "Newest First" }, { value: "oldest", label: "Oldest First" }, { value: "title", label: "Title A\u2013Z" }]} onChange={(value) => { setSort(value); setPage(1); }} />
         </FilterBar>
 
         {filtered.length ? (
@@ -284,7 +329,6 @@ export function SchoolNoticeBoard({
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 print:grid-cols-1">
               {(printAll ? filtered : visible).map((notice) => {
                 const Icon = categoryIcon(notice.category ?? "");
-                const isOpen = expanded === notice.id;
                 return (
                   <article
                     key={notice.id}
@@ -340,18 +384,6 @@ export function SchoolNoticeBoard({
                         {notice.summary}
                       </p>
                     )}
-                    {isOpen && (
-                      <div className="mt-3 border-t border-slate-200 pt-3">
-                        <p className="whitespace-pre-wrap text-sm leading-6 text-slate-700">
-                          {notice.body}
-                        </p>
-                        {notice.session && (
-                          <p className="mt-3 text-xs font-medium text-slate-500">
-                            Session: {notice.session}
-                          </p>
-                        )}
-                      </div>
-                    )}
                     <div className="mt-auto flex items-end justify-between gap-3 border-t border-slate-100 pt-3">
                       {notice.documentUrl ? (
                         <a
@@ -371,10 +403,10 @@ export function SchoolNoticeBoard({
                       )}
                       <Button variant="custom"
                         type="button"
-                        onClick={() => setExpanded(isOpen ? null : notice.id)}
+                        onClick={() => setSelectedNotice(notice)}
                         className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-orange-700 hover:text-orange-800"
                       >
-                        {isOpen ? "Hide Details" : "View Details"}
+                        View Details
                         <ArrowRight size={17} />
                       </Button>
                     </div>
@@ -382,6 +414,45 @@ export function SchoolNoticeBoard({
                 );
               })}
             </div>
+            {selectedNotice && (
+              <div
+                className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) setSelectedNotice(null);
+                }}
+              >
+                <section
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="notice-dialog-title"
+                  className="max-h-[90vh] w-full max-w-2xl overscroll-contain overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7"
+                >
+                  <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div>
+                      <p className="m-0 text-sm font-semibold text-orange-700">
+                        {selectedNotice.category || "General"} notice
+                      </p>
+                      <h2 id="notice-dialog-title" className="mb-0 mt-2 text-2xl font-bold leading-tight text-[#111b46]">
+                        {selectedNotice.title}
+                      </h2>
+                    </div>
+                    <Button variant="custom" type="button" onClick={() => setSelectedNotice(null)} aria-label="Close notice details" className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200">
+                      <X size={20} aria-hidden="true" />
+                    </Button>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+                    <span className="inline-flex items-center gap-1.5"><CalendarBlank size={16} className="text-orange-600" />Notice: {formatDate(selectedNotice.date)}</span>
+                    {selectedNotice.eventDate && <span className="inline-flex items-center gap-1.5"><CalendarBlank size={16} className="text-orange-600" />Event / activity: {formatDate(selectedNotice.eventDate)}</span>}
+                  </div>
+                  {selectedNotice.summary && <p className="mt-5 text-base font-medium leading-7 text-slate-800">{selectedNotice.summary}</p>}
+                  <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                    {selectedNotice.body || selectedNotice.summary || "No additional details are available for this notice."}
+                  </div>
+                  {(selectedNotice.session || selectedNotice.className) && <p className="mt-5 text-sm font-medium text-slate-500">{[selectedNotice.session, selectedNotice.className].filter(Boolean).join(" · ")}</p>}
+                  {selectedNotice.documentUrl && <a href={selectedNotice.documentUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-3 text-sm font-bold text-white hover:bg-orange-700"><FileText size={18} />{selectedNotice.documentName || "View attached document"}<ArrowRight size={16} /></a>}
+                </section>
+              </div>
+            )}
             <div className="notice-print-hide mt-8 flex flex-wrap items-center justify-between gap-4 text-sm">
               <p className="m-0 text-slate-700">
                 Showing {filtered.length ? (currentPage - 1) * pageSize + 1 : 0}

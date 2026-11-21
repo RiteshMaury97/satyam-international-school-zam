@@ -22,7 +22,14 @@ import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { FilterBar } from "@/components/shared/form/FilterBar";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
 import { Dialog } from "@/components/shared/ui/Dialog";
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from "@/components/ui/attachment";
 
 import {
   useCallback,
@@ -44,6 +51,8 @@ import {
 } from "@phosphor-icons/react";
 import type { CbseNotice, CbseNoticeEditable } from "@/lib/cbse-notice-types";
 import { compareCbseNoticesNewestFirst } from "@/lib/cbse-notice-sort";
+import { formatSchoolDateTime } from "@/lib/format/date";
+import { formatSchoolDate } from "@/lib/format/date";
 import { api } from "./shared";
 
 type Counts = {
@@ -101,9 +110,7 @@ const emptySync: SyncState = {
 function dateTime(value: string | null) {
   if (!value) return "Never";
   const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : date.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  return Number.isNaN(date.getTime()) ? value : formatSchoolDateTime(date);
 }
 
 function toList(value: string) {
@@ -492,13 +499,20 @@ export function CbseNoticesManager({
       {sync.lastCompletedAt && (
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">
           <span>
-            Last check: <strong className="text-slate-800">{sync.lastImported} new</strong>,{" "}
-            <strong className="text-slate-800">{sync.lastUpdated} updated</strong>,{" "}
-            <strong className="text-slate-800">{sync.lastUnchanged} unchanged</strong>
+            Last check:{" "}
+            <strong className="text-slate-800">{sync.lastImported} new</strong>,{" "}
+            <strong className="text-slate-800">
+              {sync.lastUpdated} updated
+            </strong>
+            ,{" "}
+            <strong className="text-slate-800">
+              {sync.lastUnchanged} unchanged
+            </strong>
           </span>
           {sync.lastSourceResults.map((source, index) => (
             <span key={`${source.name ?? "source"}-${index}`}>
-              {source.name ?? "CBSE source"}: {source.fetched ?? 0} notices checked
+              {source.name ?? "CBSE source"}: {source.fetched ?? 0} notices
+              checked
               {source.error ? " · check failed" : ""}
             </span>
           ))}
@@ -574,7 +588,7 @@ export function CbseNoticesManager({
             value={fromDate}
             onChange={(event) => setFromDate(event.target.value)}
             className="mt-1 block w-full rounded-lg border border-slate-200 px-2 py-2 text-xs"
-           />
+          />
         </FieldLabel>
         <FieldLabel className="text-[11px] font-semibold text-slate-600">
           To
@@ -584,7 +598,7 @@ export function CbseNoticesManager({
             value={toDate}
             onChange={(event) => setToDate(event.target.value)}
             className="mt-1 block w-full rounded-lg border border-slate-200 px-2 py-2 text-xs"
-           />
+          />
         </FieldLabel>
       </FilterBar>
 
@@ -647,7 +661,9 @@ export function CbseNoticesManager({
                     {notice.tags.slice(0, 5).join(", ") || "—"}
                   </TableCell>
                   <TableCell className="whitespace-nowrap px-3 py-3 text-xs">
-                    {notice.publicationDate || "Not specified"}
+                    {notice.publicationDate
+                      ? formatSchoolDate(notice.publicationDate)
+                      : "Not specified"}
                   </TableCell>
                   <TableCell className="px-3 py-3 text-xs">
                     {notice.academicSession || "—"}
@@ -938,7 +954,8 @@ export function CbseNoticesManager({
                   checked={form.isPinned}
                   onChange={(event) =>
                     setForm({ ...form, isPinned: event.target.checked })
-                  } />
+                  }
+                />
                 Pin this notice
               </FieldLabel>
               <FieldLabel className="flex items-center gap-2 text-sm font-semibold text-slate-700">
@@ -946,7 +963,8 @@ export function CbseNoticesManager({
                   checked={form.isFeatured}
                   onChange={(event) =>
                     setForm({ ...form, isFeatured: event.target.checked })
-                  } />
+                  }
+                />
                 <Star size={16} />
                 Feature this notice
               </FieldLabel>
@@ -954,14 +972,48 @@ export function CbseNoticesManager({
             <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-4">
               <Attachment size="xs" className="border-slate-200 bg-white">
                 <AttachmentMedia className="bg-orange-50 text-orange-700" />
-                <AttachmentContent><AttachmentTitle>Original CBSE source</AttachmentTitle><AttachmentDescription>Open source page</AttachmentDescription></AttachmentContent>
-                <AttachmentTrigger render={<a href={selected.sourcePageUrl} target="_blank" rel="noreferrer" aria-label="Open original CBSE source" />} />
+                <AttachmentContent>
+                  <AttachmentTitle>Original CBSE source</AttachmentTitle>
+                  <AttachmentDescription>
+                    Open source page
+                  </AttachmentDescription>
+                </AttachmentContent>
+                <AttachmentTrigger
+                  render={
+                    <a
+                      href={selected.sourcePageUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Open original CBSE source"
+                    />
+                  }
+                />
               </Attachment>
               {selected.attachments.map((item) => (
-                <Attachment key={item.originalUrl} size="xs" className="border-slate-200 bg-white">
+                <Attachment
+                  key={item.originalUrl}
+                  size="xs"
+                  className="border-slate-200 bg-white"
+                >
                   <AttachmentMedia className="bg-orange-50 text-orange-700" />
-                  <AttachmentContent><AttachmentTitle>{item.name}</AttachmentTitle><AttachmentDescription>{item.fileType}{item.language ? ` · ${item.language}` : ""}{item.fileSize ? ` · ${item.fileSize}` : ""}</AttachmentDescription></AttachmentContent>
-                  <AttachmentTrigger render={<a href={item.originalUrl} target="_blank" rel="noreferrer" aria-label={`Open ${item.name}`} />} />
+                  <AttachmentContent>
+                    <AttachmentTitle>{item.name}</AttachmentTitle>
+                    <AttachmentDescription>
+                      {item.fileType}
+                      {item.language ? ` · ${item.language}` : ""}
+                      {item.fileSize ? ` · ${item.fileSize}` : ""}
+                    </AttachmentDescription>
+                  </AttachmentContent>
+                  <AttachmentTrigger
+                    render={
+                      <a
+                        href={item.originalUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Open ${item.name}`}
+                      />
+                    }
+                  />
                 </Attachment>
               ))}
             </div>

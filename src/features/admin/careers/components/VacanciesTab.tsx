@@ -1,10 +1,21 @@
 "use client";
 
+import { formatSchoolDate } from "@/lib/format/date";
+
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
 import type { CareerJob } from "@/features/careers/types";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
@@ -42,13 +53,7 @@ const csvCell = (value: unknown) =>
 function dateLabel(value: string) {
   if (!value) return "—";
   const date = new Date(`${value.slice(0, 10)}T00:00:00`);
-  return Number.isNaN(date.valueOf())
-    ? value
-    : date.toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      });
+  return Number.isNaN(date.valueOf()) ? value : formatSchoolDate(date);
 }
 
 export function VacanciesTab() {
@@ -531,7 +536,7 @@ export function VacanciesTab() {
               name="startDate"
               type="date"
               defaultValue={current("startDate")}
-             />
+            />
           </FormField>
           <FormField
             label="Closes"
@@ -545,7 +550,7 @@ export function VacanciesTab() {
               name="closingDate"
               type="date"
               defaultValue={current("closingDate")}
-             />
+            />
           </FormField>
           <FormField
             label="Status"

@@ -4,9 +4,25 @@ import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
-import { CalendarDots, CheckCircle, GraduationCap, Stack, UsersThree } from "@phosphor-icons/react/dist/ssr";
+import {
+  CalendarDots,
+  CheckCircle,
+  GraduationCap,
+  Stack,
+  UsersThree,
+} from "@phosphor-icons/react/dist/ssr";
+import { formatSchoolDate } from "@/lib/format/date";
 import { Button } from "@/components/shared/ui/Button";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
@@ -39,8 +55,32 @@ const blankPeriod = (periodNo: number): Period => ({
   teacherId: "",
 });
 
-function TimetableMetric({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof CalendarDots; tone: string }) {
-  return <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm"><span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={24} weight="duotone" aria-hidden="true" /></span><div><p className="m-0 text-xs font-semibold text-slate-600">{label}</p><p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">{value}</p></div></article>;
+function TimetableMetric({
+  label,
+  value,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: number;
+  icon: typeof CalendarDots;
+  tone: string;
+}) {
+  return (
+    <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm">
+      <span
+        className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}
+      >
+        <Icon size={24} weight="duotone" aria-hidden="true" />
+      </span>
+      <div>
+        <p className="m-0 text-xs font-semibold text-slate-600">{label}</p>
+        <p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">
+          {value}
+        </p>
+      </div>
+    </article>
+  );
 }
 
 type AcademicRecords = {
@@ -67,16 +107,22 @@ export function TimetableManager({
 }) {
   const [records, setRecords] = useState<AcademicRecords>(emptyRecords);
   const [loading, setLoading] = useState(true);
-  const [section, setSection] = useState<"weekly" | "exam">(initialSection || "weekly");
+  const [section, setSection] = useState<"weekly" | "exam">(
+    initialSection || "weekly",
+  );
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
   async function load() {
     setLoading(true);
     try {
-      const response = await fetch("/api/admin/academics?entity=timetableData", { cache: "no-store" });
+      const response = await fetch(
+        "/api/admin/academics?entity=timetableData",
+        { cache: "no-store" },
+      );
       const body = await response.json();
-      if (!response.ok) throw new Error(body.error || "Could not load timetables.");
+      if (!response.ok)
+        throw new Error(body.error || "Could not load timetables.");
       setRecords({
         teachers: body.teachers || [],
         subjects: body.subjects || [],
@@ -124,9 +170,13 @@ export function TimetableManager({
   return (
     <section className="space-y-5">
       <header className="rounded-2xl bg-[#fffaf6] py-1">
-        <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Academics · Timetable Management</p>
+        <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">
+          Academics · Timetable Management
+        </p>
         <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">
-          {section === "weekly" ? "Class Timetable Management" : "Exam Timetable Management"}
+          {section === "weekly"
+            ? "Class Timetable Management"
+            : "Exam Timetable Management"}
         </h1>
         <p className="mb-0 mt-1 text-sm text-slate-600">
           {section === "weekly"
@@ -134,36 +184,81 @@ export function TimetableManager({
             : "Manage examination schedules for each class and academic session."}
         </p>
       </header>
-      {section === "weekly" && !loading && <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        <TimetableMetric label="Total Timetables" value={records.timetables.length} icon={CalendarDots} tone="bg-blue-100 text-blue-700" />
-        <TimetableMetric label="Days Scheduled" value={new Set(records.timetables.map((item) => `${item.classId}:${item.day}`)).size} icon={CheckCircle} tone="bg-emerald-100 text-emerald-700" />
-        <TimetableMetric label="Classes" value={records.classes.length} icon={Stack} tone="bg-purple-100 text-purple-700" />
-        <TimetableMetric label="Sections" value={records.classes.reduce((total, item) => total + (item.section || "").split(",").filter((sectionName) => sectionName.trim()).length, 0)} icon={UsersThree} tone="bg-cyan-100 text-cyan-700" />
-        <TimetableMetric label="Teachers" value={records.teachers.length} icon={GraduationCap} tone="bg-amber-100 text-amber-700" />
-        <TimetableMetric label="Subjects" value={records.subjects.length} icon={Stack} tone="bg-sky-100 text-sky-700" />
-      </div>}
-      {!initialSection && <div
-        className="flex flex-wrap gap-2"
-        role="tablist"
-        aria-label="Timetable management sections"
-      >
-        <button
-          className={`rounded-lg px-4 py-2 text-sm font-semibold ${section === "weekly" ? "bg-[#ed6a08] text-white" : "bg-slate-100 text-slate-700"}`}
-          role="tab"
-          aria-selected={section === "weekly"}
-          onClick={() => setSection("weekly")}
+      {section === "weekly" && !loading && (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+          <TimetableMetric
+            label="Total Timetables"
+            value={records.timetables.length}
+            icon={CalendarDots}
+            tone="bg-blue-100 text-blue-700"
+          />
+          <TimetableMetric
+            label="Days Scheduled"
+            value={
+              new Set(
+                records.timetables.map((item) => `${item.classId}:${item.day}`),
+              ).size
+            }
+            icon={CheckCircle}
+            tone="bg-emerald-100 text-emerald-700"
+          />
+          <TimetableMetric
+            label="Classes"
+            value={records.classes.length}
+            icon={Stack}
+            tone="bg-purple-100 text-purple-700"
+          />
+          <TimetableMetric
+            label="Sections"
+            value={records.classes.reduce(
+              (total, item) =>
+                total +
+                (item.section || "")
+                  .split(",")
+                  .filter((sectionName) => sectionName.trim()).length,
+              0,
+            )}
+            icon={UsersThree}
+            tone="bg-cyan-100 text-cyan-700"
+          />
+          <TimetableMetric
+            label="Teachers"
+            value={records.teachers.length}
+            icon={GraduationCap}
+            tone="bg-amber-100 text-amber-700"
+          />
+          <TimetableMetric
+            label="Subjects"
+            value={records.subjects.length}
+            icon={Stack}
+            tone="bg-sky-100 text-sky-700"
+          />
+        </div>
+      )}
+      {!initialSection && (
+        <div
+          className="flex flex-wrap gap-2"
+          role="tablist"
+          aria-label="Timetable management sections"
         >
-          Class timetable
-        </button>
-        <button
-          className={`rounded-lg px-4 py-2 text-sm font-semibold ${section === "exam" ? "bg-[#ed6a08] text-white" : "bg-slate-100 text-slate-700"}`}
-          role="tab"
-          aria-selected={section === "exam"}
-          onClick={() => setSection("exam")}
-        >
-          Exam timetable
-        </button>
-      </div>}
+          <button
+            className={`rounded-lg px-4 py-2 text-sm font-semibold ${section === "weekly" ? "bg-[#ed6a08] text-white" : "bg-slate-100 text-slate-700"}`}
+            role="tab"
+            aria-selected={section === "weekly"}
+            onClick={() => setSection("weekly")}
+          >
+            Class timetable
+          </button>
+          <button
+            className={`rounded-lg px-4 py-2 text-sm font-semibold ${section === "exam" ? "bg-[#ed6a08] text-white" : "bg-slate-100 text-slate-700"}`}
+            role="tab"
+            aria-selected={section === "exam"}
+            onClick={() => setSection("exam")}
+          >
+            Exam timetable
+          </button>
+        </div>
+      )}
       {error && (
         <p
           role="alert"
@@ -193,39 +288,70 @@ export function TimetableManager({
   );
 }
 
-function ReadOnlyTimetables({ records, section }: { records: AcademicRecords; section: "weekly" | "exam" }) {
-  if (section === "weekly") return (
-    <div className="space-y-3">
-      {records.timetables.map((timetable) => (
-        <article key={timetable.id} className="rounded-xl border bg-white p-4">
-          <h3 className="font-semibold">{records.classes.find((item) => item.id === timetable.classId)?.name || timetable.classId} · {labels[timetable.day] || timetable.day}</h3>
-          <ul className="mt-2 divide-y text-sm">
-            {timetable.periods.map((period, index) => (
-              <li key={`${period.periodNo}-${index}`} className="py-2">
-                Period {period.periodNo} · {period.startTime}–{period.endTime} · {records.subjects.find((item) => item.id === period.subjectId)?.name || period.subjectId} · {records.teachers.find((item) => item.id === period.teacherId)?.name || period.teacherId}
-              </li>
-            ))}
-          </ul>
-        </article>
-      ))}
-      {!records.timetables.length && <EmptyState title="No class timetables" />}
-    </div>
-  );
+function ReadOnlyTimetables({
+  records,
+  section,
+}: {
+  records: AcademicRecords;
+  section: "weekly" | "exam";
+}) {
+  if (section === "weekly")
+    return (
+      <div className="space-y-3">
+        {records.timetables.map((timetable) => (
+          <article
+            key={timetable.id}
+            className="rounded-xl border bg-white p-4"
+          >
+            <h3 className="font-semibold">
+              {records.classes.find((item) => item.id === timetable.classId)
+                ?.name || timetable.classId}{" "}
+              · {labels[timetable.day] || timetable.day}
+            </h3>
+            <ul className="mt-2 divide-y text-sm">
+              {timetable.periods.map((period, index) => (
+                <li key={`${period.periodNo}-${index}`} className="py-2">
+                  Period {period.periodNo} · {period.startTime}–{period.endTime}{" "}
+                  ·{" "}
+                  {records.subjects.find((item) => item.id === period.subjectId)
+                    ?.name || period.subjectId}{" "}
+                  ·{" "}
+                  {records.teachers.find((item) => item.id === period.teacherId)
+                    ?.name || period.teacherId}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+        {!records.timetables.length && (
+          <EmptyState title="No class timetables" />
+        )}
+      </div>
+    );
   return (
     <div className="space-y-3">
       {records.examTimetables.map((timetable) => (
         <article key={timetable.id} className="rounded-xl border bg-white p-4">
-          <h3 className="font-semibold">{records.classes.find((item) => item.id === timetable.classId)?.name || timetable.classId} · {timetable.examType} · {timetable.academicYear}</h3>
+          <h3 className="font-semibold">
+            {records.classes.find((item) => item.id === timetable.classId)
+              ?.name || timetable.classId}{" "}
+            · {timetable.examType} · {timetable.academicYear}
+          </h3>
           <ul className="mt-2 divide-y text-sm">
             {timetable.entries.map((entry, index) => (
               <li key={`${entry.date}-${index}`} className="py-2">
-                {entry.date} · {records.subjects.find((item) => item.id === entry.subjectId)?.name || entry.subjectId} · {entry.startTime}–{entry.endTime}
+                {formatSchoolDate(entry.date)} ·{" "}
+                {records.subjects.find((item) => item.id === entry.subjectId)
+                  ?.name || entry.subjectId}{" "}
+                · {entry.startTime}–{entry.endTime}
               </li>
             ))}
           </ul>
         </article>
       ))}
-      {!records.examTimetables.length && <EmptyState title="No exam timetables" />}
+      {!records.examTimetables.length && (
+        <EmptyState title="No exam timetables" />
+      )}
     </div>
   );
 }
@@ -252,8 +378,15 @@ function WeeklyBuilder({
   const timetable = records.timetables.find(
     (item) => item.classId === classId && item.day === day,
   );
-  const classSchedules = records.timetables.filter((item) => item.classId === classId);
-  const maxPeriod = Math.max(0, ...classSchedules.flatMap((item) => item.periods.map((period) => period.periodNo)));
+  const classSchedules = records.timetables.filter(
+    (item) => item.classId === classId,
+  );
+  const maxPeriod = Math.max(
+    0,
+    ...classSchedules.flatMap((item) =>
+      item.periods.map((period) => period.periodNo),
+    ),
+  );
   useEffect(() => {
     setPeriods(timetable ? timetable.periods : [blankPeriod(1)]);
   }, [classId, day, timetable]);
@@ -286,8 +419,12 @@ function WeeklyBuilder({
     <div className="space-y-5">
       <section className="grid items-end gap-4 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm sm:grid-cols-[minmax(220px,1fr)_minmax(220px,1fr)]">
         <div className="sm:col-span-2">
-          <h2 className="m-0 text-xl font-extrabold text-[#10234f]">Select Timetable</h2>
-          <p className="mb-0 mt-1 text-sm text-slate-600">Choose a class and day to review or update its schedule.</p>
+          <h2 className="m-0 text-xl font-extrabold text-[#10234f]">
+            Select Timetable
+          </h2>
+          <p className="mb-0 mt-1 text-sm text-slate-600">
+            Choose a class and day to review or update its schedule.
+          </p>
         </div>
         <FieldLabel className="text-sm font-semibold">
           Class
@@ -328,223 +465,295 @@ function WeeklyBuilder({
       ) : (
         <>
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(360px,0.9fr)]">
-          <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
-            <div className="mb-4">
-              <h2 className="m-0 text-xl font-extrabold text-[#10234f]">{records.classes.find((item) => item.id === classId)?.name || "Class"} · Weekly Timetable</h2>
-              <p className="mb-0 mt-1 text-sm text-slate-600">Subjects and teachers assigned across the school week.</p>
-            </div>
-            <div className="overflow-x-auto">
-              <Table className="w-full min-w-[760px] border-separate border-spacing-0 text-center text-sm">
-                <TableHeader><TableRow className="bg-orange-50 text-[#10234f]"><TableHead className="rounded-tl-lg p-3">Period</TableHead>{days.map((weekday, index) => <TableHead key={weekday} className={`p-3 ${index === days.length - 1 ? "rounded-tr-lg" : ""}`}>{labels[weekday]}</TableHead>)}</TableRow></TableHeader>
-                <TableBody>
-                  {Array.from({ length: maxPeriod }, (_, index) => index + 1).map((periodNo) => <TableRow key={periodNo} className="even:bg-orange-50/40"><TableHead className="border-b border-orange-100 p-3">{periodNo}</TableHead>{days.map((weekday) => {
-                    const slot = classSchedules.find((entry) => entry.day === weekday)?.periods.find((period) => period.periodNo === periodNo);
-                    const subject = slot ? records.subjects.find((entry) => entry.id === slot.subjectId)?.name : "";
-                    const teacher = slot ? records.teachers.find((entry) => entry.id === slot.teacherId)?.name : "";
-                    return <TableCell key={weekday} className="border-b border-orange-100 p-2">{slot ? <span title={teacher} className="inline-flex rounded-lg bg-blue-100 px-3 py-2 font-semibold text-blue-900">{subject || "Subject"}</span> : <span className="text-slate-300">—</span>}</TableCell>;
-                  })}</TableRow>)}
-                  {!maxPeriod && <TableRow><TableCell colSpan={days.length + 1} className="p-6 text-slate-500">No periods saved for this class yet. Add periods below.</TableCell></TableRow>}
-                </TableBody>
-              </Table>
-            </div>
-          </section>
-          <section className="rounded-2xl border border-slate-200 bg-white p-5">
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold">Add / Update Periods · {labels[day]}</h2>
-                <p className="text-sm text-slate-600">
-                  Choose a subject and teacher for each period. Teacher clashes
-                  across classes are blocked.
+            <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+              <div className="mb-4">
+                <h2 className="m-0 text-xl font-extrabold text-[#10234f]">
+                  {records.classes.find((item) => item.id === classId)?.name ||
+                    "Class"}{" "}
+                  · Weekly Timetable
+                </h2>
+                <p className="mb-0 mt-1 text-sm text-slate-600">
+                  Subjects and teachers assigned across the school week.
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() =>
-                  setPeriods([
-                    ...periods,
-                    blankPeriod(
-                      Math.max(0, ...periods.map((period) => period.periodNo)) +
-                        1,
-                    ),
-                  ])
-                }
-              >
-                Add period
-              </Button>
-            </div>
-            <div className="space-y-3">
-              {periods.map((period, index) => {
-                const assigned = records.teachers.filter((teacher) =>
-                  teacher.subjectIds?.includes(period.subjectId),
-                );
-                const allTeachers = [
-                  ...assigned,
-                  ...records.teachers.filter(
-                    (teacher) =>
-                      !assigned.some((match) => match.id === teacher.id),
-                  ),
-                ];
-                return (
-                  <div
-                    key={`${index}-${period.periodNo}`}
-                    className="grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-2"
-                  >
-                    <FieldLabel className="text-xs font-semibold">
-                      Period
-                      <input
-                        type="number"
-                        min="1"
-                        max="16"
-                        className={`${controlClass} mt-1`}
-                        value={period.periodNo}
-                        onChange={(event) =>
-                          setPeriods(
-                            periods.map((item, i) =>
-                              i === index
-                                ? {
-                                    ...item,
-                                    periodNo: Number(event.target.value),
-                                  }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                    </FieldLabel>
-                    <FieldLabel className="text-xs font-semibold">
-                      Start
-                      <input
-                        type="time"
-                        className={`${controlClass} mt-1`}
-                        value={period.startTime}
-                        onChange={(event) =>
-                          setPeriods(
-                            periods.map((item, i) =>
-                              i === index
-                                ? { ...item, startTime: event.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                    </FieldLabel>
-                    <FieldLabel className="text-xs font-semibold">
-                      End
-                      <input
-                        type="time"
-                        className={`${controlClass} mt-1`}
-                        value={period.endTime}
-                        onChange={(event) =>
-                          setPeriods(
-                            periods.map((item, i) =>
-                              i === index
-                                ? { ...item, endTime: event.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                    </FieldLabel>
-                    <FieldLabel className="text-xs font-semibold">
-                      Subject
-                      <Select
-                        className={`${controlClass} mt-1`}
-                        value={period.subjectId}
-                        onChange={(event) =>
-                          setPeriods(
-                            periods.map((item, i) =>
-                              i === index
-                                ? {
-                                    ...item,
-                                    subjectId: event.target.value,
-                                    teacherId:
-                                      records.teachers.find((teacher) =>
-                                        teacher.subjectIds?.includes(
-                                          event.target.value,
-                                        ),
-                                      )?.id || item.teacherId,
-                                  }
-                                : item,
-                            ),
-                          )
-                        }
-                      >
-                        <option value="">Select subject</option>
-                        {records.subjects.map((subject) => (
-                          <option key={subject.id} value={subject.id}>
-                            {subject.name}
-                          </option>
-                        ))}
-                      </Select>
-                    </FieldLabel>
-                    <FieldLabel className="text-xs font-semibold">
-                      Teacher
-                      <Select
-                        className={`${controlClass} mt-1`}
-                        value={period.teacherId}
-                        onChange={(event) =>
-                          setPeriods(
-                            periods.map((item, i) =>
-                              i === index
-                                ? { ...item, teacherId: event.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                      >
-                        <option value="">Select teacher</option>
-                        {allTeachers.map((teacher) => (
-                          <option key={teacher.id} value={teacher.id}>
-                            {teacher.name}
-                            {assigned.some((match) => match.id === teacher.id)
-                              ? " · subject teacher"
-                              : ""}
-                          </option>
-                        ))}
-                      </Select>
-                    </FieldLabel>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      className="self-end"
-                      onClick={() =>
-                        setPeriods(periods.filter((_, i) => i !== index))
-                      }
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-4 flex flex-wrap items-end gap-3">
-              <Button
-                loading={saving}
-                type="button"
-                onClick={() => void save()}
-                disabled={!classId || !periods.length}
-              >
-                Save timetable
-              </Button>
-              {timetable && (
+              <div className="overflow-x-auto">
+                <Table className="w-full min-w-[760px] border-separate border-spacing-0 text-center text-sm">
+                  <TableHeader>
+                    <TableRow className="bg-orange-50 text-[#10234f]">
+                      <TableHead className="rounded-tl-lg p-3">
+                        Period
+                      </TableHead>
+                      {days.map((weekday, index) => (
+                        <TableHead
+                          key={weekday}
+                          className={`p-3 ${index === days.length - 1 ? "rounded-tr-lg" : ""}`}
+                        >
+                          {labels[weekday]}
+                        </TableHead>
+                      ))}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {Array.from(
+                      { length: maxPeriod },
+                      (_, index) => index + 1,
+                    ).map((periodNo) => (
+                      <TableRow key={periodNo} className="even:bg-orange-50/40">
+                        <TableHead className="border-b border-orange-100 p-3">
+                          {periodNo}
+                        </TableHead>
+                        {days.map((weekday) => {
+                          const slot = classSchedules
+                            .find((entry) => entry.day === weekday)
+                            ?.periods.find(
+                              (period) => period.periodNo === periodNo,
+                            );
+                          const subject = slot
+                            ? records.subjects.find(
+                                (entry) => entry.id === slot.subjectId,
+                              )?.name
+                            : "";
+                          const teacher = slot
+                            ? records.teachers.find(
+                                (entry) => entry.id === slot.teacherId,
+                              )?.name
+                            : "";
+                          return (
+                            <TableCell
+                              key={weekday}
+                              className="border-b border-orange-100 p-2"
+                            >
+                              {slot ? (
+                                <span
+                                  title={teacher}
+                                  className="inline-flex rounded-lg bg-blue-100 px-3 py-2 font-semibold text-blue-900"
+                                >
+                                  {subject || "Subject"}
+                                </span>
+                              ) : (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </TableCell>
+                          );
+                        })}
+                      </TableRow>
+                    ))}
+                    {!maxPeriod && (
+                      <TableRow>
+                        <TableCell
+                          colSpan={days.length + 1}
+                          className="p-6 text-slate-500"
+                        >
+                          No periods saved for this class yet. Add periods
+                          below.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </section>
+            <section className="rounded-2xl border border-slate-200 bg-white p-5">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold">
+                    Add / Update Periods · {labels[day]}
+                  </h2>
+                  <p className="text-sm text-slate-600">
+                    Choose a subject and teacher for each period. Teacher
+                    clashes across classes are blocked.
+                  </p>
+                </div>
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() =>
-                    void send(
-                      {},
-                      "DELETE",
-                      `?entity=timetables&id=${encodeURIComponent(timetable.id)}`,
-                    )
+                    setPeriods([
+                      ...periods,
+                      blankPeriod(
+                        Math.max(
+                          0,
+                          ...periods.map((period) => period.periodNo),
+                        ) + 1,
+                      ),
+                    ])
                   }
                 >
-                  Delete day
+                  Add period
                 </Button>
-              )}
-            </div>
-          </section>
+              </div>
+              <div className="space-y-3">
+                {periods.map((period, index) => {
+                  const assigned = records.teachers.filter((teacher) =>
+                    teacher.subjectIds?.includes(period.subjectId),
+                  );
+                  const allTeachers = [
+                    ...assigned,
+                    ...records.teachers.filter(
+                      (teacher) =>
+                        !assigned.some((match) => match.id === teacher.id),
+                    ),
+                  ];
+                  return (
+                    <div
+                      key={`${index}-${period.periodNo}`}
+                      className="grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-2"
+                    >
+                      <FieldLabel className="text-xs font-semibold">
+                        Period
+                        <input
+                          type="number"
+                          min="1"
+                          max="16"
+                          className={`${controlClass} mt-1`}
+                          value={period.periodNo}
+                          onChange={(event) =>
+                            setPeriods(
+                              periods.map((item, i) =>
+                                i === index
+                                  ? {
+                                      ...item,
+                                      periodNo: Number(event.target.value),
+                                    }
+                                  : item,
+                              ),
+                            )
+                          }
+                        />
+                      </FieldLabel>
+                      <FieldLabel className="text-xs font-semibold">
+                        Start
+                        <input
+                          type="time"
+                          className={`${controlClass} mt-1`}
+                          value={period.startTime}
+                          onChange={(event) =>
+                            setPeriods(
+                              periods.map((item, i) =>
+                                i === index
+                                  ? { ...item, startTime: event.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                        />
+                      </FieldLabel>
+                      <FieldLabel className="text-xs font-semibold">
+                        End
+                        <input
+                          type="time"
+                          className={`${controlClass} mt-1`}
+                          value={period.endTime}
+                          onChange={(event) =>
+                            setPeriods(
+                              periods.map((item, i) =>
+                                i === index
+                                  ? { ...item, endTime: event.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                        />
+                      </FieldLabel>
+                      <FieldLabel className="text-xs font-semibold">
+                        Subject
+                        <Select
+                          className={`${controlClass} mt-1`}
+                          value={period.subjectId}
+                          onChange={(event) =>
+                            setPeriods(
+                              periods.map((item, i) =>
+                                i === index
+                                  ? {
+                                      ...item,
+                                      subjectId: event.target.value,
+                                      teacherId:
+                                        records.teachers.find((teacher) =>
+                                          teacher.subjectIds?.includes(
+                                            event.target.value,
+                                          ),
+                                        )?.id || item.teacherId,
+                                    }
+                                  : item,
+                              ),
+                            )
+                          }
+                        >
+                          <option value="">Select subject</option>
+                          {records.subjects.map((subject) => (
+                            <option key={subject.id} value={subject.id}>
+                              {subject.name}
+                            </option>
+                          ))}
+                        </Select>
+                      </FieldLabel>
+                      <FieldLabel className="text-xs font-semibold">
+                        Teacher
+                        <Select
+                          className={`${controlClass} mt-1`}
+                          value={period.teacherId}
+                          onChange={(event) =>
+                            setPeriods(
+                              periods.map((item, i) =>
+                                i === index
+                                  ? { ...item, teacherId: event.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                        >
+                          <option value="">Select teacher</option>
+                          {allTeachers.map((teacher) => (
+                            <option key={teacher.id} value={teacher.id}>
+                              {teacher.name}
+                              {assigned.some((match) => match.id === teacher.id)
+                                ? " · subject teacher"
+                                : ""}
+                            </option>
+                          ))}
+                        </Select>
+                      </FieldLabel>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        className="self-end"
+                        onClick={() =>
+                          setPeriods(periods.filter((_, i) => i !== index))
+                        }
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-4 flex flex-wrap items-end gap-3">
+                <Button
+                  loading={saving}
+                  type="button"
+                  onClick={() => void save()}
+                  disabled={!classId || !periods.length}
+                >
+                  Save timetable
+                </Button>
+                {timetable && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() =>
+                      void send(
+                        {},
+                        "DELETE",
+                        `?entity=timetables&id=${encodeURIComponent(timetable.id)}`,
+                      )
+                    }
+                  >
+                    Delete day
+                  </Button>
+                )}
+              </div>
+            </section>
           </div>
           {timetable && (
             <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-5">
@@ -605,7 +814,8 @@ function WeeklyBuilder({
                             ? [...copyTargets, target]
                             : copyTargets.filter((item) => item !== target),
                         )
-                      } />
+                      }
+                    />
                     {target}
                   </FieldLabel>
                 ))}
@@ -638,9 +848,9 @@ function ExamBuilder({
 }) {
   const [editingId, setEditingId] = useState("");
   const [classId, setClassId] = useState("");
-  const [examType, setExamType] = useState<"half-yearly" | "annual" | "pre-board">(
-    "half-yearly",
-  );
+  const [examType, setExamType] = useState<
+    "half-yearly" | "annual" | "pre-board"
+  >("half-yearly");
   const [academicYear, setAcademicYear] = useState("");
   const [entries, setEntries] = useState<
     Array<{
@@ -723,7 +933,12 @@ function ExamBuilder({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="font-bold">
-                    {exam.examType === "annual" ? "Annual" : exam.examType === "pre-board" ? "Pre-board" : "Half-yearly"} ·{" "}
+                    {exam.examType === "annual"
+                      ? "Annual"
+                      : exam.examType === "pre-board"
+                        ? "Pre-board"
+                        : "Half-yearly"}{" "}
+                    ·{" "}
                     {records.classes.find((item) => item.id === exam.classId)
                       ?.name || "Class"}
                   </h3>
@@ -834,9 +1049,11 @@ function ExamBuilder({
               list="academic-session-options"
             />
             <datalist id="academic-session-options">
-              {[...new Set(exams.map((exam) => exam.academicYear))].map((session) => (
-                <option key={session} value={session} />
-              ))}
+              {[...new Set(exams.map((exam) => exam.academicYear))].map(
+                (session) => (
+                  <option key={session} value={session} />
+                ),
+              )}
             </datalist>
             <span className="mt-1 block text-xs font-normal text-slate-500">
               Enter a new session year or choose one already in use.
@@ -871,7 +1088,7 @@ function ExamBuilder({
                   className={`${controlClass} mt-1`}
                   value={entry.date}
                   onChange={(event) => setDate(index, event.target.value)}
-                 />
+                />
               </FieldLabel>
               <FieldLabel className="text-xs font-semibold">
                 Day (from date)

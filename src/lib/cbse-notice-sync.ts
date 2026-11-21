@@ -71,7 +71,12 @@ type ImportedNotice = {
 
 export type SyncResult = {
   runId: string;
-  status: "succeeded" | "partial" | "failed" | "already-running" | "already-ran-today";
+  status:
+    | "succeeded"
+    | "partial"
+    | "failed"
+    | "already-running"
+    | "already-ran-today";
   imported: number;
   updated: number;
   unchanged: number;
@@ -89,13 +94,18 @@ function indiaDateKey(date = new Date()): string {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(date);
-  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const value = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${value.year}-${value.month}-${value.day}`;
 }
 
 function isInScope(notice: Pick<ImportedNotice, "classes">): boolean {
-  return notice.classes.some((schoolClass) =>
-    INCLUDED_CLASSES.has(schoolClass),
+  // General CBSE notices have no explicit class tags but can still apply to
+  // the whole school. Exclude only notices explicitly limited to other classes.
+  return (
+    notice.classes.length === 0 ||
+    notice.classes.some((schoolClass) => INCLUDED_CLASSES.has(schoolClass))
   );
 }
 
@@ -415,7 +425,9 @@ function parseSource(html: string, sourceUrl: string): ImportedNotice[] {
       categoryRules,
       /announcement/i.test(title) ? "Important Announcement" : "Circular",
     );
-    const tags = [...new Set(["CBSE", ...classify(combined, tagRules, "CBSE")])];
+    const tags = [
+      ...new Set(["CBSE", ...classify(combined, tagRules, "CBSE")]),
+    ];
     const targetAudience = audience(combined);
     const classes = extractClasses(combined);
     const subjects = extractSubjects(combined);

@@ -14,6 +14,7 @@ import { Pagination } from "@/components/shared/ui/Pagination";
 import { StatusBadge } from "@/components/shared/ui/StatusBadge";
 import { Dialog } from "@/components/shared/ui/Dialog";
 import { Button } from "@/components/shared/ui/Button";
+import { formatSchoolDateTime } from "@/lib/format/date";
 
 type UserRow = {
   id: string;
@@ -332,7 +333,7 @@ export function UsersDirectory({
       label: "Last login",
       sortable: true,
       render: (row) =>
-        row.lastLoginAt ? new Date(row.lastLoginAt).toLocaleString() : "Never",
+        row.lastLoginAt ? formatSchoolDateTime(row.lastLoginAt) : "Never",
     },
     {
       key: "status",
@@ -591,7 +592,7 @@ export function UsersDirectory({
                 </dt>
                 <dd>
                   {selectedUser.lastLoginAt
-                    ? new Date(selectedUser.lastLoginAt).toLocaleString()
+                    ? formatSchoolDateTime(selectedUser.lastLoginAt)
                     : "Never"}
                 </dd>
               </div>
@@ -644,7 +645,7 @@ export function UsersDirectory({
                       <span className="block text-xs text-slate-500">
                         {event.actorEmail} ·{" "}
                         {event.createdAt
-                          ? new Date(event.createdAt).toLocaleString()
+                          ? formatSchoolDateTime(event.createdAt)
                           : "Time unavailable"}
                       </span>
                     </li>

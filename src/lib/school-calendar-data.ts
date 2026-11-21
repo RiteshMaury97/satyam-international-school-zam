@@ -91,7 +91,22 @@ export const getPublicNotices = unstable_cache(
           (!notice.date || notice.date <= today)
         );
       })
-      .sort((a, b) => b.date.localeCompare(a.date));
+      .sort((a, b) => {
+        const today = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Kolkata",
+        }).format(new Date());
+        const aUpcoming = Boolean(a.eventDate && a.eventDate >= today);
+        const bUpcoming = Boolean(b.eventDate && b.eventDate >= today);
+        if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+        if (aUpcoming && bUpcoming) {
+          return a.eventDate!.localeCompare(b.eventDate!) || b.date.localeCompare(a.date);
+        }
+        if (a.eventDate && b.eventDate) {
+          return b.eventDate.localeCompare(a.eventDate) || b.date.localeCompare(a.date);
+        }
+        if (a.eventDate !== b.eventDate) return a.eventDate ? -1 : 1;
+        return b.date.localeCompare(a.date);
+      });
   },
   ["school-public-notices"],
   { revalidate: 3600, tags: ["school-calendar"] },

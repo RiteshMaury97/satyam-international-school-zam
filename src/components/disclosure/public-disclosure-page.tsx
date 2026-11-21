@@ -1,4 +1,13 @@
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import type {
   BoardResult,
   DisclosureRow,
@@ -7,7 +16,15 @@ import type {
 } from "@/lib/disclosure-data";
 import Link from "next/link";
 import { PrintButton } from "@/components/shared/ui/PrintButton";
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from "@/components/ui/attachment";
+import { formatSchoolDate } from "@/lib/format/date";
 
 type Props = { data: PublicDisclosureData };
 
@@ -15,12 +32,7 @@ function updatedLabel(value: string): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return date.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  });
+  return formatSchoolDate(date);
 }
 
 function DocumentLink({ row }: { row: DisclosureRow }) {
@@ -40,13 +52,27 @@ function DocumentLink({ row }: { row: DisclosureRow }) {
   }
 
   return (
-    <Attachment size="sm" className="max-w-64 border-slate-200 bg-white print:border-0 print:shadow-none">
+    <Attachment
+      size="sm"
+      className="max-w-64 border-slate-200 bg-white print:border-0 print:shadow-none"
+    >
       <AttachmentMedia className="bg-emerald-50 text-emerald-700" />
       <AttachmentContent>
         <AttachmentTitle>{row.fileName || row.label}</AttachmentTitle>
-        <AttachmentDescription>Document available · Click to view</AttachmentDescription>
+        <AttachmentDescription>
+          Document available · Click to view
+        </AttachmentDescription>
       </AttachmentContent>
-      <AttachmentTrigger render={<a href={row.fileUrl} target="_blank" rel="noopener noreferrer" aria-label={`Click to view ${row.label}`} />} />
+      <AttachmentTrigger
+        render={
+          <a
+            href={row.fileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Click to view ${row.label}`}
+          />
+        }
+      />
     </Attachment>
   );
 }

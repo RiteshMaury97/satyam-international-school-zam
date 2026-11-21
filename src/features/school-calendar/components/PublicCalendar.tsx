@@ -1,7 +1,16 @@
 "use client";
 
 import { FieldLabel } from "@/components/shared/form/Field";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as XLSX from "xlsx";
 import { Button } from "@/components/shared/ui/Button";
@@ -27,18 +36,13 @@ import {
   todayInAsiaKolkata,
   type CalendarEvent,
 } from "@/features/school-calendar/calendar-utils";
+import { formatSchoolDate } from "@/lib/format/date";
 
 function displayDate(value: string) {
   const date = parseISODate(value);
-  return (
-    date?.toLocaleDateString("en-IN", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      weekday: "long",
-      timeZone: "UTC",
-    }) || value
-  );
+  return date
+    ? `${date.toLocaleDateString("en-IN", { weekday: "long", timeZone: "UTC" })}, ${formatSchoolDate(date, { timeZone: "UTC" })}`
+    : value;
 }
 function dayName(value: string) {
   return (
@@ -295,8 +299,13 @@ export function PublicCalendar({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="m-0 flex items-center gap-2 text-xl font-extrabold text-[#142b50]"><span className="text-2xl text-orange-600">▦</span>{monthName(viewMonth)}</p>
-            <h2 className="mt-1 text-sm font-medium text-slate-600">School events and holidays</h2>
+            <p className="m-0 flex items-center gap-2 text-xl font-extrabold text-[#142b50]">
+              <span className="text-2xl text-orange-600">▦</span>
+              {monthName(viewMonth)}
+            </p>
+            <h2 className="mt-1 text-sm font-medium text-slate-600">
+              School events and holidays
+            </h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -504,8 +513,12 @@ export function PublicCalendar({
                         </span>
                       )}
                     </TableCell>
-                    <TableCell className="p-3">{dayName(event.startDate)}</TableCell>
-                    <TableCell className="p-3 font-semibold">{event.title}</TableCell>
+                    <TableCell className="p-3">
+                      {dayName(event.startDate)}
+                    </TableCell>
+                    <TableCell className="p-3 font-semibold">
+                      {event.title}
+                    </TableCell>
                     <TableCell className="p-3">
                       {durationDays(event)}{" "}
                       {durationDays(event) === 1 ? "day" : "days"}
@@ -523,13 +536,33 @@ export function PublicCalendar({
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm" aria-labelledby="calendar-notes-title">
-        <h2 id="calendar-notes-title" className="flex items-center gap-3 text-xl font-extrabold text-[#142b50]"><span className="text-2xl text-orange-600">ⓘ</span>Important Notes</h2>
+      <section
+        className="mt-6 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm"
+        aria-labelledby="calendar-notes-title"
+      >
+        <h2
+          id="calendar-notes-title"
+          className="flex items-center gap-3 text-xl font-extrabold text-[#142b50]"
+        >
+          <span className="text-2xl text-orange-600">ⓘ</span>Important Notes
+        </h2>
         <ul className="mt-4 grid gap-3 border-t border-orange-100 pt-4 text-sm leading-6 text-slate-700 sm:grid-cols-2">
-          <li className="flex gap-2"><span className="text-orange-600">●</span>Calendar events are shown for the selected academic session and filters.</li>
-          <li className="flex gap-2"><span className="text-orange-600">●</span>Dates may change as school requirements evolve.</li>
-          <li className="flex gap-2"><span className="text-orange-600">●</span>Please check this page regularly for updates.</li>
-          <li className="flex gap-2"><span className="text-orange-600">●</span>Examination dates and detailed schedules may be published separately.</li>
+          <li className="flex gap-2">
+            <span className="text-orange-600">●</span>Calendar events are shown
+            for the selected academic session and filters.
+          </li>
+          <li className="flex gap-2">
+            <span className="text-orange-600">●</span>Dates may change as school
+            requirements evolve.
+          </li>
+          <li className="flex gap-2">
+            <span className="text-orange-600">●</span>Please check this page
+            regularly for updates.
+          </li>
+          <li className="flex gap-2">
+            <span className="text-orange-600">●</span>Examination dates and
+            detailed schedules may be published separately.
+          </li>
         </ul>
       </section>
 

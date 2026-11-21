@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import type { SocialPost } from "@/lib/social/types";
+import { formatSchoolDate } from "@/lib/format/date";
 
 declare global {
   interface Window {
@@ -25,25 +26,49 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
   const close = () => setActive(null);
   async function sharePost() {
     if (!active) return;
-    try { await navigator.clipboard.writeText(active.url); setCopied(true); window.setTimeout(() => setCopied(false), 1800); }
-    catch { window.open(active.url, "_blank", "noopener,noreferrer"); }
+    try {
+      await navigator.clipboard.writeText(active.url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.open(active.url, "_blank", "noopener,noreferrer");
+    }
   }
   useEffect(() => {
     if (!active) {
       returnFocusRef.current?.focus();
       return;
     }
-    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const first = modalRef.current?.querySelector<HTMLElement>("button, a[href], iframe[tabindex]");
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    const first = modalRef.current?.querySelector<HTMLElement>(
+      "button, a[href], iframe[tabindex]",
+    );
     first?.focus();
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") { event.preventDefault(); close(); return; }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
       if (event.key !== "Tab" || !modalRef.current) return;
-      const items = [...modalRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], iframe[tabindex="0"]')];
+      const items = [
+        ...modalRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], iframe[tabindex="0"]',
+        ),
+      ];
       if (!items.length) return;
-      const firstItem = items[0]; const lastItem = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === firstItem) { event.preventDefault(); lastItem.focus(); }
-      else if (!event.shiftKey && document.activeElement === lastItem) { event.preventDefault(); firstItem.focus(); }
+      const firstItem = items[0];
+      const lastItem = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -62,16 +87,40 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
               aria-label={`View ${post.title} on ${post.platform}`}
             >
               <div className="flex items-center justify-between px-4 pt-4">
-                <span className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize ${post.platform === "instagram" ? "bg-pink-100 text-pink-700" : post.platform === "facebook" ? "bg-blue-100 text-blue-700" : post.platform === "youtube" ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700"}`}>{post.platform}</span>
-                <span aria-hidden="true" className="text-xl text-orange-600">↗</span>
+                <span
+                  className={`rounded-full px-3 py-1.5 text-xs font-bold capitalize ${post.platform === "instagram" ? "bg-pink-100 text-pink-700" : post.platform === "facebook" ? "bg-blue-100 text-blue-700" : post.platform === "youtube" ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700"}`}
+                >
+                  {post.platform}
+                </span>
+                <span aria-hidden="true" className="text-xl text-orange-600">
+                  ↗
+                </span>
               </div>
               <div className="flex items-center gap-3 px-4 py-3">
-                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200 bg-white"><img src="/sis-logo.png" alt="" className="h-full w-full object-contain p-1" /></span>
-                <span className="min-w-0"><span className="block truncate text-sm font-extrabold text-[#142b50]">{post.authorName || "Satyam International School"}</span><span className="block truncate text-xs text-slate-500">{post.authorHandle || "@SatyamInternationalSchool"}</span></span>
+                <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-slate-200 bg-white">
+                  <img
+                    src="/sis-logo.png"
+                    alt=""
+                    className="h-full w-full object-contain p-1"
+                  />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-extrabold text-[#142b50]">
+                    {post.authorName || "Satyam International School"}
+                  </span>
+                  <span className="block truncate text-xs text-slate-500">
+                    {post.authorHandle || "@SatyamInternationalSchool"}
+                  </span>
+                </span>
               </div>
               <div className="relative mx-3 aspect-[1.6/1] overflow-hidden rounded-xl bg-slate-100">
                 {post.thumbnail?.url ? (
-                  <img src={post.thumbnail.url} alt={post.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-300 hover:scale-[1.02]" />
+                  <img
+                    src={post.thumbnail.url}
+                    alt={post.title}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition duration-300 hover:scale-[1.02]"
+                  />
                 ) : (
                   <div
                     className="flex h-full items-center justify-center text-5xl text-slate-300"
@@ -110,8 +159,8 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
             if (e.key === "Escape") close();
           }}
         >
-            <section
-              ref={modalRef}
+          <section
+            ref={modalRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="social-modal-title"
@@ -125,43 +174,131 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
             >
               ×
             </button>
-            <header className="mb-6 flex items-center gap-4 pr-16"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-50 text-3xl font-black capitalize text-orange-600">{active.platform === "youtube" ? "▶" : active.platform === "facebook" ? "f" : active.platform === "linkedin" ? "in" : active.platform === "instagram" ? "◎" : "𝕏"}</span><span className="h-12 w-1 rounded-full bg-orange-500"/><div><h2 id="social-modal-title" className="text-xl font-extrabold capitalize text-[#142b50] sm:text-2xl">{active.platform} Post</h2><p className="mt-1 text-sm text-slate-600">Content from our official {active.platform} handle.</p></div></header>
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,.9fr)]">
-            <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 sm:p-4">
-            {active.platform === "instagram" ? (
-              <>
-                <Script src="https://www.instagram.com/embed.js" strategy="lazyOnload" onLoad={() => window.instgrm?.Embeds.process()} />
-                <blockquote className="instagram-media mx-auto min-h-64 w-full max-w-[540px]" data-instgrm-permalink={`${active.url}/`} data-instgrm-version="14" />
-              </>
-            ) : active.platform === "x" ? (
-              <>
-                <Script src="https://platform.twitter.com/widgets.js" strategy="lazyOnload" onLoad={() => window.twttr?.widgets.load()} />
-                <blockquote className="twitter-tweet"><a href={active.url}>View this post on X</a></blockquote>
-              </>
-            ) : active.embedUrl ? (
-              <iframe
-                title={`${active.platform} post`}
-                src={active.embedUrl}
-                loading="lazy"
-                className="h-[65vh] min-h-80 w-full rounded-lg border"
-                allow="autoplay; encrypted-media; picture-in-picture"
-                referrerPolicy="strict-origin-when-cross-origin"
-              />
-            ) : (
-              <div className="flex min-h-48 items-center justify-center rounded-xl bg-slate-50 p-8 text-center text-slate-600">
-                The embed may be blocked or unavailable. Open the original post
-                to view it.
+            <header className="mb-6 flex items-center gap-4 pr-16">
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-50 text-3xl font-black capitalize text-orange-600">
+                {active.platform === "youtube"
+                  ? "▶"
+                  : active.platform === "facebook"
+                    ? "f"
+                    : active.platform === "linkedin"
+                      ? "in"
+                      : active.platform === "instagram"
+                        ? "◎"
+                        : "𝕏"}
+              </span>
+              <span className="h-12 w-1 rounded-full bg-orange-500" />
+              <div>
+                <h2
+                  id="social-modal-title"
+                  className="text-xl font-extrabold capitalize text-[#142b50] sm:text-2xl"
+                >
+                  {active.platform} Post
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  Content from our official {active.platform} handle.
+                </p>
               </div>
-            )}
-            </div>
-            <aside className="flex flex-col border-orange-100 lg:border-l lg:pl-6">
-              <div className="w-fit rounded-xl bg-orange-50 px-4 py-3 text-sm font-bold capitalize text-orange-700">▦　{active.category || "School Update"}</div>
-              <h3 className="mt-5 text-2xl font-black leading-tight text-[#142b50]">{active.title}</h3>
-              {active.caption && <p className="mt-3 text-base leading-7 text-slate-600">{active.caption}</p>}
-              <div className="my-5 space-y-3 border-y border-orange-100 py-5 text-sm"><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">▦</span><span className="text-slate-600">Posted on</span><span className="font-semibold text-[#142b50]">{active.postedAt ? new Date(active.postedAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—"}</span></div><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">◎</span><span className="text-slate-600">Platform</span><span className="font-semibold capitalize text-[#142b50]">{active.platform}</span></div><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">♡</span><span className="text-slate-600">Views</span><span className="font-semibold text-[#142b50]">{active.viewCount.toLocaleString()}</span></div><div className="grid grid-cols-[24px_1fr_auto] items-center gap-3"><span className="text-xl text-orange-600">↗</span><span className="text-slate-600">Link visits</span><span className="font-semibold text-[#142b50]">{active.clickCount.toLocaleString()}</span></div></div>
-              <div className="mt-auto flex flex-wrap gap-3"><button type="button" onClick={sharePost} className="min-h-12 rounded-xl border border-orange-500 px-4 font-bold text-[#142b50] hover:bg-orange-50">♧ {copied ? "Link copied" : "Share"}</button></div>
-              <p className="mt-4 text-xs leading-5 text-slate-500">The embedded post is provided by {active.platform} and may use its own cookies.</p>
-            </aside>
+            </header>
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,.9fr)]">
+              <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 sm:p-4">
+                {active.platform === "instagram" ? (
+                  <>
+                    <Script
+                      src="https://www.instagram.com/embed.js"
+                      strategy="lazyOnload"
+                      onLoad={() => window.instgrm?.Embeds.process()}
+                    />
+                    <blockquote
+                      className="instagram-media mx-auto min-h-64 w-full max-w-[540px]"
+                      data-instgrm-permalink={`${active.url}/`}
+                      data-instgrm-version="14"
+                    />
+                  </>
+                ) : active.platform === "x" ? (
+                  <>
+                    <Script
+                      src="https://platform.twitter.com/widgets.js"
+                      strategy="lazyOnload"
+                      onLoad={() => window.twttr?.widgets.load()}
+                    />
+                    <blockquote className="twitter-tweet">
+                      <a href={active.url}>View this post on X</a>
+                    </blockquote>
+                  </>
+                ) : active.embedUrl ? (
+                  <iframe
+                    title={`${active.platform} post`}
+                    src={active.embedUrl}
+                    loading="lazy"
+                    className="h-[65vh] min-h-80 w-full rounded-lg border"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                ) : (
+                  <div className="flex min-h-48 items-center justify-center rounded-xl bg-slate-50 p-8 text-center text-slate-600">
+                    The embed may be blocked or unavailable. Open the original
+                    post to view it.
+                  </div>
+                )}
+              </div>
+              <aside className="flex flex-col border-orange-100 lg:border-l lg:pl-6">
+                <div className="w-fit rounded-xl bg-orange-50 px-4 py-3 text-sm font-bold capitalize text-orange-700">
+                  ▦　{active.category || "School Update"}
+                </div>
+                <h3 className="mt-5 text-2xl font-black leading-tight text-[#142b50]">
+                  {active.title}
+                </h3>
+                {active.caption && (
+                  <p className="mt-3 text-base leading-7 text-slate-600">
+                    {active.caption}
+                  </p>
+                )}
+                <div className="my-5 space-y-3 border-y border-orange-100 py-5 text-sm">
+                  <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
+                    <span className="text-xl text-orange-600">▦</span>
+                    <span className="text-slate-600">Posted on</span>
+                    <span className="font-semibold text-[#142b50]">
+                      {active.postedAt
+                        ? formatSchoolDate(active.postedAt)
+                        : "—"}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
+                    <span className="text-xl text-orange-600">◎</span>
+                    <span className="text-slate-600">Platform</span>
+                    <span className="font-semibold capitalize text-[#142b50]">
+                      {active.platform}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
+                    <span className="text-xl text-orange-600">♡</span>
+                    <span className="text-slate-600">Views</span>
+                    <span className="font-semibold text-[#142b50]">
+                      {active.viewCount.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
+                    <span className="text-xl text-orange-600">↗</span>
+                    <span className="text-slate-600">Link visits</span>
+                    <span className="font-semibold text-[#142b50]">
+                      {active.clickCount.toLocaleString()}
+                    </span>
+                  </div>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    onClick={sharePost}
+                    className="min-h-12 rounded-xl border border-orange-500 px-4 font-bold text-[#142b50] hover:bg-orange-50"
+                  >
+                    ♧ {copied ? "Link copied" : "Share"}
+                  </button>
+                </div>
+                <p className="mt-4 text-xs leading-5 text-slate-500">
+                  The embedded post is provided by {active.platform} and may use
+                  its own cookies.
+                </p>
+              </aside>
             </div>
             <a
               href={active.url}
@@ -184,4 +321,3 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
     </>
   );
 }
-

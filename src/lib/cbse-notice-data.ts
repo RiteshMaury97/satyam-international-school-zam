@@ -19,8 +19,10 @@ const COLLECTION = "cbse_notices";
 const includedClasses = new Set<string>(CBSE_NOTICE_CLASS_SCOPE);
 
 function inClassScope(value: unknown): boolean {
+  if (!Array.isArray(value)) return false;
+  // Classless notices are general CBSE announcements and should be public.
   return (
-    Array.isArray(value) &&
+    value.length === 0 ||
     value.some(
       (schoolClass) =>
         typeof schoolClass === "string" && includedClasses.has(schoolClass),
@@ -58,12 +60,14 @@ export function serializeCbseNotice(snapshot: DocumentSnapshot): CbseNotice {
     tags: [
       data.isAutomatic === true ? "CBSE" : "School",
       ...new Set(
-        (Array.isArray(data.tags)
+        Array.isArray(data.tags)
           ? data.tags.filter(
               (item): item is string =>
-                typeof item === "string" && item !== "CBSE" && item !== "School",
+                typeof item === "string" &&
+                item !== "CBSE" &&
+                item !== "School",
             )
-          : []),
+          : [],
       ),
     ],
     targetAudience: Array.isArray(data.targetAudience)
@@ -231,10 +235,7 @@ export const getPublishedCbseNoticeById = unstable_cache(
       snapshot.data()?.isPublished !== true ||
       snapshot.data()?.status !== "published" ||
       !inClassScope(snapshot.data()?.classes) ||
-      !isCbseNoticeWithinRetention(
-        snapshot.data() ?? {},
-        snapshot.createTime,
-      )
+      !isCbseNoticeWithinRetention(snapshot.data() ?? {}, snapshot.createTime)
     )
       return null;
     return toPublicNotice(serializeCbseNotice(snapshot));

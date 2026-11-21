@@ -20,6 +20,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { SocialPost } from "@/lib/social/types";
+import { formatSchoolDate } from "@/lib/format/date";
 import { FileUpload } from "@/components/shared/form/FileUpload";
 import {
   ArrowSquareOut,
@@ -52,13 +53,7 @@ const input =
 const iconButton =
   "inline-flex size-9 items-center justify-center rounded-xl border border-orange-300 bg-white text-orange-700 transition hover:bg-orange-50 disabled:opacity-40";
 const dateLabel = (date?: string) =>
-  date
-    ? new Date(`${date.slice(0, 10)}T00:00:00`).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "—";
+  date ? formatSchoolDate(`${date.slice(0, 10)}T00:00:00`) : "—";
 const platformLabel = (platform: SocialPost["platform"]) =>
   platform === "x" ? "X" : platform[0].toUpperCase() + platform.slice(1);
 
@@ -492,7 +487,7 @@ export function SocialPostsAdmin({
                     value={postedAt}
                     onChange={(event) => setPostedAt(event.target.value)}
                     className={`${input} mt-1`}
-                   />
+                  />
                 </FieldLabel>
                 <div className="block">
                   <span className="mb-1 block text-xs font-bold text-[#10234f]">
@@ -514,7 +509,8 @@ export function SocialPostsAdmin({
                 <Checkbox
                   checked={isPinned}
                   onChange={(event) => setIsPinned(event.target.checked)}
-                  className="size-4 accent-orange-600" />
+                  className="size-4 accent-orange-600"
+                />
                 Pin this post (show at top)
               </FieldLabel>
               <div className="grid gap-4 lg:grid-cols-2">

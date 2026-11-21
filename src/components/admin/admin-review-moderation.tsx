@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Check, LoaderCircle, Star, X } from "lucide-react";
+import { formatSchoolDateTime } from "@/lib/format/date";
 
 type Review = {
   id: string;
@@ -154,7 +155,7 @@ export function AdminReviewModeration({
                         : ""}
                       {review.email ? ` · ${review.email}` : ""}
                       {review.createdAt
-                        ? ` · Submitted ${new Date(review.createdAt).toLocaleString()}`
+                        ? ` · Submitted ${formatSchoolDateTime(review.createdAt)}`
                         : ""}
                     </p>
                     <div
@@ -186,7 +187,7 @@ export function AdminReviewModeration({
                   Publication consent:{" "}
                   {review.consentGranted ? "granted" : "not recorded"}
                   {review.consentRecordedAt
-                    ? ` · ${new Date(review.consentRecordedAt).toLocaleString()}`
+                    ? ` · ${formatSchoolDateTime(review.consentRecordedAt)}`
                     : ""}
                   .
                 </p>

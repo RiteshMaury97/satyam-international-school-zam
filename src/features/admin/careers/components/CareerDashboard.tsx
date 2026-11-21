@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { formatSchoolDate } from "@/lib/format/date";
 import { VacanciesTab } from "./VacanciesTab";
 import { ApplicationsTab } from "./ApplicationsTab";
 import { ReportsTab } from "./ReportsTab";
@@ -370,7 +371,7 @@ function RecentApplications({ onViewAll }: { onViewAll: () => void }) {
                 <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold capitalize text-blue-700">
                   {status}
                   {submittedAt && !Number.isNaN(submittedAt.valueOf())
-                    ? ` · ${submittedAt.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}`
+                    ? ` · ${formatSchoolDate(submittedAt)}`
                     : ""}
                 </span>
               </li>

@@ -1,6 +1,15 @@
 "use client";
 
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -27,6 +36,7 @@ import { Button } from "@/components/shared/ui/Button";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
 import { CertificatePortalAnalytics } from "@/features/certificate-portal/CertificatePortalAnalytics";
 import type { OverviewReport } from "../analytics";
+import { formatSchoolDateTime } from "@/lib/format/date";
 
 const metricStyles = [
   {
@@ -389,7 +399,9 @@ export function RoleAwareOverview({
                         <TableHead className="px-3 py-2">Action</TableHead>
                         <TableHead className="px-3 py-2">Details</TableHead>
                         <TableHead className="px-3 py-2">User</TableHead>
-                        <TableHead className="px-3 py-2">Date &amp; time</TableHead>
+                        <TableHead className="px-3 py-2">
+                          Date &amp; time
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -416,16 +428,7 @@ export function RoleAwareOverview({
                           </TableCell>
                           <TableCell className="whitespace-nowrap px-3 py-2.5 text-slate-700">
                             {item.createdAt
-                              ? new Date(item.createdAt).toLocaleString(
-                                  "en-IN",
-                                  {
-                                    day: "numeric",
-                                    month: "short",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  },
-                                )
+                              ? formatSchoolDateTime(item.createdAt)
                               : "—"}
                           </TableCell>
                         </TableRow>

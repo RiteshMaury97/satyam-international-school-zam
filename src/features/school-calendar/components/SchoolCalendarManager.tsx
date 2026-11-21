@@ -1,6 +1,7 @@
 "use client";
 
 import { Select } from "@/components/shared/ui/Select";
+import { formatSchoolDate } from "@/lib/format/date";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
@@ -86,16 +87,37 @@ const statusOptions = [
 ];
 const dateLabel = (date: string) => {
   const [year, month, day] = date.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
+  return formatSchoolDate(new Date(Date.UTC(year, month - 1, day)), {
     timeZone: "UTC",
   });
 };
 
-function CalendarMetric({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof CalendarCheck; tone: string }) {
-  return <article className="flex min-h-[86px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm"><span className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={25} weight="duotone" aria-hidden="true"/></span><div><p className="m-0 text-xs font-bold text-slate-600">{label}</p><p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">{value}</p></div></article>;
+function CalendarMetric({
+  label,
+  value,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: number;
+  icon: typeof CalendarCheck;
+  tone: string;
+}) {
+  return (
+    <article className="flex min-h-[86px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm">
+      <span
+        className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone}`}
+      >
+        <Icon size={25} weight="duotone" aria-hidden="true" />
+      </span>
+      <div>
+        <p className="m-0 text-xs font-bold text-slate-600">{label}</p>
+        <p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">
+          {value}
+        </p>
+      </div>
+    </article>
+  );
 }
 
 export function SchoolCalendarManager({
@@ -199,13 +221,24 @@ export function SchoolCalendarManager({
     [events, query, sessionFilter, typeFilter, monthFilter, statusFilter],
   );
   const pageCount = Math.max(1, Math.ceil(filteredEvents.length / pageSize));
-  const visibleEvents = filteredEvents.slice((page - 1) * pageSize, page * pageSize);
+  const visibleEvents = filteredEvents.slice(
+    (page - 1) * pageSize,
+    page * pageSize,
+  );
   const today = todayInAsiaKolkata();
   const activeEvents = events.filter((event) => event.isActive);
-  const upcomingCount = activeEvents.filter((event) => event.startDate >= today).length;
-  const academicCount = activeEvents.filter((event) => event.type === "exam").length;
-  const activityCount = activeEvents.filter((event) => event.type === "event" || event.type === "meeting").length;
-  const holidayCount = activeEvents.filter((event) => event.type === "holiday" || event.type === "vacation").length;
+  const upcomingCount = activeEvents.filter(
+    (event) => event.startDate >= today,
+  ).length;
+  const academicCount = activeEvents.filter(
+    (event) => event.type === "exam",
+  ).length;
+  const activityCount = activeEvents.filter(
+    (event) => event.type === "event" || event.type === "meeting",
+  ).length;
+  const holidayCount = activeEvents.filter(
+    (event) => event.type === "holiday" || event.type === "vacation",
+  ).length;
 
   const previewEvents = events.filter(
     (event) =>
@@ -215,7 +248,9 @@ export function SchoolCalendarManager({
           : sessionFilter) && event.isActive,
   );
   const previewDate = previewSelectedDate || today;
-  const selectedDayEvents = previewEvents.filter((event) => event.startDate <= previewDate && event.endDate >= previewDate);
+  const selectedDayEvents = previewEvents.filter(
+    (event) => event.startDate <= previewDate && event.endDate >= previewDate,
+  );
   const [year, month] = previewMonth.split("-").map(Number);
   const monthChoices = [
     ...new Set(events.map((event) => event.startDate.slice(0, 7))),
@@ -226,11 +261,43 @@ export function SchoolCalendarManager({
   );
 
   function exportCalendar() {
-    const columns = ["Event Title", "Type", "Start Date", "End Date", "Session", "Start Time", "End Time", "Status", "Description"];
-    const rows = filteredEvents.map((event) => [event.title, event.type, event.startDate, event.endDate, event.sessionName, event.startTime, event.endTime, !event.isActive ? "Inactive" : event.isPublished ? "Published" : "Draft", event.description]);
-    const csv = [columns, ...rows].map((row) => row.map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`).join(",")).join("\r\n");
-    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a"); link.href = url; link.download = "school-calendar.csv"; link.click(); URL.revokeObjectURL(url);
+    const columns = [
+      "Event Title",
+      "Type",
+      "Start Date",
+      "End Date",
+      "Session",
+      "Start Time",
+      "End Time",
+      "Status",
+      "Description",
+    ];
+    const rows = filteredEvents.map((event) => [
+      event.title,
+      event.type,
+      formatSchoolDate(event.startDate, { timeZone: "UTC" }),
+      formatSchoolDate(event.endDate, { timeZone: "UTC" }),
+      event.sessionName,
+      event.startTime,
+      event.endTime,
+      !event.isActive ? "Inactive" : event.isPublished ? "Published" : "Draft",
+      event.description,
+    ]);
+    const csv = [columns, ...rows]
+      .map((row) =>
+        row
+          .map((value) => `"${String(value ?? "").replaceAll('"', '""')}"`)
+          .join(","),
+      )
+      .join("\r\n");
+    const url = URL.createObjectURL(
+      new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "school-calendar.csv";
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   function openNew(date = todayInAsiaKolkata()) {
@@ -413,7 +480,8 @@ export function SchoolCalendarManager({
                 ? [...ids, event.id]
                 : ids.filter((id) => id !== event.id),
             )
-          } />
+          }
+        />
       ),
     },
     {
@@ -478,15 +546,71 @@ export function SchoolCalendarManager({
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#fffaf6] py-1">
-        <div className="flex items-center gap-4"><span className="grid size-14 place-items-center rounded-2xl bg-orange-100 text-orange-700"><CalendarBlank size={29} weight="duotone" aria-hidden="true"/></span><div><p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Satyam International School</p><h2 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">School Calendar</h2><p className="mb-0 mt-0.5 text-sm text-slate-600">Manage school events, academic activities, holidays and important dates.</p></div></div>
-        <div className="flex flex-wrap gap-2"><button type="button" onClick={exportCalendar} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-orange-300 bg-white px-4 text-sm font-bold text-orange-700 hover:bg-orange-50"><DownloadSimple size={18}/>Export Calendar</button>{canCreate && <Button type="button" onClick={() => openNew()}><Plus size={18} className="mr-1 inline"/>Add Event</Button>}</div>
+        <div className="flex items-center gap-4">
+          <span className="grid size-14 place-items-center rounded-2xl bg-orange-100 text-orange-700">
+            <CalendarBlank size={29} weight="duotone" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">
+              Satyam International School
+            </p>
+            <h2 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">
+              School Calendar
+            </h2>
+            <p className="mb-0 mt-0.5 text-sm text-slate-600">
+              Manage school events, academic activities, holidays and important
+              dates.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={exportCalendar}
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-orange-300 bg-white px-4 text-sm font-bold text-orange-700 hover:bg-orange-50"
+          >
+            <DownloadSimple size={18} />
+            Export Calendar
+          </button>
+          {canCreate && (
+            <Button type="button" onClick={() => openNew()}>
+              <Plus size={18} className="mr-1 inline" />
+              Add Event
+            </Button>
+          )}
+        </div>
       </header>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <CalendarMetric label="Total Events" value={activeEvents.length} icon={CalendarCheck} tone="bg-blue-100 text-blue-700"/>
-        <CalendarMetric label="Upcoming Events" value={upcomingCount} icon={CalendarBlank} tone="bg-amber-100 text-amber-700"/>
-        <CalendarMetric label="Academic Events" value={academicCount} icon={ChalkboardTeacher} tone="bg-emerald-100 text-emerald-700"/>
-        <CalendarMetric label="School Activities" value={activityCount} icon={UsersThree} tone="bg-violet-100 text-violet-700"/>
-        <CalendarMetric label="Holidays" value={holidayCount} icon={CalendarBlank} tone="bg-sky-100 text-sky-700"/>
+        <CalendarMetric
+          label="Total Events"
+          value={activeEvents.length}
+          icon={CalendarCheck}
+          tone="bg-blue-100 text-blue-700"
+        />
+        <CalendarMetric
+          label="Upcoming Events"
+          value={upcomingCount}
+          icon={CalendarBlank}
+          tone="bg-amber-100 text-amber-700"
+        />
+        <CalendarMetric
+          label="Academic Events"
+          value={academicCount}
+          icon={ChalkboardTeacher}
+          tone="bg-emerald-100 text-emerald-700"
+        />
+        <CalendarMetric
+          label="School Activities"
+          value={activityCount}
+          icon={UsersThree}
+          tone="bg-violet-100 text-violet-700"
+        />
+        <CalendarMetric
+          label="Holidays"
+          value={holidayCount}
+          icon={CalendarBlank}
+          tone="bg-sky-100 text-sky-700"
+        />
       </div>
       {error && (
         <p
@@ -499,18 +623,37 @@ export function SchoolCalendarManager({
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(360px,.9fr)]">
         <div className="space-y-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700"><CalendarCheck size={22} weight="duotone"/></span><div><h3 className="m-0 text-lg font-extrabold text-[#10234f]">Events and Holidays</h3><p className="mb-0 mt-0.5 text-sm text-slate-600">Create, update and manage school events, holidays and important schedules.</p></div></div>
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
+              <CalendarCheck size={22} weight="duotone" />
+            </span>
+            <div>
+              <h3 className="m-0 text-lg font-extrabold text-[#10234f]">
+                Events and Holidays
+              </h3>
+              <p className="mb-0 mt-0.5 text-sm text-slate-600">
+                Create, update and manage school events, holidays and important
+                schedules.
+              </p>
+            </div>
+          </div>
           <SearchInput
             label="Search calendar events"
             value={query}
-          onChange={(value) => { setQuery(value); setPage(1); }}
+            onChange={(value) => {
+              setQuery(value);
+              setPage(1);
+            }}
             placeholder="Search title, description, session..."
           />
           <FilterBar className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <FilterSelect
               label="Session"
               value={sessionFilter}
-              onChange={(value) => { setSessionFilter(value); setPage(1); }}
+              onChange={(value) => {
+                setSessionFilter(value);
+                setPage(1);
+              }}
               options={sessions.items.map((s) => ({
                 value: s.id,
                 label: s.name,
@@ -519,13 +662,19 @@ export function SchoolCalendarManager({
             <FilterSelect
               label="Type"
               value={typeFilter}
-              onChange={(value) => { setTypeFilter(value); setPage(1); }}
+              onChange={(value) => {
+                setTypeFilter(value);
+                setPage(1);
+              }}
               options={CALENDAR_EVENT_TYPE_OPTIONS}
             />
             <FilterSelect
               label="Month"
               value={monthFilter}
-              onChange={(value) => { setMonthFilter(value); setPage(1); }}
+              onChange={(value) => {
+                setMonthFilter(value);
+                setPage(1);
+              }}
               options={monthChoices.map((value) => ({
                 value,
                 label: new Date(`${value}-01T00:00:00Z`).toLocaleDateString(
@@ -537,7 +686,10 @@ export function SchoolCalendarManager({
             <FilterSelect
               label="Status"
               value={statusFilter}
-              onChange={(value) => { setStatusFilter(value); setPage(1); }}
+              onChange={(value) => {
+                setStatusFilter(value);
+                setPage(1);
+              }}
               options={statusOptions}
             />
           </FilterBar>
@@ -622,12 +774,64 @@ export function SchoolCalendarManager({
               </div>
             )}
           />
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600"><span>Showing {filteredEvents.length ? (page - 1) * pageSize + 1 : 0} to {Math.min(page * pageSize, filteredEvents.length)} of {filteredEvents.length} events</span><div className="flex items-center gap-1"><button type="button" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))} className="grid size-9 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"><CaretLeft size={16}/></button>{Array.from({ length: Math.min(pageCount, 5) }, (_, index) => { const number = pageCount <= 5 ? index + 1 : Math.min(Math.max(1, page - 2), pageCount - 4) + index; return <button type="button" key={number} aria-current={page === number ? "page" : undefined} onClick={() => setPage(number)} className={`grid size-9 place-items-center rounded-lg text-sm font-bold ${page === number ? "bg-orange-600 text-white" : "border border-slate-200 hover:bg-orange-50"}`}>{number}</button>; })}<button type="button" aria-label="Next page" disabled={page >= pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))} className="grid size-9 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"><CaretRight size={16}/></button></div></div>
+          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+            <span>
+              Showing {filteredEvents.length ? (page - 1) * pageSize + 1 : 0} to{" "}
+              {Math.min(page * pageSize, filteredEvents.length)} of{" "}
+              {filteredEvents.length} events
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Previous page"
+                disabled={page <= 1}
+                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                className="grid size-9 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"
+              >
+                <CaretLeft size={16} />
+              </button>
+              {Array.from({ length: Math.min(pageCount, 5) }, (_, index) => {
+                const number =
+                  pageCount <= 5
+                    ? index + 1
+                    : Math.min(Math.max(1, page - 2), pageCount - 4) + index;
+                return (
+                  <button
+                    type="button"
+                    key={number}
+                    aria-current={page === number ? "page" : undefined}
+                    onClick={() => setPage(number)}
+                    className={`grid size-9 place-items-center rounded-lg text-sm font-bold ${page === number ? "bg-orange-600 text-white" : "border border-slate-200 hover:bg-orange-50"}`}
+                  >
+                    {number}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                aria-label="Next page"
+                disabled={page >= pageCount}
+                onClick={() =>
+                  setPage((value) => Math.min(pageCount, value + 1))
+                }
+                className="grid size-9 place-items-center rounded-lg border border-slate-200 disabled:opacity-40"
+              >
+                <CaretRight size={16} />
+              </button>
+            </div>
+          </div>
         </div>
 
         <section className="space-y-4 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700"><CalendarBlank size={21} weight="duotone"/></span><h3 className="m-0 text-lg font-extrabold text-[#10234f]">Month Preview</h3></div>
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
+                <CalendarBlank size={21} weight="duotone" />
+              </span>
+              <h3 className="m-0 text-lg font-extrabold text-[#10234f]">
+                Month Preview
+              </h3>
+            </div>
             <div className="flex gap-1">
               <Button
                 type="button"
@@ -679,9 +883,48 @@ export function SchoolCalendarManager({
               if (canCreate) openNew(date);
             }}
           />
-          <div className="border-t border-[#f0e8e3] pt-3"><div className="mb-2 flex items-center justify-between gap-2"><h4 className="m-0 text-sm font-extrabold text-[#10234f]">Events on {dateLabel(previewDate)}</h4><span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-800">{selectedDayEvents.length} {selectedDayEvents.length === 1 ? "Event" : "Events"}</span></div>{selectedDayEvents.length ? <ul className="m-0 space-y-2 p-0">{selectedDayEvents.map((event) => <li key={event.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3"><div className="min-w-0"><p className="m-0 truncate text-sm font-bold text-[#10234f]">{event.title}</p><p className="mb-0 mt-0.5 text-xs text-slate-500">{event.isAllDay ? "All day" : `${event.startTime} – ${event.endTime}`}</p></div><EventBadge type={event.type} compact/></li>)}</ul> : <p className="m-0 rounded-xl bg-slate-50 p-3 text-sm text-slate-500">No events on this date.</p>}</div>
-          <EventLegend/>
-          <p className="m-0 text-xs text-slate-500">Select a date to add an event. Preview shows active events from the selected session.</p>
+          <div className="border-t border-[#f0e8e3] pt-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h4 className="m-0 text-sm font-extrabold text-[#10234f]">
+                Events on {dateLabel(previewDate)}
+              </h4>
+              <span className="rounded-full bg-orange-100 px-2.5 py-1 text-xs font-bold text-orange-800">
+                {selectedDayEvents.length}{" "}
+                {selectedDayEvents.length === 1 ? "Event" : "Events"}
+              </span>
+            </div>
+            {selectedDayEvents.length ? (
+              <ul className="m-0 space-y-2 p-0">
+                {selectedDayEvents.map((event) => (
+                  <li
+                    key={event.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="m-0 truncate text-sm font-bold text-[#10234f]">
+                        {event.title}
+                      </p>
+                      <p className="mb-0 mt-0.5 text-xs text-slate-500">
+                        {event.isAllDay
+                          ? "All day"
+                          : `${event.startTime} – ${event.endTime}`}
+                      </p>
+                    </div>
+                    <EventBadge type={event.type} compact />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="m-0 rounded-xl bg-slate-50 p-3 text-sm text-slate-500">
+                No events on this date.
+              </p>
+            )}
+          </div>
+          <EventLegend />
+          <p className="m-0 text-xs text-slate-500">
+            Select a date to add an event. Preview shows active events from the
+            selected session.
+          </p>
         </section>
       </section>
 
@@ -730,12 +973,13 @@ export function SchoolCalendarManager({
                 value={draft.startDate}
                 onChange={(e) => updateDraft("startDate", e.target.value)}
                 className="mt-1 w-full rounded-lg border px-3 py-2"
-               />
+              />
             </FormField>
             <FieldLabel className="flex items-center gap-2 self-end pb-3 text-sm">
               <Checkbox
                 checked={draft.singleDay}
-                onChange={(e) => updateDraft("singleDay", e.target.checked)} />
+                onChange={(e) => updateDraft("singleDay", e.target.checked)}
+              />
               Single day event
             </FieldLabel>
             {!draft.singleDay && (
@@ -748,7 +992,7 @@ export function SchoolCalendarManager({
                   value={draft.endDate}
                   onChange={(e) => updateDraft("endDate", e.target.value)}
                   className="mt-1 w-full rounded-lg border px-3 py-2"
-                 />
+                />
               </FormField>
             )}
             <MasterSelect
@@ -780,7 +1024,8 @@ export function SchoolCalendarManager({
             <FieldLabel className="flex items-center gap-2 text-sm">
               <Checkbox
                 checked={draft.isAllDay}
-                onChange={(e) => updateDraft("isAllDay", e.target.checked)} />
+                onChange={(e) => updateDraft("isAllDay", e.target.checked)}
+              />
               All-day event
             </FieldLabel>
             {!draft.isAllDay && (
@@ -815,14 +1060,16 @@ export function SchoolCalendarManager({
               {canPublish && (
                 <Checkbox
                   checked={draft.isPublished}
-                  onChange={(e) => updateDraft("isPublished", e.target.checked)} />
+                  onChange={(e) => updateDraft("isPublished", e.target.checked)}
+                />
               )}
               {canPublish ? "Published" : "Publication state unchanged"}
             </FieldLabel>
             <FieldLabel className="flex items-center gap-2 text-sm">
               <Checkbox
                 checked={draft.isActive}
-                onChange={(e) => updateDraft("isActive", e.target.checked)} />
+                onChange={(e) => updateDraft("isActive", e.target.checked)}
+              />
               Active
             </FieldLabel>
             <FormField

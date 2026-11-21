@@ -3,6 +3,7 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, InputHTMLAttributes } from "react";
+import { formatSchoolDate } from "@/lib/format/date";
 
 type DatePickerProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -125,7 +126,7 @@ export function DatePicker({
         aria-label={
           ariaLabel ??
           (selectedDate
-            ? `Selected date ${selectedDate.toLocaleDateString()}`
+            ? `Selected date ${formatSchoolDate(selectedDate)}`
             : "Choose date")
         }
         aria-haspopup="dialog"
@@ -144,11 +145,7 @@ export function DatePicker({
       >
         <span className={selectedDate ? "" : "text-slate-500"}>
           {selectedDate
-            ? selectedDate.toLocaleDateString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-              })
+            ? formatSchoolDate(selectedDate)
             : (inputProps.placeholder ?? "Pick a date")}
         </span>
         <CalendarDays

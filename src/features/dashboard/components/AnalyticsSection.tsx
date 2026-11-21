@@ -4,6 +4,7 @@ import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { formatSchoolDateTime } from "@/lib/format/date";
 import Link from "next/link";
 import {
   ArrowDownToLine,
@@ -261,7 +262,7 @@ export function AnalyticsSection({
             { key: "source", label: "Activity Type", sortable: true, render: (row) => <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${row.source === "Notifications" ? "bg-blue-50 text-blue-700" : row.source === "School events" ? "bg-violet-50 text-violet-700" : "bg-orange-50 text-orange-700"}`}>{row.source === "Notifications" ? <MessageCircleMore size={14} /> : row.source === "School events" ? <CalendarDays size={14} /> : <BookOpen size={14} />}{row.source === "My timetable" ? "Timetable" : row.source === "School events" ? "Event" : "Notification"}</span> },
             { key: "subject", label: "Title / Details", sortable: true, render: (row) => <div><span className="font-semibold text-[#111b46]">{row.subject || "Workspace update"}</span>{row.details && <span className="block max-w-xl truncate text-xs text-slate-500">{row.details}</span>}</div> },
             { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${row.status === "read" || row.status === "active" ? "bg-emerald-100 text-emerald-800" : row.status === "unread" ? "bg-blue-100 text-blue-800" : row.status === "upcoming" ? "bg-violet-100 text-violet-800" : "bg-amber-100 text-amber-800"}`}>{statusName(row.status)}</span> },
-            { key: "createdAt", label: "Date & Time", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "createdAt", label: "Date & Time", sortable: true, render: (row) => row.createdAt ? formatSchoolDateTime(row.createdAt) : "—" },
             { key: "actions", label: "Actions", render: (row) => { const href = row.source === "Notifications" ? "/admin/notifications" : row.source === "School events" ? "/school-info/academic-calendar" : "/admin/academics/timetables"; return <span className="flex gap-1"><Link aria-label={`View ${row.subject || row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Eye size={16} /></Link><Link aria-label={`Open ${row.source}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><ArrowUpRight size={15} /></Link></span>; } },
           ]
         : isPrivacy
@@ -271,7 +272,7 @@ export function AnalyticsSection({
             { key: "userName", label: "Requester / User", sortable: true, render: (row) => row.userName || "—" },
             { key: "details", label: "Details", render: (row) => row.details || row.subject || "—" },
             { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${["completed", "resolved", "closed", "granted"].includes(row.status) ? "bg-emerald-100 text-emerald-800" : row.status === "pending" || row.status === "new" ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-800"}`}>{row.status === "new" ? "Pending" : ["resolved", "closed"].includes(row.status) ? "Completed" : statusName(row.status)}</span> },
-            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? formatSchoolDateTime(row.createdAt) : "—" },
             { key: "actions", label: "Actions", render: (row) => { const href = row.source === "Consent records" ? "/admin/careers?tab=applications" : "/admin/submissions/privacy-requests"; return <span className="flex gap-1"><Link aria-label={`View ${row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Eye size={16} /></Link><Link aria-label={`Edit ${row.id}`} href={`${href}${href.includes("?") ? "&" : "?"}edit=${encodeURIComponent(row.id)}`} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Pencil size={15} /></Link><Link aria-label={`More actions for ${row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><MoreVertical size={16} /></Link></span>; } },
           ]
         : isSecurity
@@ -281,7 +282,7 @@ export function AnalyticsSection({
             { key: "details", label: "Details", render: (row) => row.details || "—" },
             { key: "userName", label: "User", sortable: true, render: (row) => row.userName || "Unknown user" },
             { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${row.status === "success" || row.status === "active" ? "bg-emerald-100 text-emerald-800" : row.status === "failure" ? "bg-rose-100 text-rose-800" : "bg-amber-100 text-amber-800"}`}>{statusName(row.status)}</span> },
-            { key: "createdAt", label: "Date & Time", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "createdAt", label: "Date & Time", sortable: true, render: (row) => row.createdAt ? formatSchoolDateTime(row.createdAt) : "—" },
             { key: "ipAddress", label: "IP Address", render: (row) => row.ipAddress || "—" },
             { key: "actions", label: "Actions", render: (row) => <span className="flex gap-1"><Link aria-label={`View ${row.eventAction || "security event"}`} href="/admin/system-activity" className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Eye size={16} /></Link><Link aria-label={`More actions for ${row.id}`} href="/admin/system-activity" className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><MoreVertical size={16} /></Link></span> },
           ]
@@ -292,7 +293,7 @@ export function AnalyticsSection({
             { key: "eventAction", label: "Action", sortable: true, render: (row) => <span className="rounded-full bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-800">{row.eventAction || "—"}</span> },
             { key: "details", label: "Details", render: (row) => row.details || "—" },
             { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${row.status === "success" ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}`}>{statusName(row.status)}</span> },
-            { key: "createdAt", label: "Date & Time", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "createdAt", label: "Date & Time", sortable: true, render: (row) => row.createdAt ? formatSchoolDateTime(row.createdAt) : "—" },
             { key: "ipAddress", label: "IP Address", render: (row) => row.ipAddress || "—" },
             { key: "actions", label: "Actions", render: (row) => <span className="flex gap-1"><Link aria-label={`View activity for ${row.userName || "user"}`} href="/admin/system-activity" className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Eye size={16} /></Link><Link aria-label={`Manage ${row.userName || "user"}`} href="/admin/users" className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Pencil size={15} /></Link></span> },
           ]
@@ -302,7 +303,7 @@ export function AnalyticsSection({
             { key: "id", label: "Record ID" },
             { key: "subject", label: "Title / Name", render: (row) => row.subject || "—" },
             { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${row.status === "published" ? "bg-emerald-100 text-emerald-800" : row.status === "draft" ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-800"}`}>{statusName(row.status)}</span> },
-            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? formatSchoolDateTime(row.createdAt) : "—" },
             { key: "actions", label: "Actions", render: (row) => { const href = row.source === "Pages" || row.source === "Video Media" || row.source === "Gallery Photos" || row.source === "Albums" ? "/admin/pages" : row.source === "Notice" || row.source === "Notices" || row.source === "CBSE notices" ? "/admin/news" : row.source === "Social posts" ? "/admin/social-posts" : "/admin/school-calendar"; return <span className="flex gap-1"><Link aria-label={`View ${row.subject || row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Eye size={16} /></Link><Link aria-label={`Edit ${row.subject || row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Pencil size={15} /></Link></span>; } },
           ]
         : isAcademics
@@ -313,7 +314,7 @@ export function AnalyticsSection({
             { key: "className", label: "Class", render: (row) => row.className || "—" },
             { key: "details", label: "Details", render: (row) => row.details || "—" },
             { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${row.status === "active" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-700"}`}>{statusName(row.status)}</span> },
-            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? formatSchoolDateTime(row.createdAt) : "—" },
             { key: "actions", label: "Actions", render: (row) => { const moduleName = row.source === "Teachers" || row.source === "Subjects" ? "teachers" : row.source === "Classes" ? "classes" : "timetables"; const href = `/admin/academics/${moduleName}`; return <span className="flex gap-1"><Link aria-label={`View ${row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Eye size={16} /></Link><Link aria-label={`Edit ${row.id}`} href={href} className="grid size-8 place-items-center rounded-lg border border-slate-200 hover:bg-slate-50"><Pencil size={15} /></Link></span>; } },
           ]
         : isCareers
@@ -323,7 +324,7 @@ export function AnalyticsSection({
             { key: "jobTitle", label: "Title / Position", render: (row) => row.jobTitle || "—" },
             { key: "employmentType", label: "Job Type", render: (row) => row.employmentType || "—" },
             { key: "status", label: "Status", sortable: true, render: (row) => <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${statusStyles[row.status.toLowerCase()] ?? "bg-blue-100 text-blue-800"}`}>{statusName(row.status)}</span> },
-            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? new Date(row.createdAt).toLocaleString("en-IN") : "—" },
+            { key: "createdAt", label: "Created On", sortable: true, render: (row) => row.createdAt ? formatSchoolDateTime(row.createdAt) : "—" },
             { key: "actions", label: "Actions", render: (row) => {
               const tab = row.source === "Applications" ? "applications" : "vacancies";
               const param = row.source === "Applications" ? "applicationId" : "jobId";
@@ -357,7 +358,7 @@ export function AnalyticsSection({
               sortable: true,
               render: (row) =>
                 row.createdAt
-                  ? new Date(row.createdAt).toLocaleString("en-IN")
+                  ? formatSchoolDateTime(row.createdAt)
                   : "—",
             },
             {
@@ -406,7 +407,7 @@ export function AnalyticsSection({
               sortable: true,
               render: (row) =>
                 row.createdAt
-                  ? new Date(row.createdAt).toLocaleDateString("en-IN")
+                  ? formatSchoolDateTime(row.createdAt)
                   : "—",
             },
           ],
@@ -1238,16 +1239,7 @@ export function AnalyticsSection({
                                   size={15}
                                   className="mr-1 inline"
                                 />
-                                {new Date(row.createdAt).toLocaleString(
-                                  "en-IN",
-                                  {
-                                    day: "2-digit",
-                                    month: "short",
-                                    year: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                  },
-                                )}
+                                {formatSchoolDateTime(row.createdAt)}
                               </>
                             ) : (
                               "—"

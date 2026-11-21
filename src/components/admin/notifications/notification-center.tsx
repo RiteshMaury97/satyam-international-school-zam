@@ -21,6 +21,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { NOTIFICATION_TYPES } from "@/lib/notifications/registry";
 import { Can } from "@/components/admin/can";
+import { formatSchoolDate, formatSchoolDateTime } from "@/lib/format/date";
 
 type Item = {
   id: string;
@@ -51,9 +52,7 @@ function createdDate(value: Item["createdAt"]) {
       : value && typeof value._seconds === "number"
         ? new Date(value._seconds * 1000)
         : null;
-  return date && !Number.isNaN(date.getTime())
-    ? date.toLocaleDateString()
-    : "—";
+  return date && !Number.isNaN(date.getTime()) ? formatSchoolDate(date) : "—";
 }
 
 function formatBroadcastDate(value: BroadcastItem["sentAt"]) {
@@ -63,7 +62,9 @@ function formatBroadcastDate(value: BroadcastItem["sentAt"]) {
       : value && typeof value._seconds === "number"
         ? new Date(value._seconds * 1000)
         : null;
-  return date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : "—";
+  return date && !Number.isNaN(date.getTime())
+    ? formatSchoolDateTime(date)
+    : "—";
 }
 
 function notificationCategory(type: string) {
@@ -451,7 +452,8 @@ export function NotificationCenter({
                     onChange={(event) =>
                       setOptionalPreferences(event.target.checked)
                     }
-                    className="size-5 accent-green-600" />
+                    className="size-5 accent-green-600"
+                  />
                 </FieldLabel>
                 <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                   <span>
@@ -832,7 +834,8 @@ export function NotificationCenter({
                                       `Could not update ${key} for ${role.name}.`,
                                     );
                                 });
-                              }} />
+                              }}
+                            />
                           </TableCell>
                         );
                       })}
@@ -1053,10 +1056,7 @@ export function NotificationCenter({
                     Delivery Options
                   </legend>
                   <FieldLabel className="flex items-center gap-2 text-sm">
-                    <Checkbox
-                      checked
-                      readOnly
-                      className="accent-orange-600" />{" "}
+                    <Checkbox checked readOnly className="accent-orange-600" />{" "}
                     In-App Notification
                   </FieldLabel>
                   <p className="mt-1 pl-6 text-xs text-slate-500">
