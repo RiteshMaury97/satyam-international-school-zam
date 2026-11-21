@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/shared/ui/Select";
@@ -429,22 +430,8 @@ export function AdminProfilePanel() {
         ))}
       </div>
 
-      {error && (
-        <p
-          role="alert"
-          className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error} {!profile && <button type="button" onClick={() => void load()} className="ml-2 font-bold underline">Try again</button>}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="mt-5 rounded-xl border border-green-200 bg-green-50 p-3 text-sm text-green-800"
-        >
-          {notice}
-        </p>
-      )}
+      <ToastOnMessage message={error} actionLabel={!profile ? "Try again" : undefined} onAction={() => void load()} />
+      <ToastOnMessage message={notice} variant="success" />
       {loading ? (
         <div className="mt-6 rounded-2xl border border-orange-100 bg-white p-8 text-sm text-slate-500">
           Loading account details…
@@ -663,11 +650,7 @@ export function AdminProfilePanel() {
                 <div className="grid gap-4 rounded-2xl border border-orange-100 bg-orange-50/70 p-4 sm:grid-cols-2"><p className="m-0 text-sm font-bold text-[#142456] sm:col-span-2">Emergency Contact <span className="font-normal text-slate-600">(Optional, used only if the school needs to reach someone in an emergency)</span></p><FormField label="Contact Name (optional)" htmlFor="emergencyContactName" error={fieldErrors.emergencyContactName}><Input id="emergencyContactName" value={draft.emergencyContactName} onChange={(event) => setDraft({ ...draft, emergencyContactName: event.target.value })} placeholder="Enter emergency contact name" className={inputClassName} /></FormField><FormField label="Contact Phone (optional)" htmlFor="emergencyContactPhone" error={fieldErrors.emergencyContactPhone}><Input id="emergencyContactPhone" inputMode="numeric" maxLength={10} value={draft.emergencyContactPhone} onChange={(event) => setDraft({ ...draft, emergencyContactPhone: event.target.value.replace(/\D/g, "") })} placeholder="Enter emergency contact phone" className={inputClassName} /></FormField></div>
                 <div className="rounded-xl border border-slate-100 p-4"><h3 className="m-0 text-sm font-bold text-[#142456]">Work information (read only)</h3><p className="mb-0 mt-2 text-sm text-slate-600">{[profile?.designation, profile?.department, profile?.employeeId, profile?.joiningDate].filter(Boolean).join(" · ") || "No work information is linked to this profile."}</p></div>
                 {profile?.teacher && <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4"><h3 className="m-0 text-sm font-bold text-[#142456]">Linked teacher record</h3><p className="mb-1 mt-2 text-sm text-slate-700">{profile.teacher.name}</p><p className="m-0 text-xs text-slate-600">Subjects: {profile.teacher.subjects.join(", ") || "None linked"} · Classes: {profile.teacher.classes.join(", ") || "None linked"}</p></div>}
-                {error && (
-                  <p role="alert" className="text-sm text-red-700">
-                    {error}
-                  </p>
-                )}
+                <ToastOnMessage message={error} variant="error" />
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-5">
                   <p className="m-0 text-xs text-slate-500">
                     <span>User ID: <code className="break-all font-semibold text-[#142456]">{profile?.uid}</code></span> <button type="button" onClick={() => { if (profile?.uid) void navigator.clipboard.writeText(profile.uid); }} className="font-bold text-orange-700 underline underline-offset-2">Copy</button>
@@ -817,7 +800,7 @@ export function AdminProfilePanel() {
               {auditLoading ? (
                 <p className="text-sm text-slate-500">Loading activity…</p>
               ) : error ? (
-                <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{error} <button type="button" onClick={() => void loadActivity()} className="ml-2 font-bold underline">Retry</button></div>
+                <ToastOnMessage message={error} title="Activity unavailable" description="Your activity could not be loaded. Retry to try again." actionLabel="Retry" onAction={() => void loadActivity()} />
               ) : pageAuditEntries.length ? (
                 <ol className="m-0 divide-y divide-slate-100 p-0">
                   {pageAuditEntries.map((entry) => (

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -364,7 +365,7 @@ export function CbseNoticeBoard({ initialNotices, initialCursor }: Props) {
         ) : (
           <EmptyState title="No CBSE notices match these filters" description="Try resetting a filter or using a shorter search phrase." />
         )}
-        {error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
+        <ToastOnMessage message={error} variant="error" />
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 text-sm">
           <span className="text-slate-700">Showing {filtered.length ? (currentPage - 1) * pageSize + 1 : 0}-{Math.min(currentPage * pageSize, filtered.length)} of {filtered.length} loaded notices</span>
           <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} ariaLabel="CBSE notice pages" />

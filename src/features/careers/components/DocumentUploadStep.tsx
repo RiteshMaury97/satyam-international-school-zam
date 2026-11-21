@@ -3,6 +3,7 @@ import { FieldLabel } from "@/components/shared/form/Field";
 import { Turnstile } from "@marsidev/react-turnstile";
 import Link from "next/link";
 import { inputClassName as careerInput } from "@/components/shared/form/FormField";
+import { FieldError } from "@/components/shared/form/FieldError";
 
 export function DocumentUploadStep({
   setToken,
@@ -35,7 +36,7 @@ export function DocumentUploadStep({
           aria-invalid={Boolean(errors.resume)}
           aria-describedby={errors.resume ? "resume-error" : undefined}
         />
-        {errors.resume && <span id="resume-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.resume}</span>}
+        <FieldError id="resume-error" message={errors.resume} />
       </FieldLabel>
       <FieldLabel className="block text-sm font-semibold">
         Passport-size photograph (optional)
@@ -47,7 +48,7 @@ export function DocumentUploadStep({
           aria-invalid={Boolean(errors.photo)}
           aria-describedby={errors.photo ? "photo-error" : undefined}
         />
-        {errors.photo && <span id="photo-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.photo}</span>}
+        <FieldError id="photo-error" message={errors.photo} />
       </FieldLabel>
       <FieldLabel className="block text-sm font-semibold">
         Supporting documents (PDF, JPG or PNG; max 5 MB each)
@@ -60,15 +61,31 @@ export function DocumentUploadStep({
           aria-invalid={Boolean(errors.documents)}
           aria-describedby={errors.documents ? "documents-error" : undefined}
         />
-        {errors.documents && <span id="documents-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.documents}</span>}
+        <FieldError id="documents-error" message={errors.documents} />
       </FieldLabel>
       <FieldLabel className="flex gap-3 text-sm">
-        <Checkbox name="declaration" required aria-required="true" aria-invalid={Boolean(errors.declaration)} aria-describedby={errors.declaration ? "declaration-error" : undefined} />
+        <Checkbox
+          name="declaration"
+          required
+          aria-required="true"
+          aria-invalid={Boolean(errors.declaration)}
+          aria-describedby={
+            errors.declaration ? "declaration-error" : undefined
+          }
+        />
         <span>I confirm the information submitted is accurate.</span>
       </FieldLabel>
-      {errors.declaration && <p id="declaration-error" className="text-sm text-red-700" role="alert">{errors.declaration}</p>}
+      <FieldError id="declaration-error" message={errors.declaration} />
       <FieldLabel className="flex gap-3 text-sm">
-        <Checkbox name="privacyConsent" required aria-required="true" aria-invalid={Boolean(errors.privacyConsent)} aria-describedby={errors.privacyConsent ? "privacyConsent-error" : undefined} />
+        <Checkbox
+          name="privacyConsent"
+          required
+          aria-required="true"
+          aria-invalid={Boolean(errors.privacyConsent)}
+          aria-describedby={
+            errors.privacyConsent ? "privacyConsent-error" : undefined
+          }
+        />
         <span>
           I consent to recruitment processing and have read the{" "}
           <Link
@@ -81,7 +98,7 @@ export function DocumentUploadStep({
           .
         </span>
       </FieldLabel>
-      {errors.privacyConsent && <p id="privacyConsent-error" className="text-sm text-red-700" role="alert">{errors.privacyConsent}</p>}
+      <FieldError id="privacyConsent-error" message={errors.privacyConsent} />
       <p className="text-xs text-slate-500">
         Submission does not guarantee employment.
       </p>

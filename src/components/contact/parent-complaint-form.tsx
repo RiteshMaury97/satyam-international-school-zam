@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
@@ -66,8 +67,19 @@ export function ParentComplaintForm() {
       });
       if (!response.ok) {
         const failure = await readValidationFailure(response);
-        setRequestError(failure.message ?? "Your complaint could not be submitted. Please try again.");
-        for (const key of ["parentName", "phone", "studentName", "classSection", "category", "incidentDate", "message"] as const) {
+        setRequestError(
+          failure.message ??
+            "Your complaint could not be submitted. Please try again.",
+        );
+        for (const key of [
+          "parentName",
+          "phone",
+          "studentName",
+          "classSection",
+          "category",
+          "incidentDate",
+          "message",
+        ] as const) {
           const message = failure.errors?.[key];
           if (message) setError(key, { type: "server", message });
         }
@@ -120,10 +132,22 @@ export function ParentComplaintForm() {
   return (
     <form
       onSubmit={handleSubmit(submit, (invalid) => {
-        const first = Object.keys(invalid)[0] as "parentName" | "phone" | "studentName" | "classSection" | "category" | "incidentDate" | "message" | undefined;
+        const first = Object.keys(invalid)[0] as
+          | "parentName"
+          | "phone"
+          | "studentName"
+          | "classSection"
+          | "category"
+          | "incidentDate"
+          | "message"
+          | undefined;
         if (!first) return;
         form.setFocus(first);
-        requestAnimationFrame(() => document.querySelector<HTMLElement>(`[name="${first}"]`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>(`[name="${first}"]`)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        );
       })}
       noValidate
       className="h-full space-y-4 rounded-3xl border border-[#f3d8ca] bg-white p-5 shadow-sm sm:p-7 lg:p-8"
@@ -152,12 +176,17 @@ export function ParentComplaintForm() {
             {...register("parentName")}
             aria-required="true"
             aria-invalid={Boolean(errors.parentName)}
-            aria-describedby={errors.parentName ? "parentName-error" : undefined}
+            aria-describedby={
+              errors.parentName ? "parentName-error" : undefined
+            }
             autoComplete="name"
             className={fieldClass}
             placeholder="Enter parent or guardian name"
           />
-          <FieldError id="parentName-error" message={errors.parentName?.message} />
+          <FieldError
+            id="parentName-error"
+            message={errors.parentName?.message}
+          />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Mobile Number *
@@ -182,11 +211,16 @@ export function ParentComplaintForm() {
             {...register("studentName")}
             aria-required="true"
             aria-invalid={Boolean(errors.studentName)}
-            aria-describedby={errors.studentName ? "studentName-error" : undefined}
+            aria-describedby={
+              errors.studentName ? "studentName-error" : undefined
+            }
             className={fieldClass}
             placeholder="Enter student's name"
           />
-          <FieldError id="studentName-error" message={errors.studentName?.message} />
+          <FieldError
+            id="studentName-error"
+            message={errors.studentName?.message}
+          />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Class / Section *
@@ -195,11 +229,16 @@ export function ParentComplaintForm() {
             {...register("classSection")}
             aria-required="true"
             aria-invalid={Boolean(errors.classSection)}
-            aria-describedby={errors.classSection ? "classSection-error" : undefined}
+            aria-describedby={
+              errors.classSection ? "classSection-error" : undefined
+            }
             className={fieldClass}
             placeholder="e.g. Class 8 - A"
           />
-          <FieldError id="classSection-error" message={errors.classSection?.message} />
+          <FieldError
+            id="classSection-error"
+            message={errors.classSection?.message}
+          />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50]">
           Complaint Category *
@@ -232,10 +271,15 @@ export function ParentComplaintForm() {
             {...register("incidentDate")}
             type="date"
             aria-invalid={Boolean(errors.incidentDate)}
-            aria-describedby={errors.incidentDate ? "incidentDate-error" : undefined}
+            aria-describedby={
+              errors.incidentDate ? "incidentDate-error" : undefined
+            }
             className={fieldClass}
-           />
-          <FieldError id="incidentDate-error" message={errors.incidentDate?.message} />
+          />
+          <FieldError
+            id="incidentDate-error"
+            message={errors.incidentDate?.message}
+          />
         </FieldLabel>
         <FieldLabel className="block text-sm font-semibold text-[#101f50] sm:col-span-2">
           Your Complaint / Concern *
@@ -258,9 +302,23 @@ export function ParentComplaintForm() {
       </div>
 
       <FieldLabel className="flex items-start gap-3 text-sm leading-5 text-text-secondary">
-        <Checkbox {...register("privacyConsent")} className="mt-1" aria-invalid={Boolean(errors.privacyConsent)} />
-        <span>I have read the <a className="font-semibold underline" href="/privacy-policy">Privacy Policy</a>. I agree that the school may use these details to review and respond to this complaint.</span>
-        <FieldError id="privacy-consent-error" message={errors.privacyConsent?.message} />
+        <Checkbox
+          {...register("privacyConsent")}
+          className="mt-1"
+          aria-invalid={Boolean(errors.privacyConsent)}
+        />
+        <span>
+          I have read the{" "}
+          <a className="font-semibold underline" href="/privacy-policy">
+            Privacy Policy
+          </a>
+          . I agree that the school may use these details to review and respond
+          to this complaint.
+        </span>
+        <FieldError
+          id="privacy-consent-error"
+          message={errors.privacyConsent?.message}
+        />
       </FieldLabel>
       <div className="grid gap-4 sm:grid-cols-2 sm:items-center">
         <Turnstile
@@ -294,25 +352,17 @@ export function ParentComplaintForm() {
         aria-hidden="true"
         className="sr-only"
       />
-      {requestError && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 p-3 text-sm text-red-700"
-        >
-          {requestError}
-          <button
-            type="button"
-            onClick={() => {
-              setRequestError("");
-              setToken(null);
-              setWidgetKey((key) => key + 1);
-            }}
-            className="ml-2 font-semibold underline"
-          >
-            Retry
-          </button>
-        </p>
-      )}
+      <ToastOnMessage
+        message={requestError}
+        title="Security check failed"
+        description="Retry the security check, then submit your request again."
+        actionLabel="Retry security check"
+        onAction={() => {
+          setRequestError("");
+          setToken(null);
+          setWidgetKey((key) => key + 1);
+        }}
+      />
       <button
         type="submit"
         disabled={!token || submitting}

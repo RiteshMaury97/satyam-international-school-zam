@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -302,14 +303,7 @@ export function SocialPostsAdmin({
           </button>
         </div>
       </header>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       <div className="grid gap-4 xl:grid-cols-[265px_minmax(0,1fr)]">
         <aside className="space-y-4">
           <nav

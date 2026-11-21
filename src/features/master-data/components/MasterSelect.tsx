@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { useId } from "react";
 import { Select } from "@/components/shared/ui/Select";
@@ -60,11 +61,15 @@ export function MasterSelect({
       {multiple ? (
         <MultipleSelector
           value={options.filter((option) =>
-            (Array.isArray(value) ? value : value ? [value] : []).includes(option.value),
+            (Array.isArray(value) ? value : value ? [value] : []).includes(
+              option.value,
+            ),
           )}
           defaultOptions={options}
           disabled={disabled || data.loading}
-          onChange={(selected) => onChange(selected.map((option) => option.value))}
+          onChange={(selected) =>
+            onChange(selected.map((option) => option.value))
+          }
           placeholder={placeholder || `Select ${label.toLocaleLowerCase()}`}
           className="mt-1 bg-white"
           inputProps={{
@@ -89,10 +94,20 @@ export function MasterSelect({
           aria-invalid={Boolean(error)}
           onChange={(event) => onChange(event.target.value)}
         >
-          {!includeAll && <option value="">{placeholder || `Select ${label.toLocaleLowerCase()}`}</option>}
-          {includeAll && <option value="all">{allLabel || `All ${label.toLocaleLowerCase()}`}</option>}
+          {!includeAll && (
+            <option value="">
+              {placeholder || `Select ${label.toLocaleLowerCase()}`}
+            </option>
+          )}
+          {includeAll && (
+            <option value="all">
+              {allLabel || `All ${label.toLocaleLowerCase()}`}
+            </option>
+          )}
           {options.map((option) => (
-            <option key={option.value} value={option.value}>{option.label}</option>
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
           ))}
         </Select>
       )}
@@ -101,16 +116,8 @@ export function MasterSelect({
           Loading options…
         </span>
       )}
-      {data.error && (
-        <span role="alert" className="mt-1 block text-xs font-normal text-red-700">
-          {data.error}
-        </span>
-      )}
-      {error && (
-        <span role="alert" className="mt-1 block text-xs font-normal text-red-700">
-          {error}
-        </span>
-      )}
+      <ToastOnMessage message={data.error} variant="error" />
+      <ToastOnMessage message={error} variant="error" />
       {adminOnly && onAddNew && (
         <Button
           type="button"

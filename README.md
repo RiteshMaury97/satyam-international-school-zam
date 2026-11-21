@@ -1,6 +1,49 @@
-# Satyam International School website
+<div align="center">
+  <img src="public/sis-logo.png" alt="Satyam International School crest" width="150" />
+  <h1>Satyam International School</h1>
+  <p><strong>Nurturing Knowledge &bull; Building Character</strong></p>
+  <p>Devi Dayal Marg, Lodipur, Zamania, Ghazipur, Uttar Pradesh 232329, India</p>
+  <p>
+    <a href="https://sischool.in">sischool.in</a> &middot;
+    <a href="tel:+919125884343">+91 91258 84343</a> &middot;
+    <a href="mailto:sischoolzam@gmail.com">sischoolzam@gmail.com</a>
+  </p>
+  <p><strong>CBSE Affiliation No.:</strong> 2134306 &nbsp;&middot;&nbsp; <strong>School Code:</strong> 72252 &nbsp;&middot;&nbsp; <strong>UDISE:</strong> 09651113316</p>
+  <img src="public/img/schoolbuilding/satyam-school-building.jpeg" alt="Satyam International School campus building" width="900" />
+</div>
+
+## Project overview
 
 A mobile first school website built with Next.js 15 App Router, strict TypeScript, Tailwind CSS, Firebase Authentication and Firestore, Firebase Admin SDK, ImageKit, Cloudflare Turnstile, Zod and React Hook Form.
+
+## Project purpose
+
+This project is the public website and content-management application for **Satyam International School in Lodipur, Zamania, Ghazipur, Uttar Pradesh**. It gives the school one maintained online place to share verified information, notices, learning resources and ways to contact the school. It also provides authorized staff with a secure admin panel for keeping that information current and handling incoming requests.
+
+The site is intended to make routine school information easier to find without requiring families, students or applicants to contact the school for every update. It supports the school's communication and administrative workflows; it is not a replacement for in-person school services or any separate school, CRM, or transfer-certificate portal.
+
+### Who the site is for
+
+- **Prospective parents and families** can learn about the school, admissions, fees, facilities, curriculum, policies and how to contact the school or submit an admission enquiry.
+- **Current students and families** can find school notices, calendars, timetables, CBSE resources, model papers, school information and complaint/contact channels.
+- **Job applicants** can review open positions and submit an application with supporting documents.
+- **School administrators and authorized staff** can manage public content, notices, resources, staff and academic data; review form submissions and community reviews; and manage users, permissions, notifications and reporting according to their assigned access.
+
+### What the application provides
+
+The public site includes school and admissions information, an online admission enquiry, general enquiries and parent/student complaint forms, public notices and calendars, academic and CBSE resources, teachers and staff information, school memories, community reviews, careers and job applications, privacy and disclosure pages, and optional links to external school services. The admin application provides authenticated content and operations tools for the workflows listed under [Content and admin workflows](#content-and-admin-workflows).
+
+Form submissions are validated and protected on the server before they are stored. Public content is read through server loaders and filtered to published records; administrative changes use permission-checked server routes. Firestore rules deny direct browser writes. See [Firebase setup](#firebase-setup) and [SEO, accessibility and security](#seo-accessibility-and-security) for the trust boundaries and deployment requirements.
+
+### Codebase map
+
+- `src/app/` contains public routes, admin routes, API endpoints, metadata and sitemap/robots handlers.
+- `src/components/` contains shared UI and page-level components, including the admin console and public forms.
+- `src/features/` groups larger areas such as academics, careers, dashboards, school calendar, roles, users and CBSE resources.
+- `src/lib/` contains Firebase access, data loaders, validation, formatting, email and other server/client utilities.
+- `firestore.rules` defines the browser access policy for Firestore. Trusted server code uses Firebase Admin and must enforce its own authentication, authorization and input validation.
+
+The project is built for the school and the people who use its website. Before publishing, school staff must review and replace the marked content placeholders listed in [School supplied content still required](#school-supplied-content-still-required) with accurate, school-approved information.
 
 ## Requirements
 
@@ -23,38 +66,38 @@ Open `http://localhost:3000`. Restart the development server after changing envi
 
 ## Environment variables
 
-| Variable | Where it is used | Required |
-|---|---|---|
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | Firebase browser SDK | Yes |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | Firebase browser SDK | Yes |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | Firebase browser SDK | Yes |
-| `FIREBASE_ADMIN_PROJECT_ID` | Firebase Admin SDK | Yes |
-| `FIREBASE_ADMIN_CLIENT_EMAIL` | Firebase Admin service account | Yes |
-| `FIREBASE_ADMIN_PRIVATE_KEY` | Firebase Admin service account private key; preserve newlines or use `\n` | Yes |
-| `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT` | ImageKit URL endpoint, such as `https://ik.imagekit.io/your_id` | Yes |
-| `IMAGEKIT_PRIVATE_KEY` | Server side ImageKit uploads and signed private downloads | Yes; never expose to browsers |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile browser widget | Yes for forms and admin login |
-| `TURNSTILE_SECRET_KEY` | Server side Turnstile Siteverify | Yes for forms and admin login |
-| `NEXT_PUBLIC_TC_LOGIN_URL` | Optional transfer certificate portal link on `/login` | Optional |
-| `NEXT_PUBLIC_CRM_LOGIN_URL` | Optional school CRM link on `/login` | Optional |
-| `ANALYTICS_HASH_SECRET` | Secret used to hash visitor identifiers | Recommended; keep stable |
-| `NOTIFY_EMAIL` | Form notification recipient | Yes if email notifications are required |
-| `SMTP_HOST` | SMTP server hostname | Optional, required for email notifications |
-| `SMTP_PORT` | SMTP server port, usually `587` | Optional, required for email notifications |
-| `SMTP_SECURE` | `true` for implicit TLS, otherwise `false` | Optional |
-| `SMTP_USER` | SMTP username | Optional, required for email notifications |
-| `SMTP_PASSWORD` | SMTP password or app password | Optional, required for email notifications |
-| `SMTP_FROM` | Verified sender address | Optional, required for email notifications |
-| `SCHOOL_NAME` | School name displayed in every generated email | Optional; defaults to Satyam International School |
-| `SCHOOL_ADDRESS` | School postal address in generated email footers | Optional |
-| `SCHOOL_PHONE` | School contact phone in generated email footers | Optional |
-| `SCHOOL_EMAIL` | School contact email in generated email footers | Optional |
-| `SCHOOL_WEBSITE` | HTTPS school website in generated email footers | Optional |
-| `SCHOOL_TAGLINE` | Short school tagline beneath the email logo | Optional |
-| `SCHOOL_EMAIL_LOGO_URL` | Public HTTPS logo URL; when unset, the school logo is attached inline from `public/sis-logo.png` | Optional |
-| `REVALIDATE_SECRET` | Bearer secret for on demand cache revalidation | Recommended |
-| `ADMIN_SEED_EMAIL` | One time first administrator bootstrap | Only while seeding |
-| `ADMIN_SEED_PASSWORD` | One time first administrator password | Only while seeding |
+| Variable                            | Where it is used                                                                                 | Required                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`      | Firebase browser SDK                                                                             | Yes                                               |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`  | Firebase browser SDK                                                                             | Yes                                               |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`   | Firebase browser SDK                                                                             | Yes                                               |
+| `FIREBASE_ADMIN_PROJECT_ID`         | Firebase Admin SDK                                                                               | Yes                                               |
+| `FIREBASE_ADMIN_CLIENT_EMAIL`       | Firebase Admin service account                                                                   | Yes                                               |
+| `FIREBASE_ADMIN_PRIVATE_KEY`        | Firebase Admin service account private key; preserve newlines or use `\n`                        | Yes                                               |
+| `NEXT_PUBLIC_IMAGEKIT_URL_ENDPOINT` | ImageKit URL endpoint, such as `https://ik.imagekit.io/your_id`                                  | Yes                                               |
+| `IMAGEKIT_PRIVATE_KEY`              | Server side ImageKit uploads and signed private downloads                                        | Yes; never expose to browsers                     |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`    | Turnstile browser widget                                                                         | Yes for forms and admin login                     |
+| `TURNSTILE_SECRET_KEY`              | Server side Turnstile Siteverify                                                                 | Yes for forms and admin login                     |
+| `NEXT_PUBLIC_TC_LOGIN_URL`          | Optional transfer certificate portal link on `/login`                                            | Optional                                          |
+| `NEXT_PUBLIC_CRM_LOGIN_URL`         | Optional school CRM link on `/login`                                                             | Optional                                          |
+| `ANALYTICS_HASH_SECRET`             | Secret used to hash visitor identifiers                                                          | Recommended; keep stable                          |
+| `NOTIFY_EMAIL`                      | Form notification recipient                                                                      | Yes if email notifications are required           |
+| `SMTP_HOST`                         | SMTP server hostname                                                                             | Optional, required for email notifications        |
+| `SMTP_PORT`                         | SMTP server port, usually `587`                                                                  | Optional, required for email notifications        |
+| `SMTP_SECURE`                       | `true` for implicit TLS, otherwise `false`                                                       | Optional                                          |
+| `SMTP_USER`                         | SMTP username                                                                                    | Optional, required for email notifications        |
+| `SMTP_PASSWORD`                     | SMTP password or app password                                                                    | Optional, required for email notifications        |
+| `SMTP_FROM`                         | Verified sender address                                                                          | Optional, required for email notifications        |
+| `SCHOOL_NAME`                       | School name displayed in every generated email                                                   | Optional; defaults to Satyam International School |
+| `SCHOOL_ADDRESS`                    | School postal address in generated email footers                                                 | Optional                                          |
+| `SCHOOL_PHONE`                      | School contact phone in generated email footers                                                  | Optional                                          |
+| `SCHOOL_EMAIL`                      | School contact email in generated email footers                                                  | Optional                                          |
+| `SCHOOL_WEBSITE`                    | HTTPS school website in generated email footers                                                  | Optional                                          |
+| `SCHOOL_TAGLINE`                    | Short school tagline beneath the email logo                                                      | Optional                                          |
+| `SCHOOL_EMAIL_LOGO_URL`             | Public HTTPS logo URL; when unset, the school logo is attached inline from `public/sis-logo.png` | Optional                                          |
+| `REVALIDATE_SECRET`                 | Bearer secret for on demand cache revalidation                                                   | Recommended                                       |
+| `ADMIN_SEED_EMAIL`                  | One time first administrator bootstrap                                                           | Only while seeding                                |
+| `ADMIN_SEED_PASSWORD`               | One time first administrator password                                                            | Only while seeding                                |
 
 Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`, service account JSON, ImageKit secrets or Turnstile secrets.
 
@@ -188,7 +231,7 @@ Before production, run the manual test matrix in the release checklist below usi
 6. Let Vercel run the production build using Node.js 24.x. Fix any build or type errors shown in the deployment log.
 7. After deployment, check the homepage, `/robots.txt`, `/sitemap.xml`, Open Graph image, forms, admin login, ImageKit uploads and visitor analytics on the deployed URL.
 8. Seed the first administrator from a trusted local environment or protected deployment job. Remove `ADMIN_SEED_PASSWORD` from Vercel immediately after seeding, then redeploy.
-For a Firebase App Hosting deployment instead, connect the repository to Firebase App Hosting, configure the same environment values as App Hosting backend secrets or environment variables, set the production domain and Turnstile hostname, and run the same Firestore rules deployment and post deployment checks. Never put Firebase Admin or ImageKit secrets in client build variables.
+   For a Firebase App Hosting deployment instead, connect the repository to Firebase App Hosting, configure the same environment values as App Hosting backend secrets or environment variables, set the production domain and Turnstile hostname, and run the same Firestore rules deployment and post deployment checks. Never put Firebase Admin or ImageKit secrets in client build variables.
 
 ## Release checklist
 
@@ -223,9 +266,11 @@ npm run seed:admin
 Replace every marked `{{...}}` value and every empty content slot with school approved information before final publication. The current placeholders are:
 
 ### Homepage and brand assets
+
 - `{{School building photograph}}` and the official school logo or brand asset.
 
 ### About Us pages
+
 - About School: `{{School introduction}}`, `{{School vision}}`, `{{School mission}}`, `{{School approach to learning}}`.
 - Director’s desk: `{{Director’s message}}`, `{{Director’s vision and priorities}}`, plus the approved director portrait.
 - General Instruction: `{{General instructions introduction}}`, `{{Attendance and punctuality instructions}}`, `{{Student conduct instructions}}`, `{{Parent communication instructions}}`.
@@ -233,6 +278,7 @@ Replace every marked `{{...}}` value and every empty content slot with school ap
 - Special Features: `{{Learning environment details}}`, `{{Academic features}}`, `{{Co curricular activities details}}`, `{{Student support features}}`.
 
 ### Admission and School Info pages
+
 - Admission Procedure: `{{Dates to be confirmed by the school}}`, `{{Class wise eligibility to be confirmed by the school}}`, `{{Class wise eligibility to be confirmed}}`, `{{Admission step to be confirmed}}`, `{{Admission step to be confirmed by the school}}`, `{{Details and dates to be confirmed by the school}}`, `{{Details to be confirmed by the school}}`, `{{Documents required for admission to be confirmed by the school}}`, and `{{Required documents to be confirmed by the school}}`.
 - Mode of Admission: `{{Eligibility to be confirmed}}`, `{{Class wise criteria to be confirmed by the school}}`, `{{Admission process to be confirmed}}`, and `{{Process details to be confirmed by the school}}`.
 - Academic System: `{{School to confirm}}` for any missing school approved details.
@@ -241,17 +287,19 @@ Replace every marked `{{...}}` value and every empty content slot with school ap
 - Fill any other page specific `{{Details to be confirmed by the school}}` values with approved copy.
 
 ### Documents and staff
+
 - Upload the confirmed Class Time Table, Model Papers, Annual Exam Time Table, Half Yearly Time Table, SiS syllabus PDFs for 2025-26, 2024-25, 2023-24 and 2022-23, and CBSE Class 9 and Class 10 curriculum PDFs.
 - Add each staff member’s confirmed name, role, department, ImageKit photograph and accurate image alt text. Do not publish sample or invented staff identities.
 
 ### Mandatory Public Disclosure
+
 - Fill every `{{Information to be provided by the school}}` and `{{Disclosure item title to be provided}}` field with verified information.
 - Supply the official `{{Last updated date to be provided by the school}}` and each `{{Document not provided}}` PDF link.
 - Supply confirmed teaching staff `{{Designation to be provided}}`, `{{Qualification to be provided}}` and `{{Experience to be provided}}` values.
 - Provide all official general information, certificates, affiliation details, results and academic data, teaching staff details, and school infrastructure figures. Do not estimate or infer statutory disclosure values.
 
 ### Legal, contact and operational details
+
 - `{{Full privacy policy}}`, including the data controller contact, purposes, lawful basis or consent process, retention periods, data rights, grievance contact and child data handling details approved by the school.
 - Confirm that the primary phone number supports WhatsApp before using the WhatsApp contact link.
 - Confirm the production deployment provider and domain DNS ownership before launch. Vercel is the documented primary deployment path; Firebase App Hosting is included as an alternative.
-

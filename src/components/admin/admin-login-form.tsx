@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { useEffect, useRef, useState } from "react";
@@ -382,24 +383,18 @@ export function AdminLoginForm() {
                   }}
                 />
                 {captchaState === "error" && (
-                  <div className="text-sm text-red-700" role="status">
-                    <p>
-                      The security check is taking too long or could not load.
-                      Retry it to continue with password sign-in.
-                    </p>
-                    <Button
-                      variant="custom"
-                      type="button"
-                      onClick={() => {
-                        setPasswordError("");
-                        setCaptchaToken("");
-                        setCaptchaState("loading");
-                        setCaptchaKey((key) => key + 1);
-                      }}
-                    >
-                      Retry security check
-                    </Button>
-                  </div>
+                  <ToastOnMessage
+                    message="The security check could not load."
+                    title="Security check unavailable"
+                    description="Retry the security check to continue signing in."
+                    actionLabel="Retry"
+                    onAction={() => {
+                      setPasswordError("");
+                      setCaptchaToken("");
+                      setCaptchaState("loading");
+                      setCaptchaKey((key) => key + 1);
+                    }}
+                  />
                 )}
                 {captchaState === "loading" && (
                   <p className="text-xs text-slate-500" role="status">
@@ -413,10 +408,11 @@ export function AdminLoginForm() {
                 )}
               </>
             ) : (
-              <p role="alert" className="text-sm text-red-700">
-                The security check is not configured. Password sign-in is
-                unavailable until it is configured.
-              </p>
+              <ToastOnMessage
+                message="The security check is not configured."
+                title="Security check unavailable"
+                description="Password sign-in is temporarily unavailable. Contact the school administrator."
+              />
             )}
           </>
         ) : (
@@ -464,15 +460,7 @@ export function AdminLoginForm() {
             </Button>
           </>
         )}
-        {passwordError && (
-          <p
-            role="alert"
-            aria-live="assertive"
-            className="rounded-xl bg-status-danger-bg px-4 py-3 text-sm text-status-danger"
-          >
-            {passwordError}
-          </p>
-        )}
+        <ToastOnMessage message={passwordError} variant="error" />
         <Button
           variant="custom"
           type="submit"
@@ -546,15 +534,7 @@ export function AdminLoginForm() {
             )}{" "}
             {googleBusy ? "Connecting to Google…" : "Continue with Google"}
           </Button>
-          {googleError && (
-            <p
-              role="alert"
-              aria-live="assertive"
-              className="mt-3 rounded-xl bg-status-danger-bg px-4 py-3 text-sm text-status-danger"
-            >
-              {googleError}
-            </p>
-          )}
+          <ToastOnMessage message={googleError} variant="error" />
           <p className="mt-3 text-center text-xs leading-5 text-slate-500">
             Use your authorised school account. Google sign in requires an
             administrator-enabled account.

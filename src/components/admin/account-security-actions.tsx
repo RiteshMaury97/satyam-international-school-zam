@@ -1,8 +1,18 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { Button } from "@/components/shared/ui/Button";
 
 import { useEffect, useState } from "react";
@@ -138,11 +148,7 @@ export function ActiveAdminSessions() {
           {working ? "Signing out…" : "Sign out all other sessions"}
         </Button>
       </div>
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       {loading ? (
         <p role="status" className="mb-0 mt-4 text-sm text-slate-500">
           Loading sessionsâ€¦
@@ -150,9 +156,55 @@ export function ActiveAdminSessions() {
       ) : sessions.length ? (
         <div className="mt-4 overflow-x-auto rounded-xl border border-orange-100">
           <Table className="w-full min-w-[900px] border-collapse text-left text-sm">
-            <TableHeader className="bg-orange-50 text-xs font-bold text-[#142456]"><TableRow><TableHead className="px-3 py-3">Device / Browser</TableHead><TableHead className="px-3 py-3">Location</TableHead><TableHead className="px-3 py-3">IP Address</TableHead><TableHead className="px-3 py-3">Last Active</TableHead><TableHead className="px-3 py-3">Status</TableHead><TableHead className="px-3 py-3">Action</TableHead></TableRow></TableHeader>
+            <TableHeader className="bg-orange-50 text-xs font-bold text-[#142456]">
+              <TableRow>
+                <TableHead className="px-3 py-3">Device / Browser</TableHead>
+                <TableHead className="px-3 py-3">Location</TableHead>
+                <TableHead className="px-3 py-3">IP Address</TableHead>
+                <TableHead className="px-3 py-3">Last Active</TableHead>
+                <TableHead className="px-3 py-3">Status</TableHead>
+                <TableHead className="px-3 py-3">Action</TableHead>
+              </TableRow>
+            </TableHeader>
             <TableBody className="divide-y divide-slate-100">
-              {sessions.map((session) => <TableRow key={session.id}><TableCell className="px-3 py-3 font-semibold text-[#142456]">{session.device}</TableCell><TableCell className="px-3 py-3 text-slate-600">Not available</TableCell><TableCell className="px-3 py-3 font-mono text-xs text-slate-700">{session.ip}</TableCell><TableCell className="px-3 py-3 text-slate-700">{dateLabel(session.lastActiveAt)}</TableCell><TableCell className="px-3 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${session.current ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}>{session.current ? "Current session" : "Active"}</span></TableCell><TableCell className="px-3 py-3">{!session.current && <Button variant="custom" type="button" onClick={() => void revokeOne(session.id)} className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700">Revoke</Button>}{session.current && <span className="text-slate-400">—</span>}</TableCell></TableRow>)}
+              {sessions.map((session) => (
+                <TableRow key={session.id}>
+                  <TableCell className="px-3 py-3 font-semibold text-[#142456]">
+                    {session.device}
+                  </TableCell>
+                  <TableCell className="px-3 py-3 text-slate-600">
+                    Not available
+                  </TableCell>
+                  <TableCell className="px-3 py-3 font-mono text-xs text-slate-700">
+                    {session.ip}
+                  </TableCell>
+                  <TableCell className="px-3 py-3 text-slate-700">
+                    {dateLabel(session.lastActiveAt)}
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${session.current ? "bg-green-100 text-green-800" : "bg-slate-100 text-slate-700"}`}
+                    >
+                      {session.current ? "Current session" : "Active"}
+                    </span>
+                  </TableCell>
+                  <TableCell className="px-3 py-3">
+                    {!session.current && (
+                      <Button
+                        variant="custom"
+                        type="button"
+                        onClick={() => void revokeOne(session.id)}
+                        className="rounded-lg border border-red-200 px-3 py-2 text-xs font-semibold text-red-700"
+                      >
+                        Revoke
+                      </Button>
+                    )}
+                    {session.current && (
+                      <span className="text-slate-400">—</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </div>
@@ -221,34 +273,76 @@ export function ChangeAdminPassword({ email }: { email: string }) {
       <p className="mt-1 text-sm text-slate-600">
         Confirm your current password before saving a new one for {email}.
       </p>
-      <form noValidate onSubmit={submit} className="grid gap-x-5 gap-y-4 lg:grid-cols-3">
+      <form
+        noValidate
+        onSubmit={submit}
+        className="grid gap-x-5 gap-y-4 lg:grid-cols-3"
+      >
         <FieldLabel className="text-sm font-semibold">
           Current password
-          <span className="relative block"><Input
-            id="currentPassword"
-            type={showPasswords ? "text" : "password"}
-            autoComplete="current-password"
-            value={currentPassword}
-            onChange={(event) => setCurrentPassword(event.target.value)}
-            className={`${inputClassName} pr-11`}
-            required
-          /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
+          <span className="relative block">
+            <Input
+              id="currentPassword"
+              type={showPasswords ? "text" : "password"}
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+              className={`${inputClassName} pr-11`}
+              required
+            />
+            <button
+              type="button"
+              aria-label={showPasswords ? "Hide password" : "Show password"}
+              onClick={() => setShowPasswords((visible) => !visible)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600"
+            >
+              {showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}
+            </button>
+          </span>
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold">
           Confirm new password
-          <span className="relative block"><Input id="confirmPassword" type={showPasswords ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={`${inputClassName} pr-11`} required /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
+          <span className="relative block">
+            <Input
+              id="confirmPassword"
+              type={showPasswords ? "text" : "password"}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              className={`${inputClassName} pr-11`}
+              required
+            />
+            <button
+              type="button"
+              aria-label={showPasswords ? "Hide password" : "Show password"}
+              onClick={() => setShowPasswords((visible) => !visible)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600"
+            >
+              {showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}
+            </button>
+          </span>
         </FieldLabel>
         <FieldLabel className="text-sm font-semibold">
           New password
-          <span className="relative block"><Input
-            id="newPassword"
-            type={showPasswords ? "text" : "password"}
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(event) => setNewPassword(event.target.value)}
-            className={`${inputClassName} pr-11`}
-            required
-          /><button type="button" aria-label={showPasswords ? "Hide password" : "Show password"} onClick={() => setShowPasswords((visible) => !visible)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600">{showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}</button></span>
+          <span className="relative block">
+            <Input
+              id="newPassword"
+              type={showPasswords ? "text" : "password"}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+              className={`${inputClassName} pr-11`}
+              required
+            />
+            <button
+              type="button"
+              aria-label={showPasswords ? "Hide password" : "Show password"}
+              onClick={() => setShowPasswords((visible) => !visible)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600"
+            >
+              {showPasswords ? <EyeSlash size={18} /> : <Eye size={18} />}
+            </button>
+          </span>
         </FieldLabel>
         <div className="lg:col-span-2">
           <div
@@ -276,16 +370,8 @@ export function ChangeAdminPassword({ email }: { email: string }) {
           {saving ? "Updatingâ€¦" : "Update password"}
         </Button>
       </form>
-      {error && (
-        <p role="alert" className="mb-0 mt-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p role="status" className="mb-0 mt-3 text-sm text-green-700">
-          {notice}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
+      <ToastOnMessage message={notice} variant="success" />
     </section>
   );
 }

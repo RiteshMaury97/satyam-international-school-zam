@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { formatSchoolDate } from "@/lib/format/date";
 
@@ -570,14 +571,7 @@ export function VacanciesTab() {
             </Select>
           </FormField>
         </div>
-        {error && (
-          <p
-            role="alert"
-            className="mb-0 mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800"
-          >
-            {error}
-          </p>
-        )}
+        <ToastOnMessage message={error} variant="error" />
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           {editing && (
             <button

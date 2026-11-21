@@ -1,10 +1,14 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
-import { MultipleSelector, type Option } from "@/components/shared/ui/MultipleSelector";
+import {
+  MultipleSelector,
+  type Option,
+} from "@/components/shared/ui/MultipleSelector";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
@@ -715,22 +719,8 @@ export function RoleManagementPanel({
           ? "Create an administrator account and send a secure password setup invitation, or assign roles to an existing Firebase account."
           : "Manage role definitions and access. A role can manage only the sections selected below. Superadmin access cannot be granted from this screen."}
       </div>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-status-danger bg-status-danger-bg p-4 text-sm text-status-danger"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-status-success bg-status-success-bg p-4 text-sm text-status-success"
-        >
-          {notice}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
+      <ToastOnMessage message={notice} variant="success" />
 
       <div
         className={`grid items-start gap-6 ${mode === "all" ? "xl:grid-cols-[minmax(0,1fr)_minmax(340px,.8fr)]" : "xl:grid-cols-1"}`}
@@ -931,7 +921,8 @@ export function RoleManagementPanel({
                   onChange={(event) =>
                     setRestrictAssignedCreated(event.target.checked)
                   }
-                  className="mt-1" />
+                  className="mt-1"
+                />
                 <span>
                   <span className="font-semibold">
                     Restrict class B work to assigned or created records
@@ -972,7 +963,8 @@ export function RoleManagementPanel({
                         ADMIN_PERMISSION_CATALOG.map((item) => item.id),
                       )
                     }
-                    className="accent-orange-600" />
+                    className="accent-orange-600"
+                  />
                   Select All
                 </FieldLabel>
                 <Button
@@ -1072,7 +1064,8 @@ export function RoleManagementPanel({
                                 ids.every((id) => permissions.includes(id))
                               }
                               onChange={() => togglePermissionSet(ids)}
-                              className="accent-orange-600" />
+                              className="accent-orange-600"
+                            />
                             Select all
                           </FieldLabel>
                           <button
@@ -1100,7 +1093,8 @@ export function RoleManagementPanel({
                               <Checkbox
                                 checked={permissions.includes(item.id)}
                                 onChange={() => togglePermission(item.id)}
-                                className="mt-1 accent-orange-600" />
+                                className="mt-1 accent-orange-600"
+                              />
                               <span>
                                 <span className="block text-xs font-semibold">
                                   {item.action}
@@ -1384,7 +1378,7 @@ export function RoleManagementPanel({
                   value={newJoiningDate}
                   onChange={(event) => setNewJoiningDate(event.target.value)}
                   className={inputClassName}
-                 />
+                />
               </FormField>
               <FieldLabel className="block text-sm font-semibold">
                 Status{" "}
@@ -1404,7 +1398,8 @@ export function RoleManagementPanel({
                   checked={requirePasswordChange}
                   onChange={(event) =>
                     setRequirePasswordChange(event.target.checked)
-                  } />{" "}
+                  }
+                />{" "}
                 Require password change on first login
               </FieldLabel>
               <fieldset className="space-y-2">
@@ -1428,7 +1423,8 @@ export function RoleManagementPanel({
                               ? current.filter((id) => id !== role.id)
                               : [...current, role.id],
                           )
-                        } />
+                        }
+                      />
                       {role.name}
                     </FieldLabel>
                   ))}
@@ -1572,11 +1568,17 @@ export function RoleManagementPanel({
                 <MultipleSelector
                   value={roles
                     .filter((role) => newUserRoleIds.includes(role.id))
-                    .map((role): Option => ({ value: role.id, label: role.name }))}
+                    .map(
+                      (role): Option => ({ value: role.id, label: role.name }),
+                    )}
                   defaultOptions={roles
                     .filter((role) => role.key !== "super_admin")
-                    .map((role): Option => ({ value: role.id, label: role.name }))}
-                  onChange={(selected) => setNewUserRoleIds(selected.map((option) => option.value))}
+                    .map(
+                      (role): Option => ({ value: role.id, label: role.name }),
+                    )}
+                  onChange={(selected) =>
+                    setNewUserRoleIds(selected.map((option) => option.value))
+                  }
                   placeholder="Select roles to assign..."
                   className="mt-1 bg-white"
                   inputProps={{
@@ -1584,9 +1586,15 @@ export function RoleManagementPanel({
                     "aria-label": "Roles to assign",
                     "aria-required": true,
                     "aria-invalid": Boolean(fieldErrors.roleIds),
-                    "aria-describedby": fieldErrors.roleIds ? "newUserRoleId-error" : undefined,
+                    "aria-describedby": fieldErrors.roleIds
+                      ? "newUserRoleId-error"
+                      : undefined,
                   }}
-                  emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching roles.</p>}
+                  emptyIndicator={
+                    <p className="py-2 text-center text-sm text-text-muted">
+                      No matching roles.
+                    </p>
+                  }
                 />
               </FormField>
               <Button
@@ -1717,19 +1725,39 @@ export function RoleManagementPanel({
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <MultipleSelector
                           value={roles
-                            .filter((role) => (pendingRoles[user.uid] ?? []).includes(role.id))
-                            .map((role): Option => ({ value: role.id, label: role.name }))}
-                          defaultOptions={roles.map((role): Option => ({ value: role.id, label: role.name }))}
+                            .filter((role) =>
+                              (pendingRoles[user.uid] ?? []).includes(role.id),
+                            )
+                            .map(
+                              (role): Option => ({
+                                value: role.id,
+                                label: role.name,
+                              }),
+                            )}
+                          defaultOptions={roles.map(
+                            (role): Option => ({
+                              value: role.id,
+                              label: role.name,
+                            }),
+                          )}
                           onChange={(selected) =>
                             setPendingRoles((current) => ({
                               ...current,
-                              [user.uid]: selected.map((option) => option.value),
+                              [user.uid]: selected.map(
+                                (option) => option.value,
+                              ),
                             }))
                           }
                           placeholder="Select roles..."
                           className="min-w-0 flex-1 bg-white"
-                          inputProps={{ "aria-label": `Roles for ${user.email || user.uid}` }}
-                          emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching roles.</p>}
+                          inputProps={{
+                            "aria-label": `Roles for ${user.email || user.uid}`,
+                          }}
+                          emptyIndicator={
+                            <p className="py-2 text-center text-sm text-text-muted">
+                              No matching roles.
+                            </p>
+                          }
                         />
                         <Button
                           variant="custom"
@@ -1753,41 +1781,85 @@ export function RoleManagementPanel({
                     {!user.superadmin && (
                       <div className="mt-3 grid gap-3 sm:grid-cols-2">
                         <div className="text-xs font-semibold">
-                          <FieldLabel htmlFor={`extra-permissions-${user.uid}`}>Grant extra permissions</FieldLabel>
+                          <FieldLabel htmlFor={`extra-permissions-${user.uid}`}>
+                            Grant extra permissions
+                          </FieldLabel>
                           <MultipleSelector
-                            value={ADMIN_PERMISSION_CATALOG
-                              .filter((item) => (pendingExtras[user.uid] ?? []).includes(item.id))
-                              .map((item): Option => ({ value: item.id, label: item.label }))}
-                            defaultOptions={ADMIN_PERMISSION_CATALOG.map((item): Option => ({ value: item.id, label: item.label }))}
+                            value={ADMIN_PERMISSION_CATALOG.filter((item) =>
+                              (pendingExtras[user.uid] ?? []).includes(item.id),
+                            ).map(
+                              (item): Option => ({
+                                value: item.id,
+                                label: item.label,
+                              }),
+                            )}
+                            defaultOptions={ADMIN_PERMISSION_CATALOG.map(
+                              (item): Option => ({
+                                value: item.id,
+                                label: item.label,
+                              }),
+                            )}
                             onChange={(selected) =>
                               setPendingExtras((current) => ({
                                 ...current,
-                                [user.uid]: selected.map((option) => option.value as AdminPermission),
+                                [user.uid]: selected.map(
+                                  (option) => option.value as AdminPermission,
+                                ),
                               }))
                             }
                             placeholder="Select extra permissions..."
                             className="mt-1 bg-white"
-                            inputProps={{ id: `extra-permissions-${user.uid}`, "aria-label": `Grant extra permissions for ${user.email || user.uid}` }}
-                            emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching permissions.</p>}
+                            inputProps={{
+                              id: `extra-permissions-${user.uid}`,
+                              "aria-label": `Grant extra permissions for ${user.email || user.uid}`,
+                            }}
+                            emptyIndicator={
+                              <p className="py-2 text-center text-sm text-text-muted">
+                                No matching permissions.
+                              </p>
+                            }
                           />
                         </div>
                         <div className="text-xs font-semibold">
-                          <FieldLabel htmlFor={`denied-permissions-${user.uid}`}>Deny permissions</FieldLabel>
+                          <FieldLabel
+                            htmlFor={`denied-permissions-${user.uid}`}
+                          >
+                            Deny permissions
+                          </FieldLabel>
                           <MultipleSelector
-                            value={ADMIN_PERMISSION_CATALOG
-                              .filter((item) => (pendingDenied[user.uid] ?? []).includes(item.id))
-                              .map((item): Option => ({ value: item.id, label: item.label }))}
-                            defaultOptions={ADMIN_PERMISSION_CATALOG.map((item): Option => ({ value: item.id, label: item.label }))}
+                            value={ADMIN_PERMISSION_CATALOG.filter((item) =>
+                              (pendingDenied[user.uid] ?? []).includes(item.id),
+                            ).map(
+                              (item): Option => ({
+                                value: item.id,
+                                label: item.label,
+                              }),
+                            )}
+                            defaultOptions={ADMIN_PERMISSION_CATALOG.map(
+                              (item): Option => ({
+                                value: item.id,
+                                label: item.label,
+                              }),
+                            )}
                             onChange={(selected) =>
                               setPendingDenied((current) => ({
                                 ...current,
-                                [user.uid]: selected.map((option) => option.value as AdminPermission),
+                                [user.uid]: selected.map(
+                                  (option) => option.value as AdminPermission,
+                                ),
                               }))
                             }
                             placeholder="Select denied permissions..."
                             className="mt-1 bg-white"
-                            inputProps={{ id: `denied-permissions-${user.uid}`, "aria-label": `Deny permissions for ${user.email || user.uid}` }}
-                            emptyIndicator={<p className="py-2 text-center text-sm text-text-muted">No matching permissions.</p>}
+                            inputProps={{
+                              id: `denied-permissions-${user.uid}`,
+                              "aria-label": `Deny permissions for ${user.email || user.uid}`,
+                            }}
+                            emptyIndicator={
+                              <p className="py-2 text-center text-sm text-text-muted">
+                                No matching permissions.
+                              </p>
+                            }
                           />
                         </div>
                         <FieldLabel className="flex items-center gap-2 text-sm">
@@ -1798,7 +1870,8 @@ export function RoleManagementPanel({
                                 ...current,
                                 [user.uid]: event.target.checked,
                               }))
-                            } />
+                            }
+                          />
                           Account active
                         </FieldLabel>
                       </div>

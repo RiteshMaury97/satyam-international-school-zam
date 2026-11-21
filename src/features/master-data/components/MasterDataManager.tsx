@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -600,19 +601,19 @@ function CatalogMasterDataManager({
               {isPeriodSlots
                 ? "Period Slots Management"
                 : isWeekdays
-                ? "Weekdays Management"
-                : isDesignations
-                  ? "Designations Management"
-                  : "Exam Types Management"}
+                  ? "Weekdays Management"
+                  : isDesignations
+                    ? "Designations Management"
+                    : "Exam Types Management"}
             </h1>
             <p className="mt-1 text-sm text-slate-600">
               {isPeriodSlots
                 ? "Create, edit and manage period slots (e.g., Period 1, Period 2, Break, etc.) with their time and order for timetables."
                 : isWeekdays
-                ? "Create, edit and manage weekdays (Monday to Sunday) used for timetables, class routines and other academic modules."
-                : isDesignations
-                  ? "Create, edit and manage staff designations (e.g., Principal, Vice-Principal, Teacher, Coordinator, etc.) used across the school website and HR modules."
-                  : "Create, edit and manage exam types (Half-Yearly, Annual, Unit Test, Pre-board, etc.) used across the academic modules."}
+                  ? "Create, edit and manage weekdays (Monday to Sunday) used for timetables, class routines and other academic modules."
+                  : isDesignations
+                    ? "Create, edit and manage staff designations (e.g., Principal, Vice-Principal, Teacher, Coordinator, etc.) used across the school website and HR modules."
+                    : "Create, edit and manage exam types (Half-Yearly, Annual, Unit Test, Pre-board, etc.) used across the academic modules."}
             </p>
           </div>
         </header>
@@ -625,10 +626,10 @@ function CatalogMasterDataManager({
               isPeriodSlots
                 ? "Total Period Slots"
                 : isWeekdays
-                ? "Total Weekdays"
-                : isDesignations
-                  ? "Total Designations"
-                  : "Total Exam Types",
+                  ? "Total Weekdays"
+                  : isDesignations
+                    ? "Total Designations"
+                    : "Total Exam Types",
               data.items.length,
               "border-orange-200 bg-orange-50/60",
               "text-orange-700",
@@ -667,17 +668,19 @@ function CatalogMasterDataManager({
       )}
       {isClassGroups && (
         <div className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-4 md:grid-cols-4">
-          {([
-            ["Total Class Groups", data.items.length, Stack],
-            ["Total Classes", classOptions.items.length, Books],
-            ["Total Subjects", subjectOptions.items.length, Books],
+          {(
             [
-              "Academic Session",
-              sessionOptions.items.find((item) => item.isCurrent)?.name ||
-                "Not set",
-              Books,
-            ],
-          ] as [string, string | number, typeof Books][]).map(([label, value, Icon], index) => (
+              ["Total Class Groups", data.items.length, Stack],
+              ["Total Classes", classOptions.items.length, Books],
+              ["Total Subjects", subjectOptions.items.length, Books],
+              [
+                "Academic Session",
+                sessionOptions.items.find((item) => item.isCurrent)?.name ||
+                  "Not set",
+                Books,
+              ],
+            ] as [string, string | number, typeof Books][]
+          ).map(([label, value, Icon], index) => (
             <div
               key={label}
               className="flex items-center gap-3 border-r border-slate-100 px-3 last:border-0"
@@ -714,47 +717,47 @@ function CatalogMasterDataManager({
                     {isPeriodSlots
                       ? "Period Slots Directory"
                       : isWeekdays
-                      ? "Weekdays Directory"
-                      : isDesignations
-                        ? "Designations Directory"
-                        : isExamTypes
-                          ? "Exam Types Directory"
-                          : isSubjects
-                            ? "Subjects Directory"
-                            : isSessions
-                              ? "Academic Sessions Directory"
-                              : isSections
-                                ? "Sections Directory"
-                                : isStreams
-                                  ? "Streams Management"
-                                  : isClasses
-                                    ? "Classes Directory"
-                                    : isClassGroups
-                                      ? "Class Groups"
-                                      : config.label}
+                        ? "Weekdays Directory"
+                        : isDesignations
+                          ? "Designations Directory"
+                          : isExamTypes
+                            ? "Exam Types Directory"
+                            : isSubjects
+                              ? "Subjects Directory"
+                              : isSessions
+                                ? "Academic Sessions Directory"
+                                : isSections
+                                  ? "Sections Directory"
+                                  : isStreams
+                                    ? "Streams Management"
+                                    : isClasses
+                                      ? "Classes Directory"
+                                      : isClassGroups
+                                        ? "Class Groups"
+                                        : config.label}
                   </h2>
                   <p className="text-sm text-slate-600">
                     {isPeriodSlots
                       ? "List of all period slots with time, order and status."
                       : isWeekdays
-                      ? "List of all weekdays with short code, display order and status."
-                      : isDesignations
-                        ? "List of all designations with display order and status."
-                        : isExamTypes
-                          ? "List of all exam types with display order and status."
-                          : isSubjects
-                            ? "Manage all subjects used in the school curriculum."
-                            : isSessions
-                              ? "Manage all academic sessions, their duration, status and current session flag."
-                              : isSections
-                                ? "Create, edit and manage sections used to organize classes across the school."
-                                : isStreams
-                                  ? "Create, edit and manage academic streams (e.g., Science, Commerce, Humanities) used in higher classes."
-                                  : isClasses
-                                    ? "Manage all classes, set available sections, display order and status."
-                                    : isClassGroups
-                                      ? "Manage class group categories (e.g., Primary, Middle, Secondary) used across the school website."
-                                      : "Manage active options used across the school website."}
+                        ? "List of all weekdays with short code, display order and status."
+                        : isDesignations
+                          ? "List of all designations with display order and status."
+                          : isExamTypes
+                            ? "List of all exam types with display order and status."
+                            : isSubjects
+                              ? "Manage all subjects used in the school curriculum."
+                              : isSessions
+                                ? "Manage all academic sessions, their duration, status and current session flag."
+                                : isSections
+                                  ? "Create, edit and manage sections used to organize classes across the school."
+                                  : isStreams
+                                    ? "Create, edit and manage academic streams (e.g., Science, Commerce, Humanities) used in higher classes."
+                                    : isClasses
+                                      ? "Manage all classes, set available sections, display order and status."
+                                      : isClassGroups
+                                        ? "Manage class group categories (e.g., Primary, Middle, Secondary) used across the school website."
+                                        : "Manage active options used across the school website."}
                   </p>
                 </div>
               </div>
@@ -849,18 +852,18 @@ function CatalogMasterDataManager({
               isPeriodSlots
                 ? "Search period slots…"
                 : isWeekdays
-                ? "Search weekdays…"
-                : isDesignations
-                  ? "Search designations…"
-                  : isExamTypes
-                    ? "Search exam types…"
-                    : isSubjects
-                      ? "Search subjects (e.g., Mathematics, Science)…"
-                      : isSessions
-                        ? "Search sessions (e.g., 2026-2027)…"
-                        : isClasses
-                          ? "Search classes (e.g., Class 1, Nursery)…"
-                          : `Search ${config.label.toLocaleLowerCase()}…`
+                  ? "Search weekdays…"
+                  : isDesignations
+                    ? "Search designations…"
+                    : isExamTypes
+                      ? "Search exam types…"
+                      : isSubjects
+                        ? "Search subjects (e.g., Mathematics, Science)…"
+                        : isSessions
+                          ? "Search sessions (e.g., 2026-2027)…"
+                          : isClasses
+                            ? "Search classes (e.g., Class 1, Nursery)…"
+                            : `Search ${config.label.toLocaleLowerCase()}…`
             }
           />
           {selectedType === "classGroups" && data.warning && (
@@ -886,14 +889,7 @@ function CatalogMasterDataManager({
               {data.seedReport}
             </p>
           )}
-          {data.error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
-            >
-              {data.error}
-            </p>
-          )}
+          <ToastOnMessage message={data.error} variant="error" />
           <DataTable
             rows={filtered}
             columns={columns}
@@ -951,40 +947,40 @@ function CatalogMasterDataManager({
                     ? "Edit Period Slot"
                     : "Add New Period Slot"
                   : isWeekdays
-                  ? editing
-                    ? "Edit Weekday"
-                    : "Add New Weekday"
-                  : isDesignations
                     ? editing
-                      ? "Edit Designation"
-                      : "Add New Designation"
-                    : isExamTypes
+                      ? "Edit Weekday"
+                      : "Add New Weekday"
+                    : isDesignations
                       ? editing
-                        ? "Edit Exam Type"
-                        : "Add Exam Type"
-                      : isSubjects
+                        ? "Edit Designation"
+                        : "Add New Designation"
+                      : isExamTypes
                         ? editing
-                          ? "Edit Subject"
-                          : "Add New Subject"
-                        : isSessions
+                          ? "Edit Exam Type"
+                          : "Add Exam Type"
+                        : isSubjects
                           ? editing
-                            ? "Edit Academic Session"
-                            : "Add New Academic Session"
-                          : isSections
+                            ? "Edit Subject"
+                            : "Add New Subject"
+                          : isSessions
                             ? editing
-                              ? "Edit Section"
-                              : "Add New Section"
-                            : isClasses
+                              ? "Edit Academic Session"
+                              : "Add New Academic Session"
+                            : isSections
                               ? editing
-                                ? "Edit Class"
-                                : "Add New Class"
-                              : isStreams
+                                ? "Edit Section"
+                                : "Add New Section"
+                              : isClasses
                                 ? editing
-                                  ? "Edit Stream"
-                                  : "Add New Stream"
-                                : editing
-                                  ? `Edit ${config.label.replace(/s$/, "")}`
-                                  : `Add ${config.label.replace(/s$/, "")}`}
+                                  ? "Edit Class"
+                                  : "Add New Class"
+                                : isStreams
+                                  ? editing
+                                    ? "Edit Stream"
+                                    : "Add New Stream"
+                                  : editing
+                                    ? `Edit ${config.label.replace(/s$/, "")}`
+                                    : `Add ${config.label.replace(/s$/, "")}`}
               </h2>
               {config.fields.map((field) =>
                 field.type === "multiselect" ? (
@@ -1009,7 +1005,8 @@ function CatalogMasterDataManager({
                       checked={Boolean(draft[field.key])}
                       onChange={(event) =>
                         update(field.key, event.target.checked)
-                      } />
+                      }
+                    />
                     {field.label}
                   </FieldLabel>
                 ) : (
@@ -1038,14 +1035,7 @@ function CatalogMasterDataManager({
                   </FormField>
                 ),
               )}
-              {queryError && (
-                <p
-                  role="alert"
-                  className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
-                >
-                  {queryError}
-                </p>
-              )}
+              <ToastOnMessage message={queryError} variant="error" />
               <div className="flex gap-2">
                 <Button type="submit" loading={saving}>
                   {isPeriodSlots
@@ -1053,40 +1043,40 @@ function CatalogMasterDataManager({
                       ? "Save Changes"
                       : "Add Period Slot"
                     : isWeekdays
-                    ? editing
-                      ? "Save Changes"
-                      : "Add Weekday"
-                    : isDesignations
                       ? editing
                         ? "Save Changes"
-                        : "Add Designation"
-                      : isExamTypes
+                        : "Add Weekday"
+                      : isDesignations
                         ? editing
                           ? "Save Changes"
-                          : "Add Exam Type"
-                        : isSubjects
+                          : "Add Designation"
+                        : isExamTypes
                           ? editing
                             ? "Save Changes"
-                            : "Add Subject"
-                          : isSessions
+                            : "Add Exam Type"
+                          : isSubjects
                             ? editing
                               ? "Save Changes"
-                              : "Add Session"
-                            : isSections
+                              : "Add Subject"
+                            : isSessions
                               ? editing
                                 ? "Save Changes"
-                                : "Add Section"
-                              : isClasses
+                                : "Add Session"
+                              : isSections
                                 ? editing
                                   ? "Save Changes"
-                                  : "Add Class"
-                                : isStreams
+                                  : "Add Section"
+                                : isClasses
                                   ? editing
                                     ? "Save Changes"
-                                    : "Add Stream"
-                                  : editing
-                                    ? "Save changes"
-                                    : "Add item"}
+                                    : "Add Class"
+                                  : isStreams
+                                    ? editing
+                                      ? "Save Changes"
+                                      : "Add Stream"
+                                    : editing
+                                      ? "Save changes"
+                                      : "Add item"}
                 </Button>
                 {editing && (
                   <Button type="button" variant="outline" onClick={startNew}>
@@ -1112,46 +1102,46 @@ function CatalogMasterDataManager({
                     {isPeriodSlots
                       ? "Bulk Add Period Slots"
                       : isWeekdays
-                      ? "Bulk Add Weekdays"
-                      : isDesignations
-                        ? "Bulk Add Designations"
-                        : isExamTypes
-                          ? "Bulk Add Exam Types"
-                          : isSubjects
-                            ? "Bulk Add Subjects"
-                            : isSessions
-                              ? "Bulk Add Sessions"
-                              : isSections
-                                ? "Bulk Add Sections"
-                                : isClasses
-                                  ? "Bulk Add Classes"
-                                  : isStreams
-                                    ? "Bulk Add Streams"
-                                    : isClassGroups
-                                      ? "Bulk Add / Update Class Groups"
-                                      : "Bulk add preview"}
+                        ? "Bulk Add Weekdays"
+                        : isDesignations
+                          ? "Bulk Add Designations"
+                          : isExamTypes
+                            ? "Bulk Add Exam Types"
+                            : isSubjects
+                              ? "Bulk Add Subjects"
+                              : isSessions
+                                ? "Bulk Add Sessions"
+                                : isSections
+                                  ? "Bulk Add Sections"
+                                  : isClasses
+                                    ? "Bulk Add Classes"
+                                    : isStreams
+                                      ? "Bulk Add Streams"
+                                      : isClassGroups
+                                        ? "Bulk Add / Update Class Groups"
+                                        : "Bulk add preview"}
                   </h2>
                   {isFocusedLayout && (
                     <p className="text-xs text-slate-600">
                       {isPeriodSlots
                         ? "Add multiple period slots at once using a list or Excel/CSV file."
                         : isWeekdays
-                        ? "Add multiple weekdays at once using a list or Excel/CSV file."
-                        : isDesignations
-                          ? "Add multiple designations at once using a list or Excel/CSV file."
-                          : isExamTypes
-                            ? "Add multiple exam types at once using a list or Excel/CSV file."
-                            : isSubjects
-                              ? "Add multiple subjects at once using paste data or an Excel/CSV file."
-                              : isSessions
-                                ? "Add multiple academic sessions at once using paste data or an Excel/CSV file."
-                                : isSections
-                                  ? "Add multiple sections at once using paste data or an Excel/CSV file."
-                                  : isClasses
-                                    ? "Add multiple classes at once using paste data or an Excel/CSV file."
-                                    : isStreams
-                                      ? "Add multiple streams at once using paste data or an Excel/CSV file."
-                                      : "Upload an Excel/CSV file or paste data to add multiple class groups."}
+                          ? "Add multiple weekdays at once using a list or Excel/CSV file."
+                          : isDesignations
+                            ? "Add multiple designations at once using a list or Excel/CSV file."
+                            : isExamTypes
+                              ? "Add multiple exam types at once using a list or Excel/CSV file."
+                              : isSubjects
+                                ? "Add multiple subjects at once using paste data or an Excel/CSV file."
+                                : isSessions
+                                  ? "Add multiple academic sessions at once using paste data or an Excel/CSV file."
+                                  : isSections
+                                    ? "Add multiple sections at once using paste data or an Excel/CSV file."
+                                    : isClasses
+                                      ? "Add multiple classes at once using paste data or an Excel/CSV file."
+                                      : isStreams
+                                        ? "Add multiple streams at once using paste data or an Excel/CSV file."
+                                        : "Upload an Excel/CSV file or paste data to add multiple class groups."}
                     </p>
                   )}
                 </div>
@@ -1169,22 +1159,22 @@ function CatalogMasterDataManager({
                   isPeriodSlots
                     ? "Slot name, period number, start time, end time, display order (one per line)\ne.g. Period 1, 1, 08:00, 08:45, 1"
                     : isWeekdays
-                    ? "Weekday, short code, display order (one per line)\ne.g. Monday, Mon, 1"
-                    : isDesignations
-                      ? "Designation, display order (one per line)\ne.g. Teacher, 5"
-                      : isExamTypes
-                        ? "Exam type, display order (one per line)\ne.g. Quarterly, 5"
-                        : isSubjects
-                          ? "Subject Name, Subject Code, Display Order"
-                          : isSessions
-                            ? "Session, Start Date, End Date, Display Order"
-                            : isClasses
-                              ? "Class Name, Sections, Display Order"
-                              : isStreams
-                                ? "Stream Name, Display Order"
-                                : isSections
-                                  ? "Section Name, Display Order"
-                                  : "Name, code, order…"
+                      ? "Weekday, short code, display order (one per line)\ne.g. Monday, Mon, 1"
+                      : isDesignations
+                        ? "Designation, display order (one per line)\ne.g. Teacher, 5"
+                        : isExamTypes
+                          ? "Exam type, display order (one per line)\ne.g. Quarterly, 5"
+                          : isSubjects
+                            ? "Subject Name, Subject Code, Display Order"
+                            : isSessions
+                              ? "Session, Start Date, End Date, Display Order"
+                              : isClasses
+                                ? "Class Name, Sections, Display Order"
+                                : isStreams
+                                  ? "Stream Name, Display Order"
+                                  : isSections
+                                    ? "Section Name, Display Order"
+                                    : "Name, code, order…"
                 }
               />
               <div className="flex flex-wrap gap-2">
@@ -1210,11 +1200,11 @@ function CatalogMasterDataManager({
                     {bulkRows.length} rows · {bulkErrors.length} validation
                     errors
                   </p>
-                  {bulkErrors.map((error) => (
-                    <p key={error} className="text-xs text-red-700">
-                      {error}
-                    </p>
-                  ))}
+                  <ToastOnMessage
+                    message={bulkErrors.join(" · ")}
+                    title="Fix spreadsheet errors"
+                    description="Correct the listed validation issues in the uploaded file, then upload it again."
+                  />
                   <div className="max-h-48 overflow-auto rounded-lg border p-2 text-xs">
                     {bulkRows.slice(0, 20).map((row, index) => (
                       <p key={index}>
@@ -1248,14 +1238,7 @@ function CatalogMasterDataManager({
           <p className="text-sm text-slate-700">
             Delete <strong>{dialogItem?.name}</strong>? This cannot be undone.
           </p>
-          {usageError && (
-            <p
-              role="alert"
-              className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900"
-            >
-              {usageError}
-            </p>
-          )}
+          <ToastOnMessage message={usageError} variant="error" />
           <div className="flex flex-wrap gap-2">
             {usageError ? (
               <Button
@@ -1290,7 +1273,15 @@ function CatalogMasterDataManager({
   );
 }
 
-export function MasterDataManager({ initialType, canManage = true }: { initialType?: MasterType | "roles"; canManage?: boolean }) {
+export function MasterDataManager({
+  initialType,
+  canManage = true,
+}: {
+  initialType?: MasterType | "roles";
+  canManage?: boolean;
+}) {
   if (initialType === "roles") return <RolesManager canManage={canManage} />;
-  return <CatalogMasterDataManager initialType={initialType} canManage={canManage} />;
+  return (
+    <CatalogMasterDataManager initialType={initialType} canManage={canManage} />
+  );
 }

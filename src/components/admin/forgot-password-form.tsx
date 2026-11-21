@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -101,16 +102,8 @@ export function ForgotPasswordForm() {
       <h1 className="text-2xl font-bold text-[#142456]">
         Reset administrator password
       </h1>
-      {message && (
-        <p role="status" className="mt-3 text-sm text-slate-600">
-          {message}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={message} variant="success" />
+      <ToastOnMessage message={error} variant="error" />
       {step === "username" && (
         <form onSubmit={requestCode} className="mt-5 space-y-4">
           <FieldLabel className="block text-sm font-semibold">
@@ -134,9 +127,11 @@ export function ForgotPasswordForm() {
               onError={() => setCaptchaToken("")}
             />
           ) : (
-            <p role="alert" className="text-sm text-red-700">
-              The security check is not configured.
-            </p>
+            <ToastOnMessage
+              message="The security check is not configured."
+              title="Security check unavailable"
+              description="Refresh later or contact the school administrator for help."
+            />
           )}
           <button
             disabled={busy || !captchaToken}

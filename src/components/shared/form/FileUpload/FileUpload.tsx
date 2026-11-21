@@ -1,9 +1,18 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useState } from "react";
 import Image from "next/image";
-import { Attachment, AttachmentAction, AttachmentActions, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle } from "@/components/ui/attachment";
+import {
+  Attachment,
+  AttachmentAction,
+  AttachmentActions,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+} from "@/components/ui/attachment";
 import { Copy } from "lucide-react";
 
 type UploadedAsset = {
@@ -148,22 +157,50 @@ export function FileUpload({
           </div>
         </div>
       )}
-      {error && (
-        <p role="alert" className="mt-3 text-sm text-status-danger">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       {asset && (
         <Attachment className="mt-4 border-border">
-          <AttachmentMedia variant={asset.format && ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(asset.format.toLowerCase()) ? "image" : "icon"} className="size-12">
-            {asset.format && ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(asset.format.toLowerCase()) ? <Image src={asset.secure_url} alt="Uploaded image preview" width={48} height={48} unoptimized className="h-full w-full object-cover" /> : undefined}
+          <AttachmentMedia
+            variant={
+              asset.format &&
+              ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(
+                asset.format.toLowerCase(),
+              )
+                ? "image"
+                : "icon"
+            }
+            className="size-12"
+          >
+            {asset.format &&
+            ["jpg", "jpeg", "png", "webp", "gif", "avif"].includes(
+              asset.format.toLowerCase(),
+            ) ? (
+              <Image
+                src={asset.secure_url}
+                alt="Uploaded image preview"
+                width={48}
+                height={48}
+                unoptimized
+                className="h-full w-full object-cover"
+              />
+            ) : undefined}
           </AttachmentMedia>
           <AttachmentContent>
-            <AttachmentTitle>{asset.original_filename || asset.public_id}</AttachmentTitle>
-            <AttachmentDescription className="text-status-success">Upload complete · {asset.public_id}</AttachmentDescription>
+            <AttachmentTitle>
+              {asset.original_filename || asset.public_id}
+            </AttachmentTitle>
+            <AttachmentDescription className="text-status-success">
+              Upload complete · {asset.public_id}
+            </AttachmentDescription>
           </AttachmentContent>
           <AttachmentActions>
-            <AttachmentAction aria-label="Copy secure URL" title="Copy secure URL" onClick={() => void navigator.clipboard.writeText(asset.secure_url)}>
+            <AttachmentAction
+              aria-label="Copy secure URL"
+              title="Copy secure URL"
+              onClick={() =>
+                void navigator.clipboard.writeText(asset.secure_url)
+              }
+            >
               <Copy aria-hidden="true" />
             </AttachmentAction>
           </AttachmentActions>

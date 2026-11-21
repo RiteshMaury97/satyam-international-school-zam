@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { formatSchoolDateTime } from "@/lib/format/date";
 
@@ -383,14 +384,7 @@ export function InterviewsTab() {
           Reset
         </button>
       </form>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       <section className="overflow-hidden rounded-2xl border border-[#eee5df] bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-center gap-3">

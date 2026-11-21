@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -514,14 +515,7 @@ export function NotificationCenter({
               >
                 Save Preferences
               </button>
-              {message && (
-                <p
-                  role="status"
-                  className="mt-2 text-center text-xs text-slate-600"
-                >
-                  {message}
-                </p>
-              )}
+              <ToastOnMessage message={message} variant="info" />
             </section>
           </aside>
         </div>
@@ -885,11 +879,7 @@ export function NotificationCenter({
             </FieldLabel>
           </footer>
         </section>
-        {message && (
-          <p role="status" className="text-sm text-orange-700">
-            {message}
-          </p>
-        )}
+        <ToastOnMessage message={message} variant="info" />
       </section>
     );
   }
@@ -1100,11 +1090,7 @@ export function NotificationCenter({
                   Send Broadcast
                 </button>
               </div>
-              {message && (
-                <p role="status" className="text-sm text-slate-600">
-                  {message}
-                </p>
-              )}
+              <ToastOnMessage message={message} variant="info" />
             </div>
           </form>
 

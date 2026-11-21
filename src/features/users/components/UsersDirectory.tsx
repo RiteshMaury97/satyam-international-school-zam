@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useCallback, useEffect, useState } from "react";
@@ -446,9 +447,10 @@ export function UsersDirectory({
         </div>
       )}
       {error ? (
-        <p role="alert" className="py-3 text-red-700">
-          {error}
-        </p>
+        <>
+          <ToastOnMessage message={error} title="Users unavailable" description="We could not load the user directory. Adjust filters or retry." />
+          <div className="py-10 text-center text-slate-600">User records are temporarily unavailable.</div>
+        </>
       ) : (
         <DataTable
           rows={rows}
@@ -548,11 +550,7 @@ export function UsersDirectory({
           }
         />
       )}
-      {exportError && (
-        <p role="alert" className="text-sm text-red-700">
-          {exportError}
-        </p>
-      )}
+      <ToastOnMessage message={exportError} variant="error" />
       <Pagination
         page={page}
         pageCount={Math.max(1, Math.ceil(total / PAGE_SIZE))}
@@ -616,11 +614,7 @@ export function UsersDirectory({
                 </Button>
               </div>
             )}
-            {auditError && (
-              <p role="alert" className="text-sm text-red-700">
-                {auditError}
-              </p>
-            )}
+            <ToastOnMessage message={auditError} variant="error" />
             {teacher && (
               <section className="rounded-lg border p-3">
                 <h2 className="font-semibold">Linked teacher profile</h2>

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useEffect, useState } from "react";
@@ -64,19 +65,27 @@ export function ModelPaperBulkUpload({
   function downloadTemplate() {
     const workbook = XLSX.utils.book_new();
     const papers = XLSX.utils.aoa_to_sheet([Array.from(EXCEL_COLUMNS)]);
-    papers["!cols"] = EXCEL_COLUMNS.map((column) => ({ wch: Math.max(20, column.length + 4) }));
+    papers["!cols"] = EXCEL_COLUMNS.map((column) => ({
+      wch: Math.max(20, column.length + 4),
+    }));
     XLSX.utils.book_append_sheet(workbook, papers, "Papers");
     const instructions = XLSX.utils.aoa_to_sheet([
       ["CBSE model papers Excel import format"],
-      ["Select the academic session and class in the upload panel before importing."],
+      [
+        "Select the academic session and class in the upload panel before importing.",
+      ],
       ["Add one paper per row. Leave optional cells blank when not needed."],
-      ["Subject must match an active subject name, code, or ID in Master Data."],
+      [
+        "Subject must match an active subject name, code, or ID in Master Data.",
+      ],
       [`Paper Type must be one of: ${PAPER_TYPES.join(" | ")}`],
       [`Difficulty must be one of: ${PAPER_DIFFICULTIES.join(" | ")}`],
       ["Question Paper Link is required and must be an HTTPS document link."],
       ["Marking Scheme Link and Solution Video URL are optional HTTPS links."],
       ["Tags can be separated by commas or semicolons."],
-      ["Excel import creates drafts. Use direct PDF upload in the manual form for ImageKit uploads."],
+      [
+        "Excel import creates drafts. Use direct PDF upload in the manual form for ImageKit uploads.",
+      ],
     ]);
     instructions["!cols"] = [{ wch: 110 }];
     XLSX.utils.book_append_sheet(workbook, instructions, "Instructions");
@@ -88,48 +97,101 @@ export function ModelPaperBulkUpload({
     setError("");
     try {
       const workbook = XLSX.read(await file.arrayBuffer(), { type: "array" });
-      const sheet = workbook.Sheets["Papers"] || workbook.Sheets[workbook.SheetNames[0]];
-      if (!sheet) throw new Error("The Excel file does not contain a Papers sheet.");
-      const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: "", raw: false });
-      const headers = (matrix[0] || []).map((value) => String(value).trim().toLowerCase());
-      const columnIndexes = new Map<string, number>(headers.map((header, index) => [header, index] as const));
-      const requiredColumns = ["subject", "paper type", "difficulty", "question paper link"];
-      const missing = requiredColumns.filter((header) => !columnIndexes.has(header));
-      if (missing.length) throw new Error(`Missing column${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}. Download the template for the required format.`);
+      const sheet =
+        workbook.Sheets["Papers"] || workbook.Sheets[workbook.SheetNames[0]];
+      if (!sheet)
+        throw new Error("The Excel file does not contain a Papers sheet.");
+      const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+        header: 1,
+        defval: "",
+        raw: false,
+      });
+      const headers = (matrix[0] || []).map((value) =>
+        String(value).trim().toLowerCase(),
+      );
+      const columnIndexes = new Map<string, number>(
+        headers.map((header, index) => [header, index] as const),
+      );
+      const requiredColumns = [
+        "subject",
+        "paper type",
+        "difficulty",
+        "question paper link",
+      ];
+      const missing = requiredColumns.filter(
+        (header) => !columnIndexes.has(header),
+      );
+      if (missing.length)
+        throw new Error(
+          `Missing column${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}. Download the template for the required format.`,
+        );
       const cell = (row: unknown[], column: string) => {
         const index = columnIndexes.get(column.toLowerCase());
         return index === undefined ? "" : String(row[index] ?? "").trim();
       };
-      const records = matrix.slice(1).map((values) => values as unknown[]).filter((row) => row.some((value) => String(value ?? "").trim()));
-      if (!records.length) throw new Error("The Excel sheet has no paper rows.");
-      if (records.length > 100) throw new Error("Import up to 100 paper rows at a time.");
+      const records = matrix
+        .slice(1)
+        .map((values) => values as unknown[])
+        .filter((row) => row.some((value) => String(value ?? "").trim()));
+      if (!records.length)
+        throw new Error("The Excel sheet has no paper rows.");
+      if (records.length > 100)
+        throw new Error("Import up to 100 paper rows at a time.");
       const imported = records.map((row, index): Row => {
         const rowNumber = index + 2;
         const subjectValue = cell(row, "Subject").toLocaleLowerCase();
         const subject = subjects.find((item) =>
-          [item.name, item.code, item.id].some((value) => value?.trim().toLocaleLowerCase() === subjectValue),
+          [item.name, item.code, item.id].some(
+            (value) => value?.trim().toLocaleLowerCase() === subjectValue,
+          ),
         );
-        if (!subject || subject.isActive === false) throw new Error(`Row ${rowNumber}: Subject must match an active subject name, code, or ID.`);
+        if (!subject || subject.isActive === false)
+          throw new Error(
+            `Row ${rowNumber}: Subject must match an active subject name, code, or ID.`,
+          );
         const typeValue = cell(row, "Paper Type").toLocaleLowerCase();
-        const paperType = PAPER_TYPES.find((value) => value.toLocaleLowerCase() === typeValue);
-        if (!paperType) throw new Error(`Row ${rowNumber}: Enter a valid Paper Type from the template instructions.`);
+        const paperType = PAPER_TYPES.find(
+          (value) => value.toLocaleLowerCase() === typeValue,
+        );
+        if (!paperType)
+          throw new Error(
+            `Row ${rowNumber}: Enter a valid Paper Type from the template instructions.`,
+          );
         const difficultyValue = cell(row, "Difficulty").toLocaleLowerCase();
-        const difficulty = PAPER_DIFFICULTIES.find((value) => value.toLocaleLowerCase() === difficultyValue);
-        if (!difficulty) throw new Error(`Row ${rowNumber}: Difficulty must be Easy, Medium, or Hard.`);
+        const difficulty = PAPER_DIFFICULTIES.find(
+          (value) => value.toLocaleLowerCase() === difficultyValue,
+        );
+        if (!difficulty)
+          throw new Error(
+            `Row ${rowNumber}: Difficulty must be Easy, Medium, or Hard.`,
+          );
         const questionUrl = cell(row, "Question Paper Link");
         const markingUrl = cell(row, "Marking Scheme Link");
         const solutionVideoUrl = cell(row, "Solution Video URL");
-        for (const [label, url] of [["Question Paper Link", questionUrl], ["Marking Scheme Link", markingUrl], ["Solution Video URL", solutionVideoUrl]] as const) {
+        for (const [label, url] of [
+          ["Question Paper Link", questionUrl],
+          ["Marking Scheme Link", markingUrl],
+          ["Solution Video URL", solutionVideoUrl],
+        ] as const) {
           if (!url) continue;
           try {
             const parsed = new URL(url);
-            if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw new Error();
+            if (
+              parsed.protocol !== "https:" ||
+              parsed.username ||
+              parsed.password
+            )
+              throw new Error();
           } catch {
-            throw new Error(`Row ${rowNumber}: ${label} must be a valid HTTPS URL.`);
+            throw new Error(
+              `Row ${rowNumber}: ${label} must be a valid HTTPS URL.`,
+            );
           }
         }
-        if (!questionUrl) throw new Error(`Row ${rowNumber}: Question Paper Link is required.`);
-        const link = (url: string): ModelPaperFile | null => url ? { sourceType: "link", url } : null;
+        if (!questionUrl)
+          throw new Error(`Row ${rowNumber}: Question Paper Link is required.`);
+        const link = (url: string): ModelPaperFile | null =>
+          url ? { sourceType: "link", url } : null;
         return {
           ...blank(),
           subjectId: subject.id,
@@ -143,11 +205,17 @@ export function ModelPaperBulkUpload({
         };
       });
       setRows(imported);
-      setImportNotice(`${imported.length} row${imported.length === 1 ? "" : "s"} imported. Review the papers below before saving.`);
+      setImportNotice(
+        `${imported.length} row${imported.length === 1 ? "" : "s"} imported. Review the papers below before saving.`,
+      );
       setError("");
     } catch (cause) {
       setImportNotice("");
-      setError(cause instanceof Error ? cause.message : "Could not read the Excel file.");
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Could not read the Excel file.",
+      );
     }
   }
 
@@ -190,7 +258,10 @@ export function ModelPaperBulkUpload({
         return {
           ...row,
           title: `CBSE ${schoolClass} ${subject?.name || "Subject"} ${row.paperType} ${session}`,
-          tags: row.tagsText.split(/[,;]/).map((tag) => tag.trim()).filter(Boolean),
+          tags: row.tagsText
+            .split(/[,;]/)
+            .map((tag) => tag.trim())
+            .filter(Boolean),
           streamId: null,
           examTypeId: null,
           isPublished: false,
@@ -232,23 +303,35 @@ export function ModelPaperBulkUpload({
           Rows save as drafts.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={downloadTemplate} className="rounded-lg border px-3 py-2 text-sm font-semibold text-blue-800 underline">Download Excel format</button>
+          <button
+            type="button"
+            onClick={downloadTemplate}
+            className="rounded-lg border px-3 py-2 text-sm font-semibold text-blue-800 underline"
+          >
+            Download Excel format
+          </button>
           <FieldLabel className="text-sm font-semibold">
             Import Excel
-            <input type="file" accept=".xlsx,.xls" className="ml-2 max-w-full text-sm font-normal" disabled={busy} onChange={(event) => { void importExcel(event.target.files?.[0]); event.target.value = ""; }} />
+            <input
+              type="file"
+              accept=".xlsx,.xls"
+              className="ml-2 max-w-full text-sm font-normal"
+              disabled={busy}
+              onChange={(event) => {
+                void importExcel(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
           </FieldLabel>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Use HTTPS document links in the spreadsheet. To upload PDF files directly to ImageKit, use the manual paper form below. Excel imports are saved as drafts.</p>
-      </div>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
+        <p className="mt-2 text-xs text-slate-500">
+          Use HTTPS document links in the spreadsheet. To upload PDF files
+          directly to ImageKit, use the manual paper form below. Excel imports
+          are saved as drafts.
         </p>
-      )}
-      {importNotice && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{importNotice}</p>}
+      </div>
+      <ToastOnMessage message={error} variant="error" />
+      <ToastOnMessage message={importNotice} variant="success" />
       <div className="grid gap-4 md:grid-cols-2">
         <FieldLabel className="text-sm font-semibold">
           Session

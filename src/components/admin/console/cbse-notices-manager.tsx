@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -519,33 +520,19 @@ export function CbseNoticesManager({
         </div>
       )}
       {sync.failedSources.length > 0 && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
-          <strong>Last sync reported failures</strong>
-          <ul className="mb-0 mt-2 list-disc pl-5">
-            {sync.failedSources.map((item, index) => (
-              <li key={`${item.name}-${index}`}>
-                {item.name || "Import"}: {item.error || "Unknown error"}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ToastOnMessage
+          message={sync.failedSources
+            .map(
+              (item) =>
+                `${item.name || "Import"}: ${item.error || "Unknown error"}`,
+            )
+            .join(" · ")}
+          title="Some notices could not sync"
+          description="Review the source errors and retry the sync."
+        />
       )}
-      {noticeMessage && (
-        <p
-          role="status"
-          className="m-0 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
-        >
-          {noticeMessage}
-        </p>
-      )}
-      {error && (
-        <p
-          role="alert"
-          className="m-0 rounded-lg bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={noticeMessage} variant="success" />
+      <ToastOnMessage message={error} variant="error" />
 
       <FilterBar className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-2 xl:grid-cols-6">
         <SearchInput

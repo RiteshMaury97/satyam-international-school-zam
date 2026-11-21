@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { EmptyState } from "../EmptyState";
 import { Skeleton } from "../Skeleton";
+import { ToastOnMessage } from "../Toast/ToastProvider";
 
 export function ChartCard({
   title,
@@ -34,9 +35,14 @@ export function ChartCard({
         {period && <span className="text-xs text-slate-500">{period}</span>}
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
+        <>
+          <ToastOnMessage
+            message={error}
+            title={`${title} unavailable`}
+            description="This information could not be loaded. Try again shortly."
+          />
+          <div className="h-40" aria-hidden="true" />
+        </>
       ) : loading ? (
         <Skeleton className="h-40 rounded-lg" />
       ) : hasData ? (

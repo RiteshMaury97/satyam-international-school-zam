@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { useCallback, useEffect, useState } from "react";
 import { Check, LoaderCircle, Star, X } from "lucide-react";
@@ -117,14 +118,7 @@ export function AdminReviewModeration({
             </button>
           ))}
         </div>
-        {error && (
-          <p
-            role="alert"
-            className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800"
-          >
-            {error}
-          </p>
-        )}
+        <ToastOnMessage message={error} variant="error" />
         {loading ? (
           <div className="mt-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-8 text-slate-600">
             <LoaderCircle className="animate-spin" size={20} /> Loading review

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -407,23 +408,8 @@ export function ReviewExperience({
               }}
             />
           </div>
-          {error && (
-            <p
-              role="alert"
-              className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800"
-            >
-              {error}
-            </p>
-          )}
-          {notice && (
-            <p
-              role="status"
-              className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-900"
-            >
-              <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
-              {notice}
-            </p>
-          )}
+          <ToastOnMessage message={error} variant="error" />
+          <ToastOnMessage message={notice} variant="success" />
           <button
             type="submit"
             disabled={sending}

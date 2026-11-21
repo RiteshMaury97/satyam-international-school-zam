@@ -50,6 +50,7 @@ export async function POST(request: NextRequest) {
   revalidatePath("/sis-memories");
   revalidatePath("/school-info");
   if (type === "gallery") revalidateTag("school-gallery");
+  if (type === "news") revalidateTag("school-calendar");
   if (type === "calendar") {
     revalidateTag("school-calendar");
     revalidatePath("/notices");

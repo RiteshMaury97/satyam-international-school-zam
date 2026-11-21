@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -469,14 +470,7 @@ export function SystemActivity({ canExport = false }: { canExport?: boolean }) {
             Apply Filters
           </button>
         </div>
-        {error && (
-          <p
-            role="alert"
-            className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700"
-          >
-            {error}
-          </p>
-        )}
+        <ToastOnMessage message={error} variant="error" />
       </section>
 
       <section className="overflow-hidden rounded-2xl border border-orange-200 bg-white shadow-sm">

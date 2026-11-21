@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { formatSchoolDate } from "@/lib/format/date";
@@ -612,14 +613,7 @@ export function SchoolCalendarManager({
           tone="bg-sky-100 text-sky-700"
         />
       </div>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
 
       <section className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(360px,.9fr)]">
         <div className="space-y-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm sm:p-5">

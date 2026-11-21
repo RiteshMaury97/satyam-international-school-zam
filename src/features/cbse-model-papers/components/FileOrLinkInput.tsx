@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
 import { useState } from "react";
@@ -166,11 +167,7 @@ export function FileOrLinkInput({
           Remove / replace
         </button>
       )}
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
     </fieldset>
   );
 }

@@ -1,4 +1,6 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
+import { FieldError } from "@/components/shared/form/FieldError";
 
 import { Select } from "@/components/shared/ui/Select";
 import { formatSchoolDateTime } from "@/lib/format/date";
@@ -433,26 +435,17 @@ export function ApplicationWizard({ initialJob }: { initialJob: string }) {
                 name="employmentType"
                 className={inputClassName}
                 aria-invalid={Boolean(fieldErrors.employmentType)}
-                aria-describedby={
-                  fieldErrors.employmentType
-                    ? "employmentType-error"
-                    : undefined
-                }
+                aria-describedby={"employmentType-error"}
               >
                 <option value="">Select</option>
                 {["Full-time", "Part-time", "Contract"].map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </Select>
-              {fieldErrors.employmentType && (
-                <span
-                  id="employmentType-error"
-                  className="mt-1 block text-sm text-red-700"
-                  role="alert"
-                >
-                  {fieldErrors.employmentType}
-                </span>
-              )}
+              <FieldError
+                id="employmentType-error"
+                message={fieldErrors.employmentType}
+              />
             </FieldLabel>
             {employmentFields.map(([label, name]) => (
               <FieldLabel key={name} className="text-sm font-semibold">
@@ -463,19 +456,9 @@ export function ApplicationWizard({ initialJob }: { initialJob: string }) {
                   className={inputClassName}
                   type="text"
                   aria-invalid={Boolean(fieldErrors[name])}
-                  aria-describedby={
-                    fieldErrors[name] ? `${name}-error` : undefined
-                  }
+                  aria-describedby={`${name}-error`}
                 />
-                {fieldErrors[name] && (
-                  <span
-                    id={`${name}-error`}
-                    className="mt-1 block text-sm text-red-700"
-                    role="alert"
-                  >
-                    {fieldErrors[name]}
-                  </span>
-                )}
+                <FieldError id={`${name}-error`} message={fieldErrors[name]} />
               </FieldLabel>
             ))}
             <FieldLabel className="text-sm font-semibold">
@@ -486,19 +469,12 @@ export function ApplicationWizard({ initialJob }: { initialJob: string }) {
                 type="date"
                 className={inputClassName}
                 aria-invalid={Boolean(fieldErrors.joiningDate)}
-                aria-describedby={
-                  fieldErrors.joiningDate ? "joiningDate-error" : undefined
-                }
+                aria-describedby={"joiningDate-error"}
               />
-              {fieldErrors.joiningDate && (
-                <span
-                  id="joiningDate-error"
-                  className="mt-1 block text-sm text-red-700"
-                  role="alert"
-                >
-                  {fieldErrors.joiningDate}
-                </span>
-              )}
+              <FieldError
+                id="joiningDate-error"
+                message={fieldErrors.joiningDate}
+              />
             </FieldLabel>
           </div>
           <EducationStep
@@ -534,14 +510,7 @@ export function ApplicationWizard({ initialJob }: { initialJob: string }) {
           />
         </div>
       )}
-      {error && (
-        <p
-          role="alert"
-          className="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       <div className="mt-7 flex justify-between gap-3">
         {step > 0 ? (
           <Button

@@ -1,6 +1,7 @@
 "use client";
 
 import { formatSchoolDate } from "@/lib/format/date";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -449,9 +450,14 @@ export function ReportsTab({ compact = false }: { compact?: boolean }) {
 
   if (error)
     return (
-      <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
-        {error}
-      </p>
+      <>
+        <ToastOnMessage
+          message={error}
+          title="Recruitment report unavailable"
+          description="The report could not be loaded. Refresh or try again later."
+        />
+        <div className="h-24" aria-hidden="true" />
+      </>
     );
   if (!report)
     return (

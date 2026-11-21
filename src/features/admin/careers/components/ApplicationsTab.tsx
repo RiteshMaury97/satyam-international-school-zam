@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { formatSchoolDate } from "@/lib/format/date";
 
@@ -364,14 +365,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
           Reset
         </button>
       </form>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       <div className="flex items-center gap-3 px-1">
         <FileText size={25} className="text-orange-600" weight="duotone" />
         <div>

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import {
   Table,
@@ -220,17 +221,11 @@ export function RoleAwareOverview({
         </div>
       </section>
 
-      {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-        >
-          {error}
-          <Button type="button" variant="outline" onClick={() => void load()}>
-            Retry
-          </Button>
-        </div>
-      )}
+      <ToastOnMessage
+        message={error}
+        actionLabel="Retry"
+        onAction={() => void load()}
+      />
       {loading && !report ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((item) => (

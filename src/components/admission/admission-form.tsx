@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
@@ -694,7 +695,8 @@ export function AdmissionForm() {
                       checked={Boolean(values.guardianIsParent)}
                       onChange={(e) =>
                         update("guardianIsParent", e.target.checked)
-                      } />
+                      }
+                    />
                     If parent names are unavailable, enter guardian details
                   </FieldLabel>
                   <TextField
@@ -984,7 +986,8 @@ export function AdmissionForm() {
                     aria-invalid={Boolean(fieldErrors.consent)}
                     aria-describedby={
                       fieldErrors.consent ? "consent-error" : undefined
-                    } />
+                    }
+                  />
                   I am the parent or lawful guardian (where applying for a
                   child), and I agree that the school may use the student and
                   guardian details and documents provided to assess and respond
@@ -1025,14 +1028,7 @@ export function AdmissionForm() {
             </div>
           )}
         </div>
-        {error && (
-          <p
-            role="alert"
-            className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
-          >
-            {error}
-          </p>
-        )}
+        <ToastOnMessage message={error} variant="error" />
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
           <Button
             variant="custom"

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -206,11 +207,7 @@ export function PrivacyDataRequestForm() {
         onExpire={() => setToken("")}
         onError={() => setToken("")}
       />
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       <Button
         variant="custom"
         disabled={busy || !token}

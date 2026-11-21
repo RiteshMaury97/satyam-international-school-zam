@@ -7,6 +7,7 @@ import { SiteChrome } from "@/components/site-chrome";
 import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import { FirebaseAnalytics } from "@/components/analytics/firebase-analytics";
 import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
+import { ToastProvider } from "@/components/shared/ui/Toast/ToastProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -55,18 +56,20 @@ export default function RootLayout({
       className={`${inter.variable} ${montserrat.variable} ${noto.variable}`}
     >
       <body id="top">
-        <a
-          href="#main-content"
-          className="fixed left-4 top-4 z-[100] -translate-y-[180%] rounded-lg bg-white px-4 py-3 text-text-primary focus:translate-y-0"
-        >
-          Skip to content
-        </a>
-        <SiteChrome header={<SiteHeader />} footer={<Footer />}>
-          {children}
-        </SiteChrome>
-        <CookieConsentBanner />
-        <FirebaseAnalytics />
-        <GoogleTagManager />
+        <ToastProvider>
+          <a
+            href="#main-content"
+            className="fixed left-4 top-4 z-[100] -translate-y-[180%] rounded-lg bg-white px-4 py-3 text-text-primary focus:translate-y-0"
+          >
+            Skip to content
+          </a>
+          <SiteChrome header={<SiteHeader />} footer={<Footer />}>
+            {children}
+          </SiteChrome>
+          <CookieConsentBanner />
+          <FirebaseAnalytics />
+          <GoogleTagManager />
+        </ToastProvider>
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -811,21 +812,7 @@ export function AnalyticsSection({
           </span>
         )}
       </section>
-      {error && (
-        <div
-          role="alert"
-          className="flex items-center justify-between rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-          <button
-            type="button"
-            className="font-bold underline"
-            onClick={() => void load()}
-          >
-            Retry
-          </button>
-        </div>
-      )}
+      <ToastOnMessage message={error} actionLabel="Retry" onAction={() => void load()} />
 
       {report && (
         <>

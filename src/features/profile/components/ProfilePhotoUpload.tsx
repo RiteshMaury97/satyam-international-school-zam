@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { useState } from "react";
 
@@ -52,11 +53,7 @@ export function ProfilePhotoUpload({
           Uploading photo…
         </p>
       )}
-      {error && (
-        <p role="alert" className="mt-1 text-xs text-red-700">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
     </div>
   );
 }

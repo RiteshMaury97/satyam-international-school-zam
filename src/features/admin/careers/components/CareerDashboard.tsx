@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 import { useEffect, useState } from "react";
 import { formatSchoolDate } from "@/lib/format/date";
 import { VacanciesTab } from "./VacanciesTab";
@@ -319,14 +320,7 @@ function RecentApplications({ onViewAll }: { onViewAll: () => void }) {
           View All <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
-      {error && (
-        <p
-          role="alert"
-          className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       {loading && (
         <p role="status" className="mt-4 text-sm text-slate-500">
           Loading recent applications…
@@ -580,14 +574,7 @@ function RecruitmentSettings() {
             <FloppyDisk size={18} aria-hidden="true" />
             {saving ? "Saving…" : "Save Settings"}
           </button>
-          {message && (
-            <p
-              role="status"
-              className="m-0 text-sm font-semibold text-emerald-700"
-            >
-              {message}
-            </p>
-          )}
+          <ToastOnMessage message={message} variant="success" />
         </div>
       </form>
     </div>

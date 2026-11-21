@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -118,13 +119,12 @@ export function CertificatePortalAnalytics({
     );
   if (error && !payload)
     return (
-      <section
-        role="alert"
-        className="rounded-2xl border border-red-200 bg-white p-5"
-      >
-        <p className="m-0 font-semibold text-red-700">
-          Certificate portal analytics are unavailable.
-        </p>
+      <section className="min-h-40 rounded-2xl border border-slate-200 bg-white p-5">
+        <ToastOnMessage
+          message="Certificate portal analytics are unavailable."
+          title="Certificate analytics unavailable"
+          description="The portal data could not be loaded. Retry to try again."
+        />
         <Button className="mt-3" variant="outline" onClick={() => void load()}>
           Try again
         </Button>
@@ -320,13 +320,12 @@ export function CertificatePortalAnalytics({
           description="Add the certificate portal service account to the server environment to enable this dashboard."
         />
       ) : (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-4"
-        >
-          <p className="m-0 text-sm font-semibold text-red-800">
-            Certificate portal analytics are unavailable. Try again.
-          </p>
+        <div className="min-h-24 rounded-xl border border-slate-200 bg-white p-4">
+          <ToastOnMessage
+            message="Certificate statistics could not be loaded."
+            title="Certificate analytics unavailable"
+            description="Retry to load the latest portal data."
+          />
           <Button
             className="mt-3"
             variant="outline"
@@ -337,9 +336,12 @@ export function CertificatePortalAnalytics({
         </div>
       )}
       {error && payload && (
-        <p role="alert" className="m-0 text-sm text-red-700">
-          The request failed. Try refreshing again.
-        </p>
+        <ToastOnMessage
+          message="Certificate statistics could not be loaded."
+          title="Statistics unavailable"
+          description="Refresh the page and try again."
+          variant="error"
+        />
       )}
       {full && (
         <p className="m-0 text-xs text-slate-500">

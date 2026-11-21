@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
@@ -311,12 +312,6 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
             }
           />
           <FieldError id="email-error" message={errors.email?.message} />
-          {noContactMethodError && (
-            <FieldError
-              id="contact-method-error"
-              message={errors.phone?.message}
-            />
-          )}
         </FieldLabel>
 
         {isEnquiry ? (
@@ -436,7 +431,8 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         <Checkbox
           {...register("privacyConsent")}
           className="mt-1"
-          aria-invalid={Boolean(errors.privacyConsent)} />
+          aria-invalid={Boolean(errors.privacyConsent)}
+        />
         <span>
           I have read the{" "}
           <a className="font-semibold underline" href="/privacy-policy">
@@ -488,21 +484,21 @@ export function ContactForm({ type, title, description }: ContactFormProps) {
         aria-hidden="true"
         className="sr-only"
       />
-      {formError && (
-        <div
-          className="rounded-xl bg-status-danger-bg p-4 text-status-danger"
-          role="alert"
-        >
-          <p className="text-sm font-normal leading-5">{formError}</p>
-          <button
-            type="button"
-            onClick={retry}
-            className="text-sm font-semibold leading-5 mt-2 underline underline-offset-4"
-          >
-            Try again
-          </button>
-        </div>
-      )}
+      <ToastOnMessage
+        message={
+          noContactMethodError
+            ? (errors.phone?.message ??
+              "Enter an email address or phone number.")
+            : ""
+        }
+        title="Contact details required"
+        description="Enter at least one way for the school to reach you."
+      />
+      <ToastOnMessage
+        message={formError}
+        actionLabel="Try again"
+        onAction={retry}
+      />
 
       <Button
         variant={isEnquiry ? "custom" : "primary"}

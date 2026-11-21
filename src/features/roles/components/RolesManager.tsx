@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
@@ -226,9 +227,16 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
       {loading ? (
         <p className="py-10 text-center">Loading roles…</p>
       ) : error && !roles.length ? (
-        <p role="alert" className="text-red-700">
-          {error}
-        </p>
+        <>
+          <ToastOnMessage
+            message={error}
+            title="Roles unavailable"
+            description="We could not load roles. Try refreshing the page."
+          />
+          <p className="py-10 text-center text-slate-600">
+            Roles are temporarily unavailable.
+          </p>
+        </>
       ) : filtered.length === 0 ? (
         <p className="py-10 text-center text-slate-600">No roles found.</p>
       ) : (
@@ -421,7 +429,8 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
               checked={draft.isActive}
               onChange={(event) =>
                 setDraft({ ...draft, isActive: event.target.checked })
-              } />{" "}
+              }
+            />{" "}
             Active
           </FieldLabel>
           {draft.key === "super_admin" ? (
@@ -457,7 +466,8 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                                   ),
                               ),
                         })
-                      } />{" "}
+                      }
+                    />{" "}
                     Select all
                   </FieldLabel>
                   <div className="grid gap-2 sm:grid-cols-2">
@@ -474,7 +484,8 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
                                     (key) => key !== permission.id,
                                   ),
                             })
-                          } />{" "}
+                          }
+                        />{" "}
                         {permission.label}
                       </FieldLabel>
                     ))}
@@ -483,11 +494,7 @@ export function RolesManager({ canManage }: { canManage: boolean }) {
               ))}
             </div>
           )}
-          {error && (
-            <p role="alert" className="text-sm text-red-700">
-              {error}
-            </p>
-          )}
+          <ToastOnMessage message={error} variant="error" />
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setDialogOpen(false)}>
               Cancel

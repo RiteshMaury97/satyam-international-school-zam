@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { FieldLabel } from "@/components/shared/form/Field";
 import { useState, type FormEvent } from "react";
@@ -152,11 +153,7 @@ export function ContactDirections() {
           Use my location
         </button>
       </form>
-      {error && (
-        <p role="alert" className="mt-2 text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
 
       <div className="mt-5 overflow-hidden rounded-2xl border border-[#f2ddd2] bg-[#fff9f5]">
         <iframe

@@ -1,12 +1,16 @@
 import { FieldLabel } from "@/components/shared/form/Field";
 import type { CareerJob } from "@/features/careers/types";
-import {
-  CareerField,
-  positionQuestions,
-} from "./ApplicationFields";
+import { CareerField, positionQuestions } from "./ApplicationFields";
 import { inputClassName as careerInput } from "@/components/shared/form/FormField";
+import { FieldError } from "@/components/shared/form/FieldError";
 
-export function PositionSpecificStep({ job, errors = {} }: { job?: CareerJob; errors?: Record<string, string> }) {
+export function PositionSpecificStep({
+  job,
+  errors = {},
+}: {
+  job?: CareerJob;
+  errors?: Record<string, string>;
+}) {
   return (
     <div className="space-y-5">
       <h2 className="text-xl font-bold text-[#142456]">
@@ -21,12 +25,26 @@ export function PositionSpecificStep({ job, errors = {} }: { job?: CareerJob; er
             name={`question-${question.id}`}
             required={question.required}
             aria-required={question.required || undefined}
-            aria-invalid={Boolean(errors[`question-${question.id}`] ?? errors[`answers.${question.id}`])}
-            aria-describedby={errors[`question-${question.id}`] || errors[`answers.${question.id}`] ? `question-${question.id}-error` : undefined}
+            aria-invalid={Boolean(
+              errors[`question-${question.id}`] ??
+              errors[`answers.${question.id}`],
+            )}
+            aria-describedby={
+              errors[`question-${question.id}`] ||
+              errors[`answers.${question.id}`]
+                ? `question-${question.id}-error`
+                : undefined
+            }
             rows={3}
             className={careerInput}
           />
-          {(errors[`question-${question.id}`] || errors[`answers.${question.id}`]) && <span id={`question-${question.id}-error`} className="mt-1 block text-sm text-red-700" role="alert">{errors[`question-${question.id}`] ?? errors[`answers.${question.id}`]}</span>}
+          <FieldError
+            id={`question-${question.id}-error`}
+            message={
+              errors[`question-${question.id}`] ??
+              errors[`answers.${question.id}`]
+            }
+          />
         </FieldLabel>
       ))}
       <CareerField
@@ -36,8 +54,15 @@ export function PositionSpecificStep({ job, errors = {} }: { job?: CareerJob; er
       />
       <FieldLabel className="block text-sm font-semibold">
         Additional skills, comma separated
-        <textarea id="skillsText" name="skillsText" rows={3} className={careerInput} aria-invalid={Boolean(errors.skills)} aria-describedby={errors.skills ? "skillsText-error" : undefined} />
-        {errors.skills && <span id="skillsText-error" className="mt-1 block text-sm text-red-700" role="alert">{errors.skills}</span>}
+        <textarea
+          id="skillsText"
+          name="skillsText"
+          rows={3}
+          className={careerInput}
+          aria-invalid={Boolean(errors.skills)}
+          aria-describedby={errors.skills ? "skillsText-error" : undefined}
+        />
+        <FieldError id="skillsText-error" message={errors.skills} />
       </FieldLabel>
     </div>
   );

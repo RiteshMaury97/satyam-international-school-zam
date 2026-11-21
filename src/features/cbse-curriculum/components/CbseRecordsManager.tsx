@@ -1,15 +1,38 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { RadioGroup, RadioGroupItem } from "@/components/shared/ui/RadioGroup";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
-import { BookOpen, CheckCircle, FileText, Stack, MagnifyingGlass } from "@phosphor-icons/react/dist/ssr";
+import {
+  BookOpen,
+  CheckCircle,
+  FileText,
+  Stack,
+  MagnifyingGlass,
+} from "@phosphor-icons/react/dist/ssr";
 import { Button } from "@/components/shared/ui/Button";
 import { Dialog } from "@/components/shared/ui/Dialog";
-import { Attachment, AttachmentContent, AttachmentDescription, AttachmentMedia, AttachmentTitle, AttachmentTrigger } from "@/components/ui/attachment";
+import {
+  Attachment,
+  AttachmentContent,
+  AttachmentDescription,
+  AttachmentMedia,
+  AttachmentTitle,
+  AttachmentTrigger,
+} from "@/components/ui/attachment";
 
 type Item = Record<string, unknown> & { id: string };
 type Master = Item & { name: string };
@@ -24,11 +47,30 @@ type FileRef = {
 const input =
   "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm";
 
-function SummaryCard({ label, value, icon: Icon, tone }: { label: string; value: number | string; icon: typeof BookOpen; tone: string }) {
+function SummaryCard({
+  label,
+  value,
+  icon: Icon,
+  tone,
+}: {
+  label: string;
+  value: number | string;
+  icon: typeof BookOpen;
+  tone: string;
+}) {
   return (
     <article className="flex min-h-[82px] items-center gap-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm">
-      <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon size={24} weight="duotone" aria-hidden="true" /></span>
-      <div><p className="m-0 text-xs font-semibold text-slate-600">{label}</p><p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">{value}</p></div>
+      <span
+        className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}
+      >
+        <Icon size={24} weight="duotone" aria-hidden="true" />
+      </span>
+      <div>
+        <p className="m-0 text-xs font-semibold text-slate-600">{label}</p>
+        <p className="mb-0 mt-1 text-2xl font-black leading-none text-[#10234f]">
+          {value}
+        </p>
+      </div>
     </article>
   );
 }
@@ -273,64 +315,116 @@ export function CbseRecordsManager({
     liveClasses = classes.filter((x) => x.isActive !== false),
     liveSubjects = subjects.filter((x) => x.isActive !== false),
     liveSessions = sessions.filter((x) => x.isActive !== false);
-  const publishedCount = items.filter((item) => item.isPublished === true && item.isActive !== false).length;
-  const draftCount = items.filter((item) => item.isPublished !== true && item.isActive !== false).length;
+  const publishedCount = items.filter(
+    (item) => item.isPublished === true && item.isActive !== false,
+  ).length;
+  const draftCount = items.filter(
+    (item) => item.isPublished !== true && item.isActive !== false,
+  ).length;
   const filteredItems = items.filter((item) => {
     const needle = search.trim().toLowerCase();
-    const matchesSearch = !needle || [item.title, item.description, item.resourceType]
-      .some((value) => String(value || "").toLowerCase().includes(needle));
-    const matchesStatus = statusFilter === "all" ||
-      (statusFilter === "published" && item.isPublished === true && item.isActive !== false) ||
-      (statusFilter === "draft" && item.isPublished !== true && item.isActive !== false) ||
+    const matchesSearch =
+      !needle ||
+      [item.title, item.description, item.resourceType].some((value) =>
+        String(value || "")
+          .toLowerCase()
+          .includes(needle),
+      );
+    const matchesStatus =
+      statusFilter === "all" ||
+      (statusFilter === "published" &&
+        item.isPublished === true &&
+        item.isActive !== false) ||
+      (statusFilter === "draft" &&
+        item.isPublished !== true &&
+        item.isActive !== false) ||
       (statusFilter === "inactive" && item.isActive === false);
-    const matchesGroup = kind !== "curriculum" || groupFilter === "all" || item.classGroupId === groupFilter;
-    const matchesType = typeFilter === "all" || item.resourceType === typeFilter;
+    const matchesGroup =
+      kind !== "curriculum" ||
+      groupFilter === "all" ||
+      item.classGroupId === groupFilter;
+    const matchesType =
+      typeFilter === "all" || item.resourceType === typeFilter;
     return matchesSearch && matchesStatus && matchesGroup && matchesType;
   });
 
   return (
     <section className="space-y-5">
       <header className="rounded-2xl bg-[#fffaf6] py-1">
-        <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">Academics · CBSE Resources</p>
+        <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">
+          Academics · CBSE Resources
+        </p>
         <h1 className="m-0 text-3xl font-extrabold tracking-tight text-[#10234f]">
           CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"} Management
         </h1>
         <p className="mb-0 mt-1 text-sm text-slate-600">
-          Add and manage CBSE {kind} documents. Save a draft or publish a record immediately.
+          Add and manage CBSE {kind} documents. Save a draft or publish a record
+          immediately.
         </p>
       </header>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        <SummaryCard label={`Total ${kind === "curriculum" ? "Curricula" : "Syllabi"}`} value={items.length} icon={BookOpen} tone="bg-blue-100 text-blue-700" />
-        <SummaryCard label="Published" value={publishedCount} icon={CheckCircle} tone="bg-emerald-100 text-emerald-700" />
-        <SummaryCard label="Drafts" value={draftCount} icon={FileText} tone="bg-amber-100 text-amber-700" />
-        <SummaryCard label={kind === "curriculum" ? "Class Groups" : "Subjects"} value={kind === "curriculum" ? liveGroups.length : liveSubjects.length} icon={Stack} tone="bg-purple-100 text-purple-700" />
-        {kind === "syllabus" && <SummaryCard label="Classes" value={liveClasses.length} icon={Stack} tone="bg-cyan-100 text-cyan-700" />}
-        <SummaryCard label="Academic Session" value={sessions.find((session) => session.isCurrent)?.name || sessions[0]?.name || "—"} icon={FileText} tone="bg-sky-100 text-sky-700" />
+        <SummaryCard
+          label={`Total ${kind === "curriculum" ? "Curricula" : "Syllabi"}`}
+          value={items.length}
+          icon={BookOpen}
+          tone="bg-blue-100 text-blue-700"
+        />
+        <SummaryCard
+          label="Published"
+          value={publishedCount}
+          icon={CheckCircle}
+          tone="bg-emerald-100 text-emerald-700"
+        />
+        <SummaryCard
+          label="Drafts"
+          value={draftCount}
+          icon={FileText}
+          tone="bg-amber-100 text-amber-700"
+        />
+        <SummaryCard
+          label={kind === "curriculum" ? "Class Groups" : "Subjects"}
+          value={
+            kind === "curriculum" ? liveGroups.length : liveSubjects.length
+          }
+          icon={Stack}
+          tone="bg-purple-100 text-purple-700"
+        />
+        {kind === "syllabus" && (
+          <SummaryCard
+            label="Classes"
+            value={liveClasses.length}
+            icon={Stack}
+            tone="bg-cyan-100 text-cyan-700"
+          />
+        )}
+        <SummaryCard
+          label="Academic Session"
+          value={
+            sessions.find((session) => session.isCurrent)?.name ||
+            sessions[0]?.name ||
+            "—"
+          }
+          icon={FileText}
+          tone="bg-sky-100 text-sky-700"
+        />
       </div>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-lg bg-green-50 p-3 text-sm text-green-800"
-        >
-          {notice}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
+      <ToastOnMessage message={notice} variant="success" />
       {(canCreate || (editing && canEdit)) && (
         <form
           onSubmit={save}
           className="grid gap-4 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm md:grid-cols-2"
         >
           <div className="md:col-span-2">
-            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">{editing ? "Update" : "Add / Update"} CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"}</h2>
-            <p className="mb-0 mt-1 text-sm text-slate-600">{kind === "curriculum" ? "Create or update curriculum documents for a class group and academic session." : "Upload and manage subject-wise CBSE syllabus for a class and academic session."}</p>
+            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">
+              {editing ? "Update" : "Add / Update"} CBSE{" "}
+              {kind === "curriculum" ? "Curriculum" : "Syllabus"}
+            </h2>
+            <p className="mb-0 mt-1 text-sm text-slate-600">
+              {kind === "curriculum"
+                ? "Create or update curriculum documents for a class group and academic session."
+                : "Upload and manage subject-wise CBSE syllabus for a class and academic session."}
+            </p>
           </div>
           <FieldLabel className="text-sm font-medium">
             Title
@@ -461,20 +555,20 @@ export function CbseRecordsManager({
             <RadioGroup
               aria-label="Document source"
               value={draft.source}
-              onValueChange={(source) => setDraft((d) => ({
-                ...d,
-                source: source as typeof d.source,
-                ...(source === "file" ? { externalUrl: "" } : { file: null }),
-              }))}
+              onValueChange={(source) =>
+                setDraft((d) => ({
+                  ...d,
+                  source: source as typeof d.source,
+                  ...(source === "file" ? { externalUrl: "" } : { file: null }),
+                }))
+              }
               className="flex-row gap-4"
             >
               <FieldLabel>
-                <RadioGroupItem value="file" />{" "}
-                Upload document
+                <RadioGroupItem value="file" /> Upload document
               </FieldLabel>
               <FieldLabel>
-                <RadioGroupItem value="link" />{" "}
-                HTTPS link
+                <RadioGroupItem value="link" /> HTTPS link
               </FieldLabel>
             </RadioGroup>
             {draft.source === "file" ? (
@@ -548,127 +642,221 @@ export function CbseRecordsManager({
       <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-orange-100 p-5">
           <div>
-            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"} List ({items.length})</h2>
-            <p className="mb-0 mt-1 text-sm text-slate-600">View, manage and publish CBSE {kind} documents.</p>
+            <h2 className="m-0 text-xl font-extrabold text-[#10234f]">
+              CBSE {kind === "curriculum" ? "Curriculum" : "Syllabus"} List (
+              {items.length})
+            </h2>
+            <p className="mb-0 mt-1 text-sm text-slate-600">
+              View, manage and publish CBSE {kind} documents.
+            </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <SearchInput className="w-64" label="Search CBSE records" placeholder="Search by title or description..." value={search} onChange={setSearch} debounceMs={0} />
-            <Select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter records by status">
-              <option value="all">All Status</option><option value="published">Published</option><option value="draft">Draft</option><option value="inactive">Inactive</option>
+            <SearchInput
+              className="w-64"
+              label="Search CBSE records"
+              placeholder="Search by title or description..."
+              value={search}
+              onChange={setSearch}
+              debounceMs={0}
+            />
+            <Select
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              aria-label="Filter records by status"
+            >
+              <option value="all">All Status</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+              <option value="inactive">Inactive</option>
             </Select>
-            {kind === "curriculum" && <Select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={groupFilter} onChange={(event) => setGroupFilter(event.target.value)} aria-label="Filter by class group"><option value="all">All Class Groups</option>{liveGroups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}</Select>}
-            <Select className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)} aria-label="Filter by resource type">
-              <option value="all">All Resource Types</option>{[["curriculum", "Curriculum"], ["syllabus", "Syllabus"], ["course-structure", "Course structure"], ["scheme-of-assessment", "Scheme of assessment"], ["other", "Other"]].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            {kind === "curriculum" && (
+              <Select
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                value={groupFilter}
+                onChange={(event) => setGroupFilter(event.target.value)}
+                aria-label="Filter by class group"
+              >
+                <option value="all">All Class Groups</option>
+                {liveGroups.map((group) => (
+                  <option key={group.id} value={group.id}>
+                    {group.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <Select
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              value={typeFilter}
+              onChange={(event) => setTypeFilter(event.target.value)}
+              aria-label="Filter by resource type"
+            >
+              <option value="all">All Resource Types</option>
+              {[
+                ["curriculum", "Curriculum"],
+                ["syllabus", "Syllabus"],
+                ["course-structure", "Course structure"],
+                ["scheme-of-assessment", "Scheme of assessment"],
+                ["other", "Other"],
+              ].map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
             </Select>
           </div>
         </div>
-      <div className="overflow-x-auto">
-        <Table className="w-full min-w-[900px] text-left text-sm">
-          <TableHeader className="bg-orange-50 text-slate-700">
-            <TableRow>
-              {["Title", "Session", kind === "curriculum" ? "Class Group" : "Class / Subject", "Type", "Description", "File / Link", "Status", "Actions"].map(
-                (x) => (
+        <div className="overflow-x-auto">
+          <Table className="w-full min-w-[900px] text-left text-sm">
+            <TableHeader className="bg-orange-50 text-slate-700">
+              <TableRow>
+                {[
+                  "Title",
+                  "Session",
+                  kind === "curriculum" ? "Class Group" : "Class / Subject",
+                  "Type",
+                  "Description",
+                  "File / Link",
+                  "Status",
+                  "Actions",
+                ].map((x) => (
                   <TableHead key={x} className="px-4 py-3">
                     {x}
                   </TableHead>
-                ),
-              )}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={8} className="p-5">
-                  Loading records…
-                </TableCell>
+                ))}
               </TableRow>
-            ) : filteredItems.length ? (
-              filteredItems.map((item) => (
-                <TableRow key={item.id} className="border-t">
-                  <TableCell className="px-4 py-3 font-medium">
-                    {String(item.title)}
-                  </TableCell>
-                  <TableCell className="px-4 py-3">
-                    {sessions.find((x) => x.id === item.sessionId)?.name || "—"}
-                  </TableCell>
-                  <TableCell className="px-4 py-3">
-                    {kind === "curriculum"
-                      ? groups.find((x) => x.id === item.classGroupId)?.name
-                      : `${classes.find((x) => x.id === item.classId)?.name || "Class"} · ${subjects.find((x) => x.id === item.subjectId)?.name || "Subject"}`}
-                  </TableCell>
-                  <TableCell className="px-4 py-3">
-                    {String(item.resourceType || kind)}
-                  </TableCell>
-                  <TableCell className="max-w-56 px-4 py-3 text-slate-600">
-                    {String(item.description || "—")}
-                  </TableCell>
-                  <TableCell className="px-4 py-3">
-                    {item.file && typeof item.file === "object" ? (
-                      <Attachment size="xs" className="max-w-64 border-slate-200 bg-white">
-                        <AttachmentMedia className="bg-orange-50 text-orange-700" />
-                        <AttachmentContent>
-                          <AttachmentTitle>{String((item.file as Record<string, unknown>).fileName || "Document")}</AttachmentTitle>
-                          <AttachmentDescription>Uploaded document · View file</AttachmentDescription>
-                        </AttachmentContent>
-                        <AttachmentTrigger render={<a href={String((item.file as Record<string, unknown>).url || "#")} target="_blank" rel="noreferrer" aria-label={`View ${String((item.file as Record<string, unknown>).fileName || "document")}`} />} />
-                      </Attachment>
-                    ) : item.externalUrl ? (
-                      <a className="font-semibold text-blue-700 underline" href={String(item.externalUrl)} target="_blank" rel="noreferrer">View link</a>
-                    ) : "—"}
-                  </TableCell>
-                  <TableCell className="px-4 py-3">
-                    {item.isActive === false
-                      ? "Inactive"
-                      : item.isPublished === true
-                        ? "Published"
-                        : "Draft"}
-                  </TableCell>
-                  <TableCell className="space-x-2 px-4 py-3">
-                    {canEdit && (
-                      <button
-                        className="text-blue-700"
-                        onClick={() => edit(item)}
-                      >
-                        Edit
-                      </button>
-                    )}
-                    {canPublish &&
-                      (item.isPublished === true ? (
-                        <button
-                          className="text-amber-700"
-                          onClick={() => void action(item.id, "unpublish")}
-                        >
-                          Unpublish
-                        </button>
-                      ) : (
-                        <button
-                          className="text-green-700"
-                          onClick={() => void action(item.id, "publish")}
-                        >
-                          Publish
-                        </button>
-                      ))}
-                    {canDelete && (
-                      <button
-                        className="text-red-700"
-                        onClick={() => setPendingDeleteId(item.id)}
-                      >
-                        Delete
-                      </button>
-                    )}
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={8} className="p-5">
+                    Loading records…
                   </TableCell>
                 </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell colSpan={8} className="p-5 text-slate-500">
-                  {search || statusFilter !== "all" || groupFilter !== "all" || typeFilter !== "all" ? "No records match your search or filters." : "No records yet. Add a document above."}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ) : filteredItems.length ? (
+                filteredItems.map((item) => (
+                  <TableRow key={item.id} className="border-t">
+                    <TableCell className="px-4 py-3 font-medium">
+                      {String(item.title)}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {sessions.find((x) => x.id === item.sessionId)?.name ||
+                        "—"}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {kind === "curriculum"
+                        ? groups.find((x) => x.id === item.classGroupId)?.name
+                        : `${classes.find((x) => x.id === item.classId)?.name || "Class"} · ${subjects.find((x) => x.id === item.subjectId)?.name || "Subject"}`}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {String(item.resourceType || kind)}
+                    </TableCell>
+                    <TableCell className="max-w-56 px-4 py-3 text-slate-600">
+                      {String(item.description || "—")}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {item.file && typeof item.file === "object" ? (
+                        <Attachment
+                          size="xs"
+                          className="max-w-64 border-slate-200 bg-white"
+                        >
+                          <AttachmentMedia className="bg-orange-50 text-orange-700" />
+                          <AttachmentContent>
+                            <AttachmentTitle>
+                              {String(
+                                (item.file as Record<string, unknown>)
+                                  .fileName || "Document",
+                              )}
+                            </AttachmentTitle>
+                            <AttachmentDescription>
+                              Uploaded document · View file
+                            </AttachmentDescription>
+                          </AttachmentContent>
+                          <AttachmentTrigger
+                            render={
+                              <a
+                                href={String(
+                                  (item.file as Record<string, unknown>).url ||
+                                    "#",
+                                )}
+                                target="_blank"
+                                rel="noreferrer"
+                                aria-label={`View ${String((item.file as Record<string, unknown>).fileName || "document")}`}
+                              />
+                            }
+                          />
+                        </Attachment>
+                      ) : item.externalUrl ? (
+                        <a
+                          className="font-semibold text-blue-700 underline"
+                          href={String(item.externalUrl)}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          View link
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                    <TableCell className="px-4 py-3">
+                      {item.isActive === false
+                        ? "Inactive"
+                        : item.isPublished === true
+                          ? "Published"
+                          : "Draft"}
+                    </TableCell>
+                    <TableCell className="space-x-2 px-4 py-3">
+                      {canEdit && (
+                        <button
+                          className="text-blue-700"
+                          onClick={() => edit(item)}
+                        >
+                          Edit
+                        </button>
+                      )}
+                      {canPublish &&
+                        (item.isPublished === true ? (
+                          <button
+                            className="text-amber-700"
+                            onClick={() => void action(item.id, "unpublish")}
+                          >
+                            Unpublish
+                          </button>
+                        ) : (
+                          <button
+                            className="text-green-700"
+                            onClick={() => void action(item.id, "publish")}
+                          >
+                            Publish
+                          </button>
+                        ))}
+                      {canDelete && (
+                        <button
+                          className="text-red-700"
+                          onClick={() => setPendingDeleteId(item.id)}
+                        >
+                          Delete
+                        </button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={8} className="p-5 text-slate-500">
+                    {search ||
+                    statusFilter !== "all" ||
+                    groupFilter !== "all" ||
+                    typeFilter !== "all"
+                      ? "No records match your search or filters."
+                      : "No records yet. Add a document above."}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </section>
       <Dialog
         open={Boolean(pendingDeleteId)}

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
@@ -259,22 +260,8 @@ export function TimetableManager({
           </button>
         </div>
       )}
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p
-          role="status"
-          className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
-        >
-          {notice}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
+      <ToastOnMessage message={notice} variant="success" />
       {loading ? (
         <Skeleton className="h-72 w-full" />
       ) : !canWrite ? (

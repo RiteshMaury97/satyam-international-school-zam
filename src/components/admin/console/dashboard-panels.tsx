@@ -1,11 +1,21 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -58,28 +68,38 @@ export function OverviewPanel({
   return (
     <section className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        {loading && !dashboard
-          ? <div role="status" aria-label="Loading dashboard metrics" className="contents">{[1, 2, 3, 4, 5, 6].map((item) => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div>
-          : countCards.map(
-              ([label, count, newCount, contactedCount, closedCount]) => (
-                <div
-                  key={label}
-                  className="rounded-2xl border border-border bg-white p-6"
-                >
-                  <p className="text-sm text-text-muted">{label}</p>
-                  <p className="mt-3 text-4xl font-semibold tracking-tight">
-                    {count}
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold">
-                    <span className="text-orange-700">{newCount} new</span>
-                    <span className="text-blue-700">
-                      {contactedCount} contacted
-                    </span>
-                    <span className="text-green-700">{closedCount} closed</span>
-                  </div>
+        {loading && !dashboard ? (
+          <div
+            role="status"
+            aria-label="Loading dashboard metrics"
+            className="contents"
+          >
+            {[1, 2, 3, 4, 5, 6].map((item) => (
+              <Skeleton key={item} className="h-28 rounded-2xl" />
+            ))}
+          </div>
+        ) : (
+          countCards.map(
+            ([label, count, newCount, contactedCount, closedCount]) => (
+              <div
+                key={label}
+                className="rounded-2xl border border-border bg-white p-6"
+              >
+                <p className="text-sm text-text-muted">{label}</p>
+                <p className="mt-3 text-4xl font-semibold tracking-tight">
+                  {count}
+                </p>
+                <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-semibold">
+                  <span className="text-orange-700">{newCount} new</span>
+                  <span className="text-blue-700">
+                    {contactedCount} contacted
+                  </span>
+                  <span className="text-green-700">{closedCount} closed</span>
                 </div>
-              ),
-            )}
+              </div>
+            ),
+          )
+        )}
       </div>
       {dashboard && (
         <section className="rounded-2xl border border-border bg-white p-5">
@@ -155,7 +175,9 @@ export function OverviewPanel({
                       <TableCell className="px-4 py-4 font-semibold">
                         {displayName(row)}
                       </TableCell>
-                      <TableCell className="px-4 py-4">{displayContact(row)}</TableCell>
+                      <TableCell className="px-4 py-4">
+                        {displayContact(row)}
+                      </TableCell>
                       <TableCell className="px-4 py-4 text-text-muted">
                         {row.submissionType}
                       </TableCell>
@@ -204,7 +226,11 @@ export function SubmissionsPanel({
   onSearchChange: (value: string) => void;
   onStatusChange: (value: string) => void;
   onSearch: () => void;
-  onExport: (filters?: { status?: string; search?: string; assignment?: string }) => void;
+  onExport: (filters?: {
+    status?: string;
+    search?: string;
+    assignment?: string;
+  }) => void;
   onUpdateStatus: (
     row: Submission,
     status: Submission["status"],
@@ -214,8 +240,11 @@ export function SubmissionsPanel({
 }) {
   const [assignment, setAssignment] = useState("all");
   const filteredSubmissions = submissions.filter((row) => {
-    const assigned = Array.isArray(row.assignedToUid) && row.assignedToUid.length > 0;
-    return assignment === "all" || (assignment === "assigned" ? assigned : !assigned);
+    const assigned =
+      Array.isArray(row.assignedToUid) && row.assignedToUid.length > 0;
+    return (
+      assignment === "all" || (assignment === "assigned" ? assigned : !assigned)
+    );
   });
   return (
     <section className="space-y-4">
@@ -258,7 +287,12 @@ export function SubmissionsPanel({
           <option value="contacted">Contacted</option>
           <option value="closed">Closed</option>
         </Select>
-        <Select aria-label="Filter by assignment" value={assignment} onChange={(event) => setAssignment(event.target.value)} className="rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold">
+        <Select
+          aria-label="Filter by assignment"
+          value={assignment}
+          onChange={(event) => setAssignment(event.target.value)}
+          className="rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold"
+        >
           <option value="all">All assignment states</option>
           <option value="unassigned">Unassigned</option>
           <option value="assigned">Assigned</option>
@@ -266,19 +300,25 @@ export function SubmissionsPanel({
         <Button type="button" onClick={onSearch} variant="outline">
           Search
         </Button>
-        {canExport && <Button
-          type="button"
-          onClick={() => onExport({ status, search, assignment })}
-          disabled={!filteredSubmissions.length}
-          className="disabled:opacity-70"
-        >
-          Export CSV
-        </Button>}
+        {canExport && (
+          <Button
+            type="button"
+            onClick={() => onExport({ status, search, assignment })}
+            disabled={!filteredSubmissions.length}
+            className="disabled:opacity-70"
+          >
+            Export CSV
+          </Button>
+        )}
       </div>
       {loading ? (
         <LoadingRows />
       ) : (
-        <SubmissionTable rows={filteredSubmissions} onStatusChange={onUpdateStatus} canUpdateStatus={canUpdateStatus} />
+        <SubmissionTable
+          rows={filteredSubmissions}
+          onStatusChange={onUpdateStatus}
+          canUpdateStatus={canUpdateStatus}
+        />
       )}
     </section>
   );
@@ -309,7 +349,14 @@ export function ContactEnquiriesPanel({
     row: Submission,
     status: Submission["status"],
   ) => Promise<void>;
-  onExport: (filters?: { type?: string; status?: string; search?: string; assignment?: string; category?: string; period?: string }) => void;
+  onExport: (filters?: {
+    type?: string;
+    status?: string;
+    search?: string;
+    assignment?: string;
+    category?: string;
+    period?: string;
+  }) => void;
   onAddEnquiry: (data: RecordData) => Promise<void>;
   onAddNote: (row: Submission, note: string) => Promise<void>;
   canExport?: boolean;
@@ -363,11 +410,11 @@ export function ContactEnquiriesPanel({
       const matchesType = allSubmissionsMode
         ? type === "all" || row.submissionType === type
         : privacyMode || complaintMode
-        ? type === "all" || categoryValue.includes(type)
-        : type === "all" ||
-          (type === "admission" && isAdmission) ||
-          (type === "feedback" && isFeedback) ||
-          (type === "general" && !isAdmission && !isFeedback);
+          ? type === "all" || categoryValue.includes(type)
+          : type === "all" ||
+            (type === "admission" && isAdmission) ||
+            (type === "feedback" && isFeedback) ||
+            (type === "general" && !isAdmission && !isFeedback);
       const matchesQuery =
         !query ||
         Object.entries(row)
@@ -383,30 +430,48 @@ export function ContactEnquiriesPanel({
         matchesType &&
         matchesQuery &&
         (status === "all" || row.status === status) &&
-        (assignment === "all" || (assignment === "assigned" ? Array.isArray(row.assignedToUid) && row.assignedToUid.length > 0 : !Array.isArray(row.assignedToUid) || row.assignedToUid.length === 0)) &&
+        (assignment === "all" ||
+          (assignment === "assigned"
+            ? Array.isArray(row.assignedToUid) && row.assignedToUid.length > 0
+            : !Array.isArray(row.assignedToUid) ||
+              row.assignedToUid.length === 0)) &&
         (!cutoff || (Number.isFinite(received) && received >= cutoff))
       );
     });
-  }, [allSubmissionsMode, assignment, complaintMode, privacyMode, period, search, status, submissions, type]);
+  }, [
+    allSubmissionsMode,
+    assignment,
+    complaintMode,
+    privacyMode,
+    period,
+    search,
+    status,
+    submissions,
+    type,
+  ]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const visibleRows = filtered.slice((page - 1) * pageSize, page * pageSize);
   const statCards = [
     {
-      label: allSubmissionsMode ? "Total Submissions" : privacyMode
-        ? "Total Requests"
-        : complaintMode
-          ? "Total Complaints"
-          : "Total Enquiries",
+      label: allSubmissionsMode
+        ? "Total Submissions"
+        : privacyMode
+          ? "Total Requests"
+          : complaintMode
+            ? "Total Complaints"
+            : "Total Enquiries",
       count: counts.total,
       icon: <Envelope size={28} weight="bold" />,
       color: "orange",
     },
     {
-      label: allSubmissionsMode ? "New Submissions" : privacyMode
-        ? "New Requests"
-        : complaintMode
-          ? "New Complaints"
-          : "New Enquiries",
+      label: allSubmissionsMode
+        ? "New Submissions"
+        : privacyMode
+          ? "New Requests"
+          : complaintMode
+            ? "New Complaints"
+            : "New Enquiries",
       count: counts.fresh,
       icon: <Clock size={28} weight="bold" />,
       color: "blue",
@@ -472,8 +537,21 @@ export function ContactEnquiriesPanel({
       {allSubmissionsMode && (
         <div className="rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-blue-50 p-5 sm:p-6">
           <div className="flex items-start gap-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700"><NotePencil size={30} weight="bold" /></span>
-            <div><p className="m-0 text-xs font-bold uppercase tracking-[.14em] text-orange-700">Form submissions</p><h2 className="mb-0 mt-1 text-2xl font-bold tracking-tight text-[#142456]">Submissions</h2><p className="mb-0 mt-1 max-w-3xl text-sm text-slate-600">Manage all form submissions, enquiries and collected information in one place.</p></div>
+            <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
+              <NotePencil size={30} weight="bold" />
+            </span>
+            <div>
+              <p className="m-0 text-xs font-bold uppercase tracking-[.14em] text-orange-700">
+                Form submissions
+              </p>
+              <h2 className="mb-0 mt-1 text-2xl font-bold tracking-tight text-[#142456]">
+                Submissions
+              </h2>
+              <p className="mb-0 mt-1 max-w-3xl text-sm text-slate-600">
+                Manage all form submissions, enquiries and collected information
+                in one place.
+              </p>
+            </div>
           </div>
         </div>
       )}
@@ -508,10 +586,10 @@ export function ContactEnquiriesPanel({
                 : allSubmissionsMode
                   ? "Search all submissions"
                   : complaintMode
-                  ? studentComplaintMode
-                    ? "Search student complaints"
-                    : "Search parent complaints"
-                  : "Search contact enquiries"
+                    ? studentComplaintMode
+                      ? "Search student complaints"
+                      : "Search parent complaints"
+                    : "Search contact enquiries"
             }
             value={search}
             onChange={(event) => {
@@ -524,10 +602,10 @@ export function ContactEnquiriesPanel({
                 : allSubmissionsMode
                   ? "Search by name, phone, email, form type or message..."
                   : complaintMode
-                  ? studentComplaintMode
-                    ? "Search by student name, class, roll number, subject or message…"
-                    : "Search by parent name, phone, student, class or message…"
-                  : "Search by name, phone, email, subject or message…"
+                    ? studentComplaintMode
+                      ? "Search by student name, class, roll number, subject or message…"
+                      : "Search by parent name, phone, student, class or message…"
+                    : "Search by name, phone, email, subject or message…"
             }
             className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-400"
           />
@@ -553,9 +631,11 @@ export function ContactEnquiriesPanel({
           <Tag className="text-orange-600" size={18} />
           <Select
             aria-label={
-              allSubmissionsMode ? "Filter by form type" : complaintMode
-                ? "Filter by complaint category"
-                : "Filter by enquiry type"
+              allSubmissionsMode
+                ? "Filter by form type"
+                : complaintMode
+                  ? "Filter by complaint category"
+                  : "Filter by enquiry type"
             }
             value={type}
             onChange={(event) => {
@@ -640,19 +720,47 @@ export function ContactEnquiriesPanel({
           </Select>
         </FieldLabel>
         <FieldLabel className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 shadow-sm">
-          <Select aria-label="Filter by assignment" value={assignment} onChange={(event) => { setAssignment(event.target.value); setPage(1); }} className="bg-transparent outline-none">
+          <Select
+            aria-label="Filter by assignment"
+            value={assignment}
+            onChange={(event) => {
+              setAssignment(event.target.value);
+              setPage(1);
+            }}
+            className="bg-transparent outline-none"
+          >
             <option value="all">All assignment states</option>
             <option value="unassigned">Unassigned</option>
             <option value="assigned">Assigned</option>
           </Select>
         </FieldLabel>
-        {canExport && <button
-          type="button"
-          onClick={() => onExport({ type: allSubmissionsMode ? (type === "admission" ? "admissionEnquiries" : type === "general" ? "generalEnquiries" : "contactEnquiries") : undefined, status, search, assignment, category: (!allSubmissionsMode && type !== "all") || type === "feedback" ? type : undefined, period })}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-500 bg-white px-4 py-2.5 text-sm font-bold text-orange-700 hover:bg-orange-50"
-        >
-          <DownloadSimple size={18} /> Export CSV
-        </button>}
+        {canExport && (
+          <button
+            type="button"
+            onClick={() =>
+              onExport({
+                type: allSubmissionsMode
+                  ? type === "admission"
+                    ? "admissionEnquiries"
+                    : type === "general"
+                      ? "generalEnquiries"
+                      : "contactEnquiries"
+                  : undefined,
+                status,
+                search,
+                assignment,
+                category:
+                  (!allSubmissionsMode && type !== "all") || type === "feedback"
+                    ? type
+                    : undefined,
+                period,
+              })
+            }
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-orange-500 bg-white px-4 py-2.5 text-sm font-bold text-orange-700 hover:bg-orange-50"
+          >
+            <DownloadSimple size={18} /> Export CSV
+          </button>
+        )}
         {!complaintMode && !privacyMode && canAddEnquiry && (
           <button
             type="button"
@@ -662,7 +770,8 @@ export function ContactEnquiriesPanel({
             }}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-orange-700"
           >
-            <Plus size={19} /> {allSubmissionsMode ? "Add Submission" : "Add Enquiry"}
+            <Plus size={19} />{" "}
+            {allSubmissionsMode ? "Add Submission" : "Add Enquiry"}
           </button>
         )}
       </div>
@@ -674,27 +783,38 @@ export function ContactEnquiriesPanel({
               <TableRow>
                 {[
                   "",
-                  allSubmissionsMode ? "Submission Details" : privacyMode
-                    ? "Requester"
-                    : complaintMode
-                      ? studentComplaintMode
-                        ? "Student Details"
-                        : "Parent / Student"
-                      : "Enquiry Details",
+                  allSubmissionsMode
+                    ? "Submission Details"
+                    : privacyMode
+                      ? "Requester"
+                      : complaintMode
+                        ? studentComplaintMode
+                          ? "Student Details"
+                          : "Parent / Student"
+                        : "Enquiry Details",
                   "Contact",
-                  ...(allSubmissionsMode ? ["Form Type"] : privacyMode
-                    ? ["Request Type"]
-                    : studentComplaintMode
-                      ? ["Class / Section", "Category"]
-                      : [complaintMode ? "Category" : "Type"]),
+                  ...(allSubmissionsMode
+                    ? ["Form Type"]
+                    : privacyMode
+                      ? ["Request Type"]
+                      : studentComplaintMode
+                        ? ["Class / Section", "Category"]
+                        : [complaintMode ? "Category" : "Type"]),
                   "Received",
                   "Status",
                   "Actions",
                 ].map((heading, index) => (
-                  <TableHead key={heading || index} className="px-4 py-3 font-bold">
+                  <TableHead
+                    key={heading || index}
+                    className="px-4 py-3 font-bold"
+                  >
                     {heading || (
                       <Checkbox
-                        aria-label={privacyMode ? "Select all privacy requests" : "Select all complaints"}
+                        aria-label={
+                          privacyMode
+                            ? "Select all privacy requests"
+                            : "Select all complaints"
+                        }
                         onChange={(event) => {
                           const boxes =
                             document.querySelectorAll<HTMLInputElement>(
@@ -703,7 +823,8 @@ export function ContactEnquiriesPanel({
                           boxes.forEach((box) => {
                             box.checked = event.target.checked;
                           });
-                        }} />
+                        }}
+                      />
                     )}
                   </TableHead>
                 ))}
@@ -735,7 +856,8 @@ export function ContactEnquiriesPanel({
                         <Checkbox
                           data-enquiry-row
                           aria-label={`Select ${contactName}`}
-                          className="accent-orange-600" />
+                          className="accent-orange-600"
+                        />
                       </TableCell>
                       <TableCell className="px-3 py-3">
                         <button
@@ -754,16 +876,16 @@ export function ContactEnquiriesPanel({
                               {allSubmissionsMode
                                 ? `Submission ID: SUB-${row.id.slice(-8).toUpperCase()}`
                                 : privacyMode
-                                ? String(
-                                    row.role ??
-                                      row.relationship ??
-                                      "Privacy request",
-                                  )
-                                : studentComplaintMode && row.rollNumber
-                                  ? `Roll No. ${String(row.rollNumber)}`
-                                  : complaintMode
-                                    ? String(row.studentName ?? category)
-                                    : category}
+                                  ? String(
+                                      row.role ??
+                                        row.relationship ??
+                                        "Privacy request",
+                                    )
+                                  : studentComplaintMode && row.rollNumber
+                                    ? `Roll No. ${String(row.rollNumber)}`
+                                    : complaintMode
+                                      ? String(row.studentName ?? category)
+                                      : category}
                             </span>
                           </span>
                         </button>
@@ -788,9 +910,24 @@ export function ContactEnquiriesPanel({
                           className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${privacyMode ? "bg-blue-50 text-blue-800" : admission ? "bg-orange-50 text-orange-800" : kind === "Feedback" ? "bg-slate-100 text-slate-700" : "bg-blue-50 text-blue-800"}`}
                         >
                           {allSubmissionsMode
-                            ? ({ admissionEnquiries: "Admission Form", contactEnquiries: "Contact Enquiry", generalEnquiries: "General Enquiry", parentComplaints: "Parent Complaint", studentComplaints: "Student Complaint", privacyRequests: "Privacy Request" } as Record<string, string>)[row.submissionType] ?? category
+                            ? ((
+                                {
+                                  admissionEnquiries: "Admission Form",
+                                  contactEnquiries: "Contact Enquiry",
+                                  generalEnquiries: "General Enquiry",
+                                  parentComplaints: "Parent Complaint",
+                                  studentComplaints: "Student Complaint",
+                                  privacyRequests: "Privacy Request",
+                                } as Record<string, string>
+                              )[row.submissionType] ?? category)
                             : privacyMode
-                              ? (({ access: "Access My Data", correction: "Correct My Data", deletion: "Delete My Data" } as Record<string, string>)[category.toLowerCase()] ?? category)
+                              ? ((
+                                  {
+                                    access: "Access My Data",
+                                    correction: "Correct My Data",
+                                    deletion: "Delete My Data",
+                                  } as Record<string, string>
+                                )[category.toLowerCase()] ?? category)
                               : category}
                         </span>
                       </TableCell>
@@ -849,12 +986,23 @@ export function ContactEnquiriesPanel({
                               <h3 className="mb-3 font-bold text-orange-800">
                                 {complaintMode
                                   ? "Complaint Details"
-                                  : allSubmissionsMode ? "Submission Details" : privacyMode
-                                    ? "Request Details"
-                                    : "Enquiry Details"}
+                                  : allSubmissionsMode
+                                    ? "Submission Details"
+                                    : privacyMode
+                                      ? "Request Details"
+                                      : "Enquiry Details"}
                               </h3>
                               <dl className="grid gap-x-5 gap-y-2 text-sm sm:grid-cols-2">
-                                {privacyMode && <div><dt className="font-semibold text-[#142456]">Request ID</dt><dd className="mt-0.5 text-slate-700">PR-{row.id}</dd></div>}
+                                {privacyMode && (
+                                  <div>
+                                    <dt className="font-semibold text-[#142456]">
+                                      Request ID
+                                    </dt>
+                                    <dd className="mt-0.5 text-slate-700">
+                                      PR-{row.id}
+                                    </dd>
+                                  </div>
+                                )}
                                 {Object.entries(row)
                                   .filter(
                                     ([key, value]) =>
@@ -949,81 +1097,116 @@ export function ContactEnquiriesPanel({
                                       ? " to Parent"
                                       : ""}
                                 </a>
-                                {canUpdateStatus(row) && <button
-                                  type="button"
-                                  onClick={() =>
-                                    void onUpdateStatus(row, "contacted")
-                                  }
-                                  className="rounded-lg border border-orange-500 px-3 py-2 text-sm font-bold text-orange-800 hover:bg-orange-50"
-                                >
-                                  <Clock className="mr-1 inline" size={16} />{" "}
-                                  Mark In Progress
-                                </button>}
-                                {(complaintMode || studentComplaintMode) && canUpdateStatus(row) && <button
-                                  type="button"
-                                  onClick={() => void onUpdateStatus(row, "escalated")}
-                                  className="rounded-lg border border-red-400 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50"
-                                >
-                                  Escalate complaint
-                                </button>}
-                                {canUpdateStatus(row) && <button
-                                  type="button"
-                                  onClick={() =>
-                                    void onUpdateStatus(row, "closed")
-                                  }
-                                  className="rounded-lg border border-orange-500 px-3 py-2 text-sm font-bold text-orange-800 hover:bg-orange-50"
-                                >
-                                  <CheckCircle
-                                    className="mr-1 inline"
-                                    size={16}
-                                  />{" "}
-                                  {privacyMode || allSubmissionsMode
-                                    ? "Mark as Completed"
-                                    : "Mark as Resolved"}
-                                </button>}
-                                {canUpdateStatus(row) && <button
-                                  type="button"
-                                  onClick={() => {
-                                    setNoteRow(
-                                      noteRow === row.id ? null : row.id,
-                                    );
-                                    setNote("");
-                                  }}
-                                  className="rounded-lg border border-orange-500 px-3 py-2 text-sm font-bold text-orange-800 hover:bg-orange-50"
-                                >
-                                  <NotePencil
-                                    className="mr-1 inline"
-                                    size={16}
-                                  />{" "}
-                                  Add Note
-                                </button>}
+                                {canUpdateStatus(row) && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void onUpdateStatus(row, "contacted")
+                                    }
+                                    className="rounded-lg border border-orange-500 px-3 py-2 text-sm font-bold text-orange-800 hover:bg-orange-50"
+                                  >
+                                    <Clock className="mr-1 inline" size={16} />{" "}
+                                    Mark In Progress
+                                  </button>
+                                )}
+                                {(complaintMode || studentComplaintMode) &&
+                                  canUpdateStatus(row) && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void onUpdateStatus(row, "escalated")
+                                      }
+                                      className="rounded-lg border border-red-400 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50"
+                                    >
+                                      Escalate complaint
+                                    </button>
+                                  )}
+                                {canUpdateStatus(row) && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void onUpdateStatus(row, "closed")
+                                    }
+                                    className="rounded-lg border border-orange-500 px-3 py-2 text-sm font-bold text-orange-800 hover:bg-orange-50"
+                                  >
+                                    <CheckCircle
+                                      className="mr-1 inline"
+                                      size={16}
+                                    />{" "}
+                                    {privacyMode || allSubmissionsMode
+                                      ? "Mark as Completed"
+                                      : "Mark as Resolved"}
+                                  </button>
+                                )}
+                                {canUpdateStatus(row) && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setNoteRow(
+                                        noteRow === row.id ? null : row.id,
+                                      );
+                                      setNote("");
+                                    }}
+                                    className="rounded-lg border border-orange-500 px-3 py-2 text-sm font-bold text-orange-800 hover:bg-orange-50"
+                                  >
+                                    <NotePencil
+                                      className="mr-1 inline"
+                                      size={16}
+                                    />{" "}
+                                    Add Note
+                                  </button>
+                                )}
                               </div>
                               {noteRow === row.id && (
                                 <form
                                   noValidate
                                   onSubmit={async (event) => {
                                     event.preventDefault();
-                                    if (!note.trim()) { setNoteError("Enter a note."); return; }
+                                    if (!note.trim()) {
+                                      setNoteError("Enter a note.");
+                                      return;
+                                    }
                                     setNoteError("");
                                     try {
                                       await onAddNote(row, note);
                                       setNote("");
                                       setNoteRow(null);
                                     } catch (cause) {
-                                      setNoteError(cause instanceof Error ? cause.message : "The note could not be saved.");
+                                      setNoteError(
+                                        cause instanceof Error
+                                          ? cause.message
+                                          : "The note could not be saved.",
+                                      );
                                     }
                                   }}
                                   className="mt-3 space-y-2"
                                 >
-                                  <FieldLabel htmlFor="internal-note" className="block text-xs font-semibold text-slate-700">Internal note <span aria-hidden="true" className="text-red-600">*</span></FieldLabel>
+                                  <FieldLabel
+                                    htmlFor="internal-note"
+                                    className="block text-xs font-semibold text-slate-700"
+                                  >
+                                    Internal note{" "}
+                                    <span
+                                      aria-hidden="true"
+                                      className="text-red-600"
+                                    >
+                                      *
+                                    </span>
+                                  </FieldLabel>
                                   <Textarea
                                     id="internal-note"
                                     required
                                     maxLength={1000}
                                     aria-label="Internal note"
                                     aria-required="true"
-                                    aria-invalid={noteError ? "true" : undefined}
-                                    aria-describedby={noteError ? "internal-note-error" : undefined}
+                                    aria-invalid={
+                                      noteError ? "true" : undefined
+                                    }
+                                    aria-describedby={
+                                      noteError
+                                        ? "internal-note-error"
+                                        : undefined
+                                    }
                                     value={note}
                                     onChange={(event) =>
                                       setNote(event.target.value)
@@ -1032,7 +1215,10 @@ export function ContactEnquiriesPanel({
                                     className="w-full rounded-lg border border-slate-300 bg-white p-2 text-sm outline-none focus:border-orange-500"
                                     rows={3}
                                   />
-                                  <FieldError id="internal-note-error" message={noteError} />
+                                  <FieldError
+                                    id="internal-note-error"
+                                    message={noteError}
+                                  />
                                   <button
                                     type="submit"
                                     className="w-full rounded-lg bg-[#142456] px-3 py-2 text-sm font-bold text-white hover:bg-slate-800"
@@ -1071,9 +1257,18 @@ export function ContactEnquiriesPanel({
           <span>
             Showing {filtered.length ? (page - 1) * pageSize + 1 : 0}–
             {Math.min(page * pageSize, filtered.length)} of {filtered.length}{" "}
-            {privacyMode ? "requests" : allSubmissionsMode ? "submissions" : "enquiries"}
+            {privacyMode
+              ? "requests"
+              : allSubmissionsMode
+                ? "submissions"
+                : "enquiries"}
           </span>
-          <Pagination page={page} pageCount={pageCount} onPageChange={setPage} ariaLabel="Submission pages" />
+          <Pagination
+            page={page}
+            pageCount={pageCount}
+            onPageChange={setPage}
+            ariaLabel="Submission pages"
+          />
         </div>
       </div>
 
@@ -1083,94 +1278,96 @@ export function ContactEnquiriesPanel({
         title={allSubmissionsMode ? "Add Submission" : "Add Enquiry"}
         size="md"
       >
-          <form
-            noValidate
-            onSubmit={(event) => void saveNewEnquiry(event)}
-            className="max-h-[calc(94vh-5rem)] space-y-4 overflow-y-auto p-5"
-          >
-            <p className="text-xs font-bold uppercase tracking-wider text-orange-700">
-              {allSubmissionsMode ? "Form submissions" : "Communications"}
-            </p>
-            {addError && (
-              <p
-                role="alert"
-                className="rounded-lg bg-red-50 p-3 text-sm text-red-700"
+        <form
+          noValidate
+          onSubmit={(event) => void saveNewEnquiry(event)}
+          className="max-h-[calc(94vh-5rem)] space-y-4 overflow-y-auto p-5"
+        >
+          <p className="text-xs font-bold uppercase tracking-wider text-orange-700">
+            {allSubmissionsMode ? "Form submissions" : "Communications"}
+          </p>
+          <ToastOnMessage message={addError} variant="error" />
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[
+              ["name", "Full name", "text"],
+              ["phone", "Phone", "tel"],
+              ["email", "Email", "email"],
+            ].map(([name, label, inputType]) => (
+              <FieldLabel
+                key={name}
+                className="text-sm font-semibold text-slate-700"
               >
-                {addError}
-              </p>
-            )}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                ["name", "Full name", "text"],
-                ["phone", "Phone", "tel"],
-                ["email", "Email", "email"],
-              ].map(([name, label, inputType]) => (
-                <FieldLabel
-                  key={name}
-                  className="text-sm font-semibold text-slate-700"
-                >
-                  {label} <span aria-hidden="true" className="text-red-600">*</span>
-                  <Input
-                    name={name}
-                    type={inputType}
-                    required
-                    aria-required="true"
-                    className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-orange-500"
-                  />
-                </FieldLabel>
-              ))}
-              <FieldLabel className="text-sm font-semibold text-slate-700">
-                Subject <span aria-hidden="true" className="text-red-600">*</span>
-                <Select
-                  name="subject"
+                {label}{" "}
+                <span aria-hidden="true" className="text-red-600">
+                  *
+                </span>
+                <Input
+                  name={name}
+                  type={inputType}
                   required
                   aria-required="true"
-                  defaultValue=""
-                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal"
-                >
-                  <option value="" disabled>
-                    Select subject
-                  </option>
-                  {[
-                    "Admissions",
-                    "Academics",
-                    "Facilities",
-                    "General Enquiry",
-                  ].map((subject) => (
-                    <option key={subject}>{subject}</option>
-                  ))}
-                </Select>
-              </FieldLabel>
-              <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
-                Message <span aria-hidden="true" className="text-red-600">*</span>
-                <Textarea
-                  name="message"
-                  required
-                  aria-required="true"
-                  minLength={10}
-                  maxLength={500}
-                  rows={4}
                   className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-orange-500"
                 />
               </FieldLabel>
-            </div>
-            <div className="flex justify-end gap-2 border-t pt-4">
-              <button
-                type="button"
-                onClick={() => setShowAdd(false)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700"
+            ))}
+            <FieldLabel className="text-sm font-semibold text-slate-700">
+              Subject{" "}
+              <span aria-hidden="true" className="text-red-600">
+                *
+              </span>
+              <Select
+                name="subject"
+                required
+                aria-required="true"
+                defaultValue=""
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 font-normal"
               >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={addSaving}
-                className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
-              >
-                {addSaving ? "Saving…" : "Save Enquiry"}
-              </button>
-            </div>
-          </form>
+                <option value="" disabled>
+                  Select subject
+                </option>
+                {[
+                  "Admissions",
+                  "Academics",
+                  "Facilities",
+                  "General Enquiry",
+                ].map((subject) => (
+                  <option key={subject}>{subject}</option>
+                ))}
+              </Select>
+            </FieldLabel>
+            <FieldLabel className="text-sm font-semibold text-slate-700 sm:col-span-2">
+              Message{" "}
+              <span aria-hidden="true" className="text-red-600">
+                *
+              </span>
+              <Textarea
+                name="message"
+                required
+                aria-required="true"
+                minLength={10}
+                maxLength={500}
+                rows={4}
+                className="mt-1.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 font-normal outline-none focus:border-orange-500"
+              />
+            </FieldLabel>
+          </div>
+          <div className="flex justify-end gap-2 border-t pt-4">
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={addSaving}
+              className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-bold text-white disabled:opacity-60"
+            >
+              {addSaving ? "Saving…" : "Save Enquiry"}
+            </button>
+          </div>
+        </form>
       </Dialog>
     </section>
   );
@@ -1179,4 +1376,3 @@ export function ContactEnquiriesPanel({
 function FragmentRow({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
-

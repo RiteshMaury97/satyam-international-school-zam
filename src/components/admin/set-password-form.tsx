@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { FieldLabel } from "@/components/shared/form/Field";
@@ -76,11 +77,7 @@ export function SetPasswordForm({ code }: { code: string }) {
           className="mt-1 w-full rounded-lg border p-3"
         />
       </FieldLabel>
-      {error && (
-        <p role="alert" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
+      <ToastOnMessage message={error} variant="error" />
       {done ? (
         <Link
           className="block rounded-lg bg-orange-600 p-3 text-center font-bold text-white"

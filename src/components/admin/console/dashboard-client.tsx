@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -1128,14 +1129,7 @@ export function AdminConsole({
               </p>
             </div>
 
-            {error && (
-              <div
-                role="alert"
-                className="mb-5 rounded-xl border border-status-danger bg-status-danger-bg px-4 py-3 text-sm text-status-danger"
-              >
-                {error}
-              </div>
-            )}
+            <ToastOnMessage message={error} variant="error" />
 
             {tab === "overview" && (
               <RoleAwareOverview

@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
 import { Checkbox } from "@/components/shared/ui/Checkbox";
@@ -311,7 +312,8 @@ export function StudentComplaintForm() {
         <Checkbox
           {...register("privacyConsent")}
           className="mt-1"
-          aria-invalid={Boolean(errors.privacyConsent)} />
+          aria-invalid={Boolean(errors.privacyConsent)}
+        />
         <span>
           I have read the{" "}
           <a className="font-semibold underline" href="/privacy-policy">
@@ -357,25 +359,17 @@ export function StudentComplaintForm() {
         aria-hidden="true"
         className="sr-only"
       />
-      {requestError && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-50 p-3 text-sm text-red-700"
-        >
-          {requestError}
-          <button
-            type="button"
-            onClick={() => {
-              setRequestError("");
-              setToken(null);
-              setWidgetKey((key) => key + 1);
-            }}
-            className="ml-2 font-semibold underline"
-          >
-            Retry
-          </button>
-        </p>
-      )}
+      <ToastOnMessage
+        message={requestError}
+        title="Security check failed"
+        description="Retry the security check, then submit your complaint again."
+        actionLabel="Retry security check"
+        onAction={() => {
+          setRequestError("");
+          setToken(null);
+          setWidgetKey((key) => key + 1);
+        }}
+      />
     </form>
   );
 }

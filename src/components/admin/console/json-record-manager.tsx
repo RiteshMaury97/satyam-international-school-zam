@@ -1,4 +1,5 @@
 "use client";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -136,76 +137,75 @@ export function JsonRecordManager({
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(280px,0.8fr)]">
-      {(canCreate || canEdit) && <div className="space-y-4">
-        {fields.map((field) => (
-          <FieldLabel key={field} className="block text-sm font-semibold capitalize">
-            {field.replace(/([A-Z])/g, " $1")}
-            {["description", "body", "photosJson", "value"].includes(field) ? (
-              <Textarea
-                rows={4}
-                value={String(record[field] ?? "")}
-                disabled={id ? !canEdit : !canCreate}
-                onChange={(e) =>
-                  setRecord((current) => ({
-                    ...current,
-                    [field]: e.target.value,
-                  }))
-                }
-                className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-              />
-            ) : (
-              <Input
-                type={
-                  field === "order" || field === "bytes" ? "number" : "text"
-                }
-                value={String(record[field] ?? "")}
-                disabled={id ? !canEdit : !canCreate}
-                onChange={(e) =>
-                  setRecord((current) => ({
-                    ...current,
-                    [field]:
-                      field === "order" || field === "bytes"
-                        ? Number(e.target.value)
-                        : e.target.value,
-                  }))
-                }
-                className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
-              />
-            )}
-          </FieldLabel>
-        ))}
-        {error && (
-          <p role="alert" className="text-sm text-status-danger">
-            {error}
-          </p>
-        )}
-        {notice && (
-          <p role="status" className="text-sm text-status-success">
-            {notice}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <Button
-            type="button"
-            onClick={() => void save()}
-            disabled={saving || (id ? !canEdit : !canCreate)}
-            className=""
-          >
-            {saving ? "Saving..." : id ? "Update record" : "Create record"}
-          </Button>
-          {id && canDelete && (
+      {(canCreate || canEdit) && (
+        <div className="space-y-4">
+          {fields.map((field) => (
+            <FieldLabel
+              key={field}
+              className="block text-sm font-semibold capitalize"
+            >
+              {field.replace(/([A-Z])/g, " $1")}
+              {["description", "body", "photosJson", "value"].includes(
+                field,
+              ) ? (
+                <Textarea
+                  rows={4}
+                  value={String(record[field] ?? "")}
+                  disabled={id ? !canEdit : !canCreate}
+                  onChange={(e) =>
+                    setRecord((current) => ({
+                      ...current,
+                      [field]: e.target.value,
+                    }))
+                  }
+                  className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
+                />
+              ) : (
+                <Input
+                  type={
+                    field === "order" || field === "bytes" ? "number" : "text"
+                  }
+                  value={String(record[field] ?? "")}
+                  disabled={id ? !canEdit : !canCreate}
+                  onChange={(e) =>
+                    setRecord((current) => ({
+                      ...current,
+                      [field]:
+                        field === "order" || field === "bytes"
+                          ? Number(e.target.value)
+                          : e.target.value,
+                    }))
+                  }
+                  className="mt-2 w-full rounded-xl border border-border p-3 font-normal"
+                />
+              )}
+            </FieldLabel>
+          ))}
+          <ToastOnMessage message={error} variant="error" />
+          <ToastOnMessage message={notice} variant="success" />
+          <div className="flex gap-2">
             <Button
               type="button"
-              onClick={() => void remove()}
-              disabled={saving}
-              variant="outline"
-              className="border-status-danger text-status-danger"
+              onClick={() => void save()}
+              disabled={saving || (id ? !canEdit : !canCreate)}
+              className=""
             >
-              Delete
+              {saving ? "Saving..." : id ? "Update record" : "Create record"}
             </Button>
-          )}
+            {id && canDelete && (
+              <Button
+                type="button"
+                onClick={() => void remove()}
+                disabled={saving}
+                variant="outline"
+                className="border-status-danger text-status-danger"
+              >
+                Delete
+              </Button>
+            )}
+          </div>
         </div>
-      </div>}
+      )}
       <div>
         <h3 className="mb-3 font-semibold">Existing {title.toLowerCase()}</h3>
         {loading ? (
@@ -217,28 +217,42 @@ export function JsonRecordManager({
           />
         ) : (
           <div className="space-y-2">
-            {items.map((item) => (
-              canEdit ? <button
-                key={String(item.id)}
-                type="button"
-                onClick={() => choose(item)}
-                className="block w-full rounded-xl border border-border bg-white p-4 text-left hover:border-border-strong"
-              >
-                <span className="block font-semibold">
-                  {String(item.title ?? item.name ?? item.category ?? item.id)}
-                </span>
-                <span className="mt-1 block text-xs text-text-muted">
-                  Edit record
-                </span>
-              </button> : <div key={String(item.id)} className="block w-full rounded-xl border border-border bg-white p-4 text-left">
-                <span className="block font-semibold">{String(item.title ?? item.name ?? item.category ?? item.id)}</span>
-                <span className="mt-1 block text-xs text-text-muted">View record</span>
-              </div>
-            ))}
+            {items.map((item) =>
+              canEdit ? (
+                <button
+                  key={String(item.id)}
+                  type="button"
+                  onClick={() => choose(item)}
+                  className="block w-full rounded-xl border border-border bg-white p-4 text-left hover:border-border-strong"
+                >
+                  <span className="block font-semibold">
+                    {String(
+                      item.title ?? item.name ?? item.category ?? item.id,
+                    )}
+                  </span>
+                  <span className="mt-1 block text-xs text-text-muted">
+                    Edit record
+                  </span>
+                </button>
+              ) : (
+                <div
+                  key={String(item.id)}
+                  className="block w-full rounded-xl border border-border bg-white p-4 text-left"
+                >
+                  <span className="block font-semibold">
+                    {String(
+                      item.title ?? item.name ?? item.category ?? item.id,
+                    )}
+                  </span>
+                  <span className="mt-1 block text-xs text-text-muted">
+                    View record
+                  </span>
+                </div>
+              ),
+            )}
           </div>
         )}
       </div>
     </div>
   );
 }
-

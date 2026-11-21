@@ -1,6 +1,7 @@
 "use client";
 
 import { FieldLabel } from "@/components/shared/form/Field";
+import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 import {
   Table,
   TableBody,
@@ -344,12 +345,14 @@ export function PublicCalendar({
         </div>
         <EventLegend />
         {error ? (
-          <div
-            role="alert"
-            className="rounded-lg bg-red-50 p-4 text-sm text-red-800"
-          >
-            Calendar events could not be loaded. Please try again later.
-          </div>
+          <>
+            <ToastOnMessage
+              message={error}
+              title="Calendar unavailable"
+              description="Calendar events could not be loaded. Try again shortly."
+            />
+            <div className="min-h-[28rem]" aria-hidden="true" />
+          </>
         ) : view === "calendar" ? (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
