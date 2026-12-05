@@ -4,7 +4,7 @@
   "crons": [
     {
       "path": "/api/cbse/sync",
-      "schedule": "0 14 * * *"
+      "schedule": "0 15 * * *"
     }
   ]
 }
