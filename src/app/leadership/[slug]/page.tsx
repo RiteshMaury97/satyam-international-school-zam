@@ -10,6 +10,7 @@ const newProfileSlugs = [
   "vice-principal",
   "coordinator",
   "counselor",
+  "activity-incharge",
 ];
 
 export function generateStaticParams() {
@@ -24,7 +25,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const profile = getLeadershipProfile(slug);
   if (!profile || !newProfileSlugs.includes(slug)) {
-    return { title: "Page not found | Satyam International School", robots: { index: false, follow: false } };
+    return {
+      title: "Page not found | Satyam International School",
+      robots: { index: false, follow: false },
+    };
   }
   return pageMetadata(
     profile.name,
@@ -49,5 +53,9 @@ export default async function LeadershipPage({
     return <LeadershipMessagePage profile={profile} variant="coordinator" />;
   if (slug === "counselor")
     return <LeadershipMessagePage profile={profile} variant="counselor" />;
+  if (slug === "activity-incharge")
+    return (
+      <LeadershipMessagePage profile={profile} variant="activity-incharge" />
+    );
   return <LeadershipProfilePage profile={profile} />;
 }

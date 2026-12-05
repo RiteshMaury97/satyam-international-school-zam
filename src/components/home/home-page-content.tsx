@@ -77,14 +77,11 @@ async function AboutAndNotices() {
   }
 
   return (
-    <section className="mx-auto grid max-w-[1440px] gap-7 px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
-      <article className="relative isolate grid overflow-hidden rounded-[2rem] border border-orange-100 bg-[linear-gradient(120deg,#fffaf4_0%,#fff_55%,#fff2e4_100%)] p-4 shadow-[0_24px_60px_-36px_rgba(20,43,80,.38)] sm:p-6 lg:grid-cols-[.92fr_1.18fr] lg:items-center lg:gap-10 lg:p-8">
+    <section className="relative left-1/2 mx-0 grid w-screen max-w-none -translate-x-1/2 grid-cols-1 gap-7 px-5 py-10 sm:px-8 sm:py-14 lg:px-10">
+      <article className="relative isolate grid w-full min-w-0 overflow-hidden rounded-[2rem] border border-orange-100 bg-[linear-gradient(120deg,#fffaf4_0%,#fff_55%,#fff2e4_100%)] p-4 shadow-[0_24px_60px_-36px_rgba(20,43,80,.38)] sm:p-6 lg:grid-cols-[.92fr_1.18fr] lg:items-center lg:gap-10 lg:p-8">
         <div
           aria-hidden="true"
-          
-    
-          
-         className="absolute right-8 top-8 -z-10 hidden grid-cols-4 gap-3 text-orange-200 sm:grid"
+          className="absolute right-8 top-8 -z-10 hidden grid-cols-4 gap-3 text-orange-200 sm:grid"
         >
           {Array.from({ length: 16 }, (_, index) => (
             <span

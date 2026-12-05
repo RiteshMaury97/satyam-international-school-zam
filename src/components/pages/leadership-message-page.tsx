@@ -66,6 +66,11 @@ const counselorMessageFallback = [
   "Every student deserves to feel heard and supported. Students are encouraged to speak up, care for one another and ask for help whenever they need it.",
 ];
 
+const activityInchargeMessageFallback = [
+  "School activities give students the opportunity to discover their interests, share their talents and learn beyond the classroom. Every student should feel welcome to take part and try something new.",
+  "Working with teachers and students, I aim to make school programmes engaging, inclusive and well organised. Through participation, teamwork and creativity, students build confidence and lasting memories.",
+];
+
 const focusAreas = [
   { label: "Quality Education", Icon: GraduationCap },
   { label: "Character Building", Icon: UsersThree },
@@ -120,6 +125,15 @@ const counselorFocusAreas = [
   { label: "Safe & Supportive Environment", Icon: ShieldCheck },
 ];
 
+const activityInchargeFocusAreas = [
+  { label: "Student Participation", Icon: UsersThree },
+  { label: "Creative Expression", Icon: Plant },
+  { label: "Teamwork", Icon: Handshake },
+  { label: "Confidence Building", Icon: Medal },
+  { label: "Cultural Activities", Icon: Rocket },
+  { label: "Joyful Learning", Icon: GraduationCap },
+];
+
 const counselorSupport = [
   {
     title: "A Listening Space",
@@ -165,7 +179,8 @@ export function LeadershipMessagePage({
     | "founder"
     | "vice-principal"
     | "coordinator"
-    | "counselor";
+    | "counselor"
+    | "activity-incharge";
   portraitPublicId?: string;
 }) {
   const paragraphs = pageMessage(blocks);
@@ -174,6 +189,7 @@ export function LeadershipMessagePage({
   const isVicePrincipal = variant === "vice-principal";
   const isCoordinator = variant === "coordinator";
   const isCounselor = variant === "counselor";
+  const isActivityIncharge = variant === "activity-incharge";
   const message =
     paragraphs.length > 0
       ? paragraphs
@@ -181,81 +197,100 @@ export function LeadershipMessagePage({
         ? founderMessageFallback
         : isCounselor
           ? counselorMessageFallback
-          : isCoordinator
-            ? coordinatorMessageFallback
-            : isVicePrincipal
-              ? vicePrincipalMessageFallback
-              : isPrincipal
-                ? principalMessageFallback
-                : messageFallback;
+          : isActivityIncharge
+            ? activityInchargeMessageFallback
+            : isCoordinator
+              ? coordinatorMessageFallback
+              : isVicePrincipal
+                ? vicePrincipalMessageFallback
+                : isPrincipal
+                  ? principalMessageFallback
+                  : messageFallback;
   const keyFocus = isFounder
     ? founderFocusAreas
     : isCounselor
       ? counselorFocusAreas
-      : isCoordinator
-        ? coordinatorFocusAreas
-        : isVicePrincipal
-          ? vicePrincipalFocusAreas
-          : isPrincipal
-            ? principalFocusAreas
-            : focusAreas;
+      : isActivityIncharge
+        ? activityInchargeFocusAreas
+        : isCoordinator
+          ? coordinatorFocusAreas
+          : isVicePrincipal
+            ? vicePrincipalFocusAreas
+            : isPrincipal
+              ? principalFocusAreas
+              : focusAreas;
   const messageTitle = isFounder
     ? "Remembering Our Founder"
     : isCounselor
       ? "Message from the School Counselor"
-      : isCoordinator
-        ? "Message from the Co-ordinator"
-        : isVicePrincipal
-          ? "Message from the Vice Principal"
-          : isPrincipal
-            ? "Message from the Principal"
-            : "Message from the Managing Director";
+      : isActivityIncharge
+        ? "Message from the Activity Incharge"
+        : isCoordinator
+          ? "Message from the Co-ordinator"
+          : isVicePrincipal
+            ? "Message from the Vice Principal"
+            : isPrincipal
+              ? "Message from the Principal"
+              : "Message from the Managing Director";
   const pulloutTitle = isFounder
     ? "Founding Values"
     : isCounselor
       ? "Counseling Support"
-      : isCoordinator
-        ? "Our Focus Areas"
-        : isVicePrincipal
-          ? "Our Key Focus Areas"
-          : isPrincipal
-            ? "Our Academic Belief"
-            : "Our Goal";
+      : isActivityIncharge
+        ? "Activities & Participation"
+        : isCoordinator
+          ? "Our Focus Areas"
+          : isVicePrincipal
+            ? "Our Key Focus Areas"
+            : isPrincipal
+              ? "Our Academic Belief"
+              : "Our Goal";
   const pulloutText = isFounder
     ? "Quality education, strong values and opportunity for every learner continue to guide our school community."
     : isVicePrincipal
       ? "Academic support, consistent guidance and a safe, encouraging environment help students take part and progress."
-      : isCoordinator
-        ? "Good coordination and communication help school activities run smoothly and keep students supported."
-        : isCounselor
-          ? "A caring, inclusive environment helps students feel heard, supported and ready to grow."
-          : isPrincipal
-            ? "We believe every child can grow through learning, good character and a sense of responsibility."
-            : "We aim to help students grow into thoughtful people who contribute positively to society.";
+      : isActivityIncharge
+        ? "Well-planned activities help every student participate, express creativity and grow in confidence."
+        : isCoordinator
+          ? "Good coordination and communication help school activities run smoothly and keep students supported."
+          : isCounselor
+            ? "A caring, inclusive environment helps students feel heard, supported and ready to grow."
+            : isPrincipal
+              ? "We believe every child can grow through learning, good character and a sense of responsibility."
+              : "We aim to help students grow into thoughtful people who contribute positively to society.";
   const deskLabel = isFounder
     ? "Founder’s Desk"
     : isCounselor
       ? "Counselor’s Desk"
-      : isCoordinator
-        ? "Coordinator’s Desk"
-        : isVicePrincipal
-          ? "Vice Principal’s Desk"
-          : isPrincipal
-            ? "Principal’s Desk"
-            : "Managing Director";
+      : isActivityIncharge
+        ? "Activity Incharge"
+        : isCoordinator
+          ? "Coordinator’s Desk"
+          : isVicePrincipal
+            ? "Vice Principal’s Desk"
+            : isPrincipal
+              ? "Principal’s Desk"
+              : "Managing Director";
   const headingStart = isFounder
     ? "Founder’s"
     : isCounselor
       ? "Counselor’s"
-      : isCoordinator
-        ? "Coordinator’s"
-        : isVicePrincipal
-          ? "Vice Principal’s"
-          : isPrincipal
-            ? "Principal’s"
-            : "Managing";
-  const headingEnd =
-    isFounder || isCounselor || isCoordinator || isVicePrincipal || isPrincipal
+      : isActivityIncharge
+        ? "Activity"
+        : isCoordinator
+          ? "Coordinator’s"
+          : isVicePrincipal
+            ? "Vice Principal’s"
+            : isPrincipal
+              ? "Principal’s"
+              : "Managing";
+  const headingEnd = isActivityIncharge
+    ? "Incharge’s Desk"
+    : isFounder ||
+        isCounselor ||
+        isCoordinator ||
+        isVicePrincipal ||
+        isPrincipal
       ? "Desk"
       : "Director’s Desk";
 
@@ -300,7 +335,9 @@ export function LeadershipMessagePage({
               ? "Remembering our founder and the school's founding vision"
               : isCounselor
                 ? "A message from the School Counselor"
-                : `A message from the ${isCoordinator ? "Coordinator" : isVicePrincipal ? "Vice Principal" : isPrincipal ? "Principal" : "Managing Director"}`}
+                : isActivityIncharge
+                  ? "Encouraging participation and growth beyond the classroom"
+                  : `A message from the ${isCoordinator ? "Coordinator" : isVicePrincipal ? "Vice Principal" : isPrincipal ? "Principal" : "Managing Director"}`}
           </p>
           <div
             aria-hidden="true"
@@ -381,11 +418,13 @@ export function LeadershipMessagePage({
                 ? "In remembrance of our founder"
                 : isCounselor
                   ? "Dear Students, Parents and Well-wishers,"
-                  : isCoordinator
-                    ? "Working together for students"
-                    : isVicePrincipal
-                      ? "Supporting students, families and staff"
-                      : "Dear Parents, Students and Well-wishers,"}
+                  : isActivityIncharge
+                    ? "Dear Students, Parents and Well-wishers,"
+                    : isCoordinator
+                      ? "Working together for students"
+                      : isVicePrincipal
+                        ? "Supporting students, families and staff"
+                        : "Dear Parents, Students and Well-wishers,"}
             </h3>
             <div className="mt-2 space-y-3 text-sm leading-6 text-[#252b4e] sm:text-base">
               {message.map((paragraph, index) => (
@@ -439,13 +478,15 @@ export function LeadershipMessagePage({
               ? "Our founding vision"
               : isCounselor
                 ? "Counseling support for students"
-                : isCoordinator
-                  ? "Coordinator's focus areas"
-                  : isVicePrincipal
-                    ? "Vice Principal's key focus areas"
-                    : isPrincipal
-                      ? "Principal's academic focus"
-                      : "Managing Director's key focus"
+                : isActivityIncharge
+                  ? "Activity Incharge's focus areas"
+                  : isCoordinator
+                    ? "Coordinator's focus areas"
+                    : isVicePrincipal
+                      ? "Vice Principal's key focus areas"
+                      : isPrincipal
+                        ? "Principal's academic focus"
+                        : "Managing Director's key focus"
           }
           className="grid gap-3 rounded-3xl border border-[#f5dfd1] bg-gradient-to-r from-[#fff0e5] via-white to-[#fff0e5] p-4 sm:grid-cols-2 lg:grid-cols-[.8fr_repeat(6,1fr)] lg:items-center lg:p-5"
         >
@@ -460,13 +501,15 @@ export function LeadershipMessagePage({
               ? "Founding Vision"
               : isCounselor
                 ? "We Support Students In"
-                : isCoordinator
-                  ? "Our Focus Areas"
-                  : isVicePrincipal
-                    ? "Our Key Focus Areas"
-                    : isPrincipal
-                      ? "Academic Focus"
-                      : "Our Key Focus"}
+                : isActivityIncharge
+                  ? "Activities Help Students Grow"
+                  : isCoordinator
+                    ? "Our Focus Areas"
+                    : isVicePrincipal
+                      ? "Our Key Focus Areas"
+                      : isPrincipal
+                        ? "Academic Focus"
+                        : "Our Key Focus"}
           </h2>
           {keyFocus.map(({ label, Icon }) => (
             <div
