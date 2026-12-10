@@ -4,21 +4,23 @@ import { getBookingSettings } from "@/lib/bookings/data";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { sendBookingReminderEmails } from "@/lib/email/booking-notifications";
 import { notify } from "@/lib/notifications/service";
+import { runWithCronCpuBudget } from "@/lib/server/cron-cpu-budget";
 
 export const runtime = "nodejs";
-export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+export const maxDuration = 60;
+
+async function runReminders() {
   try {
     const settings = await getBookingSettings();
     const now = Date.now();
     const target = now + settings.reminderHours * 3600000;
     const db = getFirebaseAdminFirestore();
-    // Keep a two-hour overlap so a transient SMTP failure can retry on the next hourly run.
+    // Hobby plans run this once daily, so cover the full day since the prior run.
+    // The extra two hours allow a delayed invocation to catch up; claim state
+    // and reminderSentAt prevent duplicate sends.
     const due = await db
       .collection("bookings")
-      .where("slotStart", ">=", Timestamp.fromMillis(target - 2 * 3600000))
+      .where("slotStart", ">=", Timestamp.fromMillis(target - 26 * 3600000))
       .where("slotStart", "<=", Timestamp.fromMillis(target))
       .limit(500)
       .get();
@@ -96,4 +98,17 @@ export async function GET(request: NextRequest) {
     );
     return NextResponse.json({ ok: false }, { status: 500 });
   }
+}
+
+export async function GET(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const guarded = await runWithCronCpuBudget("booking-reminders", runReminders);
+  return guarded.allowed
+    ? guarded.value
+    : NextResponse.json(
+        { error: "Monthly background CPU budget reached; reminders were skipped." },
+        { status: 429 },
+      );
 }
