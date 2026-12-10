@@ -233,23 +233,6 @@ Before production, run the manual test matrix in the release checklist below usi
 8. Seed the first administrator from a trusted local environment or protected deployment job. Remove `ADMIN_SEED_PASSWORD` from Vercel immediately after seeding, then redeploy.
    For a Firebase App Hosting deployment instead, connect the repository to Firebase App Hosting, configure the same environment values as App Hosting backend secrets or environment variables, set the production domain and Turnstile hostname, and run the same Firestore rules deployment and post deployment checks. Never put Firebase Admin or ImageKit secrets in client build variables.
 
-## Release checklist
-
-Run these checks against a production preview with valid Firebase, ImageKit, SMTP and Turnstile credentials:
-
-- [ ] Every desktop and mobile navigation link resolves to the intended page.
-- [ ] Admission form accepts valid data with a valid Turnstile token.
-- [ ] Admission form rejects missing, expired and invalid Turnstile tokens.
-- [ ] General enquiry, parent complaint and student complaint forms accept valid submissions and reject invalid Turnstile tokens.
-- [ ] Admin login rejects invalid Turnstile tokens and non admin accounts.
-- [ ] No horizontal overflow at 390 CSS pixels and at 320 CSS pixels.
-- [ ] Keyboard only navigation reaches every link, menu, form field, button and dialog control in a logical order; focus is visible.
-- [ ] Reduced motion is respected with the operating system preference enabled.
-- [ ] The fixed light theme is checked on the homepage, forms, document lists, staff directory, disclosure page and admin login.
-- [ ] Print preview for Mandatory Public Disclosure is readable and omits site navigation and footer.
-- [ ] Firestore rules are deployed and verified with unauthenticated, authenticated non admin and admin test identities.
-- [ ] Check mobile Lighthouse Performance, Accessibility and SEO. Target 90 or higher in each category; record the tested URL, date, device profile and report before release.
-
 ## Available commands
 
 ```bash
