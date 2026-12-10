@@ -19,6 +19,7 @@ const masterDataTypes = {
   sessions: "sessions",
   subjects: "subjects",
   designations: "designations",
+  departments: "departments",
   "exam-types": "examTypes",
   weekdays: "weekdays",
   "period-slots": "periodSlots",

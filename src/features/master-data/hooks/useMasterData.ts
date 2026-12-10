@@ -60,6 +60,7 @@ export async function refreshMasterData(
           "sessions",
           "subjects",
           "designations",
+          "departments",
           "examTypes",
           "weekdays",
           "periodSlots",

@@ -1,18 +1,27 @@
 import { NextResponse } from "next/server";
 import { getBookingAuthorities } from "@/lib/bookings/data";
+import { listMasterData } from "@/lib/services/masterDataService";
 
 export const runtime = "nodejs";
 export async function GET() {
   try {
-    const authorities = await getBookingAuthorities(true);
+    const [allAuthorities, departmentItems] = await Promise.all([
+      getBookingAuthorities(true),
+      listMasterData("departments", false),
+    ]);
+    const departments = departmentItems.map((item) => item.name);
+    const authorities = allAuthorities.filter((item) =>
+      departments.includes(String(item.department ?? "")),
+    );
     return NextResponse.json(
       {
+        departments,
         authorities: authorities.map(
           ({ id, displayName, designation, department, photoUrl, topics }) => ({
             id,
             displayName,
             designation,
-            department: department || designation,
+            department,
             photoUrl: photoUrl ?? null,
             topics,
           }),

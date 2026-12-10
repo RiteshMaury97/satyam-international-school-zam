@@ -847,6 +847,7 @@ export function AdminConsole({
                               ["Sections", "sections"],
                               ["Subjects", "subjects"],
                               ["Designations", "designations"],
+                              ["Departments", "departments"],
                               ["Exam Types", "exam-types"],
                               ["Weekdays", "weekdays"],
                               ["Period slots", "period-slots"],

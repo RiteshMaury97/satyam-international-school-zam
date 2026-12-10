@@ -123,6 +123,7 @@ export function BookingsConsole({
   const [selected, setSelected] = useState<BookingRow | null>(null);
   const [logs, setLogs] = useState<Record<string, unknown>[]>([]);
   const [authorities, setAuthorities] = useState<AuthorityRow[]>([]);
+  const [masterDepartments, setMasterDepartments] = useState<string[]>([]);
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [newWeeklyAvailability, setNewWeeklyAvailability] =
     useState<WeeklyAvailability>(defaultWeeklyAvailability);
@@ -132,6 +133,14 @@ export function BookingsConsole({
   const [error, setError] = useState("");
   const [actionReason, setActionReason] = useState("");
   const [purgeArmed, setPurgeArmed] = useState(false);
+  useEffect(() => {
+    void fetch("/api/master-data?type=departments", { cache: "no-store" })
+      .then(async (response) => {
+        const data = (await response.json()) as { items?: Array<{ name: string }> };
+        if (response.ok) setMasterDepartments((data.items ?? []).map((item) => item.name));
+      })
+      .catch(() => setMasterDepartments([]));
+  }, []);
   const loadBookings = useCallback(async () => {
     if (!canView) return;
     const query = new URLSearchParams({ search, status });
@@ -295,7 +304,7 @@ export function BookingsConsole({
       department: String(form.get("department") ?? "").trim(),
       email: String(form.get("email") ?? ""),
       linkedUserUid: "",
-      linkedUserEmail: String(form.get("linkedUserEmail") ?? "").trim().toLowerCase(),
+      linkedUserEmail: String(form.get("email") ?? "").trim().toLowerCase(),
       topics: String(form.get("topics") ?? "")
         .split(",")
         .map((item) => item.trim())
@@ -607,6 +616,7 @@ export function BookingsConsole({
                         <>
                           <AuthorityEditor
                             person={person}
+                            departments={masterDepartments}
                             onSave={async (changes) => {
                               await updateAuthority(person, changes);
                               await loadAuthorities();
@@ -652,11 +662,21 @@ export function BookingsConsole({
                 className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"
               >
                 <h2 className="font-bold">Add authority</h2>
+                {masterDepartments.length === 0 && (
+                  <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                    Add an active department in Master Data before creating an appointment host.
+                  </p>
+                )}
                 <Field label="Name" name="name" />
                 <Field label="Designation" name="designation" />
-                <Field label="Department" name="department" />
-                <Field label="Email" name="email" type="email" />
-                <Field label="User Gmail address (optional)" name="linkedUserEmail" type="email" />
+                <label className="block text-sm font-semibold">
+                  Department
+                  <select name="department" required defaultValue="" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3">
+                    <option value="" disabled>Choose a department</option>
+                    {masterDepartments.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </label>
+                <Field label="Email (booking contact and account link)" name="email" type="email" />
                 <Field label="Topics (comma separated)" name="topics" />
                 <AvailabilityFields
                   weeklyAvailability={newWeeklyAvailability}
@@ -1498,9 +1518,11 @@ function AvailabilityFields({
 }
 function AuthorityEditor({
   person,
+  departments,
   onSave,
 }: {
   person: AuthorityRow;
+  departments: string[];
   onSave: (changes: Record<string, unknown>) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
@@ -1508,7 +1530,7 @@ function AuthorityEditor({
   const [busy, setBusy] = useState(false);
   const [directoryUsers, setDirectoryUsers] = useState<AdminDirectoryUser[]>([]);
   const [directorySearch, setDirectorySearch] = useState("");
-  const [linkedEmail, setLinkedEmail] = useState(String(person.linkedUserEmail ?? ""));
+  const [linkedEmail, setLinkedEmail] = useState(String(person.linkedUserEmail || person.email || ""));
   const [linkedUid, setLinkedUid] = useState(String(person.linkedUserUid ?? ""));
   const [department, setDepartment] = useState(String(person.department ?? ""));
   const [weeklyAvailability, setWeeklyAvailability] = useState(() =>
@@ -1560,7 +1582,7 @@ function AuthorityEditor({
     }
     const form = new FormData(event.currentTarget);
     const changes = {
-      email: String(form.get("email") ?? ""),
+      email: linkedEmail.trim().toLowerCase(),
       linkedUserUid: linkedUid,
       linkedUserEmail: linkedEmail.trim().toLowerCase(),
       department: department.trim(),
@@ -1636,7 +1658,15 @@ function AuthorityEditor({
                 Email
                 <input
                   name="email"
-                  defaultValue={person.email}
+                  value={linkedEmail}
+                  onChange={(event) => {
+                    const nextEmail = event.target.value;
+                    setLinkedEmail(nextEmail);
+                    const selectedUser = directoryUsers.find((user) => user.uid === linkedUid);
+                    if (selectedUser && selectedUser.email.toLowerCase() !== nextEmail.trim().toLowerCase()) {
+                      setLinkedUid("");
+                    }
+                  }}
                   type="email"
                   required
                   className="mt-1 min-h-10 w-full rounded-lg border px-2"
@@ -1662,15 +1692,14 @@ function AuthorityEditor({
                 </label>
                 <label className="block text-xs font-semibold">
                   Department
-                  <input value={department} onChange={(event) => setDepartment(event.target.value)} placeholder="e.g. Admissions, Accounts, Management" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3" />
+                  <select value={department} onChange={(event) => setDepartment(event.target.value)} required className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3">
+                    <option value="" disabled>Choose a department</option>
+                    {departments.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
                 </label>
-                {!directoryUsers.some((user) => user.uid === linkedUid) && (
-                  <label className="block text-xs font-semibold">
-                    User Gmail address
-                    <input type="email" value={linkedEmail} onChange={(event) => { setLinkedEmail(event.target.value); setLinkedUid(""); }} placeholder="name@gmail.com" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3" />
-                    <span className="mt-1 block font-normal text-slate-500">If the user is not listed, enter their Gmail address. You can link the account once it exists.</span>
-                  </label>
-                )}
+                <p className="m-0 text-xs font-normal text-slate-500">
+                  Select an admin account above, or enter its Gmail address in Email. The same address is used for booking messages and account linking.
+                </p>
               </section>
               <label className="block text-xs font-semibold">
                 Topics (comma separated)

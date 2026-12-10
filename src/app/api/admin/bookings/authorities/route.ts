@@ -5,6 +5,7 @@ import { authorizeAdminPermission } from "@/lib/admin-rbac";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { getBookingAuthorities } from "@/lib/bookings/data";
+import { listMasterData } from "@/lib/services/masterDataService";
 import { readBoundedJson } from "@/lib/api-security";
 
 export const runtime = "nodejs";
@@ -13,7 +14,7 @@ const schema = z
     id: z.string().regex(/^[a-zA-Z0-9_-]{2,120}$/),
     displayName: z.string().trim().min(2).max(120),
     designation: z.string().trim().min(2).max(120),
-    department: z.string().trim().max(120).optional().default(""),
+    department: z.string().trim().min(1).max(120),
     email: z.email().or(z.literal("")),
     topics: z.array(z.string().trim().min(1).max(100)).max(30),
     isActive: z.boolean(),
@@ -81,6 +82,12 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   const { id, ...data } = parsed.data;
+  const departments = await listMasterData("departments", false);
+  if (!departments.some((item) => item.name === data.department))
+    return NextResponse.json(
+      { error: "Choose an active department from Master Data." },
+      { status: 400 },
+    );
   const ref = getFirebaseAdminFirestore()
     .collection("bookingAuthorities")
     .doc(id);
@@ -112,6 +119,12 @@ export async function PATCH(request: NextRequest) {
       { status: 400 },
     );
   const { id, ...data } = parsed.data;
+  const departments = await listMasterData("departments", false);
+  if (!departments.some((item) => item.name === data.department))
+    return NextResponse.json(
+      { error: "Choose an active department from Master Data." },
+      { status: 400 },
+    );
   await getFirebaseAdminFirestore()
     .collection("bookingAuthorities")
     .doc(id)

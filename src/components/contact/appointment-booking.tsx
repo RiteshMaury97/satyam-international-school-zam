@@ -44,6 +44,7 @@ const inputClass =
 export function AppointmentBooking() {
   const [step, setStep] = useState(0);
   const [authorities, setAuthorities] = useState<Authority[]>([]);
+  const [departments, setDepartments] = useState<string[]>([]);
   const [authoritiesLoaded, setAuthoritiesLoaded] = useState(false);
   const [authorityId, setAuthorityId] = useState("");
   const [purpose, setPurpose] = useState("");
@@ -75,10 +76,6 @@ export function AppointmentBooking() {
     privacyConsent: false,
   });
   const selectedAuthority = authorities.find((item) => item.id === authorityId);
-  const departments = useMemo(
-    () => [...new Set(authorities.map((item) => item.department).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
-    [authorities],
-  );
   const departmentAuthorities = authorities.filter((item) => item.department === form.topic);
   const minDate = useMemo(
     () =>
@@ -95,8 +92,9 @@ export function AppointmentBooking() {
     void fetch("/api/bookings/authorities")
       .then(async (response) => {
         if (!response.ok) throw new Error("options");
-        const data = (await response.json()) as { authorities: Authority[] };
+        const data = (await response.json()) as { authorities: Authority[]; departments?: string[] };
         setAuthorities(data.authorities);
+        setDepartments(data.departments ?? []);
         setAuthoritiesLoaded(true);
       })
       .catch(() => {
@@ -338,6 +336,10 @@ export function AppointmentBooking() {
                 an appointment. The booking administrator can enable a host and
                 configure their email and available hours in the bookings
                 dashboard.
+              </p>
+            ) : form.topic && departmentAuthorities.length === 0 ? (
+              <p role="status" className="rounded-xl bg-[#fff7f2] p-4 text-sm text-slate-700">
+                No appointment host is currently available in this department. Please contact the school office.
               </p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">

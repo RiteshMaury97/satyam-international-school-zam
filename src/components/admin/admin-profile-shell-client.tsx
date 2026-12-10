@@ -424,6 +424,7 @@ export function AdminProfileShell({
                           ["Sections", "sections"],
                           ["Subjects", "subjects"],
                           ["Designations", "designations"],
+                          ["Departments", "departments"],
                           ["Exam Types", "exam-types"],
                           ["Weekdays", "weekdays"],
                           ["Period Slots", "period-slots"],

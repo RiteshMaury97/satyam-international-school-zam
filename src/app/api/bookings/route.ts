@@ -122,6 +122,11 @@ export async function POST(request: NextRequest) {
       { error: "That authority is not accepting online appointments." },
       { status: 400 },
     );
+  if (String(authority.department ?? "") !== input.topic)
+    return NextResponse.json(
+      { error: "Choose an appointment host from the selected department." },
+      { status: 400 },
+    );
   // Purpose and department are public form choices; authority topic labels are
   // legacy admin metadata and do not use the same vocabulary.
   const slotStart = new Date(input.slotStart);
