@@ -6,6 +6,7 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { getBookingAuthorities } from "@/lib/bookings/data";
 import { listMasterData } from "@/lib/services/masterDataService";
+import { getAcademicsData } from "@/lib/academics-data";
 import { readBoundedJson } from "@/lib/api-security";
 
 export const runtime = "nodejs";
@@ -21,6 +22,7 @@ const schema = z
     publicVisible: z.boolean(),
     linkedUserUid: z.string().max(128).optional(),
     linkedUserEmail: z.email().or(z.literal("")).optional(),
+    linkedTeacherId: z.string().max(128).optional(),
     slotMinutes: z.number().int().min(10).max(180),
     bufferMinutes: z.number().int().min(0).max(120),
     maxPerDay: z.number().int().min(1).max(50),
@@ -64,8 +66,20 @@ export async function GET() {
   const auth = await authorizeAdminPermission("bookingHosts.view");
   if ("status" in auth)
     return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const [authorities, academics] = await Promise.all([
+    getBookingAuthorities(),
+    getAcademicsData(),
+  ]);
   return NextResponse.json(
-    { authorities: await getBookingAuthorities() },
+    {
+      authorities,
+      teachers: academics.teachers.map(({ id, name, email, designation }) => ({
+        id,
+        name,
+        email,
+        designation,
+      })),
+    },
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }
@@ -88,6 +102,19 @@ export async function POST(request: NextRequest) {
       { error: "Choose an active department from Master Data." },
       { status: 400 },
     );
+  if (data.department.trim().toLowerCase() === "class teacher") {
+    const teacher = data.linkedTeacherId
+      ? await getFirebaseAdminFirestore().collection("teachers").doc(data.linkedTeacherId).get()
+      : null;
+    if (!teacher?.exists || teacher.data()?.isActive === false)
+      return NextResponse.json(
+        { error: "Choose an active teacher from the teacher directory." },
+        { status: 400 },
+      );
+    data.displayName = String(teacher.data()?.name ?? data.displayName);
+    data.designation = String(teacher.data()?.designation || data.designation);
+    data.email = data.email || String(teacher.data()?.email ?? "");
+  }
   const ref = getFirebaseAdminFirestore()
     .collection("bookingAuthorities")
     .doc(id);
@@ -125,6 +152,19 @@ export async function PATCH(request: NextRequest) {
       { error: "Choose an active department from Master Data." },
       { status: 400 },
     );
+  if (data.department.trim().toLowerCase() === "class teacher") {
+    const teacher = data.linkedTeacherId
+      ? await getFirebaseAdminFirestore().collection("teachers").doc(data.linkedTeacherId).get()
+      : null;
+    if (!teacher?.exists || teacher.data()?.isActive === false)
+      return NextResponse.json(
+        { error: "Choose an active teacher from the teacher directory." },
+        { status: 400 },
+      );
+    data.displayName = String(teacher.data()?.name ?? data.displayName);
+    data.designation = String(teacher.data()?.designation || data.designation);
+    data.email = data.email || String(teacher.data()?.email ?? "");
+  }
   await getFirebaseAdminFirestore()
     .collection("bookingAuthorities")
     .doc(id)

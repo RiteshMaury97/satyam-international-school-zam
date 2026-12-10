@@ -2,6 +2,7 @@ import "server-only";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import type { BookingAuthorityAvailability } from "./engine";
 import { getPublicCalendarEvents } from "@/lib/school-calendar-data";
+import { listMasterData } from "@/lib/services/masterDataService";
 
 export type BookingAuthority = BookingAuthorityAvailability & {
   displayName: string;
@@ -17,6 +18,33 @@ export type BookingAuthority = BookingAuthorityAvailability & {
   linkedTeacherId?: string;
   leadershipSlug?: string;
 };
+
+export async function afterSchoolAvailability(
+  authority: BookingAuthority,
+): Promise<BookingAuthority> {
+  if (authority.department?.trim().toLocaleLowerCase() !== "class teacher")
+    return authority;
+  const periods = await listMasterData("periodSlots", false);
+  const schoolEnd = periods.reduce((latest, period) => {
+    const endTime = String(period.endTime ?? "");
+    return /^([01]\d|2[0-3]):[0-5]\d$/.test(endTime) && endTime > latest
+      ? endTime
+      : latest;
+  }, "");
+  if (!schoolEnd) return { ...authority, weeklyAvailability: {} };
+  return {
+    ...authority,
+    weeklyAvailability: Object.fromEntries(
+      Object.entries(authority.weeklyAvailability).map(([day, windows]) => [
+        day,
+        windows.flatMap((window) => {
+          const start = window.start < schoolEnd ? schoolEnd : window.start;
+          return start < window.end ? [{ ...window, start }] : [];
+        }),
+      ]),
+    ),
+  };
+}
 
 export type BookingSettings = {
   timezone: "Asia/Kolkata";
@@ -85,13 +113,22 @@ export async function getBookingAuthorities(
 export async function getBookingAuthority(
   id: string,
 ): Promise<BookingAuthority | null> {
-  const doc = await getFirebaseAdminFirestore()
+  const db = getFirebaseAdminFirestore();
+  const doc = await db
     .collection("bookingAuthorities")
     .doc(id)
     .get();
-  return doc.exists
-    ? ({ id: doc.id, ...doc.data() } as BookingAuthority)
-    : null;
+  if (!doc.exists) return null;
+  const authority = { id: doc.id, ...doc.data() } as BookingAuthority;
+  if (authority.linkedTeacherId) {
+    const teacher = await db.collection("teachers").doc(authority.linkedTeacherId).get();
+    if (!teacher.exists || teacher.get("isActive") === false) authority.isActive = false;
+    if (teacher.exists) {
+      authority.displayName = String(teacher.get("name") ?? authority.displayName);
+      authority.designation = String(teacher.get("designation") || authority.designation);
+    }
+  }
+  return authority;
 }
 
 export async function getBookingBlackoutDates(

@@ -10,6 +10,7 @@ import { auditAdminAction } from "@/lib/admin-audit";
 import { requireScopedAccess } from "@/lib/workspace/scope";
 import {
   getBookingAuthority,
+  afterSchoolAvailability,
   getBookingBlackoutDates,
   getBookingSettings,
 } from "@/lib/bookings/data";
@@ -160,6 +161,7 @@ export async function PATCH(
   let authority = input.authorityId
     ? await getBookingAuthority(input.authorityId)
     : null;
+  if (authority) authority = await afterSchoolAvailability(authority);
   if (input.action === "reassign" && (!authority?.isActive || !authority.email))
     return NextResponse.json(
       { error: "Choose an active authority with a configured email." },
@@ -201,6 +203,7 @@ export async function PATCH(
       input.action === "reassign"
         ? authority
         : await getBookingAuthority(String(data.authorityId));
+    if (authority) authority = await afterSchoolAvailability(authority);
     if (!authority)
       return NextResponse.json(
         { error: "The booking authority is unavailable." },

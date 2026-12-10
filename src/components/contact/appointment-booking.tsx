@@ -354,12 +354,16 @@ export function AppointmentBooking() {
                     className={`rounded-2xl border p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#e36005] ${authorityId === item.id ? "border-[#e36005] bg-[#fff5ef]" : "border-[#eadbd3]"}`}
                   >
                     <strong className="block">{item.displayName}</strong>
-                    <span className="text-sm text-slate-600">
-                      {item.designation}
-                    </span>
-                    <span className="mt-2 block text-sm">
-                      {item.topics.join(" · ")}
-                    </span>
+                    {item.department.trim().toLowerCase() !== "class teacher" && (
+                      <>
+                        <span className="text-sm text-slate-600">
+                          {item.designation}
+                        </span>
+                        <span className="mt-2 block text-sm">
+                          {item.topics.join(" · ")}
+                        </span>
+                      </>
+                    )}
                   </button>
                 ))}
               </div>

@@ -6,6 +6,7 @@ import {
   getBookingAuthority,
   getBookingSettings,
   getBookingBlackoutDates,
+  afterSchoolAvailability,
 } from "@/lib/bookings/data";
 import {
   createBookingSlotKey,
@@ -113,10 +114,13 @@ export async function POST(request: NextRequest) {
     );
 
   const db = getFirebaseAdminFirestore();
-  const [authority, settings] = await Promise.all([
+  const [storedAuthority, settings] = await Promise.all([
     getBookingAuthority(input.authorityId),
     getBookingSettings(),
   ]);
+  const authority = storedAuthority
+    ? await afterSchoolAvailability(storedAuthority)
+    : null;
   if (!authority?.isActive || !authority.publicVisible || !authority.email)
     return NextResponse.json(
       { error: "That authority is not accepting online appointments." },

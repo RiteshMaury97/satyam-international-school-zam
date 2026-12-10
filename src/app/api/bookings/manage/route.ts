@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { bookingManageSchema } from "@/lib/booking-schemas";
 import {
   getBookingAuthority,
+  afterSchoolAvailability,
   getBookingSettings,
   getBookingBlackoutDates,
 } from "@/lib/bookings/data";
@@ -111,8 +112,9 @@ export async function PATCH(request: NextRequest) {
       month: "2-digit",
       day: "2-digit",
     }).format(requested);
-    const authority = await getBookingAuthority(String(d.authorityId));
-    if (!authority) return genericFailure();
+    const storedAuthority = await getBookingAuthority(String(d.authorityId));
+    if (!storedAuthority) return genericFailure();
+    const authority = await afterSchoolAvailability(storedAuthority);
     const dateStart = Timestamp.fromDate(istDateTimeToUtc(localDate, "00:00"));
     const dateEnd = Timestamp.fromDate(istDateTimeToUtc(localDate, "23:59"));
     rescheduleQuery = db

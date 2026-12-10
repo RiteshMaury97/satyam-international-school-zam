@@ -19,7 +19,18 @@ type AuthorityRow = Record<string, unknown> & {
   department?: string;
   email: string;
 };
-type AdminDirectoryUser = { uid: string; fullName: string; email: string; department?: string };
+type AdminDirectoryUser = {
+  uid: string;
+  fullName: string;
+  email: string;
+  department?: string;
+};
+type TeacherOption = {
+  id: string;
+  name: string;
+  email: string;
+  designation: string;
+};
 type Tab =
   | "Overview"
   | "All bookings"
@@ -123,7 +134,16 @@ export function BookingsConsole({
   const [selected, setSelected] = useState<BookingRow | null>(null);
   const [logs, setLogs] = useState<Record<string, unknown>[]>([]);
   const [authorities, setAuthorities] = useState<AuthorityRow[]>([]);
+  const [authoritySearch, setAuthoritySearch] = useState("");
+  const [authorityDepartmentFilter, setAuthorityDepartmentFilter] =
+    useState("all");
   const [masterDepartments, setMasterDepartments] = useState<string[]>([]);
+  const [teachers, setTeachers] = useState<TeacherOption[]>([]);
+  const [newAuthorityDepartment, setNewAuthorityDepartment] = useState("");
+  const [newAuthorityTeacherId, setNewAuthorityTeacherId] = useState("");
+  const [newAuthorityName, setNewAuthorityName] = useState("");
+  const [newAuthorityDesignation, setNewAuthorityDesignation] = useState("");
+  const [newAuthorityEmail, setNewAuthorityEmail] = useState("");
   const [settings, setSettings] = useState<Record<string, unknown>>({});
   const [newWeeklyAvailability, setNewWeeklyAvailability] =
     useState<WeeklyAvailability>(defaultWeeklyAvailability);
@@ -136,8 +156,11 @@ export function BookingsConsole({
   useEffect(() => {
     void fetch("/api/master-data?type=departments", { cache: "no-store" })
       .then(async (response) => {
-        const data = (await response.json()) as { items?: Array<{ name: string }> };
-        if (response.ok) setMasterDepartments((data.items ?? []).map((item) => item.name));
+        const data = (await response.json()) as {
+          items?: Array<{ name: string }>;
+        };
+        if (response.ok)
+          setMasterDepartments((data.items ?? []).map((item) => item.name));
       })
       .catch(() => setMasterDepartments([]));
   }, []);
@@ -164,11 +187,13 @@ export function BookingsConsole({
     });
     const data = (await response.json()) as {
       authorities?: AuthorityRow[];
+      teachers?: TeacherOption[];
       error?: string;
     };
     if (!response.ok)
       throw new Error(data.error || "Authorities could not be loaded.");
     setAuthorities(data.authorities ?? []);
+    setTeachers(data.teachers ?? []);
   }, [canHosts, canManageHosts]);
   const loadSettings = useCallback(async () => {
     if (!canSettings && !canManageSettings) return;
@@ -303,8 +328,11 @@ export function BookingsConsole({
       designation: String(form.get("designation") ?? ""),
       department: String(form.get("department") ?? "").trim(),
       email: String(form.get("email") ?? ""),
+      linkedTeacherId: String(form.get("linkedTeacherId") ?? ""),
       linkedUserUid: "",
-      linkedUserEmail: String(form.get("email") ?? "").trim().toLowerCase(),
+      linkedUserEmail: String(form.get("email") ?? "")
+        .trim()
+        .toLowerCase(),
       topics: String(form.get("topics") ?? "")
         .split(",")
         .map((item) => item.trim())
@@ -332,6 +360,11 @@ export function BookingsConsole({
     event.currentTarget.reset();
     setNewWeeklyAvailability(defaultWeeklyAvailability());
     setNewBlackoutDates([]);
+    setNewAuthorityDepartment("");
+    setNewAuthorityTeacherId("");
+    setNewAuthorityName("");
+    setNewAuthorityDesignation("");
+    setNewAuthorityEmail("");
   }
   async function updateAuthority(
     person: AuthorityRow,
@@ -345,6 +378,7 @@ export function BookingsConsole({
       email: String(person.email ?? ""),
       linkedUserUid: String(person.linkedUserUid ?? ""),
       linkedUserEmail: String(person.linkedUserEmail ?? ""),
+      linkedTeacherId: String(person.linkedTeacherId ?? ""),
       topics: Array.isArray(person.topics) ? person.topics : [],
       isActive: Boolean(person.isActive),
       publicVisible: Boolean(person.publicVisible),
@@ -589,65 +623,7 @@ export function BookingsConsole({
           </section>
         )}
         {tab === "Authorities" && (canHosts || canManageHosts) && (
-          <section className="mt-5 grid gap-4 lg:grid-cols-[1fr_22rem]">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
-              <h2 className="font-bold">Booking authorities</h2>
-              <div className="mt-3 divide-y">
-                {authorities.map((person) => (
-                  <article
-                    key={person.id}
-                    className="flex flex-wrap justify-between gap-2 py-3"
-                  >
-                    <span>
-                      <strong>{person.displayName}</strong>
-                      <small className="block text-slate-600">
-                        {person.designation} ·{" "}
-                        {text(person.email || "Email not configured")}
-                      </small>
-                      <small className="block text-slate-500">
-                        {Array.isArray(person.topics)
-                          ? (person.topics as string[]).join(" · ")
-                          : ""}
-                      </small>
-                    </span>
-                    <span className="flex items-center gap-2 text-sm">
-                      <span>{person.isActive ? "Active" : "Inactive"}</span>
-                      {canManageHosts && (
-                        <>
-                          <AuthorityEditor
-                            person={person}
-                            departments={masterDepartments}
-                            onSave={async (changes) => {
-                              await updateAuthority(person, changes);
-                              await loadAuthorities();
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              void updateAuthority(person, {
-                                isActive: !Boolean(person.isActive),
-                              })
-                                .then(loadAuthorities)
-                                .catch((reason: unknown) =>
-                                  setError(
-                                    reason instanceof Error
-                                      ? reason.message
-                                      : "Authority update failed.",
-                                  ),
-                                )
-                            }
-                            className="rounded-lg border px-2 py-1 text-xs font-semibold"
-                          >
-                            {person.isActive ? "Deactivate" : "Activate"}
-                          </button>
-                        </>
-                      )}
-                    </span>
-                  </article>
-                ))}
-              </div>
-            </div>
+          <section className="mt-5 space-y-4">
             {canManageHosts && (
               <form
                 onSubmit={(event) =>
@@ -659,36 +635,241 @@ export function BookingsConsole({
                     ),
                   )
                 }
-                className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4"
+                className="space-y-3 rounded-2xl border border-orange-200 bg-white p-4 sm:p-5"
               >
                 <h2 className="font-bold">Add authority</h2>
                 {masterDepartments.length === 0 && (
                   <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                    Add an active department in Master Data before creating an appointment host.
+                    Add an active department in Master Data before creating an
+                    appointment host.
                   </p>
                 )}
-                <Field label="Name" name="name" />
-                <Field label="Designation" name="designation" />
-                <label className="block text-sm font-semibold">
-                  Department
-                  <select name="department" required defaultValue="" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3">
-                    <option value="" disabled>Choose a department</option>
-                    {masterDepartments.map((item) => <option key={item} value={item}>{item}</option>)}
-                  </select>
-                </label>
-                <Field label="Email (booking contact and account link)" name="email" type="email" />
-                <Field label="Topics (comma separated)" name="topics" />
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <label className="block text-sm font-semibold">
+                    Department
+                    <select
+                      name="department"
+                      required
+                      value={newAuthorityDepartment}
+                      onChange={(event) => {
+                        setNewAuthorityDepartment(event.target.value);
+                        setNewAuthorityTeacherId("");
+                        setNewAuthorityName("");
+                        setNewAuthorityDesignation("");
+                        setNewAuthorityEmail("");
+                      }}
+                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3"
+                    >
+                      <option value="" disabled>
+                        Choose a department
+                      </option>
+                      {masterDepartments.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {newAuthorityDepartment.trim().toLowerCase() ===
+                    "class teacher" && (
+                    <label className="block text-sm font-semibold">
+                      Teacher
+                      <select
+                        name="linkedTeacherId"
+                        required
+                        value={newAuthorityTeacherId}
+                        onChange={(event) => {
+                          const teacher = teachers.find(
+                            (item) => item.id === event.target.value,
+                          );
+                          setNewAuthorityTeacherId(event.target.value);
+                          setNewAuthorityName(teacher?.name ?? "");
+                          setNewAuthorityDesignation(
+                            teacher?.designation ?? "Class Teacher",
+                          );
+                          setNewAuthorityEmail(teacher?.email ?? "");
+                        }}
+                        className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3"
+                      >
+                        <option value="">Choose a teacher</option>
+                        {teachers.map((teacher) => (
+                          <option key={teacher.id} value={teacher.id}>
+                            {teacher.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {newAuthorityDepartment.trim().toLowerCase() !==
+                    "class teacher" && (
+                    <input type="hidden" name="linkedTeacherId" value="" />
+                  )}
+                  <label className="block text-sm font-semibold">
+                    Name
+                    <input
+                      name="name"
+                      required
+                      value={newAuthorityName}
+                      onChange={(event) =>
+                        setNewAuthorityName(event.target.value)
+                      }
+                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3"
+                    />
+                  </label>
+                  <label className="block text-sm font-semibold">
+                    Designation
+                    <input
+                      name="designation"
+                      required
+                      value={newAuthorityDesignation}
+                      onChange={(event) =>
+                        setNewAuthorityDesignation(event.target.value)
+                      }
+                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3"
+                    />
+                  </label>
+                  <label className="block text-sm font-semibold">
+                    Email (booking contact and account link)
+                    <input
+                      name="email"
+                      type="email"
+                      value={newAuthorityEmail}
+                      onChange={(event) =>
+                        setNewAuthorityEmail(event.target.value)
+                      }
+                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3"
+                    />
+                  </label>
+                  <Field label="Topics (comma separated)" name="topics" />
+                </div>
                 <AvailabilityFields
                   weeklyAvailability={newWeeklyAvailability}
                   onWeeklyAvailabilityChange={setNewWeeklyAvailability}
                   blackoutDates={newBlackoutDates}
                   onBlackoutDatesChange={setNewBlackoutDates}
                 />
-                <button className="min-h-11 w-full rounded-xl bg-[#e36005] px-4 font-semibold text-white">
-                  Add authority
-                </button>
+                <div className="flex justify-end">
+                  <button className="min-h-11 rounded-xl bg-[#c44700] px-6 font-semibold text-white hover:bg-[#a93d00]">
+                    Add authority
+                  </button>
+                </div>
               </form>
             )}
+            <div className="rounded-2xl border border-orange-200 bg-white p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-bold">
+                  Booking authorities ({authorities.length})
+                </h2>
+                <div className="grid w-full gap-2 sm:grid-cols-[minmax(0,1fr)_12rem] sm:w-auto">
+                  <input
+                    aria-label="Search authorities"
+                    placeholder="Search by name or topic"
+                    value={authoritySearch}
+                    onChange={(event) => setAuthoritySearch(event.target.value)}
+                    className="min-h-10 min-w-0 rounded-lg border border-slate-300 px-3 text-sm"
+                  />
+                  <select
+                    aria-label="Filter authorities by department"
+                    value={authorityDepartmentFilter}
+                    onChange={(event) =>
+                      setAuthorityDepartmentFilter(event.target.value)
+                    }
+                    className="min-h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                  >
+                    <option value="all">All departments</option>
+                    {masterDepartments.map((department) => (
+                      <option key={department} value={department}>
+                        {department}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                {authorities
+                  .filter((person) => {
+                    const query = authoritySearch.trim().toLowerCase();
+                    const topics = Array.isArray(person.topics)
+                      ? (person.topics as string[]).join(" ")
+                      : "";
+                    const matchesSearch =
+                      !query ||
+                      `${person.displayName} ${person.designation} ${person.department ?? ""} ${topics}`
+                        .toLowerCase()
+                        .includes(query);
+                    const matchesDepartment =
+                      authorityDepartmentFilter === "all" ||
+                      person.department === authorityDepartmentFilter;
+                    return matchesSearch && matchesDepartment;
+                  })
+                  .map((person) => (
+                    <article
+                      key={person.id}
+                      className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-orange-100 p-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <strong className="block truncate text-sm">
+                            {person.displayName}
+                          </strong>
+                          <small className="block text-slate-500">
+                            {person.designation}
+                          </small>
+                          <small className="block break-words text-slate-500">
+                            {Array.isArray(person.topics)
+                              ? (person.topics as string[]).join(" · ")
+                              : ""}
+                          </small>
+                        </div>
+                        <span
+                          className={`shrink-0 text-xs font-semibold ${person.isActive ? "text-emerald-700" : "text-slate-500"}`}
+                        >
+                          {person.isActive ? "Active" : "Inactive"}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {canManageHosts && (
+                          <>
+                            <AuthorityEditor
+                              person={person}
+                              departments={masterDepartments}
+                              teachers={teachers}
+                              onSave={async (changes) => {
+                                await updateAuthority(person, changes);
+                                await loadAuthorities();
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void updateAuthority(person, {
+                                  isActive: !Boolean(person.isActive),
+                                })
+                                  .then(loadAuthorities)
+                                  .catch((reason: unknown) =>
+                                    setError(
+                                      reason instanceof Error
+                                        ? reason.message
+                                        : "Authority update failed.",
+                                    ),
+                                  )
+                              }
+                              className="min-h-8 rounded-lg border border-slate-300 px-2 text-xs font-semibold hover:bg-slate-50"
+                            >
+                              {person.isActive ? "Deactivate" : "Activate"}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+              </div>
+              {authorities.length === 0 && (
+                <p className="mt-4 text-sm text-slate-500">
+                  No booking authorities have been added yet.
+                </p>
+              )}
+            </div>
           </section>
         )}
         {tab === "Settings" && (canSettings || canManageSettings) && (
@@ -891,7 +1072,12 @@ export function BookingsConsole({
                 {[
                   ["Purpose", selected.purpose],
                   ...(selected.purpose === "Other"
-                    ? [["Other purpose details", selected.purposeDetails] as const]
+                    ? [
+                        [
+                          "Other purpose details",
+                          selected.purposeDetails,
+                        ] as const,
+                      ]
                     : []),
                   ["Department", selected.topic],
                   ["Preferred staff", selected.preferredStaff],
@@ -1274,7 +1460,11 @@ function AvailabilityFields({
         </div>
         <div className="divide-y divide-orange-100">
           {weekdays.map((day) => (
-            <section key={day} className="py-2" aria-label={`${day} availability`}>
+            <section
+              key={day}
+              className="py-2"
+              aria-label={`${day} availability`}
+            >
               <div className="grid gap-2 sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-center">
                 <h4 className="m-0 text-sm font-bold">{day}</h4>
                 <div className="space-y-2">
@@ -1286,24 +1476,43 @@ function AvailabilityFields({
                         key={`${day}-${index}`}
                         className="grid grid-cols-2 items-center gap-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto]"
                       >
-                        <label className="sr-only" htmlFor={`${day}-${index}-start`}>Start time</label>
+                        <label
+                          className="sr-only"
+                          htmlFor={`${day}-${index}-start`}
+                        >
+                          Start time
+                        </label>
                         <input
                           id={`${day}-${index}-start`}
                           aria-label={`${day} start time`}
                           type="time"
                           required
                           value={window.start}
-                          onChange={(event) => updateWindow(day, index, "start", event.target.value)}
+                          onChange={(event) =>
+                            updateWindow(
+                              day,
+                              index,
+                              "start",
+                              event.target.value,
+                            )
+                          }
                           className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 px-3"
                         />
-                        <label className="sr-only" htmlFor={`${day}-${index}-end`}>End time</label>
+                        <label
+                          className="sr-only"
+                          htmlFor={`${day}-${index}-end`}
+                        >
+                          End time
+                        </label>
                         <input
                           id={`${day}-${index}-end`}
                           aria-label={`${day} end time`}
                           type="time"
                           required
                           value={window.end}
-                          onChange={(event) => updateWindow(day, index, "end", event.target.value)}
+                          onChange={(event) =>
+                            updateWindow(day, index, "end", event.target.value)
+                          }
                           className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 px-3"
                         />
                         <button
@@ -1312,7 +1521,9 @@ function AvailabilityFields({
                           onClick={() =>
                             onWeeklyAvailabilityChange({
                               ...weeklyAvailability,
-                              [day]: weeklyAvailability[day].filter((_, windowIndex) => windowIndex !== index),
+                              [day]: weeklyAvailability[day].filter(
+                                (_, windowIndex) => windowIndex !== index,
+                              ),
                             })
                           }
                           className="col-span-2 min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-semibold xl:col-span-1"
@@ -1326,7 +1537,10 @@ function AvailabilityFields({
                 <button
                   type="button"
                   onClick={() => addWindow(day)}
-                  disabled={weeklyAvailability[day].length >= 12 || weeklyAvailability[day].at(-1)?.end === "23:59"}
+                  disabled={
+                    weeklyAvailability[day].length >= 12 ||
+                    weeklyAvailability[day].at(-1)?.end === "23:59"
+                  }
                   className="min-h-10 justify-self-start rounded-xl border border-orange-300 px-3 text-sm font-semibold text-orange-800 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50 sm:col-start-2 xl:justify-self-end"
                 >
                   Add time
@@ -1360,9 +1574,21 @@ function AvailabilityFields({
           {blackoutDates.length > 0 && (
             <ul className="mb-0 mt-3 flex flex-wrap gap-2 p-0">
               {blackoutDates.map((date) => (
-                <li key={date} className="flex list-none items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold">
+                <li
+                  key={date}
+                  className="flex list-none items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold"
+                >
                   <time dateTime={date}>{date}</time>
-                  <button type="button" aria-label={`Remove blocked date ${date}`} onClick={() => onBlackoutDatesChange(blackoutDates.filter((item) => item !== date))} className="text-slate-600 hover:text-red-700">
+                  <button
+                    type="button"
+                    aria-label={`Remove blocked date ${date}`}
+                    onClick={() =>
+                      onBlackoutDatesChange(
+                        blackoutDates.filter((item) => item !== date),
+                      )
+                    }
+                    className="text-slate-600 hover:text-red-700"
+                  >
                     Remove
                   </button>
                 </li>
@@ -1374,91 +1600,93 @@ function AvailabilityFields({
     );
   }
   return (
-    <details className="rounded-xl border border-slate-200 p-3 sm:col-span-2">
-      <summary className="cursor-pointer text-sm font-bold">
-        Weekly availability and blocked dates
-      </summary>
+    <section className="rounded-xl border border-orange-200 p-3 sm:col-span-2">
+      <h3 className="m-0 text-sm font-bold">
+        Weekly availability and blocked dates{" "}
+        <span className="font-normal text-slate-500">India Standard Time</span>
+      </h3>
       <div className="mt-3 space-y-4">
         <p className="m-0 text-xs text-slate-600">
-          Add one or more appointment windows for each weekday. Times are in
-          India Standard Time.
+          Add one or more appointment windows for each weekday.
         </p>
-        <div className="grid gap-2 md:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           {weekdays.map((day) => (
             <section
               key={day}
-              className="min-w-0 rounded-lg border border-slate-200 p-3"
+              className="min-w-0 rounded-lg border border-orange-200 p-2"
               aria-label={`${day} availability`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <h4 className="m-0 text-sm font-bold">{day}</h4>
-                <button
-                  type="button"
-                  onClick={() => addWindow(day)}
-                  disabled={weeklyAvailability[day].length >= 12 || weeklyAvailability[day].at(-1)?.end === "23:59"}
-                  className="rounded-lg border border-orange-300 px-2 py-1 text-xs font-semibold text-orange-800 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Add time
-                </button>
-              </div>
-              {weeklyAvailability[day].length === 0 ? (
-                <p className="mb-0 mt-2 text-xs text-slate-500">
-                  Unavailable
-                </p>
-              ) : (
-                <div className="mt-2 space-y-2">
-                  {weeklyAvailability[day].map((window, index) => (
-                    <div
-                      key={`${day}-${index}`}
-                      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2"
-                    >
-                      <label className="min-w-0 text-xs font-semibold">
-                        Start
+              <div className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-2">
+                <h4 className="m-0 text-xs font-bold">{day}</h4>
+                {weeklyAvailability[day].length === 0 ? (
+                  <p className="m-0 text-xs text-slate-500">Unavailable</p>
+                ) : (
+                  <div className="min-w-0 space-y-1.5">
+                    {weeklyAvailability[day].map((window, index) => (
+                      <div
+                        key={`${day}-${index}`}
+                        className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-1.5"
+                      >
                         <input
+                          aria-label={`${day} start time`}
                           type="time"
                           required
                           value={window.start}
                           onChange={(event) =>
-                            updateWindow(day, index, "start", event.target.value)
+                            updateWindow(
+                              day,
+                              index,
+                              "start",
+                              event.target.value,
+                            )
                           }
-                          className="mt-1 min-h-9 w-full min-w-0 rounded-lg border border-slate-300 px-2"
+                          className="min-h-9 w-full min-w-0 rounded-lg border border-slate-300 px-2 text-xs"
                         />
-                      </label>
-                      <label className="min-w-0 text-xs font-semibold">
-                        End
                         <input
+                          aria-label={`${day} end time`}
                           type="time"
                           required
                           value={window.end}
                           onChange={(event) =>
                             updateWindow(day, index, "end", event.target.value)
                           }
-                          className="mt-1 min-h-9 w-full min-w-0 rounded-lg border border-slate-300 px-2"
+                          className="min-h-9 w-full min-w-0 rounded-lg border border-slate-300 px-2 text-xs"
                         />
-                      </label>
-                      <button
-                        type="button"
-                        aria-label={`Remove ${day} time window ${index + 1}`}
-                        onClick={() =>
-                          onWeeklyAvailabilityChange({
-                            ...weeklyAvailability,
-                            [day]: weeklyAvailability[day].filter(
-                              (_, windowIndex) => windowIndex !== index,
-                            ),
-                          })
-                        }
-                        className="min-h-9 rounded-lg border px-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${day} time window ${index + 1}`}
+                          onClick={() =>
+                            onWeeklyAvailabilityChange({
+                              ...weeklyAvailability,
+                              [day]: weeklyAvailability[day].filter(
+                                (_, windowIndex) => windowIndex !== index,
+                              ),
+                            })
+                          }
+                          className="min-h-9 rounded-lg border border-slate-300 px-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => addWindow(day)}
+                  disabled={
+                    weeklyAvailability[day].length >= 12 ||
+                    weeklyAvailability[day].at(-1)?.end === "23:59"
+                  }
+                  className="min-h-9 rounded-lg border border-orange-300 px-2 text-xs font-semibold text-orange-800 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Add time
+                </button>
+              </div>
             </section>
           ))}
         </div>
-        <section className="rounded-lg border border-slate-200 p-3">
+        <section className="rounded-lg border border-orange-200 p-3 sm:max-w-xl">
           <h4 className="m-0 text-sm font-bold">Blocked dates</h4>
           <p className="mb-2 mt-1 text-xs text-slate-600">
             Use the calendar to block holidays or one-off unavailable dates.
@@ -1478,7 +1706,9 @@ function AvailabilityFields({
               disabled={!dateToAdd || blackoutDates.includes(dateToAdd)}
               onClick={() => {
                 onBlackoutDatesChange(
-                  [...blackoutDates, dateToAdd].sort((a, b) => a.localeCompare(b)),
+                  [...blackoutDates, dateToAdd].sort((a, b) =>
+                    a.localeCompare(b),
+                  ),
                 );
                 setDateToAdd("");
               }}
@@ -1513,25 +1743,36 @@ function AvailabilityFields({
           )}
         </section>
       </div>
-    </details>
+    </section>
   );
 }
 function AuthorityEditor({
   person,
   departments,
+  teachers,
   onSave,
 }: {
   person: AuthorityRow;
   departments: string[];
+  teachers: TeacherOption[];
   onSave: (changes: Record<string, unknown>) => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [directoryUsers, setDirectoryUsers] = useState<AdminDirectoryUser[]>([]);
+  const [directoryUsers, setDirectoryUsers] = useState<AdminDirectoryUser[]>(
+    [],
+  );
   const [directorySearch, setDirectorySearch] = useState("");
-  const [linkedEmail, setLinkedEmail] = useState(String(person.linkedUserEmail || person.email || ""));
-  const [linkedUid, setLinkedUid] = useState(String(person.linkedUserUid ?? ""));
+  const [linkedEmail, setLinkedEmail] = useState(
+    String(person.linkedUserEmail || person.email || ""),
+  );
+  const [linkedUid, setLinkedUid] = useState(
+    String(person.linkedUserUid ?? ""),
+  );
+  const [linkedTeacherId, setLinkedTeacherId] = useState(
+    String(person.linkedTeacherId ?? ""),
+  );
   const [department, setDepartment] = useState(String(person.department ?? ""));
   const [weeklyAvailability, setWeeklyAvailability] = useState(() =>
     normalizeWeeklyAvailability(person.weeklyAvailability),
@@ -1554,13 +1795,20 @@ function AuthorityEditor({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    void fetch("/api/admin/users?page=1&pageSize=100&sort=fullName&direction=asc", { cache: "no-store" })
+    void fetch(
+      "/api/admin/users?page=1&pageSize=100&sort=fullName&direction=asc",
+      { cache: "no-store" },
+    )
       .then(async (response) => {
-        const data = (await response.json()) as { users?: AdminDirectoryUser[] };
+        const data = (await response.json()) as {
+          users?: AdminDirectoryUser[];
+        };
         if (response.ok && !cancelled) setDirectoryUsers(data.users ?? []);
       })
       .catch(() => undefined);
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
   useEffect(() => {
     if (!open) return;
@@ -1585,6 +1833,7 @@ function AuthorityEditor({
       email: linkedEmail.trim().toLowerCase(),
       linkedUserUid: linkedUid,
       linkedUserEmail: linkedEmail.trim().toLowerCase(),
+      linkedTeacherId,
       department: department.trim(),
       topics: String(form.get("topics") ?? "")
         .split(",")
@@ -1627,7 +1876,7 @@ function AuthorityEditor({
             if (event.target === event.currentTarget && !busy) setOpen(false);
           }}
         >
-            <form
+          <form
             role="dialog"
             aria-modal="true"
             aria-labelledby={`edit-authority-title-${person.id}`}
@@ -1654,88 +1903,162 @@ function AuthorityEditor({
             <div className="grid gap-x-8 gap-y-6 overflow-y-auto p-5 lg:grid-cols-[minmax(20rem,0.8fr)_minmax(0,1.2fr)] lg:p-8">
               <section className="space-y-4">
                 <h3 className="m-0 text-lg font-bold">Details</h3>
-              <label className="text-xs font-semibold">
-                Email
-                <input
-                  name="email"
-                  value={linkedEmail}
-                  onChange={(event) => {
-                    const nextEmail = event.target.value;
-                    setLinkedEmail(nextEmail);
-                    const selectedUser = directoryUsers.find((user) => user.uid === linkedUid);
-                    if (selectedUser && selectedUser.email.toLowerCase() !== nextEmail.trim().toLowerCase()) {
-                      setLinkedUid("");
+                <label className="text-xs font-semibold">
+                  Email
+                  <input
+                    name="email"
+                    value={linkedEmail}
+                    onChange={(event) => {
+                      const nextEmail = event.target.value;
+                      setLinkedEmail(nextEmail);
+                      const selectedUser = directoryUsers.find(
+                        (user) => user.uid === linkedUid,
+                      );
+                      if (
+                        selectedUser &&
+                        selectedUser.email.toLowerCase() !==
+                          nextEmail.trim().toLowerCase()
+                      ) {
+                        setLinkedUid("");
+                      }
+                    }}
+                    type="email"
+                    required
+                    className="mt-1 min-h-10 w-full rounded-lg border px-2"
+                  />
+                </label>
+                <section className="space-y-2">
+                  <h4 className="m-0 text-xs font-semibold">Booking account</h4>
+                  {department.trim().toLowerCase() === "class teacher" && (
+                    <label className="block text-xs font-semibold">
+                      Teacher directory record
+                      <select
+                        name="linkedTeacherId"
+                        required
+                        value={linkedTeacherId}
+                        onChange={(event) => {
+                          const teacher = teachers.find(
+                            (item) => item.id === event.target.value,
+                          );
+                          setLinkedTeacherId(event.target.value);
+                          if (teacher?.email) setLinkedEmail(teacher.email);
+                        }}
+                        className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3"
+                      >
+                        <option value="">Choose a teacher</option>
+                        {teachers.map((teacher) => (
+                          <option key={teacher.id} value={teacher.id}>
+                            {teacher.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <label className="block text-xs font-semibold">
+                    Find an administrator
+                    <input
+                      value={directorySearch}
+                      onChange={(event) =>
+                        setDirectorySearch(event.target.value)
+                      }
+                      placeholder="Search by name or email"
+                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3"
+                    />
+                  </label>
+                  <label className="block text-xs font-semibold">
+                    Select user
+                    <select
+                      value={linkedUid}
+                      onChange={(event) => {
+                        const user = directoryUsers.find(
+                          (item) => item.uid === event.target.value,
+                        );
+                        setLinkedUid(event.target.value);
+                        if (user?.email) setLinkedEmail(user.email);
+                        setDepartment(user?.department ?? "");
+                      }}
+                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3"
+                    >
+                      <option value="">No user selected</option>
+                      {directoryUsers
+                        .filter((user) =>
+                          `${user.fullName} ${user.email}`
+                            .toLowerCase()
+                            .includes(directorySearch.toLowerCase()),
+                        )
+                        .map((user) => (
+                          <option key={user.uid} value={user.uid}>
+                            {user.fullName || user.email} · {user.email}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold">
+                    Department
+                    <select
+                      value={department}
+                      onChange={(event) => {
+                        setDepartment(event.target.value);
+                        if (
+                          event.target.value.trim().toLowerCase() !==
+                          "class teacher"
+                        )
+                          setLinkedTeacherId("");
+                      }}
+                      required
+                      className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3"
+                    >
+                      <option value="" disabled>
+                        Choose a department
+                      </option>
+                      {departments.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className="m-0 text-xs font-normal text-slate-500">
+                    Select an admin account above, or enter its Gmail address in
+                    Email. The same address is used for booking messages and
+                    account linking.
+                  </p>
+                </section>
+                <label className="block text-xs font-semibold">
+                  Topics (comma separated)
+                  <textarea
+                    name="topics"
+                    defaultValue={
+                      Array.isArray(person.topics)
+                        ? (person.topics as string[]).join(", ")
+                        : ""
                     }
-                  }}
-                  type="email"
-                  required
-                  className="mt-1 min-h-10 w-full rounded-lg border px-2"
-                />
-              </label>
-              <section className="space-y-2">
-                <h4 className="m-0 text-xs font-semibold">Booking account</h4>
-                <label className="block text-xs font-semibold">
-                  Find an administrator
-                  <input value={directorySearch} onChange={(event) => setDirectorySearch(event.target.value)} placeholder="Search by name or email" className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3" />
+                    className="mt-1 min-h-24 w-full rounded-xl border border-slate-300 p-3"
+                  />
                 </label>
-                <label className="block text-xs font-semibold">
-                  Select user
-                  <select value={linkedUid} onChange={(event) => {
-                    const user = directoryUsers.find((item) => item.uid === event.target.value);
-                    setLinkedUid(event.target.value);
-                    if (user?.email) setLinkedEmail(user.email);
-                    setDepartment(user?.department ?? "");
-                  }} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3">
-                    <option value="">No user selected</option>
-                    {directoryUsers.filter((user) => `${user.fullName} ${user.email}`.toLowerCase().includes(directorySearch.toLowerCase())).map((user) => <option key={user.uid} value={user.uid}>{user.fullName || user.email} · {user.email}</option>)}
-                  </select>
-                </label>
-                <label className="block text-xs font-semibold">
-                  Department
-                  <select value={department} onChange={(event) => setDepartment(event.target.value)} required className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3">
-                    <option value="" disabled>Choose a department</option>
-                    {departments.map((item) => <option key={item} value={item}>{item}</option>)}
-                  </select>
-                </label>
-                <p className="m-0 text-xs font-normal text-slate-500">
-                  Select an admin account above, or enter its Gmail address in Email. The same address is used for booking messages and account linking.
-                </p>
-              </section>
-              <label className="block text-xs font-semibold">
-                Topics (comma separated)
-                <textarea
-                  name="topics"
-                  defaultValue={
-                    Array.isArray(person.topics)
-                      ? (person.topics as string[]).join(", ")
-                      : ""
-                  }
-                  className="mt-1 min-h-24 w-full rounded-xl border border-slate-300 p-3"
-                />
-              </label>
               </section>
               <section className="space-y-3 lg:col-start-1">
                 <h3 className="m-0 text-lg font-bold">Booking rules</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
-              {(
-                [
-                  ["Slot minutes", "slotMinutes", 30],
-                  ["Buffer minutes", "bufferMinutes", 0],
-                  ["Maximum per day", "maxPerDay", 8],
-                  ["Minimum lead hours", "minLeadHours", 24],
-                  ["Maximum advance days", "maxAdvanceDays", 30],
-                ] as const
-              ).map(([label, name, fallback]) => (
-                <label key={name} className="text-xs font-semibold">
-                  {label}
-                  <input
-                    name={name}
-                    type="number"
-                    defaultValue={Number(person[name] ?? fallback)}
-                    className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3"
-                  />
-                </label>
-              ))}
+                  {(
+                    [
+                      ["Slot minutes", "slotMinutes", 30],
+                      ["Buffer minutes", "bufferMinutes", 0],
+                      ["Maximum per day", "maxPerDay", 8],
+                      ["Minimum lead hours", "minLeadHours", 24],
+                      ["Maximum advance days", "maxAdvanceDays", 30],
+                    ] as const
+                  ).map(([label, name, fallback]) => (
+                    <label key={name} className="text-xs font-semibold">
+                      {label}
+                      <input
+                        name={name}
+                        type="number"
+                        defaultValue={Number(person[name] ?? fallback)}
+                        className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3"
+                      />
+                    </label>
+                  ))}
                 </div>
               </section>
               <AvailabilityFields

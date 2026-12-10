@@ -5,6 +5,7 @@ import {
   getBookingAuthority,
   getBookingBlackoutDates,
   getBookingHolidayForDate,
+  afterSchoolAvailability,
 } from "@/lib/bookings/data";
 import { generateFreeSlots, istDateTimeToUtc } from "@/lib/bookings/engine";
 import { getBookingSettings } from "@/lib/bookings/data";
@@ -22,10 +23,13 @@ export async function GET(request: NextRequest) {
       { status: 400 },
     );
   try {
-    const [authority, settings] = await Promise.all([
+    const [storedAuthority, settings] = await Promise.all([
       getBookingAuthority(authorityId),
       getBookingSettings(),
     ]);
+    const authority = storedAuthority
+      ? await afterSchoolAvailability(storedAuthority)
+      : null;
     if (!authority?.isActive || !authority.publicVisible)
       return NextResponse.json(
         { error: "No appointments are available for that choice." },
