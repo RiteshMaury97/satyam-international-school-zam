@@ -5,6 +5,7 @@ export const bookingCreateSchema = z
   .object({
     authorityId: z.string().min(1).max(120),
     purpose: z.string().trim().min(2).max(80),
+    purposeDetails: z.string().trim().max(500).default(""),
     slotStart: z.string().datetime({ offset: true }),
     fullName: z.string().trim().min(2).max(120),
     phone: indiaPhoneSchema,
@@ -30,7 +31,16 @@ export const bookingCreateSchema = z
     website: z.string().max(0).optional(),
     turnstileToken: z.string().max(4096).optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((value, context) => {
+    if (value.purpose === "Other" && value.purposeDetails.length < 3) {
+      context.addIssue({
+        code: "custom",
+        path: ["purposeDetails"],
+        message: "Please describe what you would like to discuss.",
+      });
+    }
+  });
 
 export const bookingManageSchema = z
   .object({

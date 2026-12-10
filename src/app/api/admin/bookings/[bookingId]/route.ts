@@ -5,7 +5,7 @@ import {
   authorizeAdminPermission,
   getAdminScopeContext,
 } from "@/lib/admin-rbac";
-import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
+import { getFirebaseAdminAuth, getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import { auditAdminAction } from "@/lib/admin-audit";
 import { requireScopedAccess } from "@/lib/workspace/scope";
 import {
@@ -165,6 +165,14 @@ export async function PATCH(
       { error: "Choose an active authority with a configured email." },
       { status: 400 },
     );
+  let resolvedAuthorityUid = authority?.linkedUserUid || "";
+  if (input.action === "reassign" && !resolvedAuthorityUid && authority?.linkedUserEmail) {
+    try {
+      resolvedAuthorityUid = (await getFirebaseAdminAuth().getUserByEmail(authority.linkedUserEmail)).uid;
+    } catch {
+      // The Gmail address can be saved before its admin account is created.
+    }
+  }
   const nextStatus = targetStatus[input.action];
   if (
     nextStatus &&
@@ -311,10 +319,8 @@ export async function PATCH(
           designation: authority.designation,
           email: authority.email,
         };
-        patch.assignedToUid = authority.linkedUserUid
-          ? [authority.linkedUserUid]
-          : [];
-        patch.ownerUid = authority.linkedUserUid || "public";
+        patch.assignedToUid = resolvedAuthorityUid ? [resolvedAuthorityUid] : [];
+        patch.ownerUid = resolvedAuthorityUid || "public";
       }
       transaction.update(ref, patch);
     });

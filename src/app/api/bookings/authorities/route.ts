@@ -8,10 +8,11 @@ export async function GET() {
     return NextResponse.json(
       {
         authorities: authorities.map(
-          ({ id, displayName, designation, photoUrl, topics }) => ({
+          ({ id, displayName, designation, department, photoUrl, topics }) => ({
             id,
             displayName,
             designation,
+            department: department || designation,
             photoUrl: photoUrl ?? null,
             topics,
           }),

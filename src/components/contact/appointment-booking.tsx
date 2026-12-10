@@ -7,9 +7,15 @@ type Authority = {
   id: string;
   displayName: string;
   designation: string;
+  department: string;
   topics: string[];
 };
 type Slot = { start: string; end: string };
+type BookingHoliday = {
+  title: string;
+  startDate: string;
+  endDate: string;
+};
 type Confirmation = {
   referenceCode: string;
   status: string;
@@ -32,19 +38,6 @@ const purposes = [
   "Complaint or Feedback",
   "Other",
 ];
-const departments = [
-  "Principal",
-  "Vice Principal",
-  "Head of Department (HOD)",
-  "Admission Office",
-  "Accounts Department",
-  "Class Teacher",
-  "Subject Teacher",
-  "Examination Department",
-  "Administrative Office",
-  "Transport Department",
-  "Other",
-];
 const inputClass =
   "mt-1 min-h-11 w-full rounded-xl border border-[#d7c9c1] bg-white px-3 py-2 text-base text-[#142456] outline-none focus-visible:ring-2 focus-visible:ring-[#e36005]";
 
@@ -56,6 +49,9 @@ export function AppointmentBooking() {
   const [purpose, setPurpose] = useState("");
   const [date, setDate] = useState("");
   const [slots, setSlots] = useState<Slot[]>([]);
+  const [calendarHoliday, setCalendarHoliday] = useState<BookingHoliday | null>(
+    null,
+  );
   const [slotStart, setSlotStart] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [busy, setBusy] = useState(false);
@@ -71,6 +67,7 @@ export function AppointmentBooking() {
     studentRegistrationNumber: "",
     preferredStaff: "",
     topic: "",
+    purposeDetails: "",
     message: "",
     additionalInfo: "",
     flexible: false,
@@ -78,6 +75,11 @@ export function AppointmentBooking() {
     privacyConsent: false,
   });
   const selectedAuthority = authorities.find((item) => item.id === authorityId);
+  const departments = useMemo(
+    () => [...new Set(authorities.map((item) => item.department).filter(Boolean))].sort((a, b) => a.localeCompare(b)),
+    [authorities],
+  );
+  const departmentAuthorities = authorities.filter((item) => item.department === form.topic);
   const minDate = useMemo(
     () =>
       new Intl.DateTimeFormat("en-CA", {
@@ -106,9 +108,13 @@ export function AppointmentBooking() {
   useEffect(() => {
     if (!authorityId || !date) {
       setSlots([]);
+      setCalendarHoliday(null);
       setSlotStart("");
       return;
     }
+    setSlots([]);
+    setCalendarHoliday(null);
+    setSlotStart("");
     const controller = new AbortController();
     void fetch(
       `/api/bookings/availability?authorityId=${encodeURIComponent(authorityId)}&date=${encodeURIComponent(date)}`,
@@ -117,11 +123,13 @@ export function AppointmentBooking() {
       .then(async (response) => {
         const data = (await response.json()) as {
           slots?: Slot[];
+          holiday?: BookingHoliday | null;
           error?: string;
         };
         if (!response.ok)
           throw new Error(data.error || "Times could not load.");
         setSlots(data.slots ?? []);
+        setCalendarHoliday(data.holiday ?? null);
         setSlotStart("");
       })
       .catch((reason: unknown) => {
@@ -137,7 +145,7 @@ export function AppointmentBooking() {
     setForm((current) => ({ ...current, [name]: value }));
   }
   function validStep() {
-    if (step === 0) return Boolean(purpose);
+    if (step === 0) return Boolean(purpose && (purpose !== "Other" || form.purposeDetails.trim().length >= 3));
     if (step === 1) return Boolean(form.topic && authorityId);
     if (step === 2) return Boolean(slotStart);
     return Boolean(
@@ -245,19 +253,38 @@ export function AppointmentBooking() {
       </h2>
       <div className="mt-5 space-y-4">
         {step === 0 && (
-          <label className={labelClass}>
-            What would you like to discuss?
-            <select
-              className={inputClass}
-              value={purpose}
-              onChange={(event) => setPurpose(event.target.value)}
-            >
-              <option value="">Choose a purpose</option>
-              {purposes.map((item) => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
+          <div className="space-y-4">
+            <label className={labelClass}>
+              What would you like to discuss?
+              <select
+                className={inputClass}
+                value={purpose}
+                onChange={(event) => {
+                  setPurpose(event.target.value);
+                  if (event.target.value !== "Other") setField("purposeDetails", "");
+                }}
+              >
+                <option value="">Choose a purpose</option>
+                {purposes.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            {purpose === "Other" && (
+              <label className={labelClass}>
+                Please describe the issue or topic
+                <textarea
+                  className={inputClass}
+                  rows={4}
+                  maxLength={500}
+                  required
+                  value={form.purposeDetails}
+                  onChange={(event) => setField("purposeDetails", event.target.value)}
+                  placeholder="Tell us briefly what you would like help with"
+                />
+              </label>
+            )}
+          </div>
         )}
         {step === 1 && (
           <>
@@ -266,7 +293,12 @@ export function AppointmentBooking() {
               <select
                 className={inputClass}
                 value={form.topic}
-                onChange={(event) => setField("topic", event.target.value)}
+                onChange={(event) => {
+                  setField("topic", event.target.value);
+                  setAuthorityId("");
+                  setDate("");
+                  setSlotStart("");
+                }}
               >
                 <option value="">Choose a department</option>
                 {departments.map((item) => (
@@ -309,7 +341,7 @@ export function AppointmentBooking() {
               </p>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {authorities.map((item) => (
+                {departmentAuthorities.map((item) => (
                   <button
                     type="button"
                     key={item.id}
@@ -344,6 +376,15 @@ export function AppointmentBooking() {
                 className={inputClass}
               />
             </label>
+            {calendarHoliday && (
+              <p
+                role="status"
+                className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
+              >
+                <strong>School holiday: {calendarHoliday.title}.</strong> This
+                date is blocked for appointments. Please choose another date.
+              </p>
+            )}
             <fieldset>
               <legend className={labelClass}>
                 What time would you prefer? (India Standard Time)

@@ -6,12 +6,14 @@ import { getPublicCalendarEvents } from "@/lib/school-calendar-data";
 export type BookingAuthority = BookingAuthorityAvailability & {
   displayName: string;
   designation: string;
+  department?: string;
   email: string;
   photoUrl?: string;
   topics: string[];
   publicVisible: boolean;
   sortOrder: number;
   linkedUserUid?: string;
+  linkedUserEmail?: string;
   linkedTeacherId?: string;
   leadershipSlug?: string;
 };
@@ -99,13 +101,31 @@ export async function getBookingBlackoutDates(
   const events = await getPublicCalendarEvents();
   for (const event of events) {
     if (event.type !== "holiday" && event.type !== "vacation") continue;
-    const end = event.endDate || event.startDate;
-    for (
-      let timestamp = Date.parse(`${event.startDate}T00:00:00Z`);
-      timestamp <= Date.parse(`${end}T00:00:00Z`);
-      timestamp += 86400000
-    )
-      dates.add(new Date(timestamp).toISOString().slice(0, 10));
+    for (const date of calendarEventDates(event.startDate, event.endDate))
+      dates.add(date);
   }
   return [...dates];
+}
+
+export async function getBookingHolidayForDate(date: string) {
+  const events = await getPublicCalendarEvents();
+  return (
+    events.find(
+      (event) =>
+        (event.type === "holiday" || event.type === "vacation") &&
+        date >= event.startDate &&
+        date <= (event.endDate || event.startDate),
+    ) ?? null
+  );
+}
+
+function calendarEventDates(startDate: string, endDate: string): string[] {
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  const end = Date.parse(`${endDate || startDate}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start)
+    return [];
+  const dates: string[] = [];
+  for (let timestamp = start; timestamp <= end; timestamp += 86400000)
+    dates.push(new Date(timestamp).toISOString().slice(0, 10));
+  return dates;
 }

@@ -196,6 +196,7 @@ export async function POST(request: NextRequest) {
     },
     topic: input.topic,
     purpose: input.purpose,
+    purposeDetails: input.purposeDetails,
     preferredStaff: input.preferredStaff ?? "",
     flexible: input.flexible,
     message: input.message,

@@ -13,11 +13,13 @@ const schema = z
     id: z.string().regex(/^[a-zA-Z0-9_-]{2,120}$/),
     displayName: z.string().trim().min(2).max(120),
     designation: z.string().trim().min(2).max(120),
+    department: z.string().trim().max(120).optional().default(""),
     email: z.email().or(z.literal("")),
     topics: z.array(z.string().trim().min(1).max(100)).max(30),
     isActive: z.boolean(),
     publicVisible: z.boolean(),
     linkedUserUid: z.string().max(128).optional(),
+    linkedUserEmail: z.email().or(z.literal("")).optional(),
     slotMinutes: z.number().int().min(10).max(180),
     bufferMinutes: z.number().int().min(0).max(120),
     maxPerDay: z.number().int().min(1).max(50),
@@ -25,13 +27,34 @@ const schema = z
     maxAdvanceDays: z.number().int().min(1).max(365),
     weeklyAvailability: z.record(
       z.string(),
-      z.array(
-        z.object({
-          start: z.string().regex(/^\d{2}:\d{2}$/),
-          end: z.string().regex(/^\d{2}:\d{2}$/),
-        }),
-      ),
-    ),
+      z
+        .array(
+          z
+            .object({
+              start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+              end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+            })
+            .refine((window) => window.start < window.end, {
+              message: "End time must be later than start time.",
+            }),
+        )
+        .max(12),
+    ).superRefine((availability, context) => {
+      for (const [day, windows] of Object.entries(availability)) {
+        const sorted = [...windows].sort((a, b) =>
+          a.start.localeCompare(b.start),
+        );
+        for (let index = 1; index < sorted.length; index += 1) {
+          if (sorted[index - 1].end > sorted[index].start) {
+            context.addIssue({
+              code: "custom",
+              message: `${day} appointment windows cannot overlap.`,
+            });
+            break;
+          }
+        }
+      }
+    }),
     blackoutDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(500),
     sortOrder: z.number().int().min(0).max(10000),
   })

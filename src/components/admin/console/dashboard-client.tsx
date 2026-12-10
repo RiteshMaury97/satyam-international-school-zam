@@ -569,14 +569,7 @@ export function AdminConsole({
                       aria-hidden="true"
                     />
                     <span>{item.label}</span>
-                    {item.id === "submissions" && (
-                      <span
-                        className="ml-auto text-slate-400"
-                        aria-hidden="true"
-                      >
-                        ⌄
-                      </span>
-                    )}
+                    {item.id === "submissions" }
                   </Link>
                   {menuGroupsWithChildren.includes(item.id) &&
                     (item.id !== "overview" || dashboardWidgets.length > 0) && (

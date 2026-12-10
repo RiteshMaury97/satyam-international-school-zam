@@ -1515,6 +1515,7 @@ async function readSource(
     widget.id === "careers" && source.collection === "careerApplications"
       ? "submittedAt"
       : "createdAt";
+  const scopedBase = base;
   let currentQuery = base
     .where(dateField, ">=", Timestamp.fromDate(start))
     .where(dateField, "<=", Timestamp.fromDate(end));
@@ -1558,10 +1559,57 @@ async function readSource(
     previousQuery = previousQuery.where(field, "==", query.jobType);
     base = base.where(field, "==", query.jobType);
   }
+  const usesFilteredWindowCounts =
+    widget.id === "admissions" || widget.id === "enquiries";
+  const readWindowDocuments = async (from: Date, through: Date) => {
+    const snapshot = await scopedBase
+      .where(dateField, ">=", Timestamp.fromDate(from))
+      .where(dateField, "<=", Timestamp.fromDate(through))
+      .orderBy(dateField, "desc")
+      .select("classApplyingFor", "board", "category", "status")
+      .get();
+    return snapshot.docs;
+  };
+  const [currentWindowDocuments, previousWindowDocuments] =
+    usesFilteredWindowCounts
+      ? await Promise.all([
+          readWindowDocuments(start, end),
+          readWindowDocuments(previousStart, previousEnd),
+        ])
+      : [null, null];
+  const matchesReportFilters = (doc: { get(fieldPath: string): unknown }) => {
+    if (
+      widget.id === "admissions" &&
+      query.className &&
+      doc.get("classApplyingFor") !== query.className
+    )
+      return false;
+    if (
+      widget.id === "admissions" &&
+      query.source &&
+      doc.get("board") !== query.source
+    )
+      return false;
+    if (
+      widget.id === "enquiries" &&
+      query.category &&
+      doc.get("category") !== query.category
+    )
+      return false;
+    return true;
+  };
   const statuses = pendingStatuses(widget.id, source.collection);
   const [value, previous, pending] = await Promise.all([
-    count(currentQuery),
-    count(previousQuery),
+    currentWindowDocuments
+      ? Promise.resolve(
+          currentWindowDocuments.filter(matchesReportFilters).length,
+        )
+      : count(currentQuery),
+    previousWindowDocuments
+      ? Promise.resolve(
+          previousWindowDocuments.filter(matchesReportFilters).length,
+        )
+      : count(previousQuery),
     statuses.length
       ? count(base.where("status", "in", statuses))
       : Promise.resolve(0),
@@ -1573,9 +1621,15 @@ async function readSource(
       ? await Promise.all(
           ADMISSION_CLASSES.map(async (className) => ({
             label: className,
-            value: await count(
-              currentQuery.where("classApplyingFor", "==", className),
-            ),
+            value: currentWindowDocuments
+              ? currentWindowDocuments.filter(
+                  (doc) =>
+                    matchesReportFilters(doc) &&
+                    doc.get("classApplyingFor") === className,
+                ).length
+              : await count(
+                  currentQuery.where("classApplyingFor", "==", className),
+                ),
           })),
         )
       : undefined;
@@ -1583,15 +1637,26 @@ async function readSource(
     includeRows &&
     widget.id === "admissions" &&
     source.collection === "admissionEnquiries"
-      ? await count(
-          currentQuery.where("status", "in", ["admitted", "approved"]),
-        )
+      ? currentWindowDocuments
+        ? currentWindowDocuments.filter(
+            (doc) =>
+              matchesReportFilters(doc) &&
+              ["admitted", "approved"].includes(String(doc.get("status"))),
+          ).length
+        : await count(
+            currentQuery.where("status", "in", ["admitted", "approved"]),
+          )
       : undefined;
   const rejected =
     includeRows &&
     widget.id === "admissions" &&
     source.collection === "admissionEnquiries"
-      ? await count(currentQuery.where("status", "==", "rejected"))
+      ? currentWindowDocuments
+        ? currentWindowDocuments.filter(
+            (doc) =>
+              matchesReportFilters(doc) && doc.get("status") === "rejected",
+          ).length
+        : await count(currentQuery.where("status", "==", "rejected"))
       : undefined;
   const statusBreakdown =
     includeRows && widget.id === "enquiries"
@@ -1606,7 +1671,13 @@ async function readSource(
             { label: "Closed", values: ["closed"] },
           ].map(async ({ label, values }) => ({
             label,
-            value: await count(currentQuery.where("status", "in", values)),
+            value: currentWindowDocuments
+              ? currentWindowDocuments.filter(
+                  (doc) =>
+                    matchesReportFilters(doc) &&
+                    values.includes(String(doc.get("status"))),
+                ).length
+              : await count(currentQuery.where("status", "in", values)),
           })),
         )
       : undefined;

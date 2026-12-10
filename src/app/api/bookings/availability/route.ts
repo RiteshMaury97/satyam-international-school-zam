@@ -4,6 +4,7 @@ import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
 import {
   getBookingAuthority,
   getBookingBlackoutDates,
+  getBookingHolidayForDate,
 } from "@/lib/bookings/data";
 import { generateFreeSlots, istDateTimeToUtc } from "@/lib/bookings/engine";
 import { getBookingSettings } from "@/lib/bookings/data";
@@ -48,7 +49,10 @@ export async function GET(request: NextRequest) {
     const occupied = active.map((row) =>
       (row.data().slotStart as Timestamp).toMillis(),
     );
-    const blackoutDates = await getBookingBlackoutDates(settings);
+    const [blackoutDates, holiday] = await Promise.all([
+      getBookingBlackoutDates(settings),
+      getBookingHolidayForDate(date),
+    ]);
     const slots = generateFreeSlots({
       authority,
       date,
@@ -59,6 +63,13 @@ export async function GET(request: NextRequest) {
     });
     return NextResponse.json(
       {
+        holiday: holiday
+          ? {
+              title: holiday.title,
+              startDate: holiday.startDate,
+              endDate: holiday.endDate || holiday.startDate,
+            }
+          : null,
         slots: slots.map(({ start: slotStart, end: slotEnd }) => ({
           start: slotStart.toISOString(),
           end: slotEnd.toISOString(),
