@@ -4,6 +4,7 @@ export type DashboardSectionId =
   | "admissions"
   | "enquiries"
   | "careers"
+  | "bookings"
   | "academics"
   | "content"
   | "users"
@@ -94,6 +95,21 @@ const WIDGET_DEFINITIONS = [
       },
     ],
     cacheSeconds: 120,
+  },
+  {
+    id: "bookings",
+    title: "Appointment bookings",
+    description: "Requests and upcoming meetings",
+    requiredPermissions: ["bookings.view"],
+    match: "any",
+    sources: [
+      {
+        collection: "bookings",
+        permission: "bookings.view",
+        label: "Bookings",
+      },
+    ],
+    cacheSeconds: 60,
   },
   {
     id: "academics",
@@ -279,11 +295,15 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidget[] =
         ? "wide"
         : "standard",
     dataLoader:
-      widget.id === "certificates" ? "certificate-portal" : "firestore-aggregates",
+      widget.id === "certificates"
+        ? "certificate-portal"
+        : "firestore-aggregates",
     href:
       widget.id === "privacy"
         ? "/admin/submissions/privacy-requests"
-        : `/admin/dashboard/${widget.id}`,
+        : widget.id === "bookings"
+          ? "/admin/bookings"
+          : `/admin/dashboard/${widget.id}`,
   }));
 
 export const ROLE_WIDGET_PRESETS = {
@@ -291,6 +311,7 @@ export const ROLE_WIDGET_PRESETS = {
     "admissions",
     "enquiries",
     "careers",
+    "bookings",
     "academics",
     "content",
     "users",
@@ -301,6 +322,7 @@ export const ROLE_WIDGET_PRESETS = {
     "admissions",
     "enquiries",
     "careers",
+    "bookings",
     "academics",
     "content",
     "users",
@@ -308,14 +330,22 @@ export const ROLE_WIDGET_PRESETS = {
     "privacy",
     "certificates",
   ],
-  principal: ["admissions", "enquiries", "academics", "content", "certificates"],
+  principal: [
+    "admissions",
+    "enquiries",
+    "academics",
+    "content",
+    "certificates",
+    "bookings",
+  ],
   admissions_officer: ["admissions", "enquiries"],
-  front_office: ["enquiries", "admissions"],
+  front_office: ["enquiries", "admissions", "bookings"],
   academic_coordinator: ["academics", "certificates"],
   hr_manager: ["careers", "academics"],
   content_editor: ["content"],
   data_privacy_officer: ["privacy"],
   teacher: ["my-workspace"],
+  meeting_host: ["bookings"],
 } as const satisfies Record<string, readonly DashboardSectionId[]>;
 
 export function canViewWidget(

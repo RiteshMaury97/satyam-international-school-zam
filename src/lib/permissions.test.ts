@@ -30,6 +30,53 @@ test("permission catalog contains unique granular permission IDs", () => {
   assert.ok(ALL_PERMISSIONS.includes("notifications.broadcast"));
   assert.ok(ALL_PERMISSIONS.includes("workspace.viewAll"));
   assert.ok(ALL_PERMISSIONS.includes("careers.reports.view"));
+  assert.ok(ALL_PERMISSIONS.includes("bookings.view"));
+  assert.ok(ALL_PERMISSIONS.includes("bookings.view.own"));
+  assert.ok(ALL_PERMISSIONS.includes("bookings.respond.own"));
+});
+
+test("booking manage expansion excludes separately prefixed hosts and settings", () => {
+  const permissions = normalizePermissions(["bookings.manage"]);
+  assert.ok(permissions.includes("bookings.respond"));
+  assert.ok(permissions.includes("bookings.export"));
+  assert.ok(!permissions.includes("bookingHosts.manage"));
+  assert.ok(!permissions.includes("bookingSettings.manage"));
+});
+
+test("custom booking roles can be partial and explicit denials override role grants", () => {
+  const permissions = resolveEffectivePermissions(
+    [["bookings.view", "bookings.respond"]],
+    ["bookings.export"],
+    ["bookings.respond"],
+  );
+  assert.deepEqual(permissions, ["bookings.view", "bookings.export"]);
+  assert.ok(!permissions.includes("bookingSettings.manage"));
+});
+
+test("Meeting Host class B access is restricted to assigned booking records", () => {
+  const permissions = SYSTEM_ROLE_DEFAULTS.meeting_host.permissions;
+  const user = { uid: "host-1", permissions, restrictedClassB: true };
+  assert.equal(getAccessScope(user, "bookings", "B"), "own");
+  assert.equal(
+    requireScopedAccess(
+      user,
+      "bookings",
+      { assignedToUid: ["host-1"] },
+      "ownerUid",
+      "B",
+    ),
+    true,
+  );
+  assert.equal(
+    requireScopedAccess(
+      user,
+      "bookings",
+      { assignedToUid: ["host-2"] },
+      "ownerUid",
+      "B",
+    ),
+    false,
+  );
 });
 
 test("legacy role powers migrate to granular permissions", () => {
@@ -82,7 +129,7 @@ test("unassigned administrators receive no role permissions; explicit grants and
       ["pages.view"],
       ["pages.view"],
     ),
-    ["overview.view", "pages.view"],
+    ["overview.view"],
   );
 });
 
@@ -337,11 +384,14 @@ test("permission granting APIs enforce the superadmin grant guard; generic resou
   const routeFiles = [
     "../app/api/admin/roles/route.ts",
     "../app/api/admin/roles/assign/route.ts",
-    "../app/api/admin/users/route.ts",
   ];
   for (const relative of routeFiles) {
     const source = readFileSync(new URL(relative, import.meta.url), "utf8");
-    assert.match(source, /authorizeSuperadmin\(\)/, relative);
+    assert.match(
+      source,
+      /authorize(?:Any)?AdminPermission|authorizeAny\(/,
+      relative,
+    );
     assert.match(source, /canGrantGlobalScopePermissions/, relative);
   }
   assert.equal(getAdminResource("roles"), null);

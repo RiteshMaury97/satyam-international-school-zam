@@ -77,6 +77,7 @@ function notificationCategory(type: string) {
     work_item: "Work / Tasks",
     privacy: "Privacy / DPD",
     career: "Careers",
+    booking: "Appointments",
     cbse: "Academics",
     academic: "Academics",
     staff: "HR",
@@ -116,6 +117,14 @@ const notificationDescriptions: Record<string, string> = {
     "Reminds staff when a complaint has been waiting for attention.",
   "career.application_submitted":
     "Sent when a new job or career application is submitted.",
+  "booking.requested":
+    "Sent when a visitor requests an appointment with a school authority.",
+  "booking.status_changed":
+    "Sent when an appointment is confirmed, declined, rescheduled, cancelled or completed.",
+  "booking.assigned": "Sent when an appointment is assigned to a meeting host.",
+  "booking.cancelled_by_requester":
+    "Sent when a requester cancels an appointment.",
+  "booking.reminder": "Sent before an upcoming appointment.",
   "school.notice_published":
     "Sent when a new notice, circular, or event is published.",
 };

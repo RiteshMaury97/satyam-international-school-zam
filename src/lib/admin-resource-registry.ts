@@ -18,6 +18,13 @@ export const SUBMISSION_COLLECTIONS = [
 // This registry is the allowlist for the legacy resource endpoint. Sensitive
 // and special-case actions must use their dedicated routes instead.
 export const ADMIN_RESOURCE_REGISTRY = {
+  bookings: {
+    collection: "bookings",
+    class: "B",
+    permissionBase: "bookings",
+    scopeField: "ownerUid",
+    assignedField: "assignedToUid",
+  },
   dashboard: {
     collection: SUBMISSION_COLLECTIONS,
     class: "B",

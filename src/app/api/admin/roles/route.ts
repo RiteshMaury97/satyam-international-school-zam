@@ -14,6 +14,7 @@ import {
   PERMISSION_CATALOG,
   normalizePermissions,
   SYSTEM_ROLE_DEFAULTS,
+  canGrantGlobalScopePermissions,
   type Permission,
 } from "@/lib/permissions";
 import { auditAdminAction } from "@/lib/admin-audit";
@@ -72,7 +73,7 @@ async function ensureSystemRoles() {
           accountType: accountType(key),
           isActive: true,
           isSystem: true,
-          restrictAssignedCreated: false,
+          restrictAssignedCreated: key === "meeting_host",
           createdAt: FieldValue.serverTimestamp(),
         })
         .catch((error: unknown) => {
@@ -90,15 +91,21 @@ async function listAccounts(): Promise<AccountRow[]> {
   const auth = getFirebaseAdminAuth();
   const db = getFirebaseAdminFirestore();
   const profileSnapshot = await db.collection("users").limit(2001).get();
-  if (profileSnapshot.size > 2000) console.warn("Role assignment user list reached the 2000 profile cap.");
+  if (profileSnapshot.size > 2000)
+    console.warn("Role assignment user list reached the 2000 profile cap.");
   const profiles = profileSnapshot.docs.slice(0, 2000);
   const authUsers: Awaited<ReturnType<typeof auth.getUsers>>["users"] = [];
   for (let offset = 0; offset < profiles.length; offset += 100) {
-    const batch = await auth.getUsers(profiles.slice(offset, offset + 100).map((profile) => ({ uid: profile.id })));
+    const batch = await auth.getUsers(
+      profiles
+        .slice(offset, offset + 100)
+        .map((profile) => ({ uid: profile.id })),
+    );
     authUsers.push(...batch.users);
   }
   const authByUid = new Map(authUsers.map((user) => [user.uid, user]));
-  return Promise.all(profiles.map(async (profileDoc) => {
+  return Promise.all(
+    profiles.map(async (profileDoc) => {
       const user = authByUid.get(profileDoc.id);
       const profile = profileDoc.data();
       const roleIds = Array.isArray(profile.roleIds)
@@ -114,7 +121,9 @@ async function listAccounts(): Promise<AccountRow[]> {
         uid: profileDoc.id,
         username: String(profile.username ?? ""),
         email: user?.email ?? String(profile.email ?? ""),
-        displayName: user?.displayName ?? String(profile.displayName ?? profile.fullName ?? ""),
+        displayName:
+          user?.displayName ??
+          String(profile.displayName ?? profile.fullName ?? ""),
         disabled: user?.disabled ?? profile.isActive === false,
         superadmin: user?.customClaims?.superadmin === true,
         roleIds,
@@ -127,7 +136,8 @@ async function listAccounts(): Promise<AccountRow[]> {
         isActive: profile.isActive !== false,
         effectivePermissions: access.permissions,
       };
-    }));
+    }),
+  );
 }
 
 async function readRoles(accounts: AccountRow[]): Promise<RoleRecord[]> {
@@ -158,10 +168,12 @@ async function readRoles(accounts: AccountRow[]): Promise<RoleRecord[]> {
       isActive: data.isActive !== false,
       isSystem: data.isSystem === true || key in SYSTEM_ROLE_DEFAULTS,
       permissions: (key === "admin"
-        ? [...new Set([
-            ...normalizePermissions(data.permissions),
-            ...SYSTEM_ROLE_DEFAULTS.admin.permissions,
-          ])]
+        ? [
+            ...new Set([
+              ...normalizePermissions(data.permissions),
+              ...SYSTEM_ROLE_DEFAULTS.admin.permissions,
+            ]),
+          ]
         : normalizePermissions(data.permissions)) as Permission[],
       restrictAssignedCreated: data.restrictAssignedCreated === true,
       userCount: accounts.filter((user) => user.roleIds.includes(doc.id))
@@ -173,7 +185,12 @@ async function readRoles(accounts: AccountRow[]): Promise<RoleRecord[]> {
 async function authorizeAny(permissions: readonly Permission[]) {
   const result = await authorizeAnyAdminPermission(permissions);
   if ("status" in result)
-    return { response: NextResponse.json({ error: result.error }, { status: result.status }) };
+    return {
+      response: NextResponse.json(
+        { error: result.error },
+        { status: result.status },
+      ),
+    };
   return { admin: result.admin };
 }
 
@@ -181,6 +198,8 @@ async function allowedToGrant(
   actor: AdminSession,
   permissions: readonly Permission[],
 ) {
+  if (!canGrantGlobalScopePermissions(actor.superadmin, permissions))
+    return false;
   if (actor.superadmin) return true;
   for (const permission of permissions)
     if (!(await hasAdminPermission(actor, permission))) return false;
@@ -191,7 +210,11 @@ export async function GET(request: NextRequest) {
   const definitionsOnly =
     request.nextUrl.searchParams.get("definitions") === "1";
   const auth = definitionsOnly
-    ? await authorizeAny(["roles.view", "roles.manage", "masterData.roles.manage"])
+    ? await authorizeAny([
+        "roles.view",
+        "roles.manage",
+        "masterData.roles.manage",
+      ])
     : await authorizeAdminPermission("users.manage");
   if ("response" in auth) return auth.response;
   try {

@@ -24,24 +24,44 @@ const db = getFirestore(app);
 
 async function migrate() {
   let rolesCreated = 0;
+  let rolesUpdated = 0;
   let usersUpdated = 0;
   let pageToken: string | undefined;
   const legacyRoles = await db.collection("adminRoles").get();
-  const legacyIds = new Set(legacyRoles.docs.map((role) => role.id));
 
   // Built-ins are available for future assignment. Existing accounts are never
   // assigned a built-in role automatically.
   for (const [key, role] of Object.entries(SYSTEM_ROLE_DEFAULTS)) {
     if (key === "super_admin") continue;
-    if (legacyIds.has(key)) continue;
     const ref = db.collection("roles").doc(key);
-    if ((await ref.get()).exists) continue;
+    const existing = await ref.get();
+    if (existing.exists) {
+      const current = normalizePermissions(existing.data()?.permissions);
+      const merged = [...new Set([...current, ...role.permissions])];
+      const hostScopeNeedsUpdate =
+        key === "meeting_host" &&
+        existing.data()?.restrictAssignedCreated !== true;
+      if (merged.length !== current.length || hostScopeNeedsUpdate) {
+        rolesUpdated += 1;
+        process.stdout.write(
+          `Would update system role ${key}: add ${merged.length - current.length} permissions${hostScopeNeedsUpdate ? ", enable assigned-only Class B scope" : ""}.\n`,
+        );
+        if (applyChanges)
+          await ref.update({
+            permissions: merged,
+            ...(hostScopeNeedsUpdate ? { restrictAssignedCreated: true } : {}),
+            updatedAt: FieldValue.serverTimestamp(),
+          });
+      }
+      continue;
+    }
     rolesCreated += 1;
     if (applyChanges)
       await ref.create({
         ...role,
         key,
         isSystem: true,
+        restrictAssignedCreated: key === "meeting_host",
         createdAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
         migratedBy: "migrate-admin-rbac",
@@ -51,7 +71,35 @@ async function migrate() {
   for (const legacy of legacyRoles.docs) {
     const source = legacy.data();
     const target = db.collection("roles").doc(legacy.id);
-    if ((await target.get()).exists) continue;
+    const targetSnapshot = await target.get();
+    if (targetSnapshot.exists) {
+      const targetData = targetSnapshot.data() ?? {};
+      const key =
+        typeof targetData.key === "string" ? targetData.key : legacy.id;
+      const systemRole =
+        SYSTEM_ROLE_DEFAULTS[key as keyof typeof SYSTEM_ROLE_DEFAULTS];
+      if (systemRole && targetData.isSystem === true) {
+        const current = normalizePermissions(targetData.permissions);
+        const merged = [...new Set([...current, ...systemRole.permissions])];
+        const hostScopeNeedsUpdate =
+          key === "meeting_host" && targetData.restrictAssignedCreated !== true;
+        if (merged.length !== current.length || hostScopeNeedsUpdate) {
+          rolesUpdated += 1;
+          process.stdout.write(
+            `Would update system role ${legacy.id}: add ${merged.length - current.length} permissions${hostScopeNeedsUpdate ? ", enable assigned-only Class B scope" : ""}.\n`,
+          );
+          if (applyChanges)
+            await target.update({
+              permissions: merged,
+              ...(hostScopeNeedsUpdate
+                ? { restrictAssignedCreated: true }
+                : {}),
+              updatedAt: FieldValue.serverTimestamp(),
+            });
+        }
+      }
+      continue;
+    }
     const name = String(source.name ?? legacy.id);
     const key = typeof source.key === "string" ? source.key : legacy.id;
     const migrated = {
@@ -111,7 +159,7 @@ async function migrate() {
   } while (pageToken);
 
   process.stdout.write(
-    `${applyChanges ? "Applied" : "Dry run"}: ${rolesCreated} roles to create/migrate; ${usersUpdated} admin profiles to migrate.\n`,
+    `${applyChanges ? "Applied" : "Dry run"}: ${rolesCreated} roles to create/migrate, ${rolesUpdated} system roles to update; ${usersUpdated} admin profiles to migrate.\n`,
   );
   if (!applyChanges)
     process.stdout.write(

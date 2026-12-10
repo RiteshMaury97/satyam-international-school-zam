@@ -18,8 +18,7 @@ function field(value) {
   if (value === null) return { nullValue: null };
   if (typeof value === "boolean") return { booleanValue: value };
   if (typeof value === "number") return { integerValue: String(value) };
-  if (Array.isArray(value))
-    return { arrayValue: { values: value.map(field) } };
+  if (Array.isArray(value)) return { arrayValue: { values: value.map(field) } };
   if (typeof value === "object")
     return {
       mapValue: {
@@ -95,32 +94,131 @@ await seed("teachersPublic/teacher-with-email", {
   photo: "https://example.test/photo.jpg",
   email: "private@example.test",
 });
-await seed("staffPublic/staff-safe", { name: "A Staff Member", designation: "Office", subject: "Administration", photo: "https://example.test/photo.jpg" });
-await seed("subjects/math", { name: "Mathematics", code: "MATH", isActive: true, order: 1 });
-await seed("subjects/with-internal", { name: "Science", code: "SCI", isActive: true, order: 1, internalNotes: "secret" });
-await seed("classes/class-safe", { name: "Class 10", section: "A", order: 10, isActive: true });
-await seed("classes/class-with-private-field", { name: "Class 9", section: "B", order: 9, isActive: true, internalNotes: "secret" });
+await seed("staffPublic/staff-safe", {
+  name: "A Staff Member",
+  designation: "Office",
+  subject: "Administration",
+  photo: "https://example.test/photo.jpg",
+});
+await seed("subjects/math", {
+  name: "Mathematics",
+  code: "MATH",
+  isActive: true,
+  order: 1,
+});
+await seed("subjects/with-internal", {
+  name: "Science",
+  code: "SCI",
+  isActive: true,
+  order: 1,
+  internalNotes: "secret",
+});
+await seed("classes/class-safe", {
+  name: "Class 10",
+  section: "A",
+  order: 10,
+  isActive: true,
+});
+await seed("classes/class-with-private-field", {
+  name: "Class 9",
+  section: "B",
+  order: 9,
+  isActive: true,
+  internalNotes: "secret",
+});
 const publicSamples = [
   ["news", "news-safe", { title: "Notice", status: "published" }],
-  ["news", "news-private", { title: "Notice", status: "published", phone: "secret" }],
+  [
+    "news",
+    "news-private",
+    { title: "Notice", status: "published", phone: "secret" },
+  ],
   ["gallery", "gallery-safe", { title: "Album", status: "published" }],
-  ["gallery", "gallery-private", { title: "Album", status: "published", ownerEmail: "secret" }],
+  [
+    "gallery",
+    "gallery-private",
+    { title: "Album", status: "published", ownerEmail: "secret" },
+  ],
   ["galleryAlbums", "album-safe", { title: "Album", status: "published" }],
-  ["galleryAlbums", "album-private", { title: "Album", status: "published", internalNotes: "secret" }],
+  [
+    "galleryAlbums",
+    "album-private",
+    { title: "Album", status: "published", internalNotes: "secret" },
+  ],
   ["galleryPhotos", "photo-safe", { title: "Photo", status: "published" }],
-  ["galleryPhotos", "photo-private", { title: "Photo", status: "published", privateUrl: "secret" }],
+  [
+    "galleryPhotos",
+    "photo-private",
+    { title: "Photo", status: "published", privateUrl: "secret" },
+  ],
   ["socialPosts", "social-safe", { title: "Post", status: "published" }],
-  ["socialPosts", "social-private", { title: "Post", status: "published", creatorEmail: "secret" }],
+  [
+    "socialPosts",
+    "social-private",
+    { title: "Post", status: "published", creatorEmail: "secret" },
+  ],
   ["documents", "document-safe", { title: "PDF", status: "published" }],
-  ["documents", "document-private", { title: "PDF", status: "published", internalPath: "secret" }],
+  [
+    "documents",
+    "document-private",
+    { title: "PDF", status: "published", internalPath: "secret" },
+  ],
   ["timetables", "timetable-safe", { classId: "c10", day: "Mon", periods: [] }],
-  ["timetables", "timetable-private", { classId: "c10", day: "Mon", periods: [], teacherPhone: "secret" }],
-  ["examTimetables", "exam-safe", { examType: "annual", classId: "c10", academicYear: "2026-27", entries: [] }],
-  ["examTimetables", "exam-private", { examType: "annual", classId: "c10", academicYear: "2026-27", entries: [], internalNotes: "secret" }],
+  [
+    "timetables",
+    "timetable-private",
+    { classId: "c10", day: "Mon", periods: [], teacherPhone: "secret" },
+  ],
+  [
+    "examTimetables",
+    "exam-safe",
+    {
+      examType: "annual",
+      classId: "c10",
+      academicYear: "2026-27",
+      entries: [],
+    },
+  ],
+  [
+    "examTimetables",
+    "exam-private",
+    {
+      examType: "annual",
+      classId: "c10",
+      academicYear: "2026-27",
+      entries: [],
+      internalNotes: "secret",
+    },
+  ],
   ["cbseModelPapers", "paper-safe", { title: "Paper", isPublished: true }],
-  ["cbseModelPapers", "paper-private", { title: "Paper", isPublished: true, ownerUid: "secret" }],
-  ["cbse_notices", "notice-safe", { title: "Notice", status: "published", isPublished: true, classes: ["Class 10"], favoriteCount: 1 }],
-  ["cbse_notices", "notice-private", { title: "Notice", status: "published", isPublished: true, classes: ["Class 10"], favoriteCount: 1, internalNotes: "secret" }],
+  [
+    "cbseModelPapers",
+    "paper-private",
+    { title: "Paper", isPublished: true, ownerUid: "secret" },
+  ],
+  [
+    "cbse_notices",
+    "notice-safe",
+    {
+      title: "Notice",
+      status: "published",
+      isPublished: true,
+      classes: ["Class 10"],
+      favoriteCount: 1,
+    },
+  ],
+  [
+    "cbse_notices",
+    "notice-private",
+    {
+      title: "Notice",
+      status: "published",
+      isPublished: true,
+      classes: ["Class 10"],
+      favoriteCount: 1,
+      internalNotes: "secret",
+    },
+  ],
 ];
 for (const [collection, id, fields] of publicSamples)
   await seed(`${collection}/${id}`, fields);
@@ -133,6 +231,12 @@ for (const collection of [
   "careerApplications",
   "careerInterviews",
   "careerEvaluations",
+  "bookings",
+  "bookingAuthorities",
+  "bookingSettings",
+  "bookingSlotLocks",
+  "bookingEmailLogs",
+  "bookingRateLimits",
 ])
   await seed(`${collection}/private-row`, {
     ownerUid: "user-a",
@@ -141,6 +245,12 @@ for (const collection of [
 for (const collection of [
   "careerJobs",
   "careerAdminNotes",
+  "bookings",
+  "bookingAuthorities",
+  "bookingSettings",
+  "bookingSlotLocks",
+  "bookingEmailLogs",
+  "bookingRateLimits",
   "adminAuditLogs",
   "activityLogs",
   "roles",
@@ -186,6 +296,12 @@ for (const collection of [
   "careerEvaluations",
   "careerJobs",
   "careerAdminNotes",
+  "bookings",
+  "bookingAuthorities",
+  "bookingSettings",
+  "bookingSlotLocks",
+  "bookingEmailLogs",
+  "bookingRateLimits",
   "adminAuditLogs",
   "activityLogs",
   "roles",

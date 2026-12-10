@@ -89,3 +89,17 @@ test("only the approved types are mandatory", () => {
     "user.access_changed",
   ]);
 });
+
+test("booking notifications are gated by booking view access and link to the booking module", () => {
+  for (const type of [
+    "booking.requested",
+    "booking.status_changed",
+    "booking.assigned",
+    "booking.cancelled_by_requester",
+    "booking.reminder",
+  ] as const) {
+    assert.equal(NOTIFICATION_TYPES[type].permission, "bookings.view");
+    assert.equal(NOTIFICATION_TYPES[type].href, "/admin/bookings");
+    assert.equal(isMandatoryNotification(type), false);
+  }
+});

@@ -90,6 +90,14 @@ service cloud.firestore {
     match /careerAdminNotes/{noteId} { allow read, write: if false; }
     match /careerSettings/{settingId} { allow read, write: if false; }
 
+    // Appointment records and configuration are private server-managed data.
+    match /bookings/{bookingId} { allow read, write: if false; }
+    match /bookingAuthorities/{authorityId} { allow read, write: if false; }
+    match /bookingSettings/{settingId} { allow read, write: if false; }
+    match /bookingSlotLocks/{lockId} { allow read, write: if false; }
+    match /bookingEmailLogs/{logId} { allow read, write: if false; }
+    match /bookingRateLimits/{limitId} { allow read, write: if false; }
+
     match /staff/{staffId} {
       allow read: if false; // Raw HR records are server-only.
       allow write: if false;

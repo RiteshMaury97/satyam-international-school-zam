@@ -79,6 +79,7 @@ Open `http://localhost:3000`. Restart the development server after changing envi
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`    | Turnstile browser widget                                                                         | Yes for forms and admin login                     |
 | `TURNSTILE_SECRET_KEY`              | Server side Turnstile Siteverify                                                                 | Yes for forms and admin login                     |
 | `NEXT_PUBLIC_TC_LOGIN_URL`          | Optional transfer certificate portal link on `/login`                                            | Optional                                          |
+| `NEXT_PUBLIC_SITE_URL`              | Canonical URL for secure appointment links and email links                                       | Set to the deployed HTTPS site URL                |
 | `NEXT_PUBLIC_CRM_LOGIN_URL`         | Optional school CRM link on `/login`                                                             | Optional                                          |
 | `ANALYTICS_HASH_SECRET`             | Secret used to hash visitor identifiers                                                          | Recommended; keep stable                          |
 | `NOTIFY_EMAIL`                      | Form notification recipient                                                                      | Yes if email notifications are required           |
@@ -131,6 +132,7 @@ Never prefix private credentials with `NEXT_PUBLIC_`. Never commit `.env.local`,
 - Public site configuration: `settings` (currently readable by the public; store only non sensitive display settings here).
 - Restricted submissions: `admissionEnquiries`, `generalEnquiries`, `parentComplaints`, `studentComplaints`.
 - Restricted operational data: `admissionRateLimits`, `contactFormRateLimits`, `mediaAssets`.
+- Appointment booking data: `bookings`, `bookingAuthorities`, `bookingSettings`, `bookingSlotLocks`, `bookingEmailLogs`, and hashed `bookingRateLimits`. These collections are server-only; browser access is denied by rules.
 
 The rules deny client writes to all collections. Do not put passwords, private keys, student records or other confidential information in public content collections.
 
@@ -209,6 +211,12 @@ Admission enquiries are stored in `admissionEnquiries`. General enquiries are st
 
 Configure `NOTIFY_EMAIL` and the `SMTP_*` values if email notifications are required. All application-generated email uses the shared school branded template with the logo, message title/content, and school contact details. Set the `SCHOOL_*` variables to customize the details; `SCHOOL_EMAIL_LOGO_URL` accepts a public HTTPS image, while the default logo is embedded as an inline attachment. Use an SMTP provider and sender address authorized for the school's domain. Test delivery and spam handling before launch.
 
+### Appointment bookings
+
+Families can request an in-person or phone appointment at `/contact/book-appointment`. The server validates the selected authority and slot, applies Turnstile and hashed-IP/email throttling, and claims the slot in a Firestore transaction. Requesters receive a high-entropy, expiring manage link by email to view, cancel or reschedule; the raw token is never stored. Booking notification email failures are recorded and do not undo an accepted booking. Configure `NEXT_PUBLIC_SITE_URL`, Turnstile, SMTP and school contact details before enabling the route.
+
+Administrators manage appointments at `/admin/bookings`. Access is separated into `bookings.*`, `bookingHosts.*`, and `bookingSettings.*`; the `meeting_host` role uses assigned-record scope and must be linked to a host authority UID. Configure verified contact emails and weekly availability before making an authority public. `npm run seed:booking-authorities` previews starter authorities; set `APPLY_BOOKING_AUTHORITIES=true` to apply. Seeded contacts intentionally have blank emails until verified in the admin module. The Vercel reminder endpoint runs hourly and requires `CRON_SECRET`. Booking retention can be configured; only completed and cancelled appointments are eligible for cleanup. Preview built-in role changes with `npm run migrate:admin-rbac` before applying. Deploy rules and indexes and run `npm run test:bookings`, `npm run test:rbac`, `npm run test:notifications`, and the Firestore rules emulator before release. See [booking operations checklist](docs/booking-manual-checklist.md).
+
 ## SEO, accessibility and security
 
 - `src/app/sitemap.ts` generates the XML sitemap, including the configured public pages and published gallery album routes.
@@ -241,6 +249,11 @@ Run these checks against a production preview with valid Firebase, ImageKit, SMT
 - [ ] Admission form accepts valid data with a valid Turnstile token.
 - [ ] Admission form rejects missing, expired and invalid Turnstile tokens.
 - [ ] General enquiry, parent complaint and student complaint forms accept valid submissions and reject invalid Turnstile tokens.
+- [ ] Appointment booking lists only active public authorities and free slots; verify India timezone dates, lead time, blackouts, per-day limits and simultaneous requests for one slot.
+- [ ] Booking submission rejects invalid Turnstile, honeypot, malformed data and throttled requests; confirm raw IP and manage tokens are not stored.
+- [ ] Requester manage links work; invalid or expired links return a generic response; cancellation and rescheduling honor the cutoff and notify requester and authority.
+- [ ] Admin booking permissions, assignment scope, status transitions, notes, email logs, export, authority settings and retention cleanup match each role.
+- [ ] Reminder cron rejects missing/wrong `CRON_SECRET`, sends each eligible reminder once, and records delivery failures.
 - [ ] Admin login rejects invalid Turnstile tokens and non admin accounts.
 - [ ] No horizontal overflow at 390 CSS pixels and at 320 CSS pixels.
 - [ ] Keyboard only navigation reaches every link, menu, form field, button and dialog control in a logical order; focus is visible.

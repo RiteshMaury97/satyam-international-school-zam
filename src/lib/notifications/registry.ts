@@ -20,6 +20,11 @@ export type NotificationTypeKey =
   | "career.interview_scheduled"
   | "career.job_published"
   | "career.job_expiring"
+  | "booking.requested"
+  | "booking.status_changed"
+  | "booking.assigned"
+  | "booking.cancelled_by_requester"
+  | "booking.reminder"
   | "cbse.notice_published"
   | "cbse.notice_updated"
   | "cbse.notice_expiring"
@@ -179,6 +184,36 @@ export const NOTIFICATION_TYPES: Record<
     "warning",
     "careers.view",
     "/admin/careers",
+  ),
+  "booking.requested": def(
+    "Appointment requested",
+    "info",
+    "bookings.view",
+    "/admin/bookings",
+  ),
+  "booking.status_changed": def(
+    "Appointment status changed",
+    "info",
+    "bookings.view",
+    "/admin/bookings",
+  ),
+  "booking.assigned": def(
+    "Appointment assigned",
+    "info",
+    "bookings.view",
+    "/admin/bookings",
+  ),
+  "booking.cancelled_by_requester": def(
+    "Appointment cancelled by requester",
+    "warning",
+    "bookings.view",
+    "/admin/bookings",
+  ),
+  "booking.reminder": def(
+    "Appointment reminder",
+    "info",
+    "bookings.view",
+    "/admin/bookings",
   ),
   "cbse.notice_published": def(
     "CBSE notice published",

@@ -169,6 +169,7 @@ export function AdminConsole({
   const adminEmail = initialAdminEmail;
   const navIcons = {
     careers: UsersThree,
+    bookings: CalendarBlank,
     overview: House,
     submissions: ClipboardText,
     cbseNotices: BellRinging,

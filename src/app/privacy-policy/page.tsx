@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { LegalPage } from "@/components/legal-page";
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("Privacy Policy", "What information Satyam International School collects through this website, why it is used, and how to exercise privacy rights.", "/privacy-policy");
+export const metadata: Metadata = pageMetadata(
+  "Privacy Policy",
+  "What information Satyam International School collects through this website, why it is used, and how to exercise privacy rights.",
+  "/privacy-policy",
+);
 
 export default function PrivacyPolicyPage() {
   return (
@@ -15,6 +19,7 @@ export default function PrivacyPolicyPage() {
           paragraphs: [
             "Contact, enquiry and complaint forms may collect your name, email address, phone number, subject and message. Admission applications may collect student and parent or guardian details, date of birth, class applied for, previous school information, identity details and the documents you choose or are required to upload. Do not include information that is not requested.",
             "Parent and student reviews may collect the submitter's name and role, an optional class or stream, star rating, written review, optional email for follow-up, and an optional photo or video. Reviews and uploaded media are stored as private submissions and are not returned on public pages unless an administrator approves them. Approved reviews display the name, role, rating, review and any approved media; the follow-up email is not displayed.",
+            "Appointment booking collects the requester's name, phone, email, relationship to the school, optional student name and class, appointment purpose, preferred time, meeting mode, and any message provided. The selected school contact and authorized office staff receive the information needed to arrange the meeting. A secure link in email lets the requester view, cancel, or reschedule the appointment; keep that link private. The system records appointment status, assignment, consent, and email delivery attempts.",
             "We use these details to respond to requests, assess admission applications, review complaints, provide school services and maintain the related school records.",
           ],
         },
@@ -43,7 +48,7 @@ export default function PrivacyPolicyPage() {
         {
           title: "Retention and your choices",
           paragraphs: [
-            "Administrator session cookies expire after five days. Session records are removed on sign-out or when all sessions are revoked; expired records are hidden from the active-session list and cleaned up at the next sign-in. The application does not currently apply an automatic deletion schedule to submitted school forms, reviews, uploaded media, privacy requests or administrator audit records. These records are retained for handling requests and school administration; the school should review and delete them when no longer needed or when a valid request requires it. Analytics stores daily aggregate records; short-lived request-throttling records contain hashed addresses and timestamps.",
+            "Administrator session cookies expire after five days. Session records are removed on sign-out or when all sessions are revoked; expired records are hidden from the active-session list and cleaned up at the next sign-in. Booking records and their email delivery logs may be automatically removed after the retention period configured by the school; only completed or cancelled appointments are eligible for this cleanup. Other submitted school forms, reviews, uploaded media, privacy requests and administrator audit records do not currently have an automatic deletion schedule. The school should review and delete records when no longer needed or when a valid request requires it. Analytics stores daily aggregate records; short-lived request-throttling records contain hashed addresses and timestamps.",
             "To ask about, correct or request deletion of information you submitted, use the Privacy Data Request form or email sischoolzam@gmail.com with the form type and approximate submission date. We may need to verify your identity or authority before acting, and some school records may need to be retained for legitimate administrative or legal reasons.",
           ],
         },

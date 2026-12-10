@@ -167,6 +167,17 @@ const notificationRecordScope: Partial<
     permissionBase: "careers.applications",
     lookupField: "applicationId",
   },
+  "booking.requested": { collection: "bookings", permissionBase: "bookings" },
+  "booking.status_changed": {
+    collection: "bookings",
+    permissionBase: "bookings",
+  },
+  "booking.assigned": { collection: "bookings", permissionBase: "bookings" },
+  "booking.cancelled_by_requester": {
+    collection: "bookings",
+    permissionBase: "bookings",
+  },
+  "booking.reminder": { collection: "bookings", permissionBase: "bookings" },
 };
 /** Best-effort notification fan-out. This function never rejects to its caller. */
 export async function notify(input: NotifyInput): Promise<void> {
@@ -290,7 +301,8 @@ export async function notify(input: NotifyInput): Promise<void> {
     );
     if (!eligible.length) return;
     const referenceId = safeReference(input.referenceId);
-    const title = input.titleOverride?.trim().slice(0, 120) || definition.trigger;
+    const title =
+      input.titleOverride?.trim().slice(0, 120) || definition.trigger;
     const body =
       input.bodyOverride?.trim().slice(0, 2000) ||
       (input.digestCount && input.digestCount > 1
@@ -358,6 +370,7 @@ export async function notifyPublicForm(
         "complaint.student_submitted": "studentComplaints",
         "career.application_submitted": "careerApplications",
         "privacy.requested": "privacyRequests",
+        "booking.requested": "bookings",
       };
     const sourceCollection = sourceCollectionByType[input.type];
     await notify({

@@ -36,6 +36,20 @@ export const PERMISSIONS = {
     manage: "careers.manage",
     applicationsView: "careers.applications.view",
   },
+  bookings: {
+    view: "bookings.view",
+    respond: "bookings.respond",
+    respondOwn: "bookings.respond.own",
+    assign: "bookings.assign",
+    cancel: "bookings.cancel",
+    export: "bookings.export",
+    manage: "bookings.manage",
+  },
+  bookingHosts: { view: "bookingHosts.view", manage: "bookingHosts.manage" },
+  bookingSettings: {
+    view: "bookingSettings.view",
+    manage: "bookingSettings.manage",
+  },
   cbseNotices: {
     view: "cbseNotices.view",
     create: "cbseNotices.create",
@@ -225,6 +239,7 @@ export const SYSTEM_ROLE_KEYS = [
   "content_editor",
   "teacher",
   "data_privacy_officer",
+  "meeting_host",
 ] as const;
 export type SystemRoleKey = (typeof SYSTEM_ROLE_KEYS)[number];
 
@@ -388,7 +403,42 @@ export const SYSTEM_ROLE_DEFAULTS: Record<
       ...OWN_SCOPE_PERMISSIONS,
     ],
   },
+  meeting_host: {
+    name: "Meeting Host",
+    description: "View and respond to appointments assigned to this host.",
+    permissions: [
+      "bookings.view",
+      "bookings.respond",
+      ...OWN_SCOPE_PERMISSIONS,
+    ],
+  },
 };
+
+SYSTEM_ROLE_DEFAULTS.admin.permissions = [
+  ...new Set([
+    ...SYSTEM_ROLE_DEFAULTS.admin.permissions,
+    "bookings.view",
+    "bookings.respond",
+    "bookings.assign",
+    "bookings.cancel",
+    "bookings.export",
+    "bookings.manage",
+    "bookingHosts.view",
+    "bookingHosts.manage",
+    "bookingSettings.view",
+    "bookingSettings.manage",
+  ]),
+] as Permission[];
+SYSTEM_ROLE_DEFAULTS.front_office.permissions.push(
+  "bookings.view",
+  "bookings.respond",
+  "bookings.export",
+);
+SYSTEM_ROLE_DEFAULTS.principal.permissions.push(
+  "bookings.view",
+  "bookings.respond",
+  "bookings.respond.own",
+);
 
 export function ownScopePermissionsForRole(
   permissions: readonly Permission[],

@@ -5,6 +5,10 @@
     {
       "path": "/api/cbse/sync",
       "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/api/cron/bookings-reminders",
+      "schedule": "0 * * * *"
     }
   ]
 }

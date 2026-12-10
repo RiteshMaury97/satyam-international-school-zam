@@ -423,6 +423,12 @@ export const NAVIGATION_MENUS: readonly NavigationMenu[] = [
             "message",
           ),
           link(
+            "Book an Appointment",
+            "/contact/book-appointment",
+            "Choose a time to meet a school authority.",
+            "calendar",
+          ),
+          link(
             "Parent Complaint Box",
             "/contact/parent-complaint-box",
             "Share a concern through the parent complaint form.",
@@ -644,6 +650,7 @@ export const FOOTER_GROUPS = [
     links: [
       "/contact/contact-us",
       "/contact/enquiry",
+      "/contact/book-appointment",
       "/contact/parent-complaint-box",
       "/contact/student-complaint-box",
     ].map(footerLink),

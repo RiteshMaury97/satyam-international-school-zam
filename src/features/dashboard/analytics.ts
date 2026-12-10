@@ -188,6 +188,7 @@ function scopedQuery(
     "careerApplications",
     "careerInterviews",
     "careerEvaluations",
+    "bookings",
   ];
   if (classBCollections.includes(source.collection)) {
     const scope = getAccessScope(
@@ -235,6 +236,7 @@ function pendingStatuses(
       ? ["new", "contacted"]
       : ["new", "contacted", "escalated", "open"];
   if (widget === "privacy") return [];
+  if (widget === "bookings") return ["pending"];
   if (widget === "users" || widget === "academics" || widget === "my-workspace")
     return [];
   return ["new"];
@@ -462,10 +464,15 @@ async function readSource(
           (data.isActive !== false && data.isPublished === true),
       );
     const duration = Math.max(86_400_000, end.getTime() - start.getTime() + 1);
-    const workspaceStart = source.collection === "calendarEvents" ? new Date() : start;
-    const workspaceEnd = source.collection === "calendarEvents" ? new Date(workspaceStart.getTime() + duration) : end;
+    const workspaceStart =
+      source.collection === "calendarEvents" ? new Date() : start;
+    const workspaceEnd =
+      source.collection === "calendarEvents"
+        ? new Date(workspaceStart.getTime() + duration)
+        : end;
     const current = records.filter(
-      ({ created }) => created && created >= workspaceStart && created <= workspaceEnd,
+      ({ created }) =>
+        created && created >= workspaceStart && created <= workspaceEnd,
     );
     const previous = records.filter(
       ({ created }) =>
@@ -510,7 +517,8 @@ async function readSource(
             : source.collection === "calendarEvents"
               ? "workspaceEvents"
               : source.collection,
-        value: source.collection === "timetables" ? current.length : assignedPeriods,
+        value:
+          source.collection === "timetables" ? current.length : assignedPeriods,
         previous: previous.length,
         ...(source.collection === "timetables"
           ? { teachingPeriods: assignedPeriods }
@@ -538,7 +546,13 @@ async function readSource(
             ? current.filter(({ status }) => status === "unread").length
             : 0,
         ...(source.collection === "timetables"
-          ? { active: new Set(current.map(({ data }) => String(data.classId ?? "")).filter(Boolean)).size }
+          ? {
+              active: new Set(
+                current
+                  .map(({ data }) => String(data.classId ?? ""))
+                  .filter(Boolean),
+              ).size,
+            }
           : {}),
       },
       rows: pageRows.map(({ doc, data, created, status }) => {
@@ -1398,7 +1412,7 @@ async function readSource(
       )
       .filter((item) => query.status === "all" || item.status === query.status)
       .filter(
-        (item) =>
+        () =>
           !query.contentType ||
           query.contentType === "all" ||
           (query.contentType === "notices"
@@ -1600,13 +1614,24 @@ async function readSource(
     includeRows &&
     widget.id === "careers" &&
     source.collection === "careerApplications"
-      ? await count(currentQuery.where("status", "==", "under_review"))
+      ? // Aggregation queries otherwise implicitly order the submittedAt range
+        // ascending, which needs a separate composite index. Match the existing
+        // careers list index so the status cards work with deployed indexes too.
+        await count(
+          currentQuery
+            .where("status", "==", "under_review")
+            .orderBy(dateField, "desc"),
+        )
       : undefined;
   const selected =
     includeRows &&
     widget.id === "careers" &&
     source.collection === "careerApplications"
-      ? await count(currentQuery.where("status", "==", "selected"))
+      ? await count(
+          currentQuery
+            .where("status", "==", "selected")
+            .orderBy(dateField, "desc"),
+        )
       : undefined;
   const stat = {
     label: source.label,
@@ -1781,7 +1806,9 @@ export async function loadOverview(
     const widgetStats = stats.filter((item) =>
       widget.id === "privacy"
         ? item.collection === "privacyRequests"
-        : widget.sources.some((source) => source.collection === item.collection),
+        : widget.sources.some(
+            (source) => source.collection === item.collection,
+          ),
     );
     return widgetStats.length
       ? [
@@ -2159,8 +2186,27 @@ export async function loadSection(
             "==",
             query.status === "active",
           );
-        if (widget.id === "content" && source.collection === "mediaAssets")
-          chartQuery = chartQuery.where("resource_type", "==", "video");
+        if (widget.id === "content" && source.collection === "mediaAssets") {
+          // Keep this query to the actor's existing scope only. Combining
+          // resource_type with a createdAt range requires a composite index
+          // that may not be deployed in every Firebase project. The content
+          // report already reads these assets, so bucket the recent videos
+          // in memory rather than making seven index-dependent count queries.
+          const assets = await chartQuery
+            .select("resource_type", dateField)
+            .get();
+          const chartEnd = new Date(firstDay.getTime() + 7 * 86_400_000);
+          assets.docs.forEach((doc) => {
+            if (doc.get("resource_type") !== "video") return;
+            const created = dateValue(doc.get(dateField));
+            if (!created || created < firstDay || created >= chartEnd) return;
+            const index = Math.floor(
+              (created.getTime() - firstDay.getTime()) / 86_400_000,
+            );
+            if (index >= 0 && index < 7) dailyTotals[index] += 1;
+          });
+          return;
+        }
         const values = await Promise.all(
           Array.from({ length: 7 }, (_, index) => {
             const dayStart = new Date(firstDay.getTime() + index * 86_400_000);
@@ -2234,7 +2280,7 @@ export async function exportableSourceLabels(
         ? "submissions.privacy.export"
         : widget.id === "my-workspace"
           ? "workspace.view.own"
-        : EXPORT_PERMISSION_BY_COLLECTION[source.collection];
+          : EXPORT_PERMISSION_BY_COLLECTION[source.collection];
     return permission &&
       (access.superadmin ||
         access.permissions.some((held) => held === permission))

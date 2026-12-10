@@ -33,6 +33,13 @@ export const ADMIN_NAVIGATION = [
     ],
   },
   {
+    id: "bookings",
+    group: "Inbox",
+    label: "Bookings",
+    href: "/admin/bookings",
+    permissions: ["bookings.view", "bookingHosts.view", "bookingSettings.view"],
+  },
+  {
     id: "cbseNotices",
     group: "Website Content",
     label: "CBSE Notices",
@@ -192,7 +199,11 @@ export function visibleAdminNavigation(
     canSeeAdminNavigationItem(item, permissions, superadmin),
   ).sort(
     (left, right) =>
-      ADMIN_NAVIGATION_GROUP_ORDER.indexOf(left.group as (typeof ADMIN_NAVIGATION_GROUP_ORDER)[number]) -
-      ADMIN_NAVIGATION_GROUP_ORDER.indexOf(right.group as (typeof ADMIN_NAVIGATION_GROUP_ORDER)[number]),
+      ADMIN_NAVIGATION_GROUP_ORDER.indexOf(
+        left.group as (typeof ADMIN_NAVIGATION_GROUP_ORDER)[number],
+      ) -
+      ADMIN_NAVIGATION_GROUP_ORDER.indexOf(
+        right.group as (typeof ADMIN_NAVIGATION_GROUP_ORDER)[number],
+      ),
   );
 }
