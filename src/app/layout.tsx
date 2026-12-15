@@ -8,6 +8,7 @@ import { CookieConsentBanner } from "@/components/cookie-consent-banner";
 import { FirebaseAnalytics } from "@/components/analytics/firebase-analytics";
 import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
 import { ToastProvider } from "@/components/shared/ui/Toast/ToastProvider";
+import { GlobalSnowfall } from "@/components/effects/GlobalSnowfall";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -56,6 +57,7 @@ export default function RootLayout({
       className={`${inter.variable} ${montserrat.variable} ${noto.variable}`}
     >
       <body id="top">
+        <GlobalSnowfall />
         <ToastProvider>
           <a
             href="#main-content"

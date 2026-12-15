@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+.global-snowfall {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .global-snowfall {
+    display: none;
+  }
+}
+
 @keyframes toast-slide-in {
   from {
     opacity: 0;
