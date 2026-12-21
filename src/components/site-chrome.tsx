@@ -20,7 +20,7 @@ export function SiteChrome({
     setIsAdminRoute(pathname.startsWith("/admin"));
   }, [pathname]);
 
-  if (isAdminRoute) return <>{children}</>;
+  if (isAdminRoute || pathname === "/connect") return <>{children}</>;
   return (
     <>
       {header}

@@ -4,21 +4,6 @@ import type { Metadata } from "next";
 import { listSocialPosts } from "@/lib/services/socialPosts";
 import { SocialWall } from "@/components/social/social-wall";
 import { pageMetadata } from "@/lib/seo";
-import {
-  FacebookLogo,
-  InstagramLogo,
-  LinkedinLogo,
-  XLogo,
-  YoutubeLogo,
-} from "@/components/common/brand-icons";
-
-const platformFilters = [
-  { slug: "instagram", label: "Instagram", Icon: InstagramLogo },
-  { slug: "facebook", label: "Facebook", Icon: FacebookLogo },
-  { slug: "youtube", label: "YouTube", Icon: YoutubeLogo },
-  { slug: "x", label: "X", Icon: XLogo },
-  { slug: "linkedin", label: "LinkedIn", Icon: LinkedinLogo },
-] as const;
 export const revalidate = 300;
 export const metadata: Metadata = pageMetadata(
   "Social Wall",
@@ -41,74 +26,20 @@ export default async function SocialPage({
   const search = (params.q || "").trim().toLowerCase();
   const range = params.range || "all";
   const allPosts = await listSocialPosts(true);
-  const categories = [
-    ...new Set(
-      allPosts
-        .map((post) => post.category)
-        .filter((item): item is string => Boolean(item)),
-    ),
-  ].sort();
-  const cutoff =
-    range === "week"
-      ? Date.now() - 7 * 86400000
-      : range === "month"
-        ? Date.now() - 30 * 86400000
-        : 0;
-  const posts = allPosts.filter(
-    (post) =>
-      (platform === "all" || post.platform === platform) &&
-      (!category || post.category?.toLowerCase() === category.toLowerCase()) &&
-      (!search ||
-        `${post.title} ${post.caption || ""} ${post.authorHandle || ""}`
-          .toLowerCase()
-          .includes(search)) &&
-      (!cutoff || Date.parse(post.postedAt || post.createdAt) >= cutoff),
+  const categories = [...new Set(allPosts.map((post) => post.category).filter((item): item is string => Boolean(item)))].sort();
+  const cutoff = range === "week" ? Date.now() - 7 * 86400000 : range === "month" ? Date.now() - 30 * 86400000 : 0;
+  const posts = allPosts.filter(post =>
+    (platform === "all" || post.platform === platform) &&
+    (!category || post.category?.toLowerCase() === category.toLowerCase()) &&
+    (!search || `${post.title} ${post.caption || ""} ${post.authorHandle || ""}`.toLowerCase().includes(search)) &&
+    (!cutoff || Date.parse(post.postedAt || post.createdAt) >= cutoff)
   );
   return (
     <main className="min-h-screen bg-[#fffaf7] px-4 py-7 sm:px-6">
       <div className="mx-auto max-w-7xl">
         <header className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#fff8f3] via-white to-orange-50 px-6 py-7 sm:px-9">
-          <div className="relative z-10 max-w-3xl">
-            <p className="flex items-center gap-3 text-sm font-extrabold uppercase tracking-widest text-orange-700">
-              <span className="h-0.5 w-8 bg-orange-600" />
-              Satyam International School
-            </p>
-            <h1 className="mt-2 text-4xl font-black tracking-tight text-[#142b50] sm:text-5xl">
-              Social <span className="text-orange-600">Wall</span>
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-[#26345d] sm:text-base">
-              School news, events, achievements and everyday moments from our
-              official social media channels.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {platformFilters.map(({ slug, label, Icon }) => (
-                <a
-                  key={slug}
-                  href={`/social?platform=${slug}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#142b50] shadow-sm hover:border-orange-300"
-                  aria-label={`Filter posts by ${label}`}
-                >
-                  <Icon size={18} aria-hidden="true" />
-                  {label}
-                </a>
-              ))}
-            </div>
-          </div>
-          <div
-            aria-hidden="true"
-            className="absolute -right-5 top-3 hidden h-52 w-52 rounded-full bg-orange-100/70 lg:block"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute right-24 top-7 hidden h-44 w-28 rotate-[-4deg] rounded-[24px] border-[7px] border-[#142b50] bg-sky-100 p-2 shadow-lg lg:block"
-          >
-            <div
-              className="h-full rounded-xl bg-cover bg-center"
-              style={{
-                backgroundImage:
-                  "url('/img/schoolbuilding/satyam-school-building.jpeg')",
-              }}
-            />
+          <div className="relative z-10 max-w-3xl"><p className="flex items-center gap-3 text-sm font-extrabold uppercase tracking-widest text-orange-700"><span className="h-0.5 w-8 bg-orange-600"/>Satyam International School</p><h1 className="mt-2 text-4xl font-black tracking-tight text-[#142b50] sm:text-5xl">Social <span className="text-orange-600">Wall</span></h1><p className="mt-2 text-sm leading-6 text-[#26345d] sm:text-base">School news, events, achievements and everyday moments from our official social media channels.</p>
+            <div className="mt-5 flex flex-wrap gap-2">{["instagram", "facebook", "youtube", "x", "linkedin"].map((name) => <a key={name} href={`/social?platform=${name}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold capitalize text-[#142b50] shadow-sm hover:border-orange-300"><span className="font-black text-orange-600">{name === "instagram" ? "◎" : name === "facebook" ? "f" : name === "youtube" ? "▶" : name === "linkedin" ? "in" : "𝕏"}</span>{name === "x" ? "X" : name}</a>)}</div>
           </div>
         </header>
         <form
