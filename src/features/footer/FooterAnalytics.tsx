@@ -1,14 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
 import {
   Eye,
   FileText,
   Monitor,
-  SquaresFour,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  LayoutGrid as SquaresFour,
+  UsersRound as UsersThree,
+} from "lucide-react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
 type VisitorStats = {
   pageViews: number;
@@ -83,7 +83,6 @@ export function FooterAnalytics() {
         >
           <Icon
             size={25}
-            weight="duotone"
             className="shrink-0 text-orange-600"
             aria-hidden="true"
           />

@@ -1,14 +1,14 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
   BookOpen,
-  CheckCircle,
+  CircleCheck as CheckCircle,
   GraduationCap,
-  Plant,
+  Sprout as Plant,
   ShieldCheck,
-  UsersThree,
-  XCircle,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+  CircleX as XCircle,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 const principles = [
   {
@@ -111,7 +111,6 @@ function CheckList({
         >
           <Icon
             size={19}
-            weight="fill"
             className={`mt-0.5 shrink-0 ${color}`}
             aria-hidden="true"
           />
@@ -180,7 +179,6 @@ export function GeneralInstructionPage() {
           <div className="flex items-start gap-4 sm:gap-5">
             <BookOpen
               size={48}
-              weight="duotone"
               className="shrink-0 text-[#f47712]"
               aria-hidden="true"
             />
@@ -211,7 +209,7 @@ export function GeneralInstructionPage() {
                 <div
                   className={`mx-auto grid size-12 place-items-center rounded-xl ${toneClasses[tone]}`}
                 >
-                  <Icon size={30} weight="duotone" aria-hidden="true" />
+                  <Icon size={30} aria-hidden="true" />
                 </div>
                 <h3 className="mt-2 font-bold text-[#101f50]">{title}</h3>
                 <p className="mt-1 text-sm leading-5 text-[#38415b]">{text}</p>

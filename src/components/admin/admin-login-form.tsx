@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight, Mail as EnvelopeSimple, ShieldCheck } from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,6 @@ import { Button } from "@/components/shared/ui/Button";
 import { FormField, inputClassName } from "@/components/shared/form/FormField";
 import { OtpInput } from "@/components/admin/otp-input";
 import { getFirebaseAuth } from "@/lib/firebase-client";
-import { ArrowRight, EnvelopeSimple, ShieldCheck } from "@phosphor-icons/react";
 
 const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -429,7 +429,7 @@ export function AdminLoginForm() {
               htmlFor="admin-otp"
               label={
                 <span className="inline-flex items-center gap-3">
-                  <EnvelopeSimple size={25} weight="bold" aria-hidden="true" />
+                  <EnvelopeSimple size={25} aria-hidden="true" />
                   Email verification code
                 </span>
               }
@@ -479,7 +479,7 @@ export function AdminLoginForm() {
             "Please wait…"
           ) : challengeId ? (
             <>
-              <ShieldCheck size={27} weight="fill" aria-hidden="true" />
+              <ShieldCheck size={27} aria-hidden="true" />
               Verify and sign in
               <ArrowRight size={24} aria-hidden="true" />
             </>

@@ -1,4 +1,12 @@
 "use client";
+import {
+  BookOpen,
+  CircleCheck as CheckCircle,
+  FileText,
+  GraduationCap,
+  Layers as Stack,
+  Lightbulb,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
@@ -16,14 +24,7 @@ import {
   TableRow,
 } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useState } from "react";
-import {
-  BookOpen,
-  CheckCircle,
-  FileText,
-  GraduationCap,
-  Stack,
-  Lightbulb,
-} from "@phosphor-icons/react/dist/ssr";
+
 import { formatSchoolDate } from "@/lib/format/date";
 import type {
   CbseModelPaperInput,
@@ -91,7 +92,7 @@ function ModelPaperMetric({
       <span
         className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}
       >
-        <Icon size={24} weight="duotone" aria-hidden="true" />
+        <Icon size={24} aria-hidden="true" />
       </span>
       <div>
         <p className="m-0 text-xs font-semibold text-slate-600">{label}</p>

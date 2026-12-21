@@ -1,18 +1,18 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { pageMetadata } from "@/lib/seo";
 import {
   Bus,
-  CaretRight,
+  ChevronRight as CaretRight,
   House,
   Info,
   MapPin,
   PhoneCall,
   ShieldCheck,
   Signpost,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 
 const routes = [
   "CHAUDHARY MOHALLAH",
@@ -84,11 +84,18 @@ const routes = [
   "DHANUTA",
 ];
 
-export const metadata: Metadata = pageMetadata("School Transport Facility", "Ask Satyam International School about school transport availability and current bus pickup routes in Zamania.", "/school-info/transport-facility");
+export const metadata: Metadata = pageMetadata(
+  "School Transport Facility",
+  "Ask Satyam International School about school transport availability and current bus pickup routes in Zamania.",
+  "/school-info/transport-facility",
+);
 
 export default function TransportFacilityPage() {
   return (
-    <main id="main-content" className="min-h-[70vh] bg-[#fffaf6] text-brand-deep">
+    <main
+      id="main-content"
+      className="min-h-[70vh] bg-[#fffaf6] text-brand-deep"
+    >
       <header className="relative isolate overflow-hidden bg-[#10234f] text-white">
         <div className="absolute inset-y-0 right-0 z-0 w-full md:w-[62%]">
           <Image
@@ -102,15 +109,23 @@ export default function TransportFacilityPage() {
           <div className="absolute inset-0 bg-gradient-to-r from-[#10234f] via-[#10234f]/85 to-[#10234f]/20 md:from-[#10234f] md:via-[#10234f]/45 md:to-transparent" />
         </div>
         <div className="relative z-10 mx-auto max-w-7xl px-5 pb-12 pt-7 sm:px-8 sm:pb-14 lg:px-10">
-          <nav aria-label="Breadcrumb" className="mb-7 flex items-center gap-2 text-sm text-white/80">
-            <Link href="/" className="inline-flex items-center gap-2 transition hover:text-white">
-              <House size={17} weight="fill" aria-hidden="true" />
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-7 flex items-center gap-2 text-sm text-white/80"
+          >
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 transition hover:text-white"
+            >
+              <House size={17} aria-hidden="true" />
               Home
             </Link>
             <CaretRight size={14} aria-hidden="true" />
             <span>School Information</span>
             <CaretRight size={14} aria-hidden="true" />
-            <span className="font-semibold text-white" aria-current="page">Transport Facility</span>
+            <span className="font-semibold text-white" aria-current="page">
+              Transport Facility
+            </span>
           </nav>
           <div className="max-w-2xl">
             <p className="mb-2 text-xs font-bold uppercase tracking-[.16em] text-orange-400">
@@ -120,8 +135,9 @@ export default function TransportFacilityPage() {
               Transport <span className="text-orange-400">Facility</span>
             </h1>
             <p className="mb-0 mt-4 max-w-xl text-base leading-7 text-white/85 sm:text-lg">
-              Explore the areas covered by Satyam International School transport.
-              Contact the school office to confirm pickup points and availability.
+              Explore the areas covered by Satyam International School
+              transport. Contact the school office to confirm pickup points and
+              availability.
             </p>
           </div>
         </div>
@@ -133,10 +149,13 @@ export default function TransportFacilityPage() {
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-                  <Bus size={30} weight="duotone" aria-hidden="true" />
+                  <Bus size={30} aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 id="routes-heading" className="m-0 text-2xl font-bold tracking-tight sm:text-3xl">
+                  <h2
+                    id="routes-heading"
+                    className="m-0 text-2xl font-bold tracking-tight sm:text-3xl"
+                  >
                     Bus Routes and Pickup Areas
                   </h2>
                   <p className="mb-0 mt-1 text-sm text-text-secondary sm:text-base">
@@ -145,7 +164,7 @@ export default function TransportFacilityPage() {
                 </div>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full bg-orange-100 px-4 py-2.5 text-sm font-bold text-orange-800">
-                <MapPin size={18} weight="fill" aria-hidden="true" />
+                <MapPin size={18} aria-hidden="true" />
                 {routes.length} Route Stops Listed
               </span>
             </div>
@@ -160,7 +179,11 @@ export default function TransportFacilityPage() {
                     <span className="min-w-0 flex-1 text-sm font-bold leading-5 text-brand-deep">
                       {route}
                     </span>
-                    <CaretRight size={18} weight="bold" className="shrink-0 text-orange-600 transition group-hover:translate-x-0.5" aria-hidden="true" />
+                    <CaretRight
+                      size={18}
+                      className="shrink-0 text-orange-600 transition group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </div>
                 </li>
               ))}
@@ -175,15 +198,15 @@ export default function TransportFacilityPage() {
               Ask about transport for your area
             </h2>
             <p className="mt-3 text-sm leading-6 text-text-secondary">
-              Share your locality with the office team to check the nearest pickup
-              point, route, and seat availability.
+              Share your locality with the office team to check the nearest
+              pickup point, route, and seat availability.
             </p>
             <div className="mt-6 grid gap-3">
               <a
                 href="tel:+919125884343"
                 className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-orange-600 px-4 font-bold text-white transition hover:bg-orange-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-700"
               >
-                <PhoneCall size={20} weight="fill" aria-hidden="true" />
+                <PhoneCall size={20} aria-hidden="true" />
                 Call +91 91258 84343
               </a>
               <Link
@@ -200,29 +223,63 @@ export default function TransportFacilityPage() {
           </aside>
         </div>
 
-        <section aria-label="Transport benefits" className="mt-10 grid gap-5 border-y border-[#eadfd8] py-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+        <section
+          aria-label="Transport benefits"
+          className="mt-10 grid gap-5 border-y border-[#eadfd8] py-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0"
+        >
           {[
-            { icon: ShieldCheck, title: "Plan with Confidence", text: "Confirm current service details with the school." },
-            { icon: Signpost, title: "Local Route Stops", text: "Browse the listed communities and pickup areas." },
-            { icon: Bus, title: "Pickup Information", text: "Ask about timings and the nearest pickup point." },
-            { icon: UsersThree, title: "Office Support", text: "Contact the school team about route availability." },
+            {
+              icon: ShieldCheck,
+              title: "Plan with Confidence",
+              text: "Confirm current service details with the school.",
+            },
+            {
+              icon: Signpost,
+              title: "Local Route Stops",
+              text: "Browse the listed communities and pickup areas.",
+            },
+            {
+              icon: Bus,
+              title: "Pickup Information",
+              text: "Ask about timings and the nearest pickup point.",
+            },
+            {
+              icon: UsersThree,
+              title: "Office Support",
+              text: "Contact the school team about route availability.",
+            },
           ].map(({ icon: Icon, title, text }, index) => (
-            <div key={title} className={`flex items-start gap-3 ${index > 0 ? "lg:border-l lg:border-[#eadfd8] lg:pl-5" : ""} ${index < 3 ? "lg:pr-5" : ""}`}>
-              <Icon size={32} weight="duotone" className="mt-0.5 shrink-0 text-orange-600" aria-hidden="true" />
+            <div
+              key={title}
+              className={`flex items-start gap-3 ${index > 0 ? "lg:border-l lg:border-[#eadfd8] lg:pl-5" : ""} ${index < 3 ? "lg:pr-5" : ""}`}
+            >
+              <Icon
+                size={32}
+                className="mt-0.5 shrink-0 text-orange-600"
+                aria-hidden="true"
+              />
               <div>
-                <h3 className="m-0 text-base font-extrabold text-brand-deep">{title}</h3>
-                <p className="mb-0 mt-1 text-sm leading-5 text-text-secondary">{text}</p>
+                <h3 className="m-0 text-base font-extrabold text-brand-deep">
+                  {title}
+                </h3>
+                <p className="mb-0 mt-1 text-sm leading-5 text-text-secondary">
+                  {text}
+                </p>
               </div>
             </div>
           ))}
         </section>
 
         <div className="mt-6 flex items-start gap-3 rounded-2xl bg-orange-100/80 px-4 py-4 text-sm leading-6 text-brand-deep sm:items-center sm:px-5">
-          <Info size={22} weight="fill" className="mt-0.5 shrink-0 text-orange-700 sm:mt-0" aria-hidden="true" />
+          <Info
+            size={22}
+            className="mt-0.5 shrink-0 text-orange-700 sm:mt-0"
+            aria-hidden="true"
+          />
           <p className="m-0">
             <strong className="mr-2">Important Note:</strong>
-            Routes, pickup points, and timings may change based on school requirements.
-            Contact the school office for the latest information.
+            Routes, pickup points, and timings may change based on school
+            requirements. Contact the school office for the latest information.
           </p>
         </div>
       </div>

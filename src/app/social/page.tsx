@@ -4,8 +4,20 @@ import type { Metadata } from "next";
 import { listSocialPosts } from "@/lib/services/socialPosts";
 import { SocialWall } from "@/components/social/social-wall";
 import { pageMetadata } from "@/lib/seo";
-import { primarySocialLinks } from "@/config/social-links";
-import { SocialLinks } from "@/components/common/SocialLinks";
+import {
+  FacebookLogo,
+  InstagramLogo,
+  LinkedinLogo,
+  XLogo,
+  YoutubeLogo,
+} from "@/components/common/brand-icons";
+const platformFilters = [
+  { slug: "instagram", label: "Instagram", Icon: InstagramLogo },
+  { slug: "facebook", label: "Facebook", Icon: FacebookLogo },
+  { slug: "youtube", label: "YouTube", Icon: YoutubeLogo },
+  { slug: "x", label: "X", Icon: XLogo },
+  { slug: "linkedin", label: "LinkedIn", Icon: LinkedinLogo },
+] as const;
 export const revalidate = 300;
 export const metadata: Metadata = pageMetadata(
   "Social Wall",
@@ -35,14 +47,6 @@ export default async function SocialPage({
         .filter((item): item is string => Boolean(item)),
     ),
   ].sort();
-  const socialPlatforms = [
-    ...new Map(
-      primarySocialLinks.map(({ platform, name }) => [
-        platform,
-        { platform, name },
-      ]),
-    ).values(),
-  ];
   const cutoff =
     range === "week"
       ? Date.now() - 7 * 86400000
@@ -76,50 +80,18 @@ export default async function SocialPage({
               official social media channels.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {socialPlatforms.map(({ platform, name }) => (
+              {platformFilters.map(({ slug, label, Icon }) => (
                 <a
-                  key={platform}
-                  href={`/social?platform=${platform}`}
-                  aria-label={`Filter Social Wall posts by ${name}`}
+                  key={slug}
+                  href={`/social?platform=${slug}`}
                   className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#142b50] shadow-sm hover:border-orange-300"
+                  aria-label={`Filter posts by ${label}`}
                 >
-                  <span
-                    className="font-black text-orange-600"
-                    aria-hidden="true"
-                  >
-                    {platform === "instagram"
-                      ? "◎"
-                      : platform === "facebook"
-                        ? "f"
-                        : platform === "youtube"
-                          ? "▶"
-                          : platform === "linkedin"
-                            ? "in"
-                            : "𝕏"}
-                  </span>
-                  {name}
+                  <Icon size={18} aria-hidden="true" />
+                  {label}
                 </a>
               ))}
             </div>
-            <div className="mt-4">
-              <SocialLinks variant="compact" />
-            </div>
-          </div>
-          <div
-            aria-hidden="true"
-            className="absolute -right-5 top-3 hidden h-52 w-52 rounded-full bg-orange-100/70 lg:block"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute right-24 top-7 hidden h-44 w-28 rotate-[-4deg] rounded-[24px] border-[7px] border-[#142b50] bg-sky-100 p-2 shadow-lg lg:block"
-          >
-            <div
-              className="h-full rounded-xl bg-cover bg-center"
-              style={{
-                backgroundImage:
-                  "url('/img/schoolbuilding/satyam-school-building.jpeg')",
-              }}
-            />
           </div>
         </header>
         <form

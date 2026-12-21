@@ -1,21 +1,22 @@
 "use client";
 
+import {
+  ArrowRight,
+  BookOpen,
+  Building2 as Buildings,
+  ClipboardList as ClipboardText,
+  Mail as EnvelopeSimple,
+  Handshake,
+  House,
+  Search as MagnifyingGlass,
+  ShieldCheck,
+  UsersRound as UsersThree,
+} from "lucide-react";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BookOpen,
-  Buildings,
-  ClipboardText,
-  EnvelopeSimple,
-  Handshake,
-  House,
-  MagnifyingGlass,
-  ShieldCheck,
-  UsersThree,
-} from "@phosphor-icons/react";
+
 import type { SiteMapSection } from "@/lib/site-map-sections";
 
 const sectionIcons = [
@@ -79,7 +80,7 @@ export default function SiteMapDirectory({
           <div>
             <div className="flex items-center gap-3 text-orange-700">
               <span className="grid size-11 place-items-center rounded-2xl bg-orange-100">
-                <BookOpen size={25} weight="fill" />
+                <BookOpen size={25} />
               </span>
               <span className="text-sm font-extrabold uppercase tracking-[.14em]">
                 Sitemap
@@ -118,7 +119,7 @@ export default function SiteMapDirectory({
                 aria-pressed={selected}
                 className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition ${selected ? "border-orange-500 bg-orange-500 text-white shadow-md shadow-orange-200" : "border-slate-200 bg-white text-[#17234e] hover:border-orange-300 hover:bg-orange-50"}`}
               >
-                <Icon size={18} weight="duotone" aria-hidden="true" />
+                <Icon size={18} aria-hidden="true" />
                 {title}
               </button>
             );
@@ -138,7 +139,7 @@ export default function SiteMapDirectory({
               >
                 <div className="mb-3 flex items-center gap-3">
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-600">
-                    <Icon size={23} weight="fill" aria-hidden="true" />
+                    <Icon size={23} aria-hidden="true" />
                   </span>
                   <h2
                     id={`site-map-${index}`}
@@ -164,11 +165,7 @@ export default function SiteMapDirectory({
                           className="group flex h-full min-h-[78px] items-center gap-3 rounded-2xl border border-slate-200/90 bg-white px-3 py-3 shadow-[0_3px_10px_-8px_rgba(15,23,42,.55)] transition hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
                         >
                           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600">
-                            <CardIcon
-                              size={23}
-                              weight="duotone"
-                              aria-hidden="true"
-                            />
+                            <CardIcon size={23} aria-hidden="true" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm font-bold leading-tight text-[#111e49]">
@@ -180,7 +177,6 @@ export default function SiteMapDirectory({
                           </span>
                           <ArrowRight
                             size={19}
-                            weight="bold"
                             className="shrink-0 text-orange-500 transition group-hover:translate-x-1"
                             aria-hidden="true"
                           />

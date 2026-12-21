@@ -1,4 +1,20 @@
 "use client";
+import {
+  ArrowRight,
+  ExternalLink as ArrowSquareOut,
+  Briefcase,
+  CalendarCheck2 as CalendarCheck,
+  BarChart3 as ChartBar,
+  ClipboardList as ClipboardText,
+  Download as DownloadSimple,
+  Mail as EnvelopeSimple,
+  Save as FloppyDisk,
+  Settings as Gear,
+  Plus,
+  ShieldCheck,
+  LayoutGrid as SquaresFour,
+  UsersRound as UsersThree,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 import { useEffect, useState } from "react";
 import { formatSchoolDate } from "@/lib/format/date";
@@ -12,22 +28,6 @@ import { careerSettingsSchema } from "@/lib/validation/admin-careers";
 import { zodFieldErrors } from "@/lib/validation/api-errors";
 import { readValidationFailure } from "@/lib/validation/client-errors";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ArrowSquareOut,
-  Briefcase,
-  CalendarCheck,
-  ChartBar,
-  ClipboardText,
-  DownloadSimple,
-  EnvelopeSimple,
-  FloppyDisk,
-  Gear,
-  Plus,
-  ShieldCheck,
-  SquaresFour,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
 
 type Tab =
   | "overview"
@@ -67,7 +67,7 @@ export function CareerManagement({
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#fffaf6] py-1">
         <div className="flex items-center gap-4">
           <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-            <Briefcase size={28} weight="duotone" aria-hidden="true" />
+            <Briefcase size={28} aria-hidden="true" />
           </span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-orange-700">
@@ -96,7 +96,7 @@ export function CareerManagement({
               onClick={() => setTab("vacancies")}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-bold text-white transition hover:bg-orange-700"
             >
-              <Plus size={18} weight="bold" aria-hidden="true" />
+              <Plus size={18} aria-hidden="true" />
               Add Vacancy
             </button>
           )}
@@ -113,11 +113,7 @@ export function CareerManagement({
             aria-current={tab === item.id ? "page" : undefined}
             className={`inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition ${tab === item.id ? "bg-orange-600 text-white shadow-sm" : "text-slate-700 hover:bg-orange-50 hover:text-orange-800"}`}
           >
-            <item.icon
-              size={18}
-              weight={tab === item.id ? "fill" : "regular"}
-              aria-hidden="true"
-            />
+            <item.icon size={18} aria-hidden="true" />
             {item.label}
           </button>
         ))}
@@ -184,7 +180,7 @@ function Overview({
         <section className="rounded-2xl border border-[#eadfd8] bg-white p-5 shadow-sm sm:p-6">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-              <ClipboardText size={22} weight="duotone" aria-hidden="true" />
+              <ClipboardText size={22} aria-hidden="true" />
             </span>
             <div>
               <h2 className="m-0 text-lg font-extrabold">
@@ -209,7 +205,7 @@ function Overview({
                   className="group flex min-h-[68px] items-center gap-3 rounded-xl bg-[#fff7f2] p-3 text-left transition hover:bg-orange-100"
                 >
                   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700 transition group-hover:bg-white">
-                    <Icon size={21} weight="duotone" aria-hidden="true" />
+                    <Icon size={21} aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-extrabold">
@@ -233,11 +229,7 @@ function Overview({
                 className="group flex min-h-[68px] items-center gap-3 rounded-xl bg-[#fff7f2] p-3 text-left transition hover:bg-orange-100"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700 group-hover:bg-white">
-                  <DownloadSimple
-                    size={21}
-                    weight="duotone"
-                    aria-hidden="true"
-                  />
+                  <DownloadSimple size={21} aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-extrabold">
@@ -303,7 +295,7 @@ function RecentApplications({ onViewAll }: { onViewAll: () => void }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-            <UsersThree size={22} weight="duotone" aria-hidden="true" />
+            <UsersThree size={22} aria-hidden="true" />
           </span>
           <div>
             <h2 className="m-0 text-lg font-extrabold">Recent Applications</h2>
@@ -467,7 +459,7 @@ function RecruitmentSettings() {
       >
         <header className="flex items-center gap-3 border-b border-[#f0e8e3] pb-4">
           <span className="grid size-12 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-            <Gear size={26} weight="duotone" aria-hidden="true" />
+            <Gear size={26} aria-hidden="true" />
           </span>
           <div>
             <h2 className="m-0 text-xl font-extrabold text-[#10234f]">

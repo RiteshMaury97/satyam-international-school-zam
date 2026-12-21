@@ -1,10 +1,7 @@
+import { ArrowLeft, ArrowRight, GraduationCap } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import {
-  ArrowLeft,
-  ArrowRight,
-  GraduationCap,
-} from "@phosphor-icons/react/dist/ssr";
+
 import type { LeadershipProfile } from "@/lib/leadership-profiles";
 
 export function LeadershipProfilePage({

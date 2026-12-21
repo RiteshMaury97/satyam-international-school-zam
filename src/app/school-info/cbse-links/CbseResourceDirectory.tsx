@@ -1,22 +1,22 @@
 "use client";
 
 import {
-  ArrowSquareOut,
-  BellRinging,
+  ExternalLink as ArrowSquareOut,
+  BellRing as BellRinging,
   BookOpen,
-  ChartBar,
-  ClipboardText,
-  ClockCounterClockwise,
+  BarChart3 as ChartBar,
+  ClipboardList as ClipboardText,
+  History as ClockCounterClockwise,
   FileText,
   Globe,
   GraduationCap,
-  GridFour,
-  IdentificationCard,
-  SoccerBall,
-  Stack,
-  SquaresFour,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  LayoutGrid as GridFour,
+  ContactRound as IdentificationCard,
+  Goal as SoccerBall,
+  Layers as Stack,
+  LayoutGrid as SquaresFour,
+  UsersRound as UsersThree,
+} from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 
 const categories = [
@@ -202,7 +202,9 @@ export function CbseResourceDirectory() {
     else return;
     event.preventDefault();
     setActiveCategory(categories[nextIndex].id);
-    document.getElementById(`cbse-category-${categories[nextIndex].id}`)?.focus();
+    document
+      .getElementById(`cbse-category-${categories[nextIndex].id}`)
+      ?.focus();
   }
 
   return (
@@ -227,7 +229,7 @@ export function CbseResourceDirectory() {
               onClick={() => setActiveCategory(id)}
               className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${active ? "border-orange-600 bg-orange-600 text-white shadow-sm" : "border-orange-500 bg-white text-[#10234f] hover:bg-orange-50"}`}
             >
-              <Icon size={19} weight="bold" aria-hidden="true" />
+              <Icon size={19} aria-hidden="true" />
               {label}
             </button>
           );
@@ -249,7 +251,6 @@ export function CbseResourceDirectory() {
             <div className="mb-3 flex items-start gap-3">
               <Icon
                 size={31}
-                weight="duotone"
                 className="mt-0.5 shrink-0 text-orange-600"
                 aria-hidden="true"
               />
@@ -276,11 +277,7 @@ export function CbseResourceDirectory() {
                       className="group flex min-h-[60px] items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 shadow-sm transition hover:border-orange-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
                     >
                       <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-orange-50 text-orange-600 transition group-hover:bg-orange-100">
-                        <ResourceIcon
-                          size={22}
-                          weight="duotone"
-                          aria-hidden="true"
-                        />
+                        <ResourceIcon size={22} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-extrabold leading-tight text-[#10234f]">
@@ -292,7 +289,6 @@ export function CbseResourceDirectory() {
                       </span>
                       <ArrowSquareOut
                         size={18}
-                        weight="bold"
                         aria-hidden="true"
                         className="shrink-0 text-[#10234f] group-hover:text-orange-600"
                       />

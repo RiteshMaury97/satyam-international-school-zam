@@ -1,4 +1,18 @@
 "use client";
+import {
+  ArrowLeft,
+  CalendarDays as CalendarBlank,
+  CircleCheck as CheckCircle,
+  Download as DownloadSimple,
+  Clock,
+  Mail as Envelope,
+  Eye,
+  Search as MagnifyingGlass,
+  NotebookPen as NotePencil,
+  Phone,
+  Plus,
+  Tag,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
@@ -17,20 +31,6 @@ import {
   TableRow,
 } from "@/components/shared/ui/DataTable/Table";
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import {
-  ArrowLeft,
-  CalendarBlank,
-  CheckCircle,
-  DownloadSimple,
-  Clock,
-  Envelope,
-  Eye,
-  MagnifyingGlass,
-  NotePencil,
-  Phone,
-  Plus,
-  Tag,
-} from "@phosphor-icons/react";
 
 import {
   EmptyState,
@@ -461,7 +461,7 @@ export function ContactEnquiriesPanel({
             ? "Total Complaints"
             : "Total Enquiries",
       count: counts.total,
-      icon: <Envelope size={28} weight="bold" />,
+      icon: <Envelope size={28} />,
       color: "orange",
     },
     {
@@ -473,19 +473,19 @@ export function ContactEnquiriesPanel({
             ? "New Complaints"
             : "New Enquiries",
       count: counts.fresh,
-      icon: <Clock size={28} weight="bold" />,
+      icon: <Clock size={28} />,
       color: "blue",
     },
     {
       label: "In Progress",
       count: counts.progress,
-      icon: <CheckCircle size={28} weight="bold" />,
+      icon: <CheckCircle size={28} />,
       color: "amber",
     },
     {
       label: privacyMode || allSubmissionsMode ? "Completed" : "Resolved",
       count: counts.resolved,
-      icon: <CheckCircle size={28} weight="bold" />,
+      icon: <CheckCircle size={28} />,
       color: "green",
     },
   ];
@@ -517,7 +517,7 @@ export function ContactEnquiriesPanel({
         <div className="rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-blue-50 p-5 sm:p-6">
           <div className="flex items-start gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-              <CheckCircle size={30} weight="bold" />
+              <CheckCircle size={30} />
             </span>
             <div>
               <p className="m-0 text-xs font-bold uppercase tracking-[.14em] text-orange-700">
@@ -538,7 +538,7 @@ export function ContactEnquiriesPanel({
         <div className="rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-blue-50 p-5 sm:p-6">
           <div className="flex items-start gap-4">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-              <NotePencil size={30} weight="bold" />
+              <NotePencil size={30} />
             </span>
             <div>
               <p className="m-0 text-xs font-bold uppercase tracking-[.14em] text-orange-700">

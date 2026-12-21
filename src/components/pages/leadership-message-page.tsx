@@ -1,17 +1,18 @@
-import Image from "next/image";
-import Link from "next/link";
-import { getMediaUrl } from "@/lib/media-url";
 import {
   BookOpen,
   GraduationCap,
   Handshake,
   Medal,
-  Plant,
+  Sprout as Plant,
   Rocket,
   ShieldCheck,
   Target,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+import { getMediaUrl } from "@/lib/media-url";
+
 import type { LeadershipProfile } from "@/lib/leadership-profiles";
 import type { PageBlock } from "@/lib/page-content";
 
@@ -398,7 +399,6 @@ export function LeadershipMessagePage({
             <div className="flex items-center gap-3">
               <Rocket
                 size={42}
-                weight="duotone"
                 className="shrink-0 text-[#f47712]"
                 aria-hidden="true"
               />
@@ -444,12 +444,7 @@ export function LeadershipMessagePage({
 
           <aside className="flex flex-col justify-center gap-5 lg:py-8">
             <div className="rounded-3xl border border-[#fae4d8] bg-gradient-to-br from-[#fff0e5] to-[#fffaf7] p-5">
-              <Target
-                size={36}
-                weight="duotone"
-                className="text-[#f47712]"
-                aria-hidden="true"
-              />
+              <Target size={36} className="text-[#f47712]" aria-hidden="true" />
               <h3 className="mt-2 text-lg font-bold text-[#101f50]">
                 {pulloutTitle}
               </h3>
@@ -460,7 +455,6 @@ export function LeadershipMessagePage({
             <div className="rounded-2xl bg-[#252b4e] p-4 text-white">
               <BookOpen
                 size={28}
-                weight="duotone"
                 className="text-[#ff921f]"
                 aria-hidden="true"
               />
@@ -493,7 +487,6 @@ export function LeadershipMessagePage({
           <h2 className="flex items-center gap-3 rounded-2xl bg-[#252b4e] p-4 text-lg font-bold text-white">
             <Target
               size={40}
-              weight="duotone"
               className="shrink-0 text-[#ff921f]"
               aria-hidden="true"
             />
@@ -518,7 +511,6 @@ export function LeadershipMessagePage({
             >
               <Icon
                 size={36}
-                weight="duotone"
                 className="shrink-0 text-[#f47712]"
                 aria-hidden="true"
               />
@@ -548,7 +540,7 @@ export function LeadershipMessagePage({
                     <div
                       className={`mb-3 grid size-11 place-items-center rounded-xl ${color}`}
                     >
-                      <Icon size={26} weight="duotone" aria-hidden="true" />
+                      <Icon size={26} aria-hidden="true" />
                     </div>
                     <h3 className="font-bold text-[#101f50]">{title}</h3>
                     <p className="mt-1 text-sm leading-5 text-[#252b4e]">

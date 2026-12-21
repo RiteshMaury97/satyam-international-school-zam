@@ -1,15 +1,15 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
   BookOpen,
-  Buildings,
-  CheckCircle,
+  Building2 as Buildings,
+  CircleCheck as CheckCircle,
   GraduationCap,
   Medal,
-  Plant,
+  Sprout as Plant,
   ShieldCheck,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 const procedureSteps = [
   {
@@ -151,7 +151,6 @@ export function AdmissionProcedurePage() {
             <div className="mb-4 flex items-start gap-4 rounded-3xl border border-[#f5dfd1] bg-white/85 p-5 shadow-sm sm:p-6">
               <BookOpen
                 size={46}
-                weight="duotone"
                 className="shrink-0 text-[#f47712]"
                 aria-hidden="true"
               />
@@ -184,7 +183,7 @@ export function AdmissionProcedurePage() {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <span className="grid size-10 place-items-center text-[#f47712] sm:size-11">
-                    <Icon size={30} weight="duotone" aria-hidden="true" />
+                    <Icon size={30} aria-hidden="true" />
                   </span>
                   <p className="border-l border-[#f5b48b] pl-3 text-sm leading-5 text-[#17264f] sm:pl-5 sm:text-[15px] sm:leading-6">
                     {text}
@@ -202,7 +201,6 @@ export function AdmissionProcedurePage() {
               <div className="flex items-center gap-3">
                 <Plant
                   size={32}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />
@@ -212,7 +210,7 @@ export function AdmissionProcedurePage() {
               </div>
               <div className="mt-4 flex items-center gap-4 rounded-2xl bg-gradient-to-r from-[#fff0e5] to-[#fff8f2] p-4">
                 <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-white text-[#f47712]">
-                  <Buildings size={34} weight="duotone" aria-hidden="true" />
+                  <Buildings size={34} aria-hidden="true" />
                 </span>
                 <p className="text-sm font-semibold leading-5">
                   New session usually begins in{" "}
@@ -233,7 +231,6 @@ export function AdmissionProcedurePage() {
               <div className="flex items-center gap-3">
                 <UsersThree
                   size={32}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />
@@ -269,7 +266,6 @@ export function AdmissionProcedurePage() {
               <div className="flex items-center gap-3">
                 <BookOpen
                   size={32}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />
@@ -289,7 +285,6 @@ export function AdmissionProcedurePage() {
                   >
                     <CheckCircle
                       size={18}
-                      weight="fill"
                       className="mt-0.5 shrink-0 text-[#f47712]"
                       aria-hidden="true"
                     />
@@ -321,7 +316,6 @@ export function AdmissionProcedurePage() {
         >
           <Medal
             size={34}
-            weight="duotone"
             className="shrink-0 text-[#f47712]"
             aria-hidden="true"
           />

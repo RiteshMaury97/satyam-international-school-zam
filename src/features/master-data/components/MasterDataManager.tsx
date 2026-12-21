@@ -1,4 +1,11 @@
 "use client";
+import {
+  BookCopy as Books,
+  Layers as Stack,
+  Plus,
+  Upload as UploadSimple,
+  RotateCw as ArrowClockwise,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Checkbox } from "@/components/shared/ui/Checkbox";
@@ -22,13 +29,6 @@ import { MasterSelect } from "@/features/master-data/components/MasterSelect";
 import type { MasterItem, MasterType } from "@/lib/services/masterDataService";
 import { readSpreadsheetRows } from "@/lib/spreadsheet";
 import { RolesManager } from "@/features/roles/components/RolesManager";
-import {
-  Books,
-  Stack,
-  Plus,
-  UploadSimple,
-  ArrowClockwise,
-} from "@phosphor-icons/react/dist/ssr";
 
 type Field = {
   key: string;
@@ -713,7 +713,7 @@ function CatalogMasterDataManager({
               <span
                 className={`grid h-12 w-12 place-items-center rounded-xl ${index === 0 ? "bg-purple-50 text-purple-700" : index === 1 ? "bg-sky-50 text-sky-700" : index === 2 ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}`}
               >
-                <Icon size={25} weight="bold" />
+                <Icon size={25} />
               </span>
               <div>
                 <p className="text-xs font-semibold text-slate-600">{label}</p>
@@ -734,7 +734,7 @@ function CatalogMasterDataManager({
               <div className="flex items-center gap-3">
                 {isFocusedLayout && (
                   <span className="grid h-12 w-12 place-items-center rounded-xl bg-orange-50 text-orange-600">
-                    <Stack size={27} weight="bold" />
+                    <Stack size={27} />
                   </span>
                 )}
                 <div>
@@ -1140,7 +1140,7 @@ function CatalogMasterDataManager({
               <div className="flex items-center gap-3">
                 {isFocusedLayout && (
                   <span className="grid h-11 w-11 place-items-center rounded-xl bg-orange-50 text-orange-600">
-                    <UploadSimple size={24} weight="bold" />
+                    <UploadSimple size={24} />
                   </span>
                 )}
                 <div>

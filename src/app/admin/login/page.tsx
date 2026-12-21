@@ -1,8 +1,9 @@
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
+
 import { verifyAdminSession } from "@/lib/admin-auth";
 import { AdminLoginForm } from "@/components/admin/admin-login-form";
 
@@ -76,7 +77,6 @@ export default async function AdminLoginPage() {
               <div className="flex items-center justify-center gap-2 text-xl font-extrabold sm:text-3xl">
                 <ShieldCheck
                   size={32}
-                  weight="fill"
                   className="text-orange-500"
                   aria-hidden="true"
                 />

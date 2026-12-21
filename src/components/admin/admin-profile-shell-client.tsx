@@ -1,28 +1,29 @@
 "use client";
 
+import {
+  ExternalLink as ArrowSquareOut,
+  Bell,
+  BellRing as BellRinging,
+  Briefcase,
+  CalendarDays as CalendarBlank,
+  ClipboardList as ClipboardText,
+  Settings as Gear,
+  House,
+  List,
+  Search as MagnifyingGlass,
+  Monitor,
+  Newspaper,
+  Shield,
+  LogOut as SignOut,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { SearchInput } from "@/components/shared/form/SearchInput";
 import { NotificationBell as SpectrumNotificationBell } from "@/components/spectrumui/notification-bell";
-import {
-  ArrowSquareOut,
-  Bell,
-  BellRinging,
-  Briefcase,
-  CalendarBlank,
-  ClipboardText,
-  Gear,
-  House,
-  List,
-  MagnifyingGlass,
-  Monitor,
-  Newspaper,
-  Shield,
-  SignOut,
-  X,
-} from "@phosphor-icons/react";
+
 import type { AdminNavigationItem } from "@/config/admin-navigation";
 import { permittedWidgets } from "@/features/dashboard/registry";
 

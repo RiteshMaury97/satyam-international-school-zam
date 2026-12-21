@@ -1,15 +1,15 @@
 "use client";
 
+import {
+  ArrowRight,
+  ChevronLeft as CaretLeft,
+  ChevronRight as CaretRight,
+  Pause,
+  Play,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CaretLeft,
-  CaretRight,
-  Pause,
-  Play,
-} from "@phosphor-icons/react";
 
 const gallery = [
   {

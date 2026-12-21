@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GraduationCap } from "lucide-react";
 import { getAdmissionSession } from "@/lib/admission-session";
 
 export function AdmissionsTicker() {
@@ -16,7 +17,7 @@ export function AdmissionsTicker() {
     };
   }, []);
 
-  const message = `🎓 ADMISSIONS OPEN ${session} | NURSERY TO CLASS IX & XI | ENROL YOUR CHILD TODAY AT SATYAM INTERNATIONAL SCHOOL | FOR MORE DETAILS, PLEASE CONTACT THE SCHOOL OFFICE!`;
+  const message = `ADMISSIONS OPEN ${session} | NURSERY TO CLASS IX & XI | ENROL YOUR CHILD TODAY AT SATYAM INTERNATIONAL SCHOOL | FOR MORE DETAILS, PLEASE CONTACT THE SCHOOL OFFICE!`;
 
   return (
     <div
@@ -26,6 +27,8 @@ export function AdmissionsTicker() {
     >
       <div className="admissions-ticker-track flex w-max items-center whitespace-nowrap motion-reduce:animate-none group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
         <span className="px-6 text-sm font-extrabold tracking-wide sm:text-base">
+          <GraduationCap size={18} className="mr-2 inline-block align-text-bottom" aria-hidden="true" />
+          <GraduationCap size={18} className="mr-2 inline-block align-text-bottom" aria-hidden="true" />
           {message}
         </span>
         <span

@@ -1,10 +1,15 @@
+import { Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Trophy } from "@phosphor-icons/react/dist/ssr";
+
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("School Awards & Recognition", "School awards, student recognition, and achievements at Satyam International School, Zamania.", "/school-info/school-awards");
+export const metadata: Metadata = pageMetadata(
+  "School Awards & Recognition",
+  "School awards, student recognition, and achievements at Satyam International School, Zamania.",
+  "/school-info/school-awards",
+);
 
 export default function SchoolAwardsPage() {
   return (
@@ -35,7 +40,7 @@ export default function SchoolAwardsPage() {
           </div>
           <div className="flex flex-col justify-center p-6 sm:p-9">
             <span className="grid size-12 place-items-center rounded-xl bg-orange-100 text-orange-700">
-              <Trophy size={26} weight="duotone" aria-hidden="true" />
+              <Trophy size={26} aria-hidden="true" />
             </span>
             <p className="mb-0 mt-5 text-xs font-bold uppercase tracking-[.14em] text-brand-action">
               Recognition at SIS
@@ -56,8 +61,8 @@ export default function SchoolAwardsPage() {
             Award details
           </h2>
           <p className="mb-0 mt-2 max-w-3xl text-sm leading-6 text-text-secondary">
-            Verified award titles, awarding organizations, and achievement
-            dates have not yet been published. Contact the school for the latest
+            Verified award titles, awarding organizations, and achievement dates
+            have not yet been published. Contact the school for the latest
             information.
           </p>
           <Link

@@ -1,14 +1,28 @@
 "use client";
 
 import {
+  CalendarDays as CalendarBlank,
+  Presentation as ChalkboardTeacher,
+  ClipboardList as ClipboardText,
+  PartyPopper as Confetti,
+  Leaf,
+  UsersRound as UsersThree,
+} from "lucide-react";
+import {
   rangeBarSegments,
   monthMatrix,
   type CalendarEvent,
 } from "@/features/school-calendar/calendar-utils";
 import { CALENDAR_EVENT_TYPE_CONFIG } from "@/features/school-calendar/calendar-config";
-import { CalendarBlank, ChalkboardTeacher, ClipboardText, Confetti, Leaf, UsersThree } from "@phosphor-icons/react";
 
-const icons = { calendar: CalendarBlank, school: ChalkboardTeacher, celebrate: Confetti, exam: ClipboardText, vacation: Leaf, meeting: UsersThree };
+const icons = {
+  calendar: CalendarBlank,
+  school: ChalkboardTeacher,
+  celebrate: Confetti,
+  exam: ClipboardText,
+  vacation: Leaf,
+  meeting: UsersThree,
+};
 
 const tone: Record<string, string> = {
   red: "border-red-300 bg-red-100 text-red-950",
@@ -113,10 +127,20 @@ export function CalendarGrid({
                     key={date}
                     data-calendar-date={date}
                     type="button"
-                    tabIndex={focusedDate ? (focusedDate === date ? 0 : -1) : undefined}
+                    tabIndex={
+                      focusedDate ? (focusedDate === date ? 0 : -1) : undefined
+                    }
                     onKeyDown={(event) => {
                       if (!onKeyNavigate) return;
-                      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+                      if (
+                        ![
+                          "ArrowLeft",
+                          "ArrowRight",
+                          "ArrowUp",
+                          "ArrowDown",
+                        ].includes(event.key)
+                      )
+                        return;
                       event.preventDefault();
                       onKeyNavigate?.(date, event.key);
                     }}

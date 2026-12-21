@@ -1,10 +1,13 @@
+import {
+  ChevronRight as CaretRight,
+  Ellipsis as DotsThree,
+} from "lucide-react";
 import * as React from "react";
 import {
   getNavigationLabel,
   getNavigationLabelByLabel,
 } from "@/config/navigation";
 import Link from "next/link";
-import { CaretRight, DotsThree } from "@phosphor-icons/react/dist/ssr";
 
 function cn(...values: Array<string | undefined | false>) {
   return values.filter(Boolean).join(" ");
@@ -84,7 +87,7 @@ export function BreadcrumbSeparator({
       className={cn("[&>svg]:size-3.5", className)}
       {...props}
     >
-      {children ?? <CaretRight weight="bold" />}
+      {children ?? <CaretRight />}
     </li>
   );
 }

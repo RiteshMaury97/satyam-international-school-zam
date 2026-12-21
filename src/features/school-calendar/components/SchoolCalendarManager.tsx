@@ -1,4 +1,15 @@
 "use client";
+import {
+  CalendarDays as CalendarBlank,
+  CalendarCheck2 as CalendarCheck,
+  ChevronLeft as CaretLeft,
+  ChevronRight as CaretRight,
+  Presentation as ChalkboardTeacher,
+  Download as DownloadSimple,
+  Plus,
+  UsersRound as UsersThree,
+  CircleAlert as WarningCircle,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
@@ -7,17 +18,7 @@ import { Checkbox } from "@/components/shared/ui/Checkbox";
 import { FieldLabel } from "@/components/shared/form/Field";
 import { DatePicker } from "@/components/shared/ui/DatePicker/DatePicker";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  CalendarBlank,
-  CalendarCheck,
-  CaretLeft,
-  CaretRight,
-  ChalkboardTeacher,
-  DownloadSimple,
-  Plus,
-  UsersThree,
-  WarningCircle,
-} from "@phosphor-icons/react";
+
 import { Button } from "@/components/shared/ui/Button";
 import { Dialog } from "@/components/shared/ui/Dialog";
 import { FormField } from "@/components/shared/form/FormField";
@@ -109,7 +110,7 @@ function CalendarMetric({
       <span
         className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone}`}
       >
-        <Icon size={25} weight="duotone" aria-hidden="true" />
+        <Icon size={25} aria-hidden="true" />
       </span>
       <div>
         <p className="m-0 text-xs font-bold text-slate-600">{label}</p>
@@ -549,7 +550,7 @@ export function SchoolCalendarManager({
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#fffaf6] py-1">
         <div className="flex items-center gap-4">
           <span className="grid size-14 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-            <CalendarBlank size={29} weight="duotone" aria-hidden="true" />
+            <CalendarBlank size={29} aria-hidden="true" />
           </span>
           <div>
             <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">
@@ -619,7 +620,7 @@ export function SchoolCalendarManager({
         <div className="space-y-3 rounded-2xl border border-[#eee5df] bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-              <CalendarCheck size={22} weight="duotone" />
+              <CalendarCheck size={22} />
             </span>
             <div>
               <h3 className="m-0 text-lg font-extrabold text-[#10234f]">
@@ -820,7 +821,7 @@ export function SchoolCalendarManager({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-                <CalendarBlank size={21} weight="duotone" />
+                <CalendarBlank size={21} />
               </span>
               <h3 className="m-0 text-lg font-extrabold text-[#10234f]">
                 Month Preview

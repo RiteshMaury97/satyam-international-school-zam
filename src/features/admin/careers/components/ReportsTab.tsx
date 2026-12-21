@@ -1,5 +1,17 @@
 "use client";
 
+import {
+  Briefcase,
+  CalendarCheck2 as CalendarCheck,
+  LineChart as ChartLine,
+  CircleCheck as CheckCircle,
+  Download as DownloadSimple,
+  FileText as FilePdf,
+  Filter as Funnel,
+  Printer,
+  UsersRound as UsersThree,
+  CircleX as XCircle,
+} from "lucide-react";
 import { formatSchoolDate } from "@/lib/format/date";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
@@ -16,18 +28,6 @@ import {
   TableRow,
 } from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
-import {
-  Briefcase,
-  CalendarCheck,
-  ChartLine,
-  CheckCircle,
-  DownloadSimple,
-  FilePdf,
-  Funnel,
-  Printer,
-  UsersThree,
-  XCircle,
-} from "@phosphor-icons/react/dist/ssr";
 
 type ApplicationReportRow = {
   id: string;
@@ -109,7 +109,7 @@ function Metric({
       <span
         className={`grid size-12 shrink-0 place-items-center rounded-full ${tone}`}
       >
-        <Icon size={25} weight="duotone" aria-hidden="true" />
+        <Icon size={25} aria-hidden="true" />
       </span>
       <div>
         <p className="m-0 text-xs font-bold text-slate-700">{title}</p>
@@ -656,7 +656,7 @@ export function ReportsTab({ compact = false }: { compact?: boolean }) {
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-              <UsersThree size={22} weight="duotone" />
+              <UsersThree size={22} />
             </span>
             <div>
               <h2 className="m-0 text-lg font-extrabold text-[#10234f]">

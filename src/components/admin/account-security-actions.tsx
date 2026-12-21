@@ -1,4 +1,5 @@
 "use client";
+import { Eye, EyeOff as EyeSlash } from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
@@ -18,7 +19,6 @@ import { Button } from "@/components/shared/ui/Button";
 import { useEffect, useState } from "react";
 import { formatSchoolDate } from "@/lib/format/date";
 import { inputClassName } from "@/components/shared/form/FormField";
-import { Eye, EyeSlash } from "@phosphor-icons/react";
 
 type Session = {
   id: string;

@@ -1,4 +1,17 @@
 "use client";
+import {
+  RotateCw as ArrowClockwise,
+  CalendarCheck2 as CalendarCheck,
+  CircleCheck as CheckCircle,
+  Download as DownloadSimple,
+  Eye,
+  Hourglass,
+  MapPin,
+  Search as MagnifyingGlass,
+  Pencil as PencilSimple,
+  UsersRound as UsersThree,
+  CircleX as XCircle,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { formatSchoolDateTime } from "@/lib/format/date";
@@ -17,19 +30,6 @@ import {
   TableRow,
 } from "@/components/shared/ui/DataTable/Table";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  ArrowClockwise,
-  CalendarCheck,
-  CheckCircle,
-  DownloadSimple,
-  Eye,
-  Hourglass,
-  MapPin,
-  MagnifyingGlass,
-  PencilSimple,
-  UsersThree,
-  XCircle,
-} from "@phosphor-icons/react/dist/ssr";
 
 type Interview = {
   id: string;
@@ -101,7 +101,7 @@ function Metric({
       <span
         className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone}`}
       >
-        <Icon size={25} weight="duotone" aria-hidden="true" />
+        <Icon size={25} aria-hidden="true" />
       </span>
       <div>
         <p className="m-0 text-xs font-bold text-slate-600">{title}</p>
@@ -389,7 +389,7 @@ export function InterviewsTab() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-              <CalendarCheck size={23} weight="duotone" />
+              <CalendarCheck size={23} />
             </span>
             <div>
               <h2 className="m-0 text-lg font-extrabold text-[#10234f]">

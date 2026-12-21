@@ -1,4 +1,14 @@
 "use client";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Search as MagnifyingGlass,
+  Pencil as PencilSimple,
+  Pin as PushPin,
+  RefreshCw as ArrowsClockwise,
+  Star,
+  Trash,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
@@ -40,16 +50,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  MagnifyingGlass,
-  PencilSimple,
-  PushPin,
-  ArrowsClockwise,
-  Star,
-  Trash,
-} from "@phosphor-icons/react";
+
 import type { CbseNotice, CbseNoticeEditable } from "@/lib/cbse-notice-types";
 import { compareCbseNoticesNewestFirst } from "@/lib/cbse-notice-sort";
 import { formatSchoolDateTime } from "@/lib/format/date";
@@ -709,10 +710,7 @@ export function CbseNoticesManager({
                           }
                           className={`rounded-lg p-2 ${notice.isPinned ? "text-amber-700" : "text-slate-500 hover:bg-amber-50"}`}
                         >
-                          <PushPin
-                            size={17}
-                            weight={notice.isPinned ? "fill" : "regular"}
-                          />
+                          <PushPin size={17} />
                         </Button>
                       )}
                       {canEdit && (
@@ -737,10 +735,7 @@ export function CbseNoticesManager({
                           }
                           className={`rounded-lg p-2 ${notice.isFeatured ? "text-violet-700" : "text-slate-500 hover:bg-violet-50"}`}
                         >
-                          <Star
-                            size={17}
-                            weight={notice.isFeatured ? "fill" : "regular"}
-                          />
+                          <Star size={17} />
                         </Button>
                       )}
                       {canDelete && (

@@ -1,18 +1,18 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Buildings,
-  CheckCircle,
+  Building2 as Buildings,
+  CircleCheck as CheckCircle,
   GraduationCap,
   Medal,
-  Plant,
+  Sprout as Plant,
   ShieldCheck,
-  UsersThree,
-  XCircle,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+  CircleX as XCircle,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 const process = [
   "Obtain the prescribed admission form from the school office or website.",
@@ -121,7 +121,6 @@ function BulletList({
         >
           <Icon
             size={18}
-            weight="fill"
             className={`mt-0.5 shrink-0 ${negative ? "text-[#dd382c]" : "text-[#ed690b]"}`}
             aria-hidden="true"
           />
@@ -193,7 +192,6 @@ export function ModeOfAdmissionPage() {
           <div className="flex items-start gap-4">
             <BookOpen
               size={44}
-              weight="duotone"
               className="shrink-0 text-[#f47712]"
               aria-hidden="true"
             />
@@ -224,7 +222,6 @@ export function ModeOfAdmissionPage() {
             <div className="flex items-center gap-3">
               <Buildings
                 size={32}
-                weight="duotone"
                 className="text-[#f47712]"
                 aria-hidden="true"
               />
@@ -259,7 +256,6 @@ export function ModeOfAdmissionPage() {
             <div className="flex items-center gap-3">
               <ShieldCheck
                 size={32}
-                weight="duotone"
                 className="text-[#f47712]"
                 aria-hidden="true"
               />
@@ -295,7 +291,6 @@ export function ModeOfAdmissionPage() {
               <div className="flex items-center gap-3">
                 <GraduationCap
                   size={34}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />
@@ -312,12 +307,7 @@ export function ModeOfAdmissionPage() {
 
         <section aria-labelledby="streams-heading">
           <div className="mb-4 flex items-center gap-3">
-            <BookOpen
-              size={36}
-              weight="duotone"
-              className="text-[#f47712]"
-              aria-hidden="true"
-            />
+            <BookOpen size={36} className="text-[#f47712]" aria-hidden="true" />
             <div>
               <h2
                 id="streams-heading"
@@ -340,7 +330,6 @@ export function ModeOfAdmissionPage() {
                 <div className="flex items-center gap-3">
                   <Plant
                     size={30}
-                    weight="duotone"
                     className="text-[#e36005]"
                     aria-hidden="true"
                   />
@@ -367,7 +356,6 @@ export function ModeOfAdmissionPage() {
           <div className="flex items-center gap-3">
             <ShieldCheck
               size={38}
-              weight="duotone"
               className="text-[#f47712]"
               aria-hidden="true"
             />
@@ -384,14 +372,14 @@ export function ModeOfAdmissionPage() {
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <div className="rounded-2xl border border-[#dceccd] bg-[#f2faed] p-4">
               <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-[#438b22]">
-                <CheckCircle size={23} weight="fill" aria-hidden="true" />
+                <CheckCircle size={23} aria-hidden="true" />
                 Do’s
               </h3>
               <BulletList items={dos} />
             </div>
             <div className="rounded-2xl border border-[#f2d1cc] bg-[#fff2ef] p-4">
               <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-[#c42d23]">
-                <XCircle size={23} weight="fill" aria-hidden="true" />
+                <XCircle size={23} aria-hidden="true" />
                 Don’ts
               </h3>
               <BulletList items={donts} negative />
@@ -404,7 +392,6 @@ export function ModeOfAdmissionPage() {
             <div className="flex items-center gap-3">
               <UsersThree
                 size={30}
-                weight="duotone"
                 className="text-[#f47712]"
                 aria-hidden="true"
               />
@@ -434,12 +421,7 @@ export function ModeOfAdmissionPage() {
           </section>
           <section className="rounded-2xl border border-[#f5dfd1] bg-white/90 p-5">
             <div className="flex items-center gap-3">
-              <Medal
-                size={30}
-                weight="duotone"
-                className="text-[#f47712]"
-                aria-hidden="true"
-              />
+              <Medal size={30} className="text-[#f47712]" aria-hidden="true" />
               <h2 className="text-xl font-bold">Leave &amp; Attendance</h2>
             </div>
             <div className="mt-3">
@@ -460,7 +442,6 @@ export function ModeOfAdmissionPage() {
           <div className="flex items-start gap-3">
             <Medal
               size={32}
-              weight="duotone"
               className="shrink-0 text-[#f47712]"
               aria-hidden="true"
             />

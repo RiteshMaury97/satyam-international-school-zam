@@ -1,15 +1,15 @@
 "use client";
 
+import {
+  ArrowRight,
+  ChevronLeft as CaretLeft,
+  ChevronRight as CaretRight,
+  Pause,
+  Play,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CaretLeft,
-  CaretRight,
-  Pause,
-  Play,
-} from "@phosphor-icons/react";
 
 const slides = [
   {
@@ -66,13 +66,16 @@ export function HeroCarousel() {
   const [pausedForFocus, setPausedForFocus] = useState(false);
 
   useEffect(() => {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motionPreference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    );
     const stopForReducedMotion = () => {
       if (motionPreference.matches) setAutoPlay(false);
     };
     stopForReducedMotion();
     motionPreference.addEventListener("change", stopForReducedMotion);
-    return () => motionPreference.removeEventListener("change", stopForReducedMotion);
+    return () =>
+      motionPreference.removeEventListener("change", stopForReducedMotion);
   }, []);
 
   useEffect(() => {
@@ -122,17 +125,24 @@ export function HeroCarousel() {
             {slide.eyebrow}
           </p>
           <h1 className="m-0 text-[clamp(2.8rem,6vw,5rem)] font-bold leading-[1.02] tracking-[-.045em]">
-            {slide.title}<br />
+            {slide.title}
+            <br />
             <span className="text-brand-accent">{slide.accent}</span>
           </h1>
           <p className="mt-6 max-w-[580px] text-base leading-7 text-white/90 sm:text-lg sm:leading-8">
             {slide.description}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/about/about-school" className="btn btn-primary min-h-12 rounded-full px-6">
+            <Link
+              href="/about/about-school"
+              className="btn btn-primary min-h-12 rounded-full px-6"
+            >
               Explore Our School <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <Link href="/online-admission-form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/80 px-6 text-sm font-semibold text-white transition hover:bg-white hover:text-brand-deep">
+            <Link
+              href="/online-admission-form"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/80 px-6 text-sm font-semibold text-white transition hover:bg-white hover:text-brand-deep"
+            >
               Online Admission
             </Link>
           </div>
@@ -140,7 +150,10 @@ export function HeroCarousel() {
       </div>
 
       <div className="absolute inset-x-0 bottom-5 mx-auto flex max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
-        <div className="flex items-center gap-2" aria-label="Choose a hero slide">
+        <div
+          className="flex items-center gap-2"
+          aria-label="Choose a hero slide"
+        >
           {slides.map((item, index) => (
             <button
               key={item.src}
@@ -156,7 +169,9 @@ export function HeroCarousel() {
           <button
             type="button"
             aria-label="Previous hero slide"
-            onClick={() => setActiveIndex((activeIndex + slides.length - 1) % slides.length)}
+            onClick={() =>
+              setActiveIndex((activeIndex + slides.length - 1) % slides.length)
+            }
             className="grid size-10 place-items-center rounded-full border border-white/50 bg-black/20 text-white transition hover:bg-white hover:text-brand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <CaretLeft size={20} aria-hidden="true" />
@@ -171,7 +186,9 @@ export function HeroCarousel() {
           </button>
           <button
             type="button"
-            aria-label={autoPlay ? "Pause automatic slides" : "Resume automatic slides"}
+            aria-label={
+              autoPlay ? "Pause automatic slides" : "Resume automatic slides"
+            }
             aria-pressed={!autoPlay}
             onClick={() => {
               const shouldPlay = !autoPlay;
@@ -183,7 +200,11 @@ export function HeroCarousel() {
             }}
             className="grid size-10 place-items-center rounded-full border border-white/50 bg-black/20 text-white transition hover:bg-white hover:text-brand-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            {autoPlay ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
+            {autoPlay ? (
+              <Pause size={17} aria-hidden="true" />
+            ) : (
+              <Play size={17} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>

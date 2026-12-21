@@ -1,4 +1,18 @@
 "use client";
+import {
+  ArrowDown,
+  ExternalLink as ArrowSquareOut,
+  BookOpen,
+  CalendarDays as CalendarBlank,
+  ChevronDown as CaretDown,
+  ChevronRight as CaretRight,
+  Eye,
+  FileText,
+  GraduationCap,
+  House,
+  Info,
+  Layers as Stack,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
@@ -8,20 +22,7 @@ import { SearchInput } from "@/components/shared/form/SearchInput";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowDown,
-  ArrowSquareOut,
-  BookOpen,
-  CalendarBlank,
-  CaretDown,
-  CaretRight,
-  Eye,
-  FileText,
-  GraduationCap,
-  House,
-  Info,
-  Stack,
-} from "@phosphor-icons/react/dist/ssr";
+
 import type { ModelPaperFilters } from "@/lib/services/cbseModelPapers";
 import {
   Attachment,
@@ -165,7 +166,7 @@ export function ModelPaperBrowser({
             <div className="mb-2 h-14 w-48 rounded-lg border-b-8 border-[#e55208] bg-white shadow-xl" />
             <div className="relative flex h-56 w-40 flex-col items-center justify-center rounded-t-2xl border-[5px] border-[#fff8f1] bg-white px-4 text-center text-[#10234f] shadow-2xl">
               <span className="mb-3 grid size-12 place-items-center rounded-full border-2 border-orange-500 text-orange-600">
-                <GraduationCap size={28} weight="duotone" aria-hidden="true" />
+                <GraduationCap size={28} aria-hidden="true" />
               </span>
               <span className="text-xs font-bold uppercase tracking-wide text-orange-600">
                 CBSE
@@ -188,7 +189,7 @@ export function ModelPaperBrowser({
               href="/"
               className="inline-flex items-center gap-2 hover:text-white"
             >
-              <House size={17} weight="fill" aria-hidden="true" />
+              <House size={17} aria-hidden="true" />
               Home
             </Link>
             <CaretRight size={14} aria-hidden="true" />
@@ -372,11 +373,7 @@ export function ModelPaperBrowser({
                               href={`/student/model-papers/${paper.id}`}
                             >
                               <span className="inline-flex items-center gap-1.5">
-                                <Eye
-                                  size={16}
-                                  weight="bold"
-                                  aria-hidden="true"
-                                />
+                                <Eye size={16} aria-hidden="true" />
                                 View
                               </span>
                             </Link>
@@ -454,12 +451,7 @@ export function ModelPaperBrowser({
         <aside className="space-y-4">
           <section className="rounded-3xl border border-[#efddd2] bg-white p-5 shadow-sm sm:p-6">
             <div className="flex items-center gap-3">
-              <Info
-                size={27}
-                weight="duotone"
-                className="text-orange-600"
-                aria-hidden="true"
-              />
+              <Info size={27} className="text-orange-600" aria-hidden="true" />
               <h2 className="m-0 text-lg font-extrabold">
                 About CBSE Model Papers
               </h2>
@@ -480,12 +472,7 @@ export function ModelPaperBrowser({
           </section>
           <section className="rounded-3xl border border-[#efddd2] bg-white p-5 shadow-sm sm:p-6">
             <div className="mb-3 flex items-center gap-3">
-              <Stack
-                size={27}
-                weight="duotone"
-                className="text-orange-600"
-                aria-hidden="true"
-              />
+              <Stack size={27} className="text-orange-600" aria-hidden="true" />
               <h2 className="m-0 text-lg font-extrabold">Useful Resources</h2>
             </div>
             <ul className="m-0 list-none p-0">
@@ -516,14 +503,12 @@ export function ModelPaperBrowser({
                   >
                     <Icon
                       size={21}
-                      weight="duotone"
                       className="shrink-0 text-orange-600"
                       aria-hidden="true"
                     />
                     <span className="flex-1">{label}</span>
                     <CaretRight
                       size={17}
-                      weight="bold"
                       className="text-orange-600"
                       aria-hidden="true"
                     />

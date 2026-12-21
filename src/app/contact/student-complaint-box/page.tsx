@@ -1,19 +1,19 @@
+import {
+  CircleCheck as CheckCircle,
+  MessageCircleMore as ChatCircleDots,
+  Settings2 as GearSix,
+  Zap as Lightning,
+  Search as MagnifyingGlass,
+  NotebookPen as NotePencil,
+  Scale as Scales,
+  Shield,
+  UsersRound as UsersThree,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { StudentComplaintForm } from "@/components/contact/student-complaint-form";
 import { pageMetadata } from "@/lib/seo";
-import {
-  CheckCircle,
-  ChatCircleDots,
-  GearSix,
-  Lightning,
-  MagnifyingGlass,
-  NotePencil,
-  Scales,
-  Shield,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
 
 export function generateMetadata(): Metadata {
   return pageMetadata(
@@ -106,7 +106,6 @@ export default function StudentComplaintPage() {
           <h1 className="flex flex-wrap items-center gap-3 text-4xl font-bold tracking-tight text-white sm:text-6xl">
             <UsersThree
               size={58}
-              weight="fill"
               className="text-[#ff921f]"
               aria-hidden="true"
             />
@@ -132,7 +131,6 @@ export default function StudentComplaintPage() {
           <div className="flex items-start gap-4 border-b border-[#f0d9ce] pb-4">
             <UsersThree
               size={58}
-              weight="fill"
               className="shrink-0 text-[#f47712]"
               aria-hidden="true"
             />
@@ -150,7 +148,7 @@ export default function StudentComplaintPage() {
             {commitments.map(({ title, description, Icon }) => (
               <article key={title} className="flex items-center gap-4 py-3">
                 <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffeadc] text-[#e36005]">
-                  <Icon size={33} weight="duotone" aria-hidden="true" />
+                  <Icon size={33} aria-hidden="true" />
                 </span>
                 <div>
                   <h3 className="text-lg font-bold text-[#101f50]">{title}</h3>
@@ -190,7 +188,7 @@ export default function StudentComplaintPage() {
               className="flex items-center gap-3 rounded-2xl border border-[#f3d8ca] bg-white/80 p-4"
             >
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#ffeadc] text-[#e36005]">
-                <Icon size={28} weight="duotone" aria-hidden="true" />
+                <Icon size={28} aria-hidden="true" />
               </span>
               <div>
                 <h3 className="font-bold text-[#101f50]">{title}</h3>

@@ -1,9 +1,14 @@
+import { ArrowRight, CalendarDays as CalendarBlank, Clock } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarBlank, Clock } from "@phosphor-icons/react/dist/ssr";
+
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("Fee Structure by Academic Session", "View Satyam International School fee schedules arranged by academic session. Contact the school office for current fee details.", "/fee-structure");
+export const metadata: Metadata = pageMetadata(
+  "Fee Structure by Academic Session",
+  "View Satyam International School fee schedules arranged by academic session. Contact the school office for current fee details.",
+  "/fee-structure",
+);
 
 export default function FeeStructurePage() {
   return (
@@ -27,7 +32,7 @@ export default function FeeStructurePage() {
         <div className="rounded-3xl border border-border-default bg-white p-6 shadow-sm sm:p-10">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
             <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-              <CalendarBlank size={30} weight="duotone" aria-hidden="true" />
+              <CalendarBlank size={30} aria-hidden="true" />
             </span>
             <div>
               <p className="m-0 text-xs font-bold uppercase tracking-[.14em] text-brand-action">
