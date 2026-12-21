@@ -4,5 +4,4 @@ export type FooterSiteSettings = Readonly<Record<string, unknown>> & {
   contactAddress?: string;
   workingHours?: string;
   mapUrl?: string;
-  socialLinks?: Readonly<Record<string, unknown>>;
 };
