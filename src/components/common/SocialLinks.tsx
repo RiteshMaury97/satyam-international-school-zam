@@ -1,11 +1,12 @@
+import { Link2 } from "lucide-react";
+import type { ComponentType } from "react";
 import {
   FacebookLogo,
   InstagramLogo,
   LinkedinLogo,
-  LinkSimple,
   XLogo,
   YoutubeLogo,
-} from "@phosphor-icons/react/dist/ssr";
+} from "@/components/common/brand-icons";
 import {
   allSocialLinks,
   footerSocialLinks,
@@ -20,6 +21,7 @@ type SocialPlatform =
   | "linkedin"
   | "socialWall";
 type Variant = "footer" | "grid" | "compact" | "inline";
+type SocialIcon = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
 
 const iconByPlatform = {
   instagram: InstagramLogo,
@@ -27,8 +29,8 @@ const iconByPlatform = {
   youtube: YoutubeLogo,
   x: XLogo,
   linkedin: LinkedinLogo,
-  socialWall: LinkSimple,
-} satisfies Record<SocialPlatform, typeof InstagramLogo>;
+  socialWall: Link2,
+} satisfies Record<SocialPlatform, SocialIcon>;
 
 const toneByPlatform: Record<SocialPlatform, string> = {
   instagram:
@@ -80,7 +82,7 @@ export function SocialLinks({
               <span
                 className={`grid size-11 shrink-0 place-items-center rounded-xl ${toneByPlatform[platform]}`}
               >
-                <Icon size={iconSize} weight="fill" aria-hidden="true" />
+                <Icon size={iconSize} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-extrabold text-[#03045e]">
@@ -105,7 +107,7 @@ export function SocialLinks({
             title={label}
             className={`${base} inline-flex items-center gap-2 rounded-full ${variant === "footer" || variant === "compact" ? "px-3" : "px-4"} min-h-10 ${toneByPlatform[platform]}`}
           >
-            <Icon size={iconSize} weight="fill" aria-hidden="true" />
+            <Icon size={iconSize} aria-hidden="true" />
             {variant === "inline" && (
               <span className="text-sm font-bold">{label}</span>
             )}

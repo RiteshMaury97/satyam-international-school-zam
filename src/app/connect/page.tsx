@@ -5,10 +5,10 @@ import {
   MapPin,
   Phone,
   Star,
-  WhatsappLogo,
-  EnvelopeSimple,
-  NavigationArrow,
-} from "@phosphor-icons/react/dist/ssr";
+  Mail as EnvelopeSimple,
+  Navigation as NavigationArrow,
+} from "lucide-react";
+import { WhatsappLogo } from "@/components/common/brand-icons";
 import { schoolConnectConfig as school } from "@/config/school-connect";
 import { socialLinks } from "@/config/social-links";
 import { SocialLinks } from "@/components/common/SocialLinks";
@@ -50,7 +50,7 @@ export default function ConnectPage() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.2fr_.8fr] lg:px-10 lg:py-24">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-[#90e0ef] bg-white/80 px-4 py-2 text-xs font-extrabold uppercase tracking-[.16em] text-[#023e8a]">
-              <MapPin size={16} weight="fill" aria-hidden="true" />
+              <MapPin size={16} aria-hidden="true" />
               {school.location}
             </p>
             <h1 className="mt-6 max-w-3xl text-4xl font-black leading-tight tracking-tight text-[#03045e] sm:text-5xl lg:text-6xl">
@@ -126,7 +126,7 @@ export default function ConnectPage() {
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             <article className={cardClass}>
               <span className="grid size-12 place-items-center rounded-2xl bg-[#e6f8fd] text-[#0077b6]">
-                <Phone size={24} weight="fill" aria-hidden="true" />
+                <Phone size={24} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-xl font-extrabold text-[#03045e]">
                 Call the school
@@ -141,7 +141,7 @@ export default function ConnectPage() {
             </article>
             <article className={cardClass}>
               <span className="grid size-12 place-items-center rounded-2xl bg-green-50 text-green-600">
-                <WhatsappLogo size={24} weight="fill" aria-hidden="true" />
+                <WhatsappLogo size={24} aria-hidden="true" />
               </span>
               <h3 className="mt-5 text-xl font-extrabold text-[#03045e]">
                 Chat on WhatsApp
@@ -190,7 +190,7 @@ export default function ConnectPage() {
           </h2>
           <div className={`${cardClass} mt-6`}>
             <span className="grid size-12 place-items-center rounded-2xl bg-[#e6f8fd] text-[#0077b6]">
-              <MapPin size={24} weight="fill" aria-hidden="true" />
+              <MapPin size={24} aria-hidden="true" />
             </span>
             <h3 className="mt-5 font-extrabold text-[#03045e]">
               Satyam International School
@@ -224,7 +224,7 @@ export default function ConnectPage() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="mx-auto max-w-4xl rounded-[2rem] border border-sky-100 bg-white px-6 py-10 text-center shadow-[0_24px_70px_-42px_rgba(3,4,94,.3)] sm:px-12 sm:py-14">
             <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-amber-50 text-amber-500">
-              <Star size={28} weight="fill" aria-hidden="true" />
+              <Star size={28} aria-hidden="true" />
             </span>
             <h2 className="mt-5 text-3xl font-black tracking-tight text-[#03045e] sm:text-4xl">
               Your Feedback Matters to Us!
