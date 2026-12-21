@@ -20,7 +20,7 @@ import {
   SCHOOL_CONTACT,
 } from "@/config/navigation";
 import { FooterLinks } from "@/features/footer/FooterLinks";
-import { SocialLinks } from "@/features/footer/SocialLinks";
+import { SocialLinks } from "@/components/common/SocialLinks";
 import type { FooterSiteSettings } from "@/features/footer/types";
 import { getNavigationPromotionData } from "@/features/navigation/server/promotions";
 import { getFirebaseAdminFirestore } from "@/lib/firebase-admin";
@@ -68,7 +68,6 @@ export async function Footer() {
     typeof settings.mapUrl === "string" && /^https:\/\//.test(settings.mapUrl)
       ? settings.mapUrl
       : null;
-  const socialLinks = settings.socialLinks ?? {};
   const exploreLinks = FOOTER_GROUPS[0].links;
   const academicsLinks = FOOTER_GROUPS[1].links.filter(
     ({ href }) =>
@@ -140,7 +139,7 @@ export async function Footer() {
             <p className="mt-4 border-l-[3px] border-orange-600 py-1 pl-4 text-sm font-semibold uppercase tracking-[.12em] text-[#101f43]">
               A small school, a wide world of possibility.
             </p>
-            <SocialLinks links={socialLinks} />
+            <SocialLinks variant="footer" />
           </section>
 
           <FooterLinks title={FOOTER_GROUPS[0].title} links={exploreLinks} />
