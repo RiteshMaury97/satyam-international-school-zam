@@ -152,8 +152,14 @@ export function GalleryLightbox({
   useEffect(() => {
     setImageError(false);
     document
-      .querySelector<HTMLButtonElement>(`[data-gallery-thumbnail="${activeIndex}"]`)
-      ?.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      .querySelector<HTMLButtonElement>(
+        `[data-gallery-thumbnail="${activeIndex}"]`,
+      )
+      ?.scrollIntoView({
+        block: "nearest",
+        inline: "center",
+        behavior: "smooth",
+      });
   }, [activeIndex]);
 
   const onTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
@@ -207,7 +213,10 @@ export function GalleryLightbox({
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#f47514] text-white sm:size-14 sm:rounded-2xl">
             <ImageIcon size={25} strokeWidth={2.2} aria-hidden="true" />
           </div>
-          <div aria-hidden="true" className="h-10 w-1 shrink-0 rounded-full bg-[#f47514] sm:h-12" />
+          <div
+            aria-hidden="true"
+            className="h-10 w-1 shrink-0 rounded-full bg-[#f47514] sm:h-12"
+          />
           <div className="min-w-0 flex-1">
             <h2 className="m-0 truncate text-sm font-extrabold leading-5 text-[#142b56] sm:text-lg sm:leading-6">
               {albumTitle}
@@ -234,7 +243,11 @@ export function GalleryLightbox({
           </button>
         </header>
 
-        <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-[#0b1a38] px-12 py-3 sm:px-16 sm:py-4" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div
+          className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-[#0b1a38] px-12 py-3 sm:px-16 sm:py-4"
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
           <button
             type="button"
             onClick={previous}
@@ -308,15 +321,28 @@ export function GalleryLightbox({
             aria-label={isFullscreen ? "Exit fullscreen" : "View fullscreen"}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#f47514] bg-[#fff9f4] px-3 text-sm font-bold text-[#e36005] transition hover:bg-[#ffeadb] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#142b56] sm:px-4"
           >
-            {isFullscreen ? <Minimize2 size={18} aria-hidden="true" /> : <Expand size={18} aria-hidden="true" />}
-            <span className="hidden sm:inline">{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
+            {isFullscreen ? (
+              <Minimize2 size={18} aria-hidden="true" />
+            ) : (
+              <Expand size={18} aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">
+              {isFullscreen ? "Exit Fullscreen" : "Fullscreen"}
+            </span>
           </button>
         </div>
 
         <footer className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs font-medium text-[#142b56] sm:text-sm">
-          <span className="sm:hidden" aria-live="polite">{activeIndex + 1} / {photos.length}</span>
-          <span className="hidden sm:inline-flex items-center gap-1"><ArrowLeft size={15} aria-hidden="true" /><ArrowRight size={15} aria-hidden="true" /> Use arrow keys to browse</span>
-          <span className="hidden sm:inline text-[#f47514]" aria-hidden="true">•</span>
+          <span className="sm:hidden" aria-live="polite">
+            {activeIndex + 1} / {photos.length}
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1">
+            <ArrowLeft size={15} aria-hidden="true" />
+            <ArrowRight size={15} aria-hidden="true" /> Use arrow keys to browse
+          </span>
+          <span className="hidden sm:inline text-[#f47514]" aria-hidden="true">
+            •
+          </span>
           <span>Swipe to change photos · Esc to close</span>
         </footer>
       </div>

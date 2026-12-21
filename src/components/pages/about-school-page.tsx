@@ -1,19 +1,20 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
   BookOpen,
-  Buildings,
+  Building2 as Buildings,
   Diamond,
   GraduationCap,
   Medal,
   Monitor,
-  Plant,
+  Sprout as Plant,
   Rocket,
   ShieldCheck,
   Star,
   Target,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+
 import type { PageBlock, SchoolPageDocument } from "@/lib/page-content";
 
 function usableText(value: string | undefined): string | null {
@@ -182,7 +183,6 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
             <div className="flex items-start gap-4">
               <Buildings
                 size={48}
-                weight="fill"
                 className="mt-1 shrink-0 text-[#f47712]"
                 aria-hidden="true"
               />
@@ -218,12 +218,7 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
                 key={label}
                 className="flex min-h-28 flex-col items-center justify-center rounded-2xl border border-[#f8e2d6] bg-gradient-to-br from-[#fff4ed] to-white p-4 text-center"
               >
-                <Icon
-                  size={34}
-                  weight="duotone"
-                  className="text-[#f47712]"
-                  aria-hidden="true"
-                />
+                <Icon size={34} className="text-[#f47712]" aria-hidden="true" />
                 <p className="mt-2 text-sm font-semibold text-[#252b4e] sm:text-base">
                   {label}
                 </p>
@@ -239,7 +234,6 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
           <article className="relative overflow-hidden rounded-3xl border border-[#f5dfd1] bg-gradient-to-br from-[#fff0e5] to-[#fffaf6] p-5 sm:p-6">
             <Target
               size={48}
-              weight="duotone"
               className="float-left mr-3 text-[#f47712]"
               aria-hidden="true"
             />
@@ -251,7 +245,6 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
           <article className="relative overflow-hidden rounded-3xl border border-[#dbe9fb] bg-gradient-to-br from-[#edf6ff] to-white p-5 sm:p-6">
             <Rocket
               size={48}
-              weight="duotone"
               className="float-left mr-3 text-[#f47712]"
               aria-hidden="true"
             />
@@ -264,7 +257,6 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
             <div className="flex items-center gap-3">
               <Diamond
                 size={46}
-                weight="duotone"
                 className="text-[#8b5cc7]"
                 aria-hidden="true"
               />
@@ -306,12 +298,7 @@ export function AboutSchoolPage({ page }: { page: SchoolPageDocument }) {
                 key={label}
                 className="flex flex-col items-center border-[#f0c8b3] px-3 py-3 text-center sm:border-l"
               >
-                <Icon
-                  size={38}
-                  weight="duotone"
-                  className="text-[#f47712]"
-                  aria-hidden="true"
-                />
+                <Icon size={38} className="text-[#f47712]" aria-hidden="true" />
                 <h3 className="mt-2 text-sm font-bold text-[#101f50]">
                   {label}
                 </h3>

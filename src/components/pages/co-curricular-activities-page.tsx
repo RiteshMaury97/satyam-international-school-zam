@@ -1,13 +1,13 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
-  CheckCircle,
+  CircleCheck as CheckCircle,
   Medal,
-  Plant,
+  Sprout as Plant,
   Rocket,
   Star,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 const activityAreas = [
   { title: "Sports & Outdoor Games", Icon: Medal },
@@ -128,7 +128,6 @@ export function CoCurricularActivitiesPage() {
             <div className="mb-4 flex items-start gap-4 rounded-3xl border border-[#f5dfd1] bg-white/85 p-5 shadow-sm sm:p-6">
               <Rocket
                 size={46}
-                weight="duotone"
                 className="shrink-0 text-[#f47712]"
                 aria-hidden="true"
               />
@@ -171,7 +170,6 @@ export function CoCurricularActivitiesPage() {
                       <div className="grid h-36 place-items-center bg-[#fff0e5] sm:h-auto">
                         <Icon
                           size={58}
-                          weight="duotone"
                           className="text-[#f47712]"
                           aria-hidden="true"
                         />
@@ -179,14 +177,13 @@ export function CoCurricularActivitiesPage() {
                     )}
                     <div className="hidden items-center justify-center sm:flex">
                       <span className="grid size-12 place-items-center rounded-xl bg-white/80 text-[#f47712]">
-                        <Icon size={30} weight="duotone" aria-hidden="true" />
+                        <Icon size={30} aria-hidden="true" />
                       </span>
                     </div>
                     <div className="p-4 sm:pl-2">
                       <div className="flex items-center gap-2 sm:hidden">
                         <Icon
                           size={24}
-                          weight="duotone"
                           className="text-[#f47712]"
                           aria-hidden="true"
                         />
@@ -213,7 +210,6 @@ export function CoCurricularActivitiesPage() {
               <div className="flex items-center gap-3">
                 <Medal
                   size={34}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />
@@ -236,7 +232,6 @@ export function CoCurricularActivitiesPage() {
                   >
                     <Icon
                       size={25}
-                      weight="duotone"
                       className="shrink-0 text-[#f47712]"
                       aria-hidden="true"
                     />
@@ -251,12 +246,7 @@ export function CoCurricularActivitiesPage() {
               className="rounded-3xl border border-[#f5dfd1] bg-white/90 p-5 shadow-sm sm:p-6"
             >
               <div className="flex items-center gap-3">
-                <Star
-                  size={32}
-                  weight="duotone"
-                  className="text-[#f47712]"
-                  aria-hidden="true"
-                />
+                <Star size={32} className="text-[#f47712]" aria-hidden="true" />
                 <h2
                   id="activity-gallery-heading"
                   className="text-xl font-bold sm:text-2xl"
@@ -298,7 +288,6 @@ export function CoCurricularActivitiesPage() {
           <h2 className="flex items-center gap-3 rounded-2xl bg-[#252b4e] p-4 text-xl font-bold text-white">
             <Star
               size={38}
-              weight="duotone"
               className="shrink-0 text-[#ff921f]"
               aria-hidden="true"
             />

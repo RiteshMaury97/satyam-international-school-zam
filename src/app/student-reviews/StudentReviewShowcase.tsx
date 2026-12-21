@@ -125,11 +125,14 @@ export function StudentReviewShowcase({
         <section className="grid items-center gap-8 lg:grid-cols-[.82fr_1.18fr]">
           <div className="relative z-10">
             <span className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-[#ffead4] px-4 py-2 text-sm font-extrabold text-[#44250e]">
-              <GraduationCap size={19} className="text-orange-700" /> {isParent ? "Parent Reviews" : "Student Reviews"}
+              <GraduationCap size={19} className="text-orange-700" />{" "}
+              {isParent ? "Parent Reviews" : "Student Reviews"}
             </span>
             <h1 className="mt-5 max-w-xl text-5xl font-black leading-[.98] tracking-[-.045em] sm:text-6xl lg:text-[4.5rem]">
               {isParent ? "What Our" : "Voices of Our"}{" "}
-              <span className="block text-[#f15a0a]">{isParent ? "Parents Say" : "Students"}</span>
+              <span className="block text-[#f15a0a]">
+                {isParent ? "Parents Say" : "Students"}
+              </span>
             </h1>
             <div
               aria-hidden="true"
@@ -144,8 +147,16 @@ export function StudentReviewShowcase({
           <div className="relative min-h-[270px] overflow-hidden rounded-[42%_16%_20%_28%] bg-[#ff7c25] sm:min-h-[390px]">
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(255,250,245,.25),transparent_40%),linear-gradient(0deg,rgba(16,35,79,.15),transparent_45%)]" />
             <img
-              src={isParent ? "/img/school-community-panel-discussion.jpg" : "/img/students-school-event-group.jpg"}
-              alt={isParent ? "School community members taking part in a discussion" : "Students taking part in a school community event"}
+              src={
+                isParent
+                  ? "/img/school-community-panel-discussion.jpg"
+                  : "/img/students-school-event-group.jpg"
+              }
+              alt={
+                isParent
+                  ? "School community members taking part in a discussion"
+                  : "Students taking part in a school community event"
+              }
               className="h-full min-h-[270px] w-full object-cover object-center mix-blend-multiply sm:min-h-[390px]"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-[#fffaf5]/35 via-transparent to-orange-500/20" />
@@ -157,7 +168,9 @@ export function StudentReviewShowcase({
         </section>
 
         <section
-            aria-label={isParent ? "Parent review summary" : "Student review summary"}
+          aria-label={
+            isParent ? "Parent review summary" : "Student review summary"
+          }
           className="mt-8 grid gap-5 rounded-3xl border border-orange-200 bg-white/70 p-5 shadow-[0_10px_40px_-36px_rgba(16,35,79,.45)] lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:px-8"
         >
           <div className="flex items-center gap-5 border-b border-orange-300 pb-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-6">
@@ -225,7 +238,8 @@ export function StudentReviewShowcase({
                 className="mx-auto text-orange-500"
               />
               <p className="mt-3 font-bold">
-                {isParent ? "Parent" : "Student"} reviews will appear here after approval.
+                {isParent ? "Parent" : "Student"} reviews will appear here after
+                approval.
               </p>
             </div>
           ) : (
@@ -255,7 +269,9 @@ export function StudentReviewShowcase({
                         </h3>
                         {item.classStream && (
                           <p className="text-sm text-slate-700">
-                          {isParent ? `Parent of ${item.classStream} Student` : item.classStream}
+                            {isParent
+                              ? `Parent of ${item.classStream} Student`
+                              : item.classStream}
                           </p>
                         )}
                         <div
@@ -354,7 +370,9 @@ export function StudentReviewShowcase({
           </div>
           <div>
             <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
-              {isParent ? "Share Your Experience" : "Share Your School Experience"}
+              {isParent
+                ? "Share Your Experience"
+                : "Share Your School Experience"}
             </h2>
             <p className="mt-2 max-w-2xl leading-6 text-[#18264b]">
               {isParent

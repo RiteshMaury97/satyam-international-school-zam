@@ -1,4 +1,13 @@
 "use client";
+import {
+  CalendarDays as CalendarBlank,
+  CircleCheck as CheckCircle,
+  FileUp as FileArrowUp,
+  GraduationCap,
+  Info,
+  Paperclip,
+  UsersRound as UsersThree,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
@@ -8,15 +17,7 @@ import { Button } from "@/components/shared/ui/Button";
 
 import { Turnstile } from "@marsidev/react-turnstile";
 import { useEffect, useState, type FormEvent } from "react";
-import {
-  CalendarBlank,
-  CheckCircle,
-  FileArrowUp,
-  GraduationCap,
-  Info,
-  Paperclip,
-  UsersThree,
-} from "@phosphor-icons/react";
+
 import {
   admissionEnquirySchema,
   type AdmissionEnquiryInput,
@@ -467,11 +468,7 @@ export function AdmissionForm() {
   if (success)
     return (
       <section className="rounded-2xl border border-green-200 bg-white p-8 text-center shadow-lg">
-        <CheckCircle
-          className="mx-auto text-green-600"
-          size={52}
-          weight="fill"
-        />
+        <CheckCircle className="mx-auto text-green-600" size={52} />
         <h2 className="mt-4 text-2xl font-bold text-[#142456]">
           Application received
         </h2>
@@ -540,11 +537,7 @@ export function AdmissionForm() {
           <ul className="mt-3 space-y-2 text-sm text-slate-700">
             {uploadFields.map(([, title, required]) => (
               <li key={title} className="flex gap-2">
-                <CheckCircle
-                  size={17}
-                  className="shrink-0 text-orange-500"
-                  weight="fill"
-                />
+                <CheckCircle size={17} className="shrink-0 text-orange-500" />
                 {title}
                 {required ? " *" : ""}
               </li>

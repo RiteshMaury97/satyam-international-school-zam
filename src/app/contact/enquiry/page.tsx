@@ -1,19 +1,19 @@
-import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
-import { ContactForm } from "@/components/contact/contact-form";
-import { pageMetadata } from "@/lib/seo";
 import {
   BookOpen,
-  Buildings,
-  CalendarDots,
+  Building2 as Buildings,
+  CalendarDays as CalendarDots,
   GraduationCap,
   Info,
   PhoneCall,
   ShieldCheck,
   Timer,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ContactForm } from "@/components/contact/contact-form";
+import { pageMetadata } from "@/lib/seo";
 
 export function generateMetadata(): Metadata {
   return pageMetadata(
@@ -143,7 +143,7 @@ export default function EnquiryPage() {
         <aside className="rounded-3xl border border-[#f3d8ca] bg-gradient-to-br from-[#fff5ef] to-white p-5 shadow-sm sm:p-6">
           <div className="flex items-start gap-4 border-b border-[#f0d9ce] pb-4">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#f47712] text-white">
-              <Info size={25} weight="fill" aria-hidden="true" />
+              <Info size={25} aria-hidden="true" />
             </span>
             <div>
               <h2 className="text-2xl font-bold tracking-tight">
@@ -161,7 +161,7 @@ export default function EnquiryPage() {
                 className="flex items-center gap-4 py-4 last:pb-0"
               >
                 <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-[#ffeadc] text-[#e36005]">
-                  <Icon size={31} weight="duotone" aria-hidden="true" />
+                  <Icon size={31} aria-hidden="true" />
                 </span>
                 <div>
                   <h3 className="font-bold text-[#101f50]">{title}</h3>
@@ -191,7 +191,6 @@ export default function EnquiryPage() {
               <>
                 <Icon
                   size={38}
-                  weight="duotone"
                   className="shrink-0 text-[#e36005]"
                   aria-hidden="true"
                 />

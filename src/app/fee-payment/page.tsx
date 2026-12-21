@@ -1,15 +1,11 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { PaymentQrDialog } from "./PaymentQrDialog";
 import {
   ArrowRight,
-  Bank,
-  CalendarBlank,
-  CaretRight,
+  Landmark as Bank,
+  CalendarDays as CalendarBlank,
+  ChevronRight as CaretRight,
   Clock,
   CreditCard,
-  EnvelopeSimple,
+  Mail as EnvelopeSimple,
   FileText,
   Headset,
   House,
@@ -17,10 +13,19 @@ import {
   MapPin,
   PhoneCall,
   ShieldCheck,
-} from "@phosphor-icons/react/dist/ssr";
+} from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { PaymentQrDialog } from "./PaymentQrDialog";
+
 import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = pageMetadata("Fee Payment", "Pay school fees using the Satyam International School payment QR code or Union Bank of India account. Contact the school office to verify details.", "/fee-payment");
+export const metadata: Metadata = pageMetadata(
+  "Fee Payment",
+  "Pay school fees using the Satyam International School payment QR code or Union Bank of India account. Contact the school office to verify details.",
+  "/fee-payment",
+);
 
 const supportPhone = "tel:+919125884343";
 const supportEmail = "mailto:sischoolzam@gmail.com";
@@ -56,7 +61,10 @@ function CardHeading({
       <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-100 text-orange-700">
         {icon}
       </span>
-      <h2 id={id} className="m-0 text-lg font-extrabold leading-tight text-[#10234f]">
+      <h2
+        id={id}
+        className="m-0 text-lg font-extrabold leading-tight text-[#10234f]"
+      >
         {title}
       </h2>
     </div>
@@ -65,14 +73,20 @@ function CardHeading({
 
 export default function FeePaymentPage() {
   return (
-    <main id="main-content" className="min-h-screen bg-[#fffaf6] text-[#10234f]">
+    <main
+      id="main-content"
+      className="min-h-screen bg-[#fffaf6] text-[#10234f]"
+    >
       <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-5 sm:px-7 sm:pt-7 lg:px-10">
         <nav
           aria-label="Breadcrumb"
           className="mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-600"
         >
-          <Link href="/" className="inline-flex items-center gap-2 hover:text-orange-700">
-            <House size={16} weight="fill" aria-hidden="true" />
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 hover:text-orange-700"
+          >
+            <House size={16} aria-hidden="true" />
             Home
           </Link>
           <CaretRight size={14} aria-hidden="true" />
@@ -100,17 +114,20 @@ export default function FeePaymentPage() {
             href={supportPhone}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-bold text-white transition hover:bg-orange-700"
           >
-            <PhoneCall size={17} weight="fill" aria-hidden="true" />
+            <PhoneCall size={17} aria-hidden="true" />
             Payment Support
           </a>
         </header>
 
         <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.45fr_1fr]">
           <div className="grid gap-4">
-            <section className={cardClass} aria-labelledby="online-payment-title">
+            <section
+              className={cardClass}
+              aria-labelledby="online-payment-title"
+            >
               <CardHeading
                 id="online-payment-title"
-                icon={<CreditCard size={22} weight="duotone" aria-hidden="true" />}
+                icon={<CreditCard size={22} aria-hidden="true" />}
                 title="Online Payment"
               />
               <p className="mb-3 mt-2 text-sm leading-5 text-slate-600">
@@ -124,15 +141,18 @@ export default function FeePaymentPage() {
                 href={supportPhone}
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-bold text-white transition hover:bg-orange-700"
               >
-                <PhoneCall size={17} weight="fill" aria-hidden="true" />
+                <PhoneCall size={17} aria-hidden="true" />
                 Confirm payment details
               </a>
             </section>
 
-            <section className={cardClass} aria-labelledby="bank-transfer-title">
+            <section
+              className={cardClass}
+              aria-labelledby="bank-transfer-title"
+            >
               <CardHeading
                 id="bank-transfer-title"
-                icon={<Bank size={22} weight="duotone" aria-hidden="true" />}
+                icon={<Bank size={22} aria-hidden="true" />}
                 title="Bank Transfer"
               />
               <p className="mb-3 mt-2 text-sm leading-5 text-slate-600">
@@ -168,10 +188,13 @@ export default function FeePaymentPage() {
           </div>
 
           <div className="grid gap-4">
-            <section className={cardClass} aria-labelledby="payment-support-title">
+            <section
+              className={cardClass}
+              aria-labelledby="payment-support-title"
+            >
               <div className="flex items-start gap-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                  <ShieldCheck size={23} weight="duotone" aria-hidden="true" />
+                  <ShieldCheck size={23} aria-hidden="true" />
                 </span>
                 <div>
                   <p className="m-0 text-[10px] font-extrabold uppercase tracking-[.14em] text-orange-700">
@@ -195,7 +218,7 @@ export default function FeePaymentPage() {
                   href={supportPhone}
                   className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-orange-600 px-3 text-sm font-bold text-white transition hover:bg-orange-700"
                 >
-                  <PhoneCall size={17} weight="fill" aria-hidden="true" />
+                  <PhoneCall size={17} aria-hidden="true" />
                   +91 91258 84343
                 </a>
                 <a
@@ -225,7 +248,7 @@ export default function FeePaymentPage() {
               className="group flex items-center gap-3 rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-[#fff3e8] p-4 transition hover:border-orange-400"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white text-orange-700 shadow-sm">
-                <FileText size={22} weight="duotone" aria-hidden="true" />
+                <FileText size={22} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-extrabold text-[#10234f]">
@@ -250,29 +273,53 @@ export default function FeePaymentPage() {
             <section className={cardClass} aria-labelledby="quick-info-title">
               <CardHeading
                 id="quick-info-title"
-                icon={<Info size={22} weight="duotone" aria-hidden="true" />}
+                icon={<Info size={22} aria-hidden="true" />}
                 title="Fee Payment Quick Info"
               />
               <dl className="mb-0 mt-4 space-y-3 text-sm">
                 <div className="flex items-center gap-2.5">
-                  <CalendarBlank size={17} className="shrink-0 text-orange-600" aria-hidden="true" />
+                  <CalendarBlank
+                    size={17}
+                    className="shrink-0 text-orange-600"
+                    aria-hidden="true"
+                  />
                   <dt className="flex-1 font-semibold">Academic Session</dt>
-                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-xs font-bold">Confirm with office</dd>
+                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-xs font-bold">
+                    Confirm with office
+                  </dd>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <CreditCard size={17} className="shrink-0 text-orange-600" aria-hidden="true" />
+                  <CreditCard
+                    size={17}
+                    className="shrink-0 text-orange-600"
+                    aria-hidden="true"
+                  />
                   <dt className="flex-1 font-semibold">Payment Mode</dt>
-                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-xs font-bold">UPI / Bank</dd>
+                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-xs font-bold">
+                    UPI / Bank
+                  </dd>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <ShieldCheck size={17} className="shrink-0 text-orange-600" aria-hidden="true" />
+                  <ShieldCheck
+                    size={17}
+                    className="shrink-0 text-orange-600"
+                    aria-hidden="true"
+                  />
                   <dt className="flex-1 font-semibold">Verify Details</dt>
-                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-xs font-bold">Before payment</dd>
+                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-xs font-bold">
+                    Before payment
+                  </dd>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Clock size={17} className="shrink-0 text-orange-600" aria-hidden="true" />
+                  <Clock
+                    size={17}
+                    className="shrink-0 text-orange-600"
+                    aria-hidden="true"
+                  />
                   <dt className="flex-1 font-semibold">Office Hours</dt>
-                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-right text-xs font-bold">Mon-Sat, 9 AM-2 PM</dd>
+                  <dd className="m-0 rounded-md bg-[#f8f7f5] px-2 py-1 text-right text-xs font-bold">
+                    Mon-Sat, 9 AM-2 PM
+                  </dd>
                 </div>
               </dl>
             </section>
@@ -280,7 +327,7 @@ export default function FeePaymentPage() {
             <section className={cardClass} aria-labelledby="need-help-title">
               <CardHeading
                 id="need-help-title"
-                icon={<Headset size={22} weight="duotone" aria-hidden="true" />}
+                icon={<Headset size={22} aria-hidden="true" />}
                 title="Need Help?"
               />
               <p className="mb-3 mt-2 text-sm leading-5 text-slate-600">
@@ -290,21 +337,33 @@ export default function FeePaymentPage() {
                 href={supportPhone}
                 className="flex min-h-10 items-center gap-2.5 rounded-lg bg-[#f6f5f3] px-3 text-sm font-bold hover:bg-orange-50"
               >
-                <PhoneCall size={16} className="text-orange-600" aria-hidden="true" />
+                <PhoneCall
+                  size={16}
+                  className="text-orange-600"
+                  aria-hidden="true"
+                />
                 +91 91258 84343
               </a>
               <a
                 href={supportEmail}
                 className="mt-2 flex min-h-10 items-center gap-2.5 rounded-lg bg-[#f6f5f3] px-3 text-sm font-bold hover:bg-orange-50"
               >
-                <EnvelopeSimple size={16} className="text-orange-600" aria-hidden="true" />
+                <EnvelopeSimple
+                  size={16}
+                  className="text-orange-600"
+                  aria-hidden="true"
+                />
                 sischoolzam@gmail.com
               </a>
               <Link
                 href="/contact/contact-us"
                 className="mt-2 flex min-h-10 items-center gap-2.5 rounded-lg bg-[#f6f5f3] px-3 text-sm font-bold hover:bg-orange-50"
               >
-                <MapPin size={16} className="shrink-0 text-orange-600" aria-hidden="true" />
+                <MapPin
+                  size={16}
+                  className="shrink-0 text-orange-600"
+                  aria-hidden="true"
+                />
                 Satyam International School, Zamania
               </Link>
             </section>
@@ -347,7 +406,6 @@ export default function FeePaymentPage() {
         <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-[#f9d9c4] px-4 py-3 text-xs leading-5 text-[#10234f] sm:items-center">
           <Info
             size={18}
-            weight="fill"
             className="mt-0.5 shrink-0 text-orange-700 sm:mt-0"
             aria-hidden="true"
           />

@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowDown,
   ArrowUpRight,
-  BellRinging,
-  PushPin,
+  BellRing as BellRinging,
+  Pin as PushPin,
   Star,
-} from "@phosphor-icons/react/dist/ssr";
+} from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
 import { getPublishedCbseNoticeById } from "@/lib/cbse-notice-data";
 import { formatSchoolDate } from "@/lib/format/date";
 import {
@@ -101,13 +102,13 @@ export default async function CbseNoticeDetailPage({
         <div className="flex flex-wrap gap-2">
           {notice.isPinned && (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800">
-              <PushPin size={14} weight="fill" />
+              <PushPin size={14} />
               Pinned
             </span>
           )}
           {notice.isFeatured && (
             <span className="inline-flex items-center gap-1 rounded-full bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-800">
-              <Star size={14} weight="fill" />
+              <Star size={14} />
               Featured
             </span>
           )}

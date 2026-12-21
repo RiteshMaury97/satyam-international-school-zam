@@ -1,6 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
+import {
+  ArrowRight,
+  CalendarDays,
+  Eye,
+  ExternalLink,
+  Image as ImageIcon,
+  Link2,
+  Share2,
+  X as CloseIcon,
+} from "lucide-react";
+import {
+  FacebookLogo,
+  InstagramLogo,
+  LinkedinLogo,
+  XLogo,
+  YoutubeLogo,
+} from "@/components/common/brand-icons";
 import type { SocialPost } from "@/lib/social/types";
 import { formatSchoolDate } from "@/lib/format/date";
 
@@ -123,10 +140,10 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                   />
                 ) : (
                   <div
-                    className="flex h-full items-center justify-center text-5xl text-slate-300"
+                    className="flex h-full items-center justify-center text-slate-300"
                     aria-hidden="true"
                   >
-                    ◎
+                    <ImageIcon size={48} strokeWidth={1.5} />
                   </div>
                 )}
                 {post.isPinned && (
@@ -141,7 +158,12 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                   {post.caption}
                 </p>
                 <span className="mt-4 inline-block text-sm font-semibold text-orange-700">
-                  View post →
+                  View post{" "}
+                  <ArrowRight
+                    size={16}
+                    className="ml-1 inline"
+                    aria-hidden="true"
+                  />
                 </span>
               </div>
             </button>
@@ -172,19 +194,23 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
               className="absolute right-4 top-4 grid size-12 place-items-center rounded-xl border border-orange-300 text-2xl text-orange-700 hover:bg-orange-50"
               aria-label="Close embed"
             >
-              ×
+              <CloseIcon size={22} aria-hidden="true" />
             </button>
             <header className="mb-6 flex items-center gap-4 pr-16">
-              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-50 text-3xl font-black capitalize text-orange-600">
-                {active.platform === "youtube"
-                  ? "▶"
-                  : active.platform === "facebook"
-                    ? "f"
-                    : active.platform === "linkedin"
-                      ? "in"
-                      : active.platform === "instagram"
-                        ? "◎"
-                        : "𝕏"}
+              <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-50 text-orange-600">
+                {active.platform === "youtube" ? (
+                  <YoutubeLogo size={26} />
+                ) : active.platform === "facebook" ? (
+                  <FacebookLogo size={26} />
+                ) : active.platform === "linkedin" ? (
+                  <LinkedinLogo size={26} />
+                ) : active.platform === "instagram" ? (
+                  <InstagramLogo size={26} />
+                ) : active.platform === "x" ? (
+                  <XLogo size={26} />
+                ) : (
+                  <Link2 size={26} aria-hidden="true" />
+                )}
               </span>
               <span className="h-12 w-1 rounded-full bg-orange-500" />
               <div>
@@ -255,7 +281,11 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                 )}
                 <div className="my-5 space-y-3 border-y border-orange-100 py-5 text-sm">
                   <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
-                    <span className="text-xl text-orange-600">▦</span>
+                    <CalendarDays
+                      size={20}
+                      className="text-orange-600"
+                      aria-hidden="true"
+                    />
                     <span className="text-slate-600">Posted on</span>
                     <span className="font-semibold text-[#142b50]">
                       {active.postedAt
@@ -264,21 +294,41 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                     </span>
                   </div>
                   <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
-                    <span className="text-xl text-orange-600">◎</span>
+                    {active.platform === "instagram" ? (
+                      <InstagramLogo size={20} />
+                    ) : active.platform === "facebook" ? (
+                      <FacebookLogo size={20} />
+                    ) : active.platform === "youtube" ? (
+                      <YoutubeLogo size={20} />
+                    ) : active.platform === "linkedin" ? (
+                      <LinkedinLogo size={20} />
+                    ) : active.platform === "x" ? (
+                      <XLogo size={20} />
+                    ) : (
+                      <Link2 size={20} aria-hidden="true" />
+                    )}
                     <span className="text-slate-600">Platform</span>
                     <span className="font-semibold capitalize text-[#142b50]">
                       {active.platform}
                     </span>
                   </div>
                   <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
-                    <span className="text-xl text-orange-600">♡</span>
+                    <Eye
+                      size={20}
+                      className="text-orange-600"
+                      aria-hidden="true"
+                    />
                     <span className="text-slate-600">Views</span>
                     <span className="font-semibold text-[#142b50]">
                       {active.viewCount.toLocaleString()}
                     </span>
                   </div>
                   <div className="grid grid-cols-[24px_1fr_auto] items-center gap-3">
-                    <span className="text-xl text-orange-600">↗</span>
+                    <ExternalLink
+                      size={20}
+                      className="text-orange-600"
+                      aria-hidden="true"
+                    />
                     <span className="text-slate-600">Link visits</span>
                     <span className="font-semibold text-[#142b50]">
                       {active.clickCount.toLocaleString()}
@@ -291,7 +341,12 @@ export function SocialWall({ posts }: { posts: SocialPost[] }) {
                     onClick={sharePost}
                     className="min-h-12 rounded-xl border border-orange-500 px-4 font-bold text-[#142b50] hover:bg-orange-50"
                   >
-                    ♧ {copied ? "Link copied" : "Share"}
+                    <Share2
+                      size={18}
+                      className="mr-2 inline"
+                      aria-hidden="true"
+                    />
+                    {copied ? "Link copied" : "Share"}
                   </button>
                 </div>
                 <p className="mt-4 text-xs leading-5 text-slate-500">

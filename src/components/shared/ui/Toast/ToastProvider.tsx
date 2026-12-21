@@ -1,6 +1,12 @@
 "use client";
 
 import {
+  CircleCheck as CheckCircle,
+  Info,
+  CircleAlert as WarningCircle,
+  X,
+} from "lucide-react";
+import {
   createContext,
   useCallback,
   useContext,
@@ -10,7 +16,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CheckCircle, Info, WarningCircle, X } from "@phosphor-icons/react";
+
 import { Button } from "@/components/shared/ui/Button";
 import { getErrorMessage } from "@/lib/format/error-message";
 
@@ -176,7 +182,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <span
                 className={`mt-0.5 grid size-10 shrink-0 place-items-center rounded-full ${iconStyles[item.variant ?? "info"]}`}
               >
-                <Icon size={21} weight="fill" aria-hidden="true" />
+                <Icon size={21} aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="m-0 pr-1 text-[15px] font-bold leading-5 tracking-[-0.01em]">

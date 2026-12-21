@@ -1,4 +1,19 @@
 "use client";
+import {
+  RotateCw as ArrowClockwise,
+  Briefcase,
+  Building2 as BuildingOffice,
+  Download as DownloadSimple,
+  Eye,
+  GraduationCap,
+  MapPin,
+  Search as MagnifyingGlass,
+  Pencil as PencilSimple,
+  Plus,
+  Trash,
+  UsersRound as UsersThree,
+  X,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { formatSchoolDate } from "@/lib/format/date";
@@ -30,21 +45,6 @@ import {
   linesToList,
   vacancyDefaults,
 } from "@/features/admin/careers/services/vacancy-form-data";
-import {
-  ArrowClockwise,
-  Briefcase,
-  BuildingOffice,
-  DownloadSimple,
-  Eye,
-  GraduationCap,
-  MapPin,
-  MagnifyingGlass,
-  PencilSimple,
-  Plus,
-  Trash,
-  UsersThree,
-  X,
-} from "@phosphor-icons/react/dist/ssr";
 
 const input = inputClassName;
 const iconButton =
@@ -272,7 +272,7 @@ export function VacanciesTab() {
       >
         <div className="mb-4 flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-            <Plus size={23} weight="bold" aria-hidden="true" />
+            <Plus size={23} aria-hidden="true" />
           </span>
           <div>
             <h2 className="m-0 text-lg font-extrabold text-[#10234f]">
@@ -604,7 +604,7 @@ export function VacanciesTab() {
             disabled={busy}
             className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-orange-600 px-5 text-sm font-bold text-white shadow-sm hover:bg-orange-700 disabled:opacity-60"
           >
-            <Plus size={18} weight="bold" />
+            <Plus size={18} />
             {busy ? "Saving…" : editing ? "Save Changes" : "Create Vacancy"}
           </button>
         </div>
@@ -614,7 +614,7 @@ export function VacanciesTab() {
         <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
           <div className="flex items-center gap-3">
             <span className="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700">
-              <Briefcase size={23} weight="duotone" />
+              <Briefcase size={23} />
             </span>
             <div>
               <h2 className="m-0 text-lg font-extrabold text-[#10234f]">
@@ -642,7 +642,7 @@ export function VacanciesTab() {
               }}
               className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-700"
             >
-              <Plus size={18} weight="bold" />
+              <Plus size={18} />
               Add Vacancy
             </button>
           </div>

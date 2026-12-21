@@ -1,23 +1,24 @@
 "use client";
 
+import {
+  ArrowDown,
+  ArrowRight,
+  BellRing as BellRinging,
+  BookOpen,
+  CalendarDays as CalendarBlank,
+  FileText,
+  Filter as Funnel,
+  Search as MagnifyingGlass,
+  Megaphone,
+  Pin,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/shared/ui/Button";
 
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowDown,
-  ArrowRight,
-  BellRinging,
-  BookOpen,
-  CalendarBlank,
-  FileText,
-  Funnel,
-  MagnifyingGlass,
-  Megaphone,
-  PushPin as Pin,
-  X,
-} from "@phosphor-icons/react";
+
 import type { SchoolCalendarItem } from "@/lib/school-calendar-data";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
 import { SearchInput } from "@/components/shared/form/SearchInput";
@@ -47,11 +48,11 @@ function formatDate(value: string) {
   const parsed = new Date(`${value}T00:00:00+05:30`);
   return (
     formatSchoolDate(parsed, {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        timeZone: "Asia/Kolkata",
-      }) || value
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }) || value
   );
 }
 
@@ -67,10 +68,12 @@ function categoryIcon(category: string) {
   return Megaphone;
 }
 
-function noticeClassNames(notice: Pick<SchoolCalendarItem, "classNames" | "className">) {
+function noticeClassNames(
+  notice: Pick<SchoolCalendarItem, "classNames" | "className">,
+) {
   const names = notice.classNames?.length
     ? notice.classNames
-    : notice.className?.split(",") ?? [];
+    : (notice.className?.split(",") ?? []);
   return names.map((name) => name.trim()).filter(Boolean);
 }
 
@@ -84,7 +87,8 @@ export function SchoolNoticeBoard({
   const [dateRange, setDateRange] = useState("all");
   const [sort, setSort] = useState("upcoming");
   const [page, setPage] = useState(1);
-  const [selectedNotice, setSelectedNotice] = useState<SchoolCalendarItem | null>(null);
+  const [selectedNotice, setSelectedNotice] =
+    useState<SchoolCalendarItem | null>(null);
   const [printAll, setPrintAll] = useState(false);
 
   const categories = useMemo(
@@ -152,10 +156,16 @@ export function SchoolNoticeBoard({
         const bUpcoming = Boolean(b.eventDate && b.eventDate >= today);
         if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
         if (aUpcoming && bUpcoming) {
-          return a.eventDate!.localeCompare(b.eventDate!) || b.date.localeCompare(a.date);
+          return (
+            a.eventDate!.localeCompare(b.eventDate!) ||
+            b.date.localeCompare(a.date)
+          );
         }
         if (a.eventDate && b.eventDate) {
-          return b.eventDate.localeCompare(a.eventDate) || b.date.localeCompare(a.date);
+          return (
+            b.eventDate.localeCompare(a.eventDate) ||
+            b.date.localeCompare(a.date)
+          );
         }
         if (a.eventDate !== b.eventDate) return a.eventDate ? -1 : 1;
       }
@@ -242,10 +252,11 @@ export function SchoolNoticeBoard({
                 href="#latest-notices"
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-orange-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-700"
               >
-                <BellRinging size={19} weight="fill" /> View Latest Notices{" "}
+                <BellRinging size={19} /> View Latest Notices{" "}
                 <ArrowRight size={17} />
               </a>
-              <Button variant="custom"
+              <Button
+                variant="custom"
                 type="button"
                 title="Open print options and choose Save as PDF"
                 onClick={downloadAll}
@@ -287,25 +298,25 @@ export function SchoolNoticeBoard({
             value={notices.length}
             label="Total Notices"
             tone="orange"
-            icon={<BellRinging size={27} weight="fill" />}
+            icon={<BellRinging size={27} />}
           />
           <StatCard
             value={thisMonth}
             label="This Month"
             tone="blue"
-            icon={<CalendarBlank size={27} weight="bold" />}
+            icon={<CalendarBlank size={27} />}
           />
           <StatCard
             value={pinnedCount}
             label="Important / Pinned"
             tone="amber"
-            icon={<Pin size={27} weight="fill" />}
+            icon={<Pin size={27} />}
           />
           <StatCard
             value={withDocuments}
             label="With Documents"
             tone="green"
-            icon={<FileText size={27} weight="bold" />}
+            icon={<FileText size={27} />}
           />
         </div>
       </section>
@@ -316,10 +327,60 @@ export function SchoolNoticeBoard({
         aria-label="Published school notices"
       >
         <FilterBar className="mb-7 grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:grid-cols-[minmax(240px,1fr)_repeat(3,minmax(150px,.32fr))]">
-          <SearchInput className="relative block" label="Search notices" value={search} onChange={(value) => { setSearch(value); setPage(1); }} placeholder="Search notices by title, keyword or category..." icon={<MagnifyingGlass size={19} />} />
-          <FilterSelect label="Filter category" srOnly value={category} allLabel="All Categories" options={categories} icon={<Funnel size={16} />} onChange={(value) => { setCategory(value); setPage(1); }} />
-          <FilterSelect label="Filter by date" srOnly value={dateRange} allLabel="All Dates" options={[{ value: "month", label: "This Month" }, { value: "30days", label: "Last 30 Days" }, { value: "year", label: "This Year" }]} icon={<CalendarBlank size={17} />} onChange={(value) => { setDateRange(value); setPage(1); }} />
-          <FilterSelect label="Sort notices" srOnly value={sort} options={[{ value: "upcoming", label: "Upcoming Events First" }, { value: "newest", label: "Newest First" }, { value: "oldest", label: "Oldest First" }, { value: "title", label: "Title A\u2013Z" }]} onChange={(value) => { setSort(value); setPage(1); }} />
+          <SearchInput
+            className="relative block"
+            label="Search notices"
+            value={search}
+            onChange={(value) => {
+              setSearch(value);
+              setPage(1);
+            }}
+            placeholder="Search notices by title, keyword or category..."
+            icon={<MagnifyingGlass size={19} />}
+          />
+          <FilterSelect
+            label="Filter category"
+            srOnly
+            value={category}
+            allLabel="All Categories"
+            options={categories}
+            icon={<Funnel size={16} />}
+            onChange={(value) => {
+              setCategory(value);
+              setPage(1);
+            }}
+          />
+          <FilterSelect
+            label="Filter by date"
+            srOnly
+            value={dateRange}
+            allLabel="All Dates"
+            options={[
+              { value: "month", label: "This Month" },
+              { value: "30days", label: "Last 30 Days" },
+              { value: "year", label: "This Year" },
+            ]}
+            icon={<CalendarBlank size={17} />}
+            onChange={(value) => {
+              setDateRange(value);
+              setPage(1);
+            }}
+          />
+          <FilterSelect
+            label="Sort notices"
+            srOnly
+            value={sort}
+            options={[
+              { value: "upcoming", label: "Upcoming Events First" },
+              { value: "newest", label: "Newest First" },
+              { value: "oldest", label: "Oldest First" },
+              { value: "title", label: "Title A\u2013Z" },
+            ]}
+            onChange={(value) => {
+              setSort(value);
+              setPage(1);
+            }}
+          />
         </FilterBar>
 
         {filtered.length ? (
@@ -344,7 +405,7 @@ export function SchoolNoticeBoard({
                     <div className="mb-3 flex items-center justify-between gap-2">
                       {notice.pinned ? (
                         <span className="inline-flex items-center gap-1 rounded-full bg-orange-600 px-3 py-1 text-xs font-bold text-white">
-                          <Pin size={14} weight="fill" /> Pinned
+                          <Pin size={14} /> Pinned
                         </span>
                       ) : (
                         <span />
@@ -365,7 +426,7 @@ export function SchoolNoticeBoard({
                     )}
                     <div className="flex items-start gap-3">
                       <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-                        <Icon size={24} weight="bold" />
+                        <Icon size={24} />
                       </span>
                       <div className="min-w-0 flex-1">
                         <h2 className="m-0 text-lg font-bold leading-6 tracking-tight text-[#111b46]">
@@ -378,7 +439,10 @@ export function SchoolNoticeBoard({
                             {notice.category || "General"}
                           </span>
                           {noticeClassNames(notice).map((className) => (
-                            <span key={className} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                            <span
+                              key={className}
+                              className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700"
+                            >
                               {className}
                             </span>
                           ))}
@@ -407,7 +471,8 @@ export function SchoolNoticeBoard({
                       ) : (
                         <span />
                       )}
-                      <Button variant="custom"
+                      <Button
+                        variant="custom"
                         type="button"
                         onClick={() => setSelectedNotice(notice)}
                         className="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-orange-700 hover:text-orange-800"
@@ -424,7 +489,8 @@ export function SchoolNoticeBoard({
               <div
                 className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-sm"
                 onMouseDown={(event) => {
-                  if (event.target === event.currentTarget) setSelectedNotice(null);
+                  if (event.target === event.currentTarget)
+                    setSelectedNotice(null);
                 }}
               >
                 <section
@@ -438,24 +504,68 @@ export function SchoolNoticeBoard({
                       <p className="m-0 text-sm font-semibold text-orange-700">
                         {selectedNotice.category || "General"} notice
                       </p>
-                      <h2 id="notice-dialog-title" className="mb-0 mt-2 text-2xl font-bold leading-tight text-[#111b46]">
+                      <h2
+                        id="notice-dialog-title"
+                        className="mb-0 mt-2 text-2xl font-bold leading-tight text-[#111b46]"
+                      >
                         {selectedNotice.title}
                       </h2>
                     </div>
-                    <Button variant="custom" type="button" onClick={() => setSelectedNotice(null)} aria-label="Close notice details" className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200">
+                    <Button
+                      variant="custom"
+                      type="button"
+                      onClick={() => setSelectedNotice(null)}
+                      aria-label="Close notice details"
+                      className="grid size-10 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    >
                       <X size={20} aria-hidden="true" />
                     </Button>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
-                    <span className="inline-flex items-center gap-1.5"><CalendarBlank size={16} className="text-orange-600" />Notice: {formatDate(selectedNotice.date)}</span>
-                    {selectedNotice.eventDate && <span className="inline-flex items-center gap-1.5"><CalendarBlank size={16} className="text-orange-600" />Event / activity: {formatDate(selectedNotice.eventDate)}</span>}
+                    <span className="inline-flex items-center gap-1.5">
+                      <CalendarBlank size={16} className="text-orange-600" />
+                      Notice: {formatDate(selectedNotice.date)}
+                    </span>
+                    {selectedNotice.eventDate && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarBlank size={16} className="text-orange-600" />
+                        Event / activity: {formatDate(selectedNotice.eventDate)}
+                      </span>
+                    )}
                   </div>
-                  {selectedNotice.summary && <p className="mt-5 text-base font-medium leading-7 text-slate-800">{selectedNotice.summary}</p>}
+                  {selectedNotice.summary && (
+                    <p className="mt-5 text-base font-medium leading-7 text-slate-800">
+                      {selectedNotice.summary}
+                    </p>
+                  )}
                   <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-700">
-                    {selectedNotice.body || selectedNotice.summary || "No additional details are available for this notice."}
+                    {selectedNotice.body ||
+                      selectedNotice.summary ||
+                      "No additional details are available for this notice."}
                   </div>
-                  {(selectedNotice.session || noticeClassNames(selectedNotice).length > 0) && <p className="mt-5 text-sm font-medium text-slate-500">{[selectedNotice.session, noticeClassNames(selectedNotice).join(", ")].filter(Boolean).join(" · ")}</p>}
-                  {selectedNotice.documentUrl && <a href={selectedNotice.documentUrl} target="_blank" rel="noreferrer" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-3 text-sm font-bold text-white hover:bg-orange-700"><FileText size={18} />{selectedNotice.documentName || "View attached document"}<ArrowRight size={16} /></a>}
+                  {(selectedNotice.session ||
+                    noticeClassNames(selectedNotice).length > 0) && (
+                    <p className="mt-5 text-sm font-medium text-slate-500">
+                      {[
+                        selectedNotice.session,
+                        noticeClassNames(selectedNotice).join(", "),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  )}
+                  {selectedNotice.documentUrl && (
+                    <a
+                      href={selectedNotice.documentUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-6 inline-flex items-center gap-2 rounded-lg bg-orange-600 px-4 py-3 text-sm font-bold text-white hover:bg-orange-700"
+                    >
+                      <FileText size={18} />
+                      {selectedNotice.documentName || "View attached document"}
+                      <ArrowRight size={16} />
+                    </a>
+                  )}
                 </section>
               </div>
             )}
@@ -466,33 +576,48 @@ export function SchoolNoticeBoard({
                 {filtered.length} notices
               </p>
               {pageCount > 1 && (
-                <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} ariaLabel="Notice pages" />
+                <Pagination
+                  page={currentPage}
+                  pageCount={pageCount}
+                  onPageChange={setPage}
+                  ariaLabel="Notice pages"
+                />
               )}
             </div>
           </div>
         ) : (
           <EmptyState
             icon={<BellRinging size={27} />}
-            title={notices.length ? "No notices match your filters" : "No notices have been published yet"}
-            description={notices.length ? "Try another search or choose a different category or date range." : "New school announcements will appear here when published."}
-            action={notices.length > 0 ? (
-              <Button variant="custom"
-                type="button"
-                onClick={() => {
-                  setSearch("");
-                  setCategory("all");
-                  setDateRange("all");
-                  setPage(1);
-                }}
-                className="mt-3 text-sm font-bold text-orange-700 underline"
-              >
-                Clear filters
-              </Button>
-            ) : undefined}
+            title={
+              notices.length
+                ? "No notices match your filters"
+                : "No notices have been published yet"
+            }
+            description={
+              notices.length
+                ? "Try another search or choose a different category or date range."
+                : "New school announcements will appear here when published."
+            }
+            action={
+              notices.length > 0 ? (
+                <Button
+                  variant="custom"
+                  type="button"
+                  onClick={() => {
+                    setSearch("");
+                    setCategory("all");
+                    setDateRange("all");
+                    setPage(1);
+                  }}
+                  className="mt-3 text-sm font-bold text-orange-700 underline"
+                >
+                  Clear filters
+                </Button>
+              ) : undefined
+            }
           />
         )}
       </section>
     </main>
   );
 }
-

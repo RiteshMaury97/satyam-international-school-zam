@@ -1,22 +1,22 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
-import { FieldLabel } from "@/components/shared/form/Field";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
-  ArrowClockwise,
-  CalendarBlank,
+  RotateCw as ArrowClockwise,
+  CalendarDays as CalendarBlank,
   Check,
   Clock,
-  FloppyDisk,
-  Gear,
+  Save as FloppyDisk,
+  Settings as Gear,
   Hourglass,
   Laptop,
   Lock,
   Shield,
-  UsersThree,
-  WarningCircle,
-} from "@phosphor-icons/react";
+  UsersRound as UsersThree,
+  CircleAlert as WarningCircle,
+} from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { FieldLabel } from "@/components/shared/form/Field";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 
 type Settings = {
   idleTimeoutMs: number;
@@ -172,7 +172,7 @@ export function SecuritySettings() {
         className="grid items-start gap-4 xl:grid-cols-[1.55fr_1fr]"
       >
         <Panel
-          icon={<Shield size={27} weight="bold" />}
+          icon={<Shield size={27} />}
           title="Security Configuration"
           description="Update core security parameters and access policies."
           className="xl:row-span-2"
@@ -209,7 +209,7 @@ export function SecuritySettings() {
             <div className="mt-4 border-t border-slate-100">
               <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-3">
                 <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-orange-50 text-orange-600">
-                  <Lock size={21} weight="bold" />
+                  <Lock size={21} />
                 </span>
                 <span className="flex-1">
                   <span className="block text-sm font-bold text-[#101d49]">
@@ -255,7 +255,7 @@ export function SecuritySettings() {
                 disabled={loading}
                 className="inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-r from-orange-600 to-orange-500 px-5 text-sm font-bold text-white shadow-sm hover:brightness-105 disabled:opacity-60"
               >
-                <FloppyDisk size={19} weight="bold" />
+                <FloppyDisk size={19} />
                 {loading ? "Saving…" : "Save Security Settings"}
               </button>
             </div>
@@ -264,7 +264,7 @@ export function SecuritySettings() {
         </Panel>
 
         <Panel
-          icon={<Gear size={25} weight="bold" />}
+          icon={<Gear size={25} />}
           title="Security Policy Summary"
           description="Current authentication and session rules."
         >
@@ -281,11 +281,7 @@ export function SecuritySettings() {
                 key={item}
                 className="flex gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-slate-800"
               >
-                <Check
-                  size={18}
-                  weight="bold"
-                  className="mt-0.5 shrink-0 text-green-600"
-                />
+                <Check size={18} className="mt-0.5 shrink-0 text-green-600" />
                 <span>{item}</span>
               </div>
             ))}
@@ -293,7 +289,7 @@ export function SecuritySettings() {
         </Panel>
 
         <Panel
-          icon={<UsersThree size={25} weight="bold" />}
+          icon={<UsersThree size={25} />}
           title="Sign-In & Access"
           description="Authentication options controlled by this configuration."
         >

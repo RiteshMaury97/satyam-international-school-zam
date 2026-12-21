@@ -1,18 +1,19 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRight,
   Clock,
-  EnvelopeSimple,
+  Mail as EnvelopeSimple,
   GraduationCap,
   Headset,
   MapPin,
   Phone,
-  WhatsappLogo,
-  LinkSimple,
-  ChatText,
+  Link as LinkSimple,
+  MessageSquareText as ChatText,
   FileText,
-} from "@phosphor-icons/react/dist/ssr";
+} from "lucide-react";
+import { WhatsappLogo } from "@/components/common/brand-icons";
+import Image from "next/image";
+import Link from "next/link";
+
 import {
   FOOTER_GROUPS,
   FOOTER_LINKS,
@@ -153,7 +154,6 @@ export async function Footer() {
             >
               <Headset
                 size={31}
-                weight="duotone"
                 className="text-orange-600"
                 aria-hidden="true"
               />

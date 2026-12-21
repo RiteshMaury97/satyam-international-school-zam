@@ -1,14 +1,9 @@
 "use client";
 
+import { ArrowLeft, ArrowRight, GraduationCap, UserCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowRight,
-  GraduationCap,
-  UserCircle,
-} from "@phosphor-icons/react/dist/ssr";
 
 const leaders = [
   {
@@ -223,7 +218,7 @@ export function ExecutiveLeadership() {
                   )}
                   {!leader.photo && (
                     <span className="absolute bottom-[-1px] left-1/2 grid size-12 -translate-x-1/2 place-items-center rounded-2xl border-4 border-white bg-orange-600 text-white shadow-sm">
-                      <UserCircle size={24} weight="fill" aria-hidden="true" />
+                      <UserCircle size={24} aria-hidden="true" />
                     </span>
                   )}
                 </div>
@@ -238,7 +233,7 @@ export function ExecutiveLeadership() {
                   className="my-4 flex items-center gap-2 text-orange-600"
                 >
                   <i className="h-px w-5 bg-current" />
-                  <GraduationCap size={17} weight="fill" />
+                  <GraduationCap size={17} />
                   <i className="h-px w-5 bg-current" />
                 </span>
                 <p className="mb-0 mt-auto max-w-[17rem] text-sm leading-6 text-slate-700">

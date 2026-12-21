@@ -1,4 +1,11 @@
 "use client";
+import {
+  CalendarDays as CalendarDots,
+  CircleCheck as CheckCircle,
+  GraduationCap,
+  Layers as Stack,
+  UsersRound as UsersThree,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Select } from "@/components/shared/ui/Select";
@@ -16,13 +23,7 @@ import {
   TableRow,
 } from "@/components/shared/ui/DataTable/Table";
 import { useEffect, useMemo, useState } from "react";
-import {
-  CalendarDots,
-  CheckCircle,
-  GraduationCap,
-  Stack,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+
 import { formatSchoolDate } from "@/lib/format/date";
 import { Button } from "@/components/shared/ui/Button";
 import { EmptyState } from "@/components/shared/ui/EmptyState";
@@ -72,7 +73,7 @@ function TimetableMetric({
       <span
         className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}
       >
-        <Icon size={24} weight="duotone" aria-hidden="true" />
+        <Icon size={24} aria-hidden="true" />
       </span>
       <div>
         <p className="m-0 text-xs font-semibold text-slate-600">{label}</p>

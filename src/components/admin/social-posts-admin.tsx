@@ -1,4 +1,21 @@
 "use client";
+import {
+  ExternalLink as ArrowSquareOut,
+  CalendarCheck2 as CalendarCheck,
+  BarChart3 as ChartBar,
+  CircleCheck as CheckCircle,
+  Eye,
+  FileText,
+  Image,
+  Link as LinkSimple,
+  Search as MagnifyingGlass,
+  Megaphone,
+  Pencil as PencilSimple,
+  Plus,
+  Share2 as ShareNetwork,
+  Layers as Stack,
+  Trash,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
@@ -23,23 +40,6 @@ import Link from "next/link";
 import type { SocialPost } from "@/lib/social/types";
 import { formatSchoolDate } from "@/lib/format/date";
 import { FileUpload } from "@/components/shared/form/FileUpload";
-import {
-  ArrowSquareOut,
-  CalendarCheck,
-  ChartBar,
-  CheckCircle,
-  Eye,
-  FileText,
-  Image,
-  LinkSimple,
-  MagnifyingGlass,
-  Megaphone,
-  PencilSimple,
-  Plus,
-  ShareNetwork,
-  Stack,
-  Trash,
-} from "@phosphor-icons/react/dist/ssr";
 
 type View =
   | "create"
@@ -262,7 +262,7 @@ export function SocialPostsAdmin({
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#fffaf6] py-1">
         <div className="flex items-center gap-4">
           <span className="grid size-14 place-items-center rounded-2xl bg-orange-100 text-orange-700">
-            <Megaphone size={29} weight="duotone" aria-hidden="true" />
+            <Megaphone size={29} aria-hidden="true" />
           </span>
           <div>
             <p className="m-0 text-xs font-extrabold uppercase tracking-wider text-orange-700">
@@ -298,7 +298,7 @@ export function SocialPostsAdmin({
             disabled={!can("socialPosts.create")}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-orange-600 px-5 text-sm font-bold text-white hover:bg-orange-700 disabled:opacity-50"
           >
-            <Plus size={18} weight="bold" />
+            <Plus size={18} />
             Add Post
           </button>
         </div>

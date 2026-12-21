@@ -1,3 +1,15 @@
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BellRing as BellRinging,
+  BookOpenCheck as BookOpenText,
+  Building2 as Buildings,
+  Presentation as ChalkboardTeacher,
+  FileText,
+  GraduationCap,
+  Handshake,
+  Trophy,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { HeroCarousel } from "@/components/home/hero-carousel";
@@ -8,18 +20,6 @@ import { getPublicCbseNoticePage } from "@/lib/cbse-notice-data";
 import { getPublicNotices } from "@/lib/school-calendar-data";
 import { getAdmissionSession } from "@/lib/admission-session";
 import { formatSchoolDate } from "@/lib/format/date";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  BellRinging,
-  BookOpenText,
-  Buildings,
-  ChalkboardTeacher,
-  FileText,
-  GraduationCap,
-  Handshake,
-  Trophy,
-} from "@phosphor-icons/react/dist/ssr";
 
 const academicLinks = [
   {
@@ -104,7 +104,6 @@ async function AboutAndNotices() {
           <div className="mb-6 inline-flex items-center gap-3 rounded-full bg-orange-100/80 px-5 py-3 text-lg font-semibold text-brand-deep sm:text-xl">
             <GraduationCap
               size={34}
-              weight="fill"
               className="text-orange-600"
               aria-hidden="true"
             />
@@ -112,7 +111,6 @@ async function AboutAndNotices() {
           </div>
           <BookOpenText
             size={130}
-            weight="duotone"
             aria-hidden="true"
             className="pointer-events-none absolute right-20 top-1 -z-10 hidden text-orange-200/55 xl:block"
           />
@@ -138,7 +136,6 @@ async function AboutAndNotices() {
           </Link>
           <Buildings
             size={150}
-            weight="duotone"
             aria-hidden="true"
             className="pointer-events-none absolute -bottom-10 right-2 -z-10 hidden text-orange-100 sm:block"
           />

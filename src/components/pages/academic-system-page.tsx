@@ -1,16 +1,16 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
   BookOpen,
-  CheckCircle,
+  CircleCheck as CheckCircle,
   GraduationCap,
   Medal,
   Monitor,
-  Plant,
+  Sprout as Plant,
   Rocket,
   ShieldCheck,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 const highlights = [
   "Computer education from Class 1",
@@ -142,7 +142,6 @@ export function AcademicSystemPage() {
             <div className="mb-4 flex items-start gap-4 rounded-3xl border border-[#f5dfd1] bg-white/85 p-5 shadow-sm sm:p-6">
               <BookOpen
                 size={46}
-                weight="duotone"
                 className="shrink-0 text-[#f47712]"
                 aria-hidden="true"
               />
@@ -186,12 +185,12 @@ export function AcademicSystemPage() {
                     </div>
                     <div className="hidden items-center justify-center sm:flex">
                       <span className="grid size-11 place-items-center rounded-xl bg-white/80">
-                        <Icon size={28} weight="duotone" aria-hidden="true" />
+                        <Icon size={28} aria-hidden="true" />
                       </span>
                     </div>
                     <div className="p-4 sm:pl-2">
                       <div className="flex items-center gap-2 sm:hidden">
-                        <Icon size={25} weight="duotone" aria-hidden="true" />
+                        <Icon size={25} aria-hidden="true" />
                         <h3 className="text-lg font-bold">{title}</h3>
                       </div>
                       <h3 className="hidden text-xl font-bold sm:block">
@@ -215,7 +214,6 @@ export function AcademicSystemPage() {
               <div className="flex items-center gap-3">
                 <Medal
                   size={34}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />
@@ -238,7 +236,6 @@ export function AcademicSystemPage() {
                   >
                     <CheckCircle
                       size={21}
-                      weight="fill"
                       className="mt-0.5 shrink-0 text-[#f47712]"
                       aria-hidden="true"
                     />
@@ -255,7 +252,6 @@ export function AcademicSystemPage() {
               <div className="flex items-center gap-3">
                 <GraduationCap
                   size={34}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />
@@ -278,7 +274,6 @@ export function AcademicSystemPage() {
                   >
                     <Icon
                       size={32}
-                      weight="duotone"
                       className="mx-auto text-[#f47712]"
                       aria-hidden="true"
                     />
@@ -292,7 +287,6 @@ export function AcademicSystemPage() {
               <div className="mt-4 flex items-center justify-center gap-3 rounded-2xl bg-[#fff0e5] p-4 text-sm font-semibold text-[#6b3d17]">
                 <Rocket
                   size={26}
-                  weight="duotone"
                   className="text-[#f47712]"
                   aria-hidden="true"
                 />

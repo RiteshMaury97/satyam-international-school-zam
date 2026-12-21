@@ -1,17 +1,17 @@
-import Image from "next/image";
-import Link from "next/link";
 import {
   BookOpen,
-  Buildings,
+  Building2 as Buildings,
   GraduationCap,
-  Heartbeat,
+  HeartPulse as Heartbeat,
   Medal,
   Monitor,
-  Plant,
+  Sprout as Plant,
   Rocket,
   ShieldCheck,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 
 const highlights = [
   { title: "Quality Education", Icon: GraduationCap, tone: "orange" },
@@ -161,7 +161,6 @@ export function SpecialFeaturesPage() {
           <div className="flex items-start gap-4">
             <Medal
               size={48}
-              weight="duotone"
               className="shrink-0 text-[#f47712]"
               aria-hidden="true"
             />
@@ -189,12 +188,7 @@ export function SpecialFeaturesPage() {
                 key={title}
                 className={`rounded-2xl border border-white/80 p-4 text-center shadow-sm ${toneClasses[tone]}`}
               >
-                <Icon
-                  size={38}
-                  weight="duotone"
-                  className="mx-auto"
-                  aria-hidden="true"
-                />
+                <Icon size={38} className="mx-auto" aria-hidden="true" />
                 <h3 className="mt-2 text-sm font-bold leading-5 text-[#101f50]">
                   {title}
                 </h3>
@@ -207,7 +201,6 @@ export function SpecialFeaturesPage() {
           <div className="mb-4 flex items-center gap-3">
             <Buildings
               size={36}
-              weight="duotone"
               className="text-[#f47712]"
               aria-hidden="true"
             />
@@ -241,7 +234,6 @@ export function SpecialFeaturesPage() {
                     <div className="grid h-full place-items-center">
                       <Icon
                         size={48}
-                        weight="duotone"
                         className="text-[#e36005]"
                         aria-hidden="true"
                       />
@@ -251,7 +243,7 @@ export function SpecialFeaturesPage() {
                 <div className="p-4">
                   <div className="flex items-center gap-2">
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#fff0e5] text-[#e36005]">
-                      <Icon size={22} weight="duotone" aria-hidden="true" />
+                      <Icon size={22} aria-hidden="true" />
                     </span>
                     <h3 className="font-bold leading-5 text-[#101f50]">
                       {title}
@@ -281,7 +273,6 @@ export function SpecialFeaturesPage() {
           <h2 className="flex items-center gap-3 rounded-2xl bg-[#252b4e] p-4 text-lg font-bold text-white">
             <Plant
               size={40}
-              weight="duotone"
               className="shrink-0 text-[#ff921f]"
               aria-hidden="true"
             />
@@ -294,7 +285,6 @@ export function SpecialFeaturesPage() {
             >
               <Icon
                 size={34}
-                weight="duotone"
                 className="shrink-0 text-[#f47712]"
                 aria-hidden="true"
               />

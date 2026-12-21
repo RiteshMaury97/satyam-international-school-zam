@@ -1,4 +1,19 @@
 "use client";
+import {
+  RotateCw as ArrowClockwise,
+  CalendarCheck2 as CalendarCheck,
+  CircleCheck as CheckCircle,
+  Ellipsis as DotsThree,
+  Download as DownloadSimple,
+  Eye,
+  FileText,
+  Hourglass,
+  Search as MagnifyingGlass,
+  Pencil as PencilSimple,
+  Plus,
+  UsersRound as UsersThree,
+  CircleX as XCircle,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { formatSchoolDate } from "@/lib/format/date";
@@ -19,21 +34,6 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CareerApplication, CareerStatus } from "@/features/careers/types";
 import { ApplicantProfile } from "./ApplicantProfile";
-import {
-  ArrowClockwise,
-  CalendarCheck,
-  CheckCircle,
-  DotsThree,
-  DownloadSimple,
-  Eye,
-  FileText,
-  Hourglass,
-  MagnifyingGlass,
-  PencilSimple,
-  Plus,
-  UsersThree,
-  XCircle,
-} from "@phosphor-icons/react/dist/ssr";
 
 const statusOptions: CareerStatus[] = [
   "submitted",
@@ -109,7 +109,7 @@ function Metric({
       <span
         className={`grid size-12 shrink-0 place-items-center rounded-xl ${tone}`}
       >
-        <Icon size={25} weight="duotone" aria-hidden="true" />
+        <Icon size={25} aria-hidden="true" />
       </span>
       <div>
         <p className="m-0 text-xs font-bold text-slate-600">{title}</p>
@@ -262,7 +262,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
           rel="noreferrer"
           className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-orange-600 px-4 text-sm font-bold text-white hover:bg-orange-700"
         >
-          <Plus size={18} weight="bold" />
+          <Plus size={18} />
           Add Application
         </a>
       </div>
@@ -367,7 +367,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
       </form>
       <ToastOnMessage message={error} variant="error" />
       <div className="flex items-center gap-3 px-1">
-        <FileText size={25} className="text-orange-600" weight="duotone" />
+        <FileText size={25} className="text-orange-600" />
         <div>
           <h2 className="m-0 text-lg font-extrabold text-[#10234f]">
             Applications ({filtered.length})
@@ -507,7 +507,7 @@ export function ApplicationsTab({ canManage = true }: { canManage?: boolean }) {
                           onClick={() => setSelected(application.id)}
                           className={iconButton}
                         >
-                          <DotsThree size={19} weight="bold" />
+                          <DotsThree size={19} />
                         </button>
                       </div>
                     </TableCell>

@@ -1,14 +1,14 @@
-import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowLeft,
   Crown,
-  Quotes,
+  Quote as Quotes,
   ShieldCheck,
   Star,
   Trophy,
   User,
-} from "@phosphor-icons/react/dist/ssr";
+} from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
 
 const studentLeaders = [
   {
@@ -105,7 +105,7 @@ export function StudentLeadershipPage() {
         <header className="mb-10 text-center sm:mb-14">
           <p className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-orange-700">
             <span aria-hidden="true" className="h-px w-7 bg-orange-500" />
-            <Crown size={20} weight="fill" aria-hidden="true" />
+            <Crown size={20} aria-hidden="true" />
             Satyam International School
             <span aria-hidden="true" className="h-px w-7 bg-orange-500" />
           </p>
@@ -135,8 +135,7 @@ export function StudentLeadershipPage() {
           </div>
           <div className="text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-r-full rounded-l-xl bg-gradient-to-r from-orange-600 to-orange-700 px-4 py-2 text-sm font-bold text-white shadow-sm">
-              <Crown size={18} weight="fill" aria-hidden="true" /> School Head
-              (Boys)
+              <Crown size={18} aria-hidden="true" /> School Head (Boys)
             </span>
             <h2
               id="captain-name"
@@ -145,12 +144,7 @@ export function StudentLeadershipPage() {
               Sonu Kushawaha
             </h2>
             <p className="mb-0 mt-3 flex items-center justify-center gap-2 text-base font-medium text-slate-700 lg:justify-start">
-              <User
-                size={19}
-                weight="fill"
-                aria-hidden="true"
-                className="text-orange-600"
-              />{" "}
+              <User size={19} aria-hidden="true" className="text-orange-600" />{" "}
               School Head (Boys)
             </p>
             <span
@@ -159,12 +153,7 @@ export function StudentLeadershipPage() {
             />
           </div>
           <blockquote className="relative m-0 rounded-[26px] bg-[linear-gradient(135deg,#F7CCAC,#FAF3F0)] p-6 sm:p-8">
-            <Quotes
-              size={34}
-              weight="fill"
-              aria-hidden="true"
-              className="text-orange-600"
-            />
+            <Quotes size={34} aria-hidden="true" className="text-orange-600" />
             <h2 className="mt-1 text-xl font-extrabold text-brand-deep sm:text-2xl">
               Student Leaders’ Message
             </h2>
@@ -181,7 +170,6 @@ export function StudentLeadershipPage() {
             </p>
             <Quotes
               size={28}
-              weight="fill"
               aria-hidden="true"
               className="ml-auto mt-3 rotate-180 text-orange-600"
             />
@@ -193,7 +181,15 @@ export function StudentLeadershipPage() {
           className="mt-8 grid gap-5 md:grid-cols-2"
         >
           {studentLeaders.map(
-            ({ name, role, detail, photo, photoPosition, message, icon: Icon }) => (
+            ({
+              name,
+              role,
+              detail,
+              photo,
+              photoPosition,
+              message,
+              icon: Icon,
+            }) => (
               <article
                 key={role}
                 className="grid gap-5 rounded-[28px] border border-orange-100 bg-white/90 p-4 shadow-[0_18px_44px_-34px_rgba(227,96,5,.5)] sm:grid-cols-[minmax(130px,.8fr)_1.2fr] sm:items-center sm:p-5 md:last:col-span-2 md:last:mx-auto md:last:w-full md:last:max-w-[calc(50%_-_0.625rem)]"
@@ -208,7 +204,7 @@ export function StudentLeadershipPage() {
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-r-full rounded-l-lg bg-brand-deep px-3 py-2 text-sm font-bold text-white">
                     <span className="grid size-7 place-items-center rounded-md bg-orange-600">
-                      <Icon size={17} weight="fill" aria-hidden="true" />
+                      <Icon size={17} aria-hidden="true" />
                     </span>
                     {role}
                   </span>
@@ -218,7 +214,6 @@ export function StudentLeadershipPage() {
                   <p className="mb-0 mt-2 flex items-center gap-2 text-sm font-medium text-slate-700">
                     <User
                       size={17}
-                      weight="fill"
                       aria-hidden="true"
                       className="text-orange-600"
                     />{" "}
@@ -226,8 +221,7 @@ export function StudentLeadershipPage() {
                   </p>
                   <div className="my-4 h-px bg-gradient-to-r from-orange-500 to-orange-100" />
                   <h3 className="flex items-center gap-1 text-base font-extrabold text-orange-700">
-                    <Quotes size={18} weight="fill" aria-hidden="true" />{" "}
-                    Message
+                    <Quotes size={18} aria-hidden="true" /> Message
                   </h3>
                   <p className="mb-0 mt-1 text-sm leading-6 text-slate-700">
                     {message}

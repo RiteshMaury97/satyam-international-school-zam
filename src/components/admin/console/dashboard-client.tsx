@@ -1,4 +1,21 @@
 "use client";
+import {
+  Bell,
+  ExternalLink as ArrowSquareOut,
+  CalendarDays as CalendarBlank,
+  ClipboardList as ClipboardText,
+  BellRing as BellRinging,
+  ChevronDown as CaretDown,
+  House,
+  List,
+  Search as MagnifyingGlass,
+  Monitor,
+  Newspaper,
+  Shield,
+  LogOut as SignOut,
+  UsersRound as UsersThree,
+  X,
+} from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -30,23 +47,6 @@ import {
 } from "@/features/dashboard/registry";
 import type { AdminNavigationItem } from "@/config/admin-navigation";
 import Image from "next/image";
-import {
-  Bell,
-  ArrowSquareOut,
-  CalendarBlank,
-  ClipboardText,
-  BellRinging,
-  CaretDown,
-  House,
-  List,
-  MagnifyingGlass,
-  Monitor,
-  Newspaper,
-  Shield,
-  SignOut,
-  UsersThree,
-  X,
-} from "@phosphor-icons/react";
 
 export function AdminConsole({
   initialAdminEmail,
@@ -560,7 +560,6 @@ export function AdminConsole({
                   >
                     <Icon
                       size={20}
-                      weight={selected ? "fill" : "regular"}
                       className={
                         selected
                           ? "text-[var(--admin-sidebar-accent)]"
@@ -569,7 +568,7 @@ export function AdminConsole({
                       aria-hidden="true"
                     />
                     <span>{item.label}</span>
-                    {item.id === "submissions" }
+                    {item.id === "submissions"}
                   </Link>
                   {menuGroupsWithChildren.includes(item.id) &&
                     (item.id !== "overview" || dashboardWidgets.length > 0) && (

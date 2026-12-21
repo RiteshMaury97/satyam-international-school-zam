@@ -1,11 +1,20 @@
-import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/shared/ui/DataTable/Table";
-import Image from "next/image";
-import Link from "next/link";
 import {
   BookOpen,
   GraduationCap,
-  UsersThree,
-} from "@phosphor-icons/react/dist/ssr";
+  UsersRound as UsersThree,
+} from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/shared/ui/DataTable/Table";
+import Image from "next/image";
+import Link from "next/link";
 
 type UniformRow = { level: string; boys: string; girls: string };
 
@@ -14,7 +23,7 @@ function UniformTable({ title, rows }: { title: string; rows: UniformRow[] }) {
     <section className="overflow-hidden rounded-2xl border border-[#e5d5cc] bg-white shadow-sm">
       <h3 className="flex items-center gap-3 bg-gradient-to-r from-[#fff0e5] to-[#fff8f2] px-4 py-3 text-lg font-bold text-[#101f50] sm:text-xl">
         <span className="grid size-9 place-items-center rounded-lg bg-white text-[#f47712]">
-          <BookOpen size={24} weight="duotone" aria-hidden="true" />
+          <BookOpen size={24} aria-hidden="true" />
         </span>
         {title}
       </h3>
@@ -134,7 +143,6 @@ export function SchoolUniformPage() {
             <div className="flex items-center gap-3">
               <GraduationCap
                 size={34}
-                weight="duotone"
                 className="text-[#f47712]"
                 aria-hidden="true"
               />
@@ -153,7 +161,6 @@ export function SchoolUniformPage() {
             <div className="flex items-center gap-3">
               <UsersThree
                 size={34}
-                weight="duotone"
                 className="text-[#f47712]"
                 aria-hidden="true"
               />
@@ -179,7 +186,6 @@ export function SchoolUniformPage() {
             <div className="flex items-center gap-3">
               <BookOpen
                 size={36}
-                weight="duotone"
                 className="text-[#f47712]"
                 aria-hidden="true"
               />
@@ -267,7 +273,6 @@ export function SchoolUniformPage() {
             <div className="flex items-center gap-3">
               <UsersThree
                 size={34}
-                weight="duotone"
                 className="text-[#f47712]"
                 aria-hidden="true"
               />
@@ -317,7 +322,7 @@ export function SchoolUniformPage() {
         <section className="grid gap-5 rounded-3xl border border-[#f5dfd1] bg-gradient-to-r from-[#fff2e9] via-white to-[#fff2e9] p-5 sm:grid-cols-2 sm:p-6">
           <div className="flex items-start gap-4">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-[#f47712]">
-              <UsersThree size={28} weight="duotone" aria-hidden="true" />
+              <UsersThree size={28} aria-hidden="true" />
             </span>
             <div>
               <h2 className="text-lg font-bold">Principal–Director</h2>
@@ -329,7 +334,7 @@ export function SchoolUniformPage() {
           </div>
           <div className="flex items-start gap-4 border-[#f3d8ca] sm:border-l sm:pl-5">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-[#f47712]">
-              <GraduationCap size={28} weight="duotone" aria-hidden="true" />
+              <GraduationCap size={28} aria-hidden="true" />
             </span>
             <div>
               <h2 className="text-lg font-bold">

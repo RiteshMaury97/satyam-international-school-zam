@@ -1,4 +1,5 @@
 "use client";
+import { ChevronDown as CaretDown, Check, Megaphone } from "lucide-react";
 import { ToastOnMessage } from "@/components/shared/ui/Toast/ToastProvider";
 
 import { Input } from "@/components/ui/input";
@@ -19,7 +20,6 @@ import { FilterSelect } from "@/components/shared/form/FilterSelect";
 import { FilterBar } from "@/components/shared/form/FilterBar";
 import { Skeleton } from "@/components/shared/ui/Skeleton";
 import { api, type RecordData } from "./shared";
-import { CaretDown, Check } from "@phosphor-icons/react";
 
 const categories = [
   "General",
@@ -407,9 +407,7 @@ export function NewsManager({
         <span
           className="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-2xl text-orange-700"
           aria-hidden="true"
-        >
-          📣
-        </span>
+        ><Megaphone size={24} strokeWidth={1.8} /></span>
         <div>
           <h1 className="m-0 text-3xl font-bold tracking-tight text-[#111b46]">
             School Notices
@@ -575,13 +573,7 @@ export function NewsManager({
                           className="flex min-h-9 w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-normal text-slate-700 hover:bg-orange-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500"
                         >
                           <span className="grid size-4 shrink-0 place-items-center text-[#111b46]">
-                            {selected && (
-                              <Check
-                                size={15}
-                                weight="bold"
-                                aria-hidden="true"
-                              />
-                            )}
+                            {selected && <Check size={15} aria-hidden="true" />}
                           </span>
                           {item}
                         </button>

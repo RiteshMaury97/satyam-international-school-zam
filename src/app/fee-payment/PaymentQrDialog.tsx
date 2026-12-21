@@ -1,11 +1,11 @@
 "use client";
 
 import {
-  ArrowClockwise,
-  MagnifyingGlassMinus,
-  MagnifyingGlassPlus,
+  RotateCw as ArrowClockwise,
+  ZoomOut as MagnifyingGlassMinus,
+  ZoomIn as MagnifyingGlassPlus,
   X,
-} from "@phosphor-icons/react/dist/ssr";
+} from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -90,7 +90,9 @@ export function PaymentQrDialog() {
             <div className="flex flex-wrap items-center justify-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2.5">
               <button
                 type="button"
-                onClick={() => setZoom((current) => Math.max(minZoom, current - 0.25))}
+                onClick={() =>
+                  setZoom((current) => Math.max(minZoom, current - 0.25))
+                }
                 disabled={zoom <= minZoom}
                 aria-label="Zoom out"
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-[#10234f] transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
@@ -106,7 +108,9 @@ export function PaymentQrDialog() {
               </span>
               <button
                 type="button"
-                onClick={() => setZoom((current) => Math.min(maxZoom, current + 0.25))}
+                onClick={() =>
+                  setZoom((current) => Math.min(maxZoom, current + 0.25))
+                }
                 disabled={zoom >= maxZoom}
                 aria-label="Zoom in"
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-bold text-[#10234f] transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-40"
